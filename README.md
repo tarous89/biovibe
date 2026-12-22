@@ -1,0 +1,34 @@
+# BioVibe
+
+A mobile web strategy game about getting one fictional drug approved before the company runs out of cash. You can do the work yourself for free. You are also the only person who can raise money.
+
+This repository contains the design, complete first campaign and interactive previews. The original files use the working title **Biotech Founder**. There is no production game server, live checkout or account system here.
+
+## Start here
+
+| To explore | Open |
+| --- | --- |
+| The first campaign, its decisions and its evidence | [Campaign 01 guide](campaigns/01/README.md) |
+| The player experience, economy and mobile interface | [Game design principles](docs/game-design.md) |
+| The narrator, fictional firms and decision writing | [Editorial guidelines](docs/editorial-guidelines.md) |
+| Original design, balance model and quote calculator | [Design workbook](docs/Biotech-Founder-Design.html) |
+| Interactive reports, cards, cases and debrief | [Campaign reader](campaigns/01/Biotech-Founder-Campaign.html) |
+| Structured content for implementation | [Campaign JSON](campaigns/01/Biotech-Founder-Content.json) |
+
+## Preview locally
+
+Download the repository and open either HTML file in a browser. GitHub’s file view displays source. Both previews are self-contained. To serve the repository locally, run the following in its root.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open the [campaign reader](http://127.0.0.1:8000/campaigns/01/Biotech-Founder-Campaign.html) or the [design workbook](http://127.0.0.1:8000/docs/Biotech-Founder-Design.html). Try switching the starting asset to Novel target, changing the decision at 1.2 and comparing the reports at 2.2.
+
+## Maintain the content
+
+Treat the JSON as the source for campaign text, choices and balance data. The reader embeds a copy to support offline use. The original design workbook is a historical reference for the broader game and its initial balance assumptions. Where a campaign-specific detail differs, use the JSON.
+
+Run `python3 tools/check_campaign.py` from the repository root to verify the content and reader. See the [editing workflow](campaigns/01/README.md#editing-workflow) before changing files.
+
+The conditions, outcomes, firms and numerical assumptions are fictional. The educational material illustrates how to interpret evidence. It does not provide medical advice or a real development plan.
