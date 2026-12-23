@@ -17,7 +17,7 @@ The core decision is whether to spend your remaining cash on a faster team or do
 5. Read the actual findings. Ask the player what the evidence supports. Explain mistakes and allow a free retry.
 6. Award the milestone, apply its unlocks and save a replayable event. Show which decision or action is now possible.
 
-The first useful decision should happen within a minute. Introduce a hire, a pitch and an interruption before the first long wait. Campaign 01 targets 5–10 minutes for research strategy and 15–30 minutes for discovery. These are execution times. Reading, decisions, fundraising and interruptions add time.
+The first useful decision should happen within a minute. Introduce a hire, a pitch and an interruption before the first long wait. Campaign 01 targets 5–10 minutes for research strategy and 15–30 minutes for discovery. These are execution times before assigning extra helpers. Reading, decisions, fundraising and interruptions add time.
 
 ## Onboarding and economy
 
@@ -35,7 +35,7 @@ Keep two balances, **cash and hype**. Time advances offline. Milestones, staff a
 | 91–100 | 40% | 100% |
 
 - Lose one point every four hours from incorporation, floored at zero. Gains never reset the clock. Process completions before decay on a tie.
-- Quote new work at current terms. Lock its cost and time at booking. A later publicity event cannot reprice work in progress.
+- Quote new work at current terms. Lock the lead cost and rate at booking. Adding employees or AI agents can shorten the remaining work, with total savings capped at 90% of solo founder time. A later publicity event cannot reprice work in progress.
 - Hype may come from onboarding, milestones, a hire, a pitch, publicity or a card. Trendy Tech is a temporary card. Repetition should have diminishing returns.
 - Show a price breakdown. An earlier choice can make a later job more expensive or more prone to a contractor incident. A provider can affect delivery speed or disruption risk. The same evidence must lead to the same scientific conclusion regardless of spending.
 - Use upfront retainers and per-job rates. Display monthly spend as a forecast. Pause only the affected task at a checkpoint. Preserve work and the original incident on cancellation or reassignment. Do not penalize a returning player for failing to tap while asleep.
@@ -66,7 +66,7 @@ Show the smaller of the firm and progression caps, then the expected check and r
 Use portrait layouts first. The game has four main destinations. The campaign reader’s extra tabs serve content review.
 
 - **HQ** shows balances, availability, deadlines, alerts and the next decision.
-- **Roadmap** shows dependencies, active work and parallel branches. Both nonclinical and manufacturing work must finish before the submission gate.
+- **Roadmap** shows dependencies, active work, parallel branches and opt-in leaderboards. Both nonclinical and manufacturing work must finish before the submission gate.
 - **Resources** combines people, tools, providers and compatible cards.
 - **Action** opens the five activities and holds wildcards. The expandable feed lives in HQ, and achievements live on the Roadmap.
 
@@ -76,7 +76,7 @@ Routine updates stay in the feed. A decision can open a dismissible sheet. Major
 
 ## Monetization and trust
 
-Sell only game cash via one-time Stripe Checkout. Preserve a free route to the end. The store cannot sell seconds, hype, scientific findings, paid draws or skipped choices. See the [v1 store proposal](v1/APP.md#store) for price hypotheses.
+Sell only game cash via one-time Stripe Checkout. Preserve a free route to the end. The store cannot sell seconds, hype, scientific findings, paid draws or skipped choices. See the [four cash packages](v1/APP.md#store) and [team and ranking rules](v1/TEAMS.md).
 
 The production service should reconcile server time on resume, reject duplicate state transitions and credit a payment receipt only once. The saved previews do not operate real payments or accounts.
 

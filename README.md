@@ -6,7 +6,7 @@ This repository contains the design, complete first campaign and interactive pre
 
 ## Commercial v1 scope
 
-[Start with the product scope](docs/v1/README.md) for the next build. The [mobile experience](docs/v1/APP.md), [backend contract](docs/v1/BACKEND.md), [database schema](docs/v1/schema.sql) and [design references](docs/v1/REFERENCES.md) cover the proposed launch. Google or email sign-in protects saved campaigns. Only optional game cash is sold through Stripe. These are specifications. The Garage demo does not sign in or take payments.
+[Start with the product scope](docs/v1/README.md) for the next build. The [mobile experience](docs/v1/APP.md), [backend contract](docs/v1/BACKEND.md), [database schema](docs/v1/schema.sql) and [design references](docs/v1/REFERENCES.md) cover the proposed launch. Follow the [review checkpoints](docs/v1/REVIEW.md) in order, starting with the first playable loop. X, Google or email sign-in protects saved campaigns. Stripe sells game cash. [Staffing and rankings](docs/v1/TEAMS.md) define how helpers shorten jobs and which runs qualify for each leaderboard. These are specifications. The Garage demo does not sign in or take payments.
 
 ## Current playable build
 

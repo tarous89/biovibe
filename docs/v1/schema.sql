@@ -157,6 +157,7 @@ CREATE TABLE ledger_entry (
  source_key TEXT NOT NULL, kind TEXT NOT NULL, purchase_id TEXT, company_id TEXT,
  delta BIGINT NOT NULL CHECK(delta<>0), after_units BIGINT NOT NULL CHECK(after_units>=0), at_ms BIGINT NOT NULL,
  UNIQUE(balance_id,sequence_no), UNIQUE(balance_id,source_key),
+ CHECK(kind<>'game_spend' OR (company_id IS NOT NULL AND delta<0)),
  CHECK(kind<>'purchase_credit' OR (purchase_id IS NOT NULL AND delta>0)),
  FOREIGN KEY(player_id,balance_id) REFERENCES balance(player_id,id),
  FOREIGN KEY(player_id,purchase_id) REFERENCES purchase(player_id,id),
@@ -179,4 +180,83 @@ CREATE TABLE play_event (
 );
 CREATE INDEX play_funnel ON play_event(version_key,action,received_ms);
 CREATE INDEX play_visit ON play_event(visit_key,received_ms);
+
+
+-- v1 additions. Provider credentials and verified identity links belong to managed auth.
+CREATE TABLE public_profile (
+ player_id TEXT PRIMARY KEY REFERENCES player, alias TEXT NOT NULL CHECK(length(alias) BETWEEN 2 AND 24),
+ visible BOOLEAN NOT NULL DEFAULT FALSE, consent_ms BIGINT, updated_ms BIGINT NOT NULL,
+ CHECK(NOT visible OR consent_ms IS NOT NULL)
+);
+CREATE TABLE competition_state (
+ company_id TEXT PRIMARY KEY REFERENCES company, campaign TEXT NOT NULL, ruleset TEXT NOT NULL,
+ earned_only BOOLEAN NOT NULL DEFAULT FALSE, first_paid_spend_ms BIGINT, excluded_reason TEXT
+);
+CREATE TABLE job_progress (
+ company_id TEXT NOT NULL, job_id TEXT NOT NULL, revision BIGINT NOT NULL,
+ base_ms BIGINT NOT NULL CHECK(base_ms>0), lead_bps INTEGER NOT NULL CHECK(lead_bps BETWEEN 1000 AND 10000),
+ effective_bps INTEGER NOT NULL CHECK(effective_bps BETWEEN 1000 AND lead_bps),
+ completed_ppb BIGINT NOT NULL CHECK(completed_ppb BETWEEN 0 AND 1000000000),
+ measured_ms BIGINT NOT NULL, PRIMARY KEY(company_id,job_id),
+ FOREIGN KEY(company_id,job_id) REFERENCES job(company_id,id)
+);
+-- One active reservation per instance across every type of work, including lead roles.
+CREATE TABLE resource_reservation (
+ company_id TEXT NOT NULL, instance TEXT NOT NULL, job_id TEXT, attempt_id TEXT,
+ duty TEXT NOT NULL CHECK(duty IN ('lead','helper','reviewer')), since_ms BIGINT NOT NULL,
+ PRIMARY KEY(company_id,instance),
+ CHECK((job_id IS NOT NULL AND attempt_id IS NULL AND duty IN ('lead','helper'))
+    OR (attempt_id IS NOT NULL AND job_id IS NULL AND duty='reviewer')),
+ FOREIGN KEY(company_id,instance) REFERENCES inventory(company_id,instance),
+ FOREIGN KEY(company_id,job_id) REFERENCES job(company_id,id),
+ FOREIGN KEY(company_id,attempt_id) REFERENCES attempt(company_id,id)
+);
+CREATE UNIQUE INDEX one_reserved_lead ON resource_reservation(company_id,job_id) WHERE duty='lead';
+CREATE TABLE support_quote (
+ company_id TEXT NOT NULL, id TEXT NOT NULL, job_id TEXT NOT NULL, revision BIGINT NOT NULL,
+ additions JSONB NOT NULL, ceiling_units BIGINT NOT NULL CHECK(ceiling_units>=0),
+ cash_split JSONB NOT NULL, expires_ms BIGINT NOT NULL, PRIMARY KEY(company_id,id),
+ FOREIGN KEY(company_id,job_id) REFERENCES job(company_id,id)
+);
+CREATE TABLE staffing_change (
+ company_id TEXT NOT NULL, job_id TEXT NOT NULL, sequence_no INTEGER NOT NULL, request_id TEXT NOT NULL,
+ roster JSONB NOT NULL, charged BIGINT NOT NULL CHECK(charged>=0), completed_ppb BIGINT NOT NULL
+ CHECK(completed_ppb BETWEEN 0 AND 1000000000), new_bps INTEGER NOT NULL CHECK(new_bps BETWEEN 1000 AND 10000),
+ at_ms BIGINT NOT NULL, PRIMARY KEY(company_id,job_id,sequence_no), UNIQUE(company_id,request_id),
+ FOREIGN KEY(company_id,job_id) REFERENCES job(company_id,id)
+);
+CREATE TABLE finish_result (
+ company_id TEXT PRIMARY KEY REFERENCES company, entry_id TEXT UNIQUE NOT NULL, finished_ms BIGINT NOT NULL,
+ verified_ms BIGINT, review_state TEXT NOT NULL CHECK(review_state IN ('pending','eligible','excluded')),
+ publish_open BOOLEAN NOT NULL DEFAULT FALSE, publish_bootstrapped BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE TABLE board_report (
+ id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES finish_result(entry_id),
+ reporter TEXT NOT NULL REFERENCES player, reason_key TEXT NOT NULL, state TEXT NOT NULL,
+ created_ms BIGINT NOT NULL, UNIQUE(entry_id,reporter)
+);
+-- Private view. Expose alias and position via an allowlisted server projection only.
+CREATE VIEW eligible_finish AS
+ SELECT c.id AS company_id, c.player_id, r.entry_id, t.campaign, t.ruleset, p.alias,
+        r.finished_ms, r.finished_ms-c.created_ms AS elapsed_ms, r.publish_open,
+        (r.publish_bootstrapped AND t.first_paid_spend_ms IS NULL AND NOT EXISTS (
+          SELECT 1 FROM ledger_entry l JOIN balance b ON b.id=l.balance_id
+          WHERE l.company_id=c.id AND b.asset='paid_cash' AND l.kind='game_spend' AND l.delta<0
+        )) AS boot_ok
+ FROM company c JOIN player a ON a.id=c.player_id JOIN public_profile p ON p.player_id=c.player_id
+ JOIN competition_state t ON t.company_id=c.id JOIN finish_result r ON r.company_id=c.id
+ WHERE a.state='active' AND p.visible AND t.excluded_reason IS NULL AND c.status='won'
+ AND r.review_state='eligible' AND r.verified_ms IS NOT NULL AND r.finished_ms>c.created_ms;
+CREATE VIEW standings AS
+ WITH tracks AS (
+   SELECT 'open' AS track, e.* FROM eligible_finish e WHERE publish_open
+   UNION ALL
+   SELECT 'bootstrapped' AS track, e.* FROM eligible_finish e WHERE boot_ok
+ ), best AS (
+   SELECT tracks.*,ROW_NUMBER() OVER(PARTITION BY campaign,ruleset,track,player_id
+     ORDER BY elapsed_ms,finished_ms,entry_id) AS pick FROM tracks
+ )
+ SELECT campaign,ruleset,track,entry_id,player_id,alias,elapsed_ms,finished_ms,
+ RANK() OVER(PARTITION BY campaign,ruleset,track ORDER BY elapsed_ms) AS position_no
+ FROM best WHERE pick=1;
 

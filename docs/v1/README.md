@@ -1,44 +1,38 @@
 # Lab Life · commercial mobile web v1
 
-**Scope for implementation, 23 December 2026.** This is the build brief for BioVibe. It supersedes conflicting prototype and workbook rules. The [Garage playtest](../../game/README.md) remains runnable as a separate prototype. Nothing in this directory enables real accounts or charges.
+**Final scope for implementation, 23 December 2026.** This is the build brief for BioVibe. It supersedes conflicting prototype and workbook rules. The [Garage playtest](../../game/README.md) remains runnable as a separate prototype. Nothing in this directory enables real accounts or charges.
 
 - [App screens, decisions and playtests](APP.md)
 - [Backend, HTTP contracts, content administration and operations](BACKEND.md)
 - [Relational schema](schema.sql) and [repeatable constraint and pacing checks](check_scope.py)
 - [Comparable games and technical sources](REFERENCES.md)
 
-## Product decisions
+## Final v1 decisions
 
-**Requested constraints.** Mobile web, a solo founder, an animated HQ, four tabs, two visible resources, stage-specific science, sarcastic educational feedback, and three execution quotes. Stripe sells game cash only. Google or email sign-in is preferred before play.
+Start development at **[1A · First five minutes](REVIEW.md)**. The existing Garage playtest is a reference. Keep it usable while each new checkpoint is reviewed. The order below governs implementation even though the backend contracts are written now.
 
-**Recommended baseline.** Keep that account boundary for the real campaign. Let a visitor preview one decision without creating a save. Put the founder in a small garage with $3,000 of earned game cash, zero hype, no employees or cards. Use the existing ten stages, 34 mandatory decisions, 24 optional reports and five founder activities. Make mistakes recoverable. The one goal is approval for a defined use. Give players a reason to compare how they got there.
-
-**Proposals for testing.** The preview, wording, pack prices, hire capacity, timing adjustments, experiment thresholds and stack below are recommendations. Treat them as configurable defaults. No conversion effect or willingness to pay has been established.
-
-| Area | Ship in v1 | Defer |
+| Stage | What the reviewer receives | Gate |
 | --- | --- | --- |
-| Access | Google or six-digit email code, cross-device save, one live company, archived endings | Guest campaign migration, native apps, X login |
-| Gameplay | Branching decisions, queued deadlines, evidence holds, two compatible parallel stages, up to three hired people | Multiplayer, base-building economy, second disease campaign |
-| Shop | Optional one-time cash packages via Stripe Checkout, receipts and recovery | Time skips, hype sales, subscriptions, loot boxes and ad rewards |
-| Social | Deliberate sharing, fiction label, local personal bests based on saved runs | Automatic posting, social rewards, public leaderboards, paid rankings |
-| Operations | Private content editor, validated release, rollback, event reports and payment reconciliation | Arbitrary game scripting, third-party mod marketplace |
+| 1 · Gameplay structure | Playable local loops with simple shapes, time controls, resource contention, provisional content, simulated purchases and rankings | Validate pacing, economics, recovery and a complete run |
+| 2 · UI and graphics | Phone layouts, visual sample, final art and animation in sequence | Approve interactions before producing all assets |
+| 3 · Content | Editorial sample, three campaign batches, question sets and balance pass | Verify science, jokes, consequences and costs in the approved screens |
+| 4 · Backend and database | Staging accounts, cloud saves, authoritative simulation, editorial tools, commerce, public scores and launch rehearsal | Test consistency, live-service failure paths and rollback before launch |
 
-## Order of work and acceptance
+The [review sequence](REVIEW.md) defines individual demos, versioning and acceptance tests. The [team and leaderboard contract](TEAMS.md) takes precedence on acceleration, eligibility and staffing. The [editable balance file](balance.json) supplies launch tuning defaults.
 
-| Slice | Deliver together | Exit test |
-| --- | --- | --- |
-| 1 · First session | Preview, auth, onboarding, frozen release, saves, mobile HQ and first decision | Open from an X-style browser, use email fallback, assign, close the tab, resume on another device. No duplicate job. |
-| 2 · Strategy | Versioned jobs, quotes, roster, parallelism, incidents and founder games | Pause the founder, pitch, resume, simulate a worker quitting and finish with zero cash. Competing commands cannot book the same person twice. |
-| 3 · Campaign | All ten stages, report retries, badges, reviews, ending, restart and share | Every milestone has a reachable free route. Both parallel stages must clear. Retry pays once. Archived cards never reroll. |
-| 4 · Operate | Editor, role separation, telemetry, retention reports, settings, recovery | Publish changed costs and a new incident. Old saves retain old rules. Roll back new starts. With analytics off, no optional telemetry leaves the browser. |
-| 5 · Commercial beta | Disabled-by-default shop, Checkout in test mode, ledger, disputes and support | Duplicate events, browser return before webhook, abandoned checkout, late settlement after restart, refund and dispute tests all pass. |
-| 6 · Launch | Mobile device tests, restore rehearsal, monitoring, support and switch controls | Reconcile every payment against a unique credit or an owned exception. Demonstrate a complete free run and restore from backup before enabling live checkout. |
+- Open one optional no-account preview. Sign in before the first saved turn. Show X first for X traffic, Google first for supported standard browsers elsewhere, and email code access throughout. An X handle is an editable suggestion. Public display requires separate consent.
+- Start in a garage with $3,000 in game cash, zero hype, no hires, AI licences or wildcards. Retain four tabs, ten stages, 34 mandatory choices, 24 optional reports and five founder activities.
+- Stripe sells game cash at US$4.99, US$9.99, US$19.99 and US$49.99. Buy resources with earned or purchased cash. Assigning additional people and agents shortens remaining work. Maximum total reduction is 90% against founder time. No purchasable seconds, direct hype, scientific outcomes or paid-only resources.
+- Include two opt-in fastest-approval leaderboards under Roadmap. Bootstrapped accepts runs without paid cash expenditure. Open accepts all qualifying runs. Private personal bests remain available.
+- Preserve the earlier access, recovery, replay, editorial, analytics and monetization safeguards. Defer guest migration, native apps, automatic social posting, financial prizes, additional disease campaigns and multiplayer.
+
+Cash quantities, helper rates, unlock thresholds, leaderboard tie rules and suggested provider stack are initial implementation defaults for review. The four price points, staffing mechanism, reduction ceiling and review order are requirements.
 
 ## Baseline checks
 
 Run `python3 docs/v1/check_scope.py` from the repository root. The script exercises relational invariants on SQLite, reads the actual Garage content and compares 1,000 deterministic trials per execution policy. It does not test a PostgreSQL deployment, simulate conversion, or predict human retention.
 
-A founder doing all 34 basic jobs sequentially needs 144,070 scheduled seconds (40h 01m 10s). In the no-fundraising stress test a $3,000 founder favoring specialists can cover just five paid bookings, then falls back to self-work. Total time saved averages under five minutes across the whole run. The useful early advantage is freeing the founder to pitch. Show that benefit at the first assignment. Do not promise that buying a small pack shortens the whole game materially.
+A founder doing all 34 basic jobs sequentially needs 144,070 scheduled seconds (40h 01m 10s). In the no-fundraising stress test a $3,000 founder favoring specialists can cover just five paid bookings, then falls back to self-work. Total time saved averages under five minutes across the whole run. This baseline excludes the new helper system. Show the value of delegating the first job and the projected time saved by adding help. The tests separately verify the acceleration ceiling, pack prices and leaderboard rules.
 
 Keep earlier scenario files available for editorial work. [Garage content](../../game/content.json) supplies v1 starting data. Import into the versioned catalogue, reconcile differences against this document, and make the published release authoritative. Do not serve the prototype's private answer keys to production clients.
 

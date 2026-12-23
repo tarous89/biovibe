@@ -1,0 +1,23 @@
+{
+  "currency": "USD",
+  "openingGrant": 3000,
+  "packages": [
+    {"sku": "envelope", "name": "Wedding Envelope", "priceMinor": 499, "gameCash": 12000, "after": "1.1"},
+    {"sku": "office", "name": "Family Office", "priceMinor": 999, "gameCash": 32000, "after": "1.5"},
+    {"sku": "favorite", "name": "The Favorite Child", "priceMinor": 1999, "gameCash": 75000, "after": "3.3"},
+    {"sku": "inheritance", "name": "Early Inheritance", "priceMinor": 4999, "gameCash": 210000, "after": "6.3"}
+  ],
+  "helperSlotsAfter": ["1.1","1.5","2.5","3.3","6.3"],
+  "employeeSlotsAfter": ["start","1.5","3.3"],
+  "aiSeats": [
+    {"id": "reader", "name": "Paper Reader", "after": "1.1", "license": 350},
+    {"id": "audit", "name": "Data Checker", "after": "1.5", "license": 1400},
+    {"id": "writer", "name": "Dossier Assistant", "after": "3.3", "license": 7500}
+  ],
+  "leadMinBpsByStage": {"1": 5800, "2": 6700},
+  "helperReductionBps": [0,2000,4000,6000,7500,9000],
+  "minEffectiveBps": 1000,
+  "supportFeeBps": {"employee": 800, "ai": 1000},
+  "boardTracks": ["bootstrapped","open"],
+  "maxBoardRows": 100
+}

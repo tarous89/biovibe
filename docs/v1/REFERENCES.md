@@ -21,3 +21,8 @@ Reviewed 23 December 2026. These precedents support specific mechanics. They do 
 - [Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment), [webhooks](https://docs.stripe.com/webhooks), [refunds](https://docs.stripe.com/refunds) and [disputes](https://docs.stripe.com/disputes/how-disputes-work) inform the commerce flow. Recheck provider behavior against the pinned API version before launch.
 - See the [Garage X decision](../../game/README.md#x-decision). Sharing remains voluntary. No automatic public action, referral purchase or external engagement incentive is in the first release.
 
+
+## X sign-in
+
+[Supabase's X integration guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-twitter) covers the OAuth 2.0 provider, callback and email setting. [X's authenticated user endpoint](https://docs.x.com/x-api/users/get-my-user) documents the provider ID and username. The chosen design treats a handle as an optional name suggestion and asks separately before publishing scores. Authorization is initiated by the player. A referral does not establish identity. Measure successful sign-ins from shared links by browser and provider. Do not promise one-tap success or a specific conversion lift.
+

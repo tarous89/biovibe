@@ -2,29 +2,38 @@
 
 ## Deployment and trust
 
-Proposed stack for a small team. Use a TypeScript mobile web client, a same-origin API, one background worker built from the same package and managed PostgreSQL. Supabase Auth is the proposed managed issuer for Google and email codes. Use Stripe-hosted Checkout in payment mode. Keep the existing Python/SQLite server as a local reference. Place static versioned assets behind a CDN. Start with a Postgres outbox and a due-job index. Add a separate queue only if measured load requires it.
+Proposed stack for a small team. Use a TypeScript mobile web client, a same-origin API, one background worker built from the same package and managed PostgreSQL. Supabase Auth is the proposed managed issuer for X OAuth 2.0, Google and email codes. Use Stripe-hosted Checkout in payment mode. Keep the existing Python/SQLite server as a local reference. Place static versioned assets behind a CDN. Start with a Postgres outbox and a due-job index. Add a separate queue only if measured load requires it.
 
 Only the API and worker access the private game schema. Use separate database roles for migrations, runtime, content publishing and read-only reports. Revoke browser-role access, including inherited defaults. Run queries in an authenticated player context and enforce ownership even for unguessable IDs. Admin access requires role checks, MFA and audited mutations. Keep credentials in the deployment secret manager. Isolate staging and production databases, Stripe modes, email redirects and analytics. No service credentials, full private rules, correct answers, incident rolls or webhook secrets in public assets.
 
-The [reference DDL](schema.sql) defines the application tables. Use an empty private PostgreSQL schema. Provision database roles, grants, managed auth, migrations, backup and recovery separately. Use UTC epoch milliseconds, integer game dollars, integer hype, integer basis points and minor units of real currency. Generate IDs server-side. Validate JSON structures per schema version. Restrict changes to releases, ledger lines, decisions and audit records through grants. Enforce cross-row rules in the transaction service as well as constraints. The local harness checks the portable subset. Run the migrations and locking tests against PostgreSQL before deployment.
+The [staffing and standings API delta](TEAMS.md#api-and-storage-delta) is part of the v1 contract. Apply its reservation, fee and timing logic to every affected command. The [reference DDL](schema.sql) defines the application tables. Use an empty private PostgreSQL schema. Provision database roles, grants, managed auth, migrations, backup and recovery separately. Use UTC epoch milliseconds, integer game dollars, integer hype, integer basis points and minor units of real currency. Generate IDs server-side. Validate JSON structures per schema version. Restrict changes to releases, ledger lines, decisions and audit records through grants. Enforce cross-row rules in the transaction service as well as constraints. The local harness checks the portable subset. Run the migrations and locking tests against PostgreSQL before deployment.
 
 ### Record ownership
 
 | Group | Tables | Contract |
 | --- | --- | --- |
-| Identity | player, preference, permission_log, staff_role | One verified provider subject maps to one player. Provider owns emails, codes and identity links. Account preferences survive restarts. Store time and policy version for preference changes. |
+| Identity | player, preference, permission_log, staff_role, public_profile | One verified provider subject maps to one player. Provider owns emails, codes and identity links. Account preferences survive restarts. Store time and policy version for preference changes. |
 | Content | draft_item, content_release, campaign_channel, audit_log | Mutable drafts, immutable public/private projections, one live pointer per channel and an audit trail. |
 | Campaign | company, command_log, inventory, award, feed_entry | One active company per player, frozen release, revision, founder selections, retained resources, unique milestones, feed snapshots and idempotent writes. |
-| Work | quote, offer, job, incident | Three ordered slots per quote, locked funds and timings, one job per task, stage and executor locks, durable checkpoints and resolution. |
+| Work | quote, offer, job, incident, job_progress, support_quote, resource_reservation, staffing_change | Three ordered slots per quote, locked funds and timings, one job per task, stage and executor locks, durable checkpoints and resolution. |
 | Activities | attempt, answer, investor_round | One foreground game, ordered prompts and responses, one paid research attempt per stable study ID, caps and spent slots per financing round. |
 | Commerce | store_pack, purchase, provider_event, adjustment, payment_hold, balance, ledger_entry | Price snapshot, provider inbox, adjustments and auditable balances. Only purchased cash belongs to the account. |
+| Competition | competition_state, finish_result, board_report, standings | First paid spend, verified results, publication choices, moderated and filtered public projections. |
 | Operations | outbox, play_event | Retryable effects independent of optional measurements. Analytics cannot grant rewards or substantiate purchases. |
 
 ## Authentication and account continuity
 
-Use provider-supported Google authorization code flow with PKCE and validated state on an allowlisted HTTPS callback. Use provider libraries to verify token issuer, audience, signature and expiry. Exchange credentials server-side. Rotate the first-party secure, HttpOnly, SameSite session cookie on authentication, revoke it on logout, and apply CSRF and origin checks on writes. Use the provider’s supported session refresh and revocation path. The identity key is the verified issuer and subject, never a caller-provided address. Keep the provider project fixed per environment. Test same-address Google and email login with verified identities. Never implement an email-string merge of existing balances. For different subjects require recent proof of both identities and a reviewed recovery path.
+Use provider-supported Google and X authorization code flows with PKCE and validated state on an allowlisted HTTPS callback. Use provider libraries to verify token issuer, audience, signature and expiry. Exchange credentials server-side. Rotate the first-party secure, HttpOnly, SameSite session cookie on authentication, revoke it on logout, and apply CSRF and origin checks on writes. Use the provider’s supported session refresh and revocation path. The identity key is the verified issuer and subject, never a caller-provided address. Keep the provider project fixed per environment. Test same-address Google and email login with verified identities. Never implement an email-string merge of existing balances. For different subjects require recent proof of both identities and a reviewed recovery path.
 
 Use a six-digit email code template with short expiry, attempt throttling, resend cooldown and single use. Respond identically for existing and new emails. Rate-limit by recipient, request source and account. Use a verified sending domain and track failed delivery without logging codes. In an embedded X browser allow email access. Google needs a supported browser. Any browser handoff should use a short-lived opaque navigation reference and repeat authentication in that browser. Never move a login token in a share link. Preserve only an allowlisted relative return route. On success resume the active run or open onboarding. Start the optional sample without an account and with zero persistent economic effects.
+
+### X traffic and identity
+
+Use the Supabase OAuth 2.0 provider key `x`. Create an X developer app, configure the managed callback, enable the provider-required email request, register policy and website URLs, and store the client ID and secret in the managed provider configuration. Use different callback allowlists for staging and production. Keep access limited to required identity/profile and email reads. No write permission, contact import or background posting. A referral or URL parameter controls presentation only. It never authenticates anyone.
+
+Use the verified X identity from the managed callback. If it contains a username, offer that as an editable founder name. Otherwise use a permitted user-context GET /2/users/me if access and budget allow, or skip enrichment. Never block a valid session on username lookup. Stop retaining the provider access token after use. Let managed auth bind its provider ID to the fixed issuer and subject. Handles change and can be reassigned. Never look up saves by handle. When email permission is missing or authentication fails, offer a retry, an external browser or an email code. Confirm linking to an existing account through authenticated recovery.
+
+Account display, character name and public board alias have different purposes. An imported name is plain text within the existing character limit. Do not auto-update public aliases after handle changes. Public display is opt-in. The alias conveys no control of an X account. Never assume a player can silently reuse an X session. Test denied permissions, blocked redirects, account switching, missing email and provider downtime on physical devices.
 
 ## HTTP surface
 
@@ -34,13 +43,13 @@ All paths below are under /v1. JSON requests and responses except provider redir
 | --- | --- | --- |
 | GET /preview | Optional campaign slug | Public teaser and an isolated question, no saved run |
 | POST /auth/email/start and /auth/email/verify | Email then challenge reference and code | Generic accepted response, then session |
-| GET /auth/google/start and /auth/google/callback | Allowlisted return path, then provider response | Verified session and redirect |
+| GET /auth/{provider}/start and /auth/{provider}/callback | Google or X, allowlisted return path, then provider response | Verified session and redirect |
 | POST /auth/logout | This session or all sessions | Revoked session |
 | GET /bootstrap | Session | Profile, settings, pinned release URL, state, pending orders, server time and unread count |
 | GET /releases/{digest} | If-None-Match | Immutable public bundle or 304 |
 | POST /companies | Founder persona, setup IDs, release and optional prior run to retire | New company, grants, opening ledger and feed |
 | GET /companies/{id} | Optional last revision | Reconciled state, deadlines, eligibility, owner-only balances and blockers |
-| POST /companies/{id}/quotes | Task, choice, preferred executor and revision | Expiring quote with three itemized offers and reasons for disabled slots |
+| POST /companies/{id}/quotes | Task, choice, preferred executor, helpers and revision | Expiring quote with three itemized offers and reasons for disabled slots |
 | POST /companies/{id}/commands | Tagged command and entity references below | Committed state delta, next revision, award and feed IDs |
 | GET /companies/{id}/feed | Cursor, kind and limit | Stable paginated snapshots, including achievements |
 | GET /store and /orders/{id} | Session, no trusted amount | Eligible packs or owner-only payment state |
@@ -58,7 +67,7 @@ All paths below are under /v1. JSON requests and responses except provider redir
 
 | Verb | Required input | Server behavior |
 | --- | --- | --- |
-| assign | quoteId, slot | Check ownership, revision, eligibility, funds and expiry. Reserve one executor, debit once and persist one risk draw. |
+| assign | quoteId, slot, paid-spend confirmation if needed | Check ownership, revision, eligibility, funds and expiry. Reserve one lead and all accepted helpers, debit once and persist one risk draw. |
 | pause / resume | jobId | Preserve remaining duration and checkpoint. Resume shifts both by actual pause length. Reject a busy founder. |
 | resolve | jobId, checkpoint, resolutionId, optional replacement quote | Apply one free fix or an accepted replacement. Preserve work and the original draw. Update current executor while retaining the original quote through incident history. |
 | startActivity | activity, optional targetId | Verify founder availability, select one eligible game and freeze the round. Pay any fee once. Resume an existing paid report. |
