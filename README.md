@@ -4,6 +4,10 @@ A mobile web strategy game about getting one fictional drug approved before the 
 
 This repository contains the design, complete first campaign and interactive previews. The original files use the working title **Biotech Founder**. There is no production game server, live checkout or account system here.
 
+## Current playable build
+
+Start with [Lab Life · Garage Edition](game/README.md). Run `python3 game/server.py` and open [the local game](http://127.0.0.1:8000/). The [database guide](game/DATABASE.md) covers editing, publishing a cached snapshot and interpreting playtest drop-offs. The historical campaign materials below remain available.
+
 ## Start here
 
 | To explore | Open |
@@ -27,7 +31,7 @@ Open the [campaign reader](http://127.0.0.1:8000/campaigns/01/Biotech-Founder-Ca
 
 ## Maintain the content
 
-Treat the JSON as the source for campaign text, choices and balance data. The reader embeds a copy to support offline use. The original design workbook is a historical reference for the broader game and its initial balance assumptions. Where a campaign-specific detail differs, use the JSON.
+For the original campaign reader, treat the JSON as the source for campaign text, choices and balance data. The reader embeds a copy to support offline use. The original design workbook is a historical reference for the broader game and its initial balance assumptions. Where a campaign-specific detail differs, use the JSON.
 
 Run `python3 tools/check_campaign.py` from the repository root to verify the content and reader. See the [editing workflow](campaigns/01/README.md#editing-workflow) before changing files.
 

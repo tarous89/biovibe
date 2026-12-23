@@ -1,0 +1,3 @@
+*.sqlite*
+__pycache__/
+Lab-Life-Garage.html

@@ -1,0 +1,2875 @@
+{
+  "G": [
+    [
+      "Badge hunt",
+      "Networking",
+      "2.2 · Weigh the evidence",
+      "Choose the right expert for a science question from three animated guests.",
+      "Tell the person who holds the records from the person selling access to them."
+    ],
+    [
+      "Conference triage",
+      "Networking",
+      "1.4 and 4–9 · Project problems",
+      "Take a missing contract, late shipment or ethics concern to the right professional.",
+      "Find who owns a decision before spending money fixing it."
+    ],
+    [
+      "Follow the money",
+      "Fundraising",
+      "1.5 · Runway and budgets",
+      "Negotiate three investor questions about cash, terms and costs.",
+      "Distinguish money in the bank from offers, fees and future payments."
+    ],
+    [
+      "Market detective",
+      "Fundraising",
+      "1.3 and 8.3 · Market sizing",
+      "Challenge claims about competitors, patients and pricing.",
+      "Count the people you can reach and interpret competitor announcements."
+    ],
+    [
+      "Cell school",
+      "Research",
+      "1.2 and 2.2 · Target and technology",
+      "Answer three short questions about the job of a protein or the meaning of a measurement.",
+      "Connect ordinary language to drug discovery terms."
+    ],
+    [
+      "Read the results",
+      "Research",
+      "2.3 through 9.3 · Evidence reviews",
+      "Interpret small datasets, bar charts and missing observations.",
+      "Compare against a baseline and separate predictions from observations."
+    ],
+    [
+      "Reference check",
+      "Recruitment",
+      "2.1 and 7.1 · Staffing",
+      "Question what a candidate actually did and check their evidence.",
+      "Spot conflicts, shaky references and vague promises."
+    ],
+    [
+      "Shift planner",
+      "Recruitment",
+      "2.3.2 and 7.2 · Assignment",
+      "Match a job to a worker under cost, time and supervision constraints.",
+      "Understand the costs of handovers and scarce founder time."
+    ],
+    [
+      "Claim patrol",
+      "Marketing",
+      "2.2 and 10.3 · Public updates",
+      "Choose the honest version of a headline before your lawyer sees it.",
+      "Avoid inflating early signals or the scope of an approval."
+    ],
+    [
+      "Vanity metrics",
+      "Marketing",
+      "1.3 and 2.5 · Audience",
+      "Choose between two interpretations of clicks, reach and retention.",
+      "Find the right denominator and separate attention from demand."
+    ],
+    [
+      "Badge blackout",
+      "Networking",
+      "Between jobs · Make introductions",
+      "Memorize four guests and tap the right badge after the portraits flip over.",
+      "Recall who owns the patient records, site calendar, patent or investment."
+    ],
+    [
+      "Attention span",
+      "Fundraising",
+      "Any round · Pitch an investor",
+      "Choose an investor, stop the moving pointer and answer a business or market question.",
+      "Timing sets the offer size. A defensible answer closes the check."
+    ],
+    [
+      "Paper trail",
+      "Research",
+      "2.2 and 2.4 · Independent evidence",
+      "Select one report per distinct registry from a shuffled desk.",
+      "Several publications can describe the same people."
+    ],
+    [
+      "Swipe to hire",
+      "Recruitment",
+      "2.3.2 · Compare two candidates",
+      "Swipe three CVs, shortlist and book one reviewer. Resolve their sample incident.",
+      "Weigh price, time and risk, then inspect the actual comparison."
+    ],
+    [
+      "Legal is typing",
+      "Marketing",
+      "Discovery · Post an update",
+      "Rewrite three dubious claims and catch genuine readers among the bots.",
+      "Publish an accurate game-only update and count meaningful responses."
+    ]
+  ],
+  "Q": [
+    [
+      [
+        "Three articles cite the same patient list. Who can check if anyone got counted twice?",
+        "Mia,Registry lead",
+        "Zac,AI founder",
+        "Zac sells software that spots duplicates. His pitch deck lists the same hospital as three customers.",
+        "Clive,VC partner",
+        "Clive counted them twice on purpose. The second group is your expansion market.",
+        "A registry is a list of records. Its owner can check overlap before you count independent groups."
+      ],
+      [
+        "A test score fell. Did anyone actually sleep better? Who knows how to ask?",
+        "Ana,Patient rep",
+        "Zac,AI founder",
+        "Zac’s sleep tracker says he got nine hours. It was charging.",
+        "Ned,Copywriter",
+        "Ned already wrote “life-changing.” He’s looking for a life to attach it to.",
+        "People living with the condition can tell you which changes matter in daily life. A laboratory number alone cannot."
+      ],
+      [
+        "Two charts disagree about the average. Who can check which patients got left out?",
+        "Ira,Statistician",
+        "Liv,Designer",
+        "Liv fixed the discrepancy by making the bars the same height.",
+        "Clive,Investor",
+        "Clive prefers the larger number. He can explain his methodology over dinner.",
+        "A statistician checks how numbers were calculated and who was included. Different groups can give different averages."
+      ],
+      [
+        "The same blood marker has two names in our reports. Who can confirm what was measured?",
+        "Mo,Lab lead",
+        "Lena,PR lead",
+        "Lena likes the shorter name. It fits in the headline where the caveat used to be.",
+        "Vic,Sales lead",
+        "Vic has already priced it as two products.",
+        "A marker is something measurable in the body. The lab records can tell you whether the names refer to the same measurement."
+      ],
+      [
+        "Your drug might affect a protein. Who studies what that protein does in a cell?",
+        "Sam,Biologist",
+        "Zac,AI founder",
+        "Zac has a beautiful 3D image. Nobody can tell you which way is up.",
+        "Nia,Intern",
+        "Nia’s protein expertise ends at the vending machine.",
+        "A protein is a tiny working part of a cell. Understanding its job can help explain why changing it might matter."
+      ],
+      [
+        "Who can explain why a study in mice leaves open questions about people?",
+        "Dr Lin,Study doctor",
+        "Nia,Intern",
+        "Nia checked the press release. The word “human” appeared only after the third investor call.",
+        "Liv,Designer",
+        "Liv changed the mouse icon to a person. The results translated beautifully.",
+        "A doctor who runs studies can explain which effects still need to be evaluated in people."
+      ],
+      [
+        "The report lists side effects using three different spellings. Who checks whether they describe the same problem?",
+        "Noor,Safety lead",
+        "Kit,Recruiter",
+        "Kit marked all three as transferable skills.",
+        "Zac,Founder",
+        "Zac’s system merged them under “engagement.”",
+        "A safety reviewer checks the original descriptions. Counting reports consistently helps reveal potential problems."
+      ],
+      [
+        "A patient survey was translated. Who checks that “tired” still means the same thing?",
+        "Ari,Survey expert",
+        "Ned,Copywriter",
+        "Ned has upgraded “tired” to “utterly devastated.” He says it tests well.",
+        "Lena,PR director",
+        "Lena removed the word. The slide is more positive now.",
+        "A survey expert checks how patients understand the wording. A change in language can change the answers."
+      ],
+      [
+        "One clinic saw ten times more cases. Who knows whether it receives unusual referrals?",
+        "Dr Vale,Clinic lead",
+        "Clive,Partner",
+        "Clive multiplied that clinic by every hospital on Earth. Your valuation just doubled.",
+        "Nia,Intern",
+        "Nia forwarded the question to everyone. Five people have already hit Reply All.",
+        "A specialist clinic may see unusually difficult cases. Its patients may differ from the wider population."
+      ],
+      [
+        "Who can tell whether a medicine level was changing over time or only measured once?",
+        "Dee,Drug analyst",
+        "Zac,Founder",
+        "Zac drew a smooth curve through one dot. His demo starts in five.",
+        "Liv,Designer",
+        "Liv added a second dot for balance.",
+        "A single reading is a snapshot. An analyst can check which times were actually recorded."
+      ]
+    ],
+    [
+      [
+        "The slide promises 80 volunteers next month. Who can check the clinic’s actual schedule?",
+        "Jo,Site manager",
+        "Clive,Investor",
+        "Clive has already offered the clinic a larger slide.",
+        "Zac,Founder",
+        "Zac has 80 signups. Seventy-nine are bots and one is his mother.",
+        "The site manager sees appointment slots, staffing and local capacity. A projection cannot book a visit."
+      ],
+      [
+        "The box arrived late. Who can establish where it was held up?",
+        "Rue,Logistics",
+        "Eli,Lawyer",
+        "Eli has identified four parties who deny owning the box.",
+        "Zac,AI founder",
+        "Zac predicts it will be late. You might remember this from yesterday.",
+        "The logistics team can check handover records to find where a shipment stalled."
+      ],
+      [
+        "Your team has two “final” versions of a study plan. Who keeps the signed copy?",
+        "Jo,Records lead",
+        "Ned,Copywriter",
+        "Ned renamed his version FINAL_FINAL_USE_THIS. The investigation continues.",
+        "Clive,Investor",
+        "Clive signed the page with his quote on it.",
+        "The person managing controlled documents can identify the approved version and its date."
+      ],
+      [
+        "A clinic is worried the consent form is hard to understand. Who independently reviews participant protections?",
+        "Bea,Ethics chair",
+        "Lena,PR director",
+        "Lena got it down to two words. “Trust us.”",
+        "Kit,Recruiter",
+        "Kit has a template. It starts with a noncompete.",
+        "An ethics committee reviews how risks and choices are explained to participants. People need understandable information to decide freely."
+      ],
+      [
+        "A patent looks similar to yours. Who can interpret the exact rights claimed?",
+        "Eli,Patent lawyer",
+        "Zac,Founder",
+        "Zac bought the matching domain. He considers the matter settled.",
+        "Nia,Intern",
+        "Nia changed the font and called it proprietary.",
+        "Patent claims describe the protection being sought or granted. A specialist checks their wording and status."
+      ],
+      [
+        "The contractor charged for five sites. Only three opened. Who can check what triggered payment?",
+        "Jo,Contracts",
+        "Liv,Designer",
+        "Liv removed two dots from the map. The invoice survived.",
+        "Lena,PR lead",
+        "Lena called the closed sites a phased rollout.",
+        "Payment can depend on specific agreed events. Compare the signed contract with the work documented."
+      ],
+      [
+        "Two production batches have identical boxes. Who checks the actual quality reports?",
+        "Mo,Quality lead",
+        "Vic,Sales lead",
+        "Vic confirms both boxes look expensive.",
+        "Clive,Investor",
+        "Clive says consistency is key. He has used that line at every meeting.",
+        "A batch is one production run. Quality reviewers compare documented results with agreed requirements."
+      ],
+      [
+        "Your study has ten missing follow-ups. Who can check whether visits were recorded under a different ID?",
+        "Ira,Data manager",
+        "Nia,Intern",
+        "Nia added ten blank rows. She’s calling it a full recovery.",
+        "Kit,Recruiter",
+        "Kit offered to find ten replacements. Apparently people are interchangeable in spreadsheets.",
+        "The data manager can reconcile visit records. A missing entry cannot tell you what happened to that person."
+      ],
+      [
+        "Who knows if the other company has released its results or just announced a future presentation?",
+        "Ana,Research lead",
+        "Ned,Copywriter",
+        "Ned has already written your rebuttal. He’d love to know what they said.",
+        "Clive,VC partner",
+        "Clive heard it from two funds. Both heard it from Clive.",
+        "A researcher can check the original announcement, its date and whether it contains actual findings."
+      ],
+      [
+        "Who can check whether the company can afford a six-month delay?",
+        "Dee,Finance lead",
+        "Zac,Founder",
+        "Zac moved the deadline six months to the right. Cash refused to follow.",
+        "Nia,Intern",
+        "Nia offered to defer her salary. Payroll reminded her she’s unpaid.",
+        "Finance can compare cash on hand with monthly spending and upcoming bills. Promised investments may never arrive."
+      ]
+    ],
+    [
+      [
+        "$180k in cash. You spend $30k a month. How long before you hit zero?",
+        "6 months",
+        "18 months",
+        "Your spreadsheet quietly fired two thirds of the team.",
+        "Runway is cash divided by monthly net spending. 180 divided by 30 is 6."
+      ],
+      [
+        "You have $100k. A partner writes “Love this.” How much cash is available now?",
+        "$100k",
+        "$200k",
+        "The bank has declined to accept enthusiasm as a deposit.",
+        "Count money received. Interest from an investor can disappear before a transfer."
+      ],
+      [
+        "A fund can invest $1m but your round accepts $250k from each fund. What is the most it can put in?",
+        "$250k",
+        "$1m",
+        "You asked the partner for the entire menu. They offered you tap water.",
+        "The smaller limit applies. A fund’s maximum is a ceiling, not a promise."
+      ],
+      [
+        "You sell 20% of the company for $200k. What value does that imply just after investment?",
+        "$1m",
+        "$40k",
+        "You just sold the company for less than the last consultant invoice.",
+        "If one fifth costs $200k, five fifths cost $1m. This assumes a straightforward share sale."
+      ],
+      [
+        "A $90k study starts with a $30k deposit credited toward the total. What remains to pay?",
+        "$60k",
+        "$90k",
+        "The vendor has promoted you to favorite client.",
+        "Subtract the credited deposit once. The $90k total already includes it."
+      ],
+      [
+        "You raise $500k. Fees cost $25k. What arrives in the account after fees?",
+        "$475k",
+        "$525k",
+        "Your lawyers are curious about this new arrangement where they pay you.",
+        "Subtract the fee from the amount raised to find usable cash."
+      ],
+      [
+        "Spending is $40k per month and customers pay $10k. How fast are you losing cash?",
+        "$30k per month",
+        "$50k per month",
+        "You booked the customers as a second expense. They’re demanding better benefits.",
+        "Net spending is money going out minus money coming in over the same period."
+      ],
+      [
+        "You need $80k in six weeks. A grant pays in twelve. What is missing?",
+        "Cash to cover the gap",
+        "A larger grant headline",
+        "A bigger number arrives equally late.",
+        "Payments have dates. A future award does not cover an earlier bill."
+      ],
+      [
+        "Two investors each offer $60k. One is conditional on the other signing. Neither has signed. What is secured?",
+        "Nothing yet",
+        "$120k secured",
+        "Congratulations. Your runway is now entirely hypothetical.",
+        "An offer can carry conditions. Separate possible funding from committed funds and cash received."
+      ],
+      [
+        "A partner offers $300k for a new study costing $350k. What still needs funding?",
+        "$50k",
+        "Nothing",
+        "The last month of work will be paid in gratitude. The contractor has left.",
+        "Compare the proposed amount with the full cost. The difference is the funding gap."
+      ]
+    ],
+    [
+      [
+        "10,000 people have the condition. Only 20% fit the planned use. How many might qualify?",
+        "2,000",
+        "10,000",
+        "You included everyone. Even the people the slide explicitly excluded.",
+        "Multiply 10,000 by 0.20. People who qualify may still choose other options."
+      ],
+      [
+        "A rival announced the start of a trial. What is confirmed?",
+        "A study has begun",
+        "The medicine works",
+        "You awarded them the trophy during the warm-up.",
+        "Starting a study means a question is being investigated. Results come later."
+      ],
+      [
+        "A company lists a price of $1,000. Buyers get a 30% discount. Revenue per sale before other costs?",
+        "$700",
+        "$1,000",
+        "You kept the $300 discount. The customer would like a word.",
+        "A 30% discount takes $300 off $1,000. The amount paid is $700."
+      ],
+      [
+        "A patient group estimates 900 eligible people. Your clinics can reach 120. What is the tighter near-term limit?",
+        "120 people",
+        "900 people",
+        "Your clinics now cover the entire country by positive thinking.",
+        "Reach limits who can actually be contacted. Even the 120 may not all participate."
+      ],
+      [
+        "A competitor says 70% improved. Yours says 60%. The studies used different definitions. Which is better?",
+        "Cannot tell yet",
+        "The competitor",
+        "You lost a race in which the other runner measured feet and you measured seconds.",
+        "Check whether the groups, measures and time points match before ranking results."
+      ],
+      [
+        "Which tells you more about what people use today?",
+        "A recent treatment survey",
+        "A rival’s hiring spree",
+        "You learned they need a social media manager. Medicine remains a mystery.",
+        "Ask what care people actually receive. Hiring gives only indirect clues."
+      ],
+      [
+        "A payer covers one in four of 800 potentially eligible people. How many have that coverage?",
+        "200",
+        "800",
+        "Your forecast persuaded three additional insurers without speaking to them.",
+        "Divide 800 by four. Coverage is one hurdle between eligibility and use."
+      ],
+      [
+        "Someone on X claims a rival failed. What belongs in the board report?",
+        "Unverified rumor",
+        "Confirmed failure",
+        "Your source is an egg with a paid checkmark.",
+        "Label uncertain claims. Look for an original statement or a report with actual results before treating the rumor as fact."
+      ],
+      [
+        "A rival files for review. How should the competitor map change?",
+        "Mark as submitted",
+        "Mark as approved",
+        "You just gave a regulator the rest of the year off.",
+        "An application starts a review. A decision is separate."
+      ],
+      [
+        "Your survey reached 100 paying customers and nobody who declined. What might be missing?",
+        "Reasons people said no",
+        "Nothing of value",
+        "Your satisfaction score improved dramatically after you deleted unhappy people.",
+        "Who answers affects what you learn. Interviewing only buyers can hide obstacles to adoption."
+      ]
+    ],
+    [
+      [
+        "A protein in our fictional illness sends a signal too often. What does “target” mean here?",
+        "The part we hope to affect",
+        "The sales goal",
+        "You’ve found the only target the board actually tracks.",
+        "A target is a part of biology that a treatment aims to change. Here it is the overactive protein."
+      ],
+      [
+        "What does a receptor do?",
+        "Receives certain signals",
+        "Stores all of a cell’s DNA",
+        "You’ve given the doorbell responsibility for the entire archive.",
+        "A receptor is like a receiver. When the right signal attaches, it can change what a cell does."
+      ],
+      [
+        "A test suggests C17 sticks to its target. Does that prove a person feels better?",
+        "No, that needs separate evidence",
+        "Yes, it sticks",
+        "A parking ticket sticks too. It rarely improves quality of life.",
+        "Binding describes a physical interaction. Benefit concerns how people feel, function or survive."
+      ],
+      [
+        "What is a cell?",
+        "A basic living unit",
+        "A tiny organ made of people",
+        "Your anatomy diagram appears to be an org chart.",
+        "Cells are the living units of the body. Many cells together make up tissues."
+      ],
+      [
+        "What is an antibody?",
+        "A protein that recognizes a particular feature",
+        "A miniature immune cell",
+        "You promoted a single protein to head of department.",
+        "Antibodies are proteins that recognize particular features on other molecules. Some medicines use this ability."
+      ],
+      [
+        "DNA contains instructions. What does messenger RNA carry?",
+        "A copy of some instructions",
+        "The entire cell",
+        "The messenger has requested a forklift.",
+        "A cell can use an RNA message to make a particular protein. A message carries only part of the information."
+      ],
+      [
+        "A molecule affects two proteins. What is an off-target effect?",
+        "A change through the unintended protein",
+        "A missed quarterly goal",
+        "That’s a different kind of adverse event. Ask the CFO.",
+        "A drug can interact with more than its intended target. Other interactions may have additional effects."
+      ],
+      [
+        "A blood measurement changes. What is a biomarker?",
+        "A measurable biological sign",
+        "A promise of symptom relief",
+        "You sold a thermometer as a cure for fever.",
+        "A marker can reflect a process in the body. Whether it predicts a benefit needs separate evidence."
+      ],
+      [
+        "What does “placebo” mean in a comparison study?",
+        "An imitation without the treatment being tested",
+        "A smaller amount of the same active treatment",
+        "You put the main attraction in the control group.",
+        "A placebo resembles the treatment without its active component. It helps compare what happens without that component."
+      ],
+      [
+        "A candidate is a small molecule. What does that tell you?",
+        "The type of substance",
+        "How small the side effects will be",
+        "You have confused molecular size with the size of the apology.",
+        "A small molecule is a chemical compound of relatively low molecular weight. Its size alone cannot establish safety."
+      ],
+      [
+        "One team asks how the amount of drug in the body changes over time. Which data help?",
+        "Measurements at different times",
+        "One satisfaction rating",
+        "The kidneys have declined to fill out your survey.",
+        "Pharmacokinetics describes what the body does to a drug over time. A rating answers a different question."
+      ],
+      [
+        "A report says “stable for six months” under one storage condition. What is supported?",
+        "Those six months under that condition",
+        "Any shelf for two years",
+        "Your warehouse has invented time travel. Quality would like the paperwork.",
+        "Stability describes whether a product stays within quality limits over time under stated conditions."
+      ]
+    ],
+    [
+      [
+        "C17 scored 48, 50 and 52. C28 scored 20, 50 and 80. Which varied less?",
+        "C17",
+        "C28",
+        "You picked the tallest bar. There were two other bars. They watched you do it.",
+        "C17 spans four points. C28 spans sixty. Both average 50. A smaller spread means more consistent reports here."
+      ],
+      [
+        "A model predicts 85 for C39. The measured result is blank. What number goes in “observed”?",
+        "Leave it unknown",
+        "85",
+        "Your forecast has been promoted to eyewitness.",
+        "A prediction is a guess based on information. An observation is something actually recorded."
+      ],
+      [
+        "In a fictional trial, 12 out of 100 improved with A and 7 out of 100 with B. How many more per 100 improved with A?",
+        "5",
+        "19",
+        "You added the comparison group to your success story. Generous of them.",
+        "Subtract 7 from 12 to compare the groups. The observed gap is five percentage points."
+      ],
+      [
+        "Eight of ten people answered a survey. Six said yes. How many answers are unknown?",
+        "2",
+        "0",
+        "You’ve counted silence as agreement. The board does this too.",
+        "Ten were invited and eight answered. The two missing answers could have gone either way."
+      ],
+      [
+        "Two articles describe the same 40 people. A third describes 10 different people. How many people altogether?",
+        "50",
+        "90",
+        "Forty people just got a second identity courtesy of your slide deck.",
+        "Count the first group once and add the ten new people."
+      ],
+      [
+        "The comparison group improved by 4 points. The other group improved by 5. What was the extra improvement?",
+        "1 point",
+        "5 points",
+        "You claimed credit for the improvement next door.",
+        "Subtract the comparison group’s change. The observed difference is one point. Its importance is another question."
+      ],
+      [
+        "Clinic A reports 5 of 10 improved. B reports 10 of 40. Which fraction is higher?",
+        "A",
+        "B",
+        "You picked the bigger waiting room.",
+        "Five of ten is half. Ten of forty is a quarter. Counts need their group sizes."
+      ],
+      [
+        "A graph starts at 99 and ends at 101. One bar reads 100, another 101. What changed?",
+        "One unit",
+        "The value doubled",
+        "The designer has doubled your results by cropping the page.",
+        "Read the printed values. A shortened axis can make a small difference look dramatic."
+      ],
+      [
+        "Nobody in a group of 12 reported a rare side effect. What can we conclude?",
+        "None was reported in this group",
+        "It can never happen",
+        "You have given twelve people authority over the rest of humanity.",
+        "A small group may miss an uncommon event. Report the observation and the group size."
+      ],
+      [
+        "A report gives a plausible range from 2 points worse to 6 points better. Is the direction clear?",
+        "No, both directions fit",
+        "Yes, 6 points better",
+        "You took the best end of the range and sent the other end to legal.",
+        "The range includes no change, improvement and worsening. Show the uncertainty alongside the estimate."
+      ],
+      [
+        "An improvement lasts one week on record. What can we say about month six?",
+        "We need longer follow-up",
+        "It definitely lasts",
+        "Your calendar has extrapolated more than your model.",
+        "The last observed time matters. One week cannot establish what happens after six months."
+      ],
+      [
+        "The original question was sleep. Only an unrelated lab score changed. Did the report answer the question?",
+        "No, check the sleep results",
+        "Yes, any change counts",
+        "The goalposts have submitted a travel expense claim.",
+        "A study’s main outcome is the result it set out to measure. A different change may be interesting but answers another question."
+      ]
+    ],
+    [
+      [
+        "A scientist says “I led the study.” Which question reveals what they did?",
+        "Which decision was yours and why?",
+        "How many meetings did you join?",
+        "You just hired the calendar.",
+        "Ask for a concrete responsibility, a decision and its consequence."
+      ],
+      [
+        "A candidate’s report has one broken reference. What do you ask for?",
+        "The original source and relevant page",
+        "A more confident explanation",
+        "You’ve replaced the citation with eye contact.",
+        "Check where the statement came from. A confident speaker can still be wrong."
+      ],
+      [
+        "Someone says they cut costs by 50%. What is missing?",
+        "The starting cost and scope",
+        "Their follower count",
+        "One of their followers is the office printer.",
+        "Half of $20 and half of $2m tell very different stories. Compare the same work."
+      ],
+      [
+        "A reviewer lists your rival as a paying client. What should you clarify?",
+        "Potential conflicts and confidentiality",
+        "Whether they will forward the rival’s files",
+        "The fastest person to leak your rival’s files will soon have yours.",
+        "A competing interest can affect independence. Agree on boundaries before sharing sensitive work."
+      ],
+      [
+        "An expert promises no delays. Which follow-up tests that promise?",
+        "Ask about current commitments and backup",
+        "Ask if they own a watch",
+        "They do. They have already billed you for looking at it.",
+        "A plan for competing work is more informative than a promise."
+      ],
+      [
+        "An applicant admits correcting an old report. What matters most?",
+        "How they found and documented the error",
+        "Whether they can hide the edit next time",
+        "You’re interviewing for the cover-up before you have a product.",
+        "A traceable correction helps later reviewers understand which result changed and why."
+      ]
+    ],
+    [
+      [
+        "You have $6,000. Leo costs $4,752 and Amara costs $7,344. Who fits today?",
+        "Leo",
+        "Amara",
+        "Your offer letter has arrived before your funding.",
+        "Compare the full job cost with available cash. Leo leaves $1,248."
+      ],
+      [
+        "The deadline is 2 minutes. Leo needs 3 minutes and Weiss needs 90 seconds. Who can finish on the quoted schedule?",
+        "Weiss",
+        "Leo",
+        "Leo finished exactly one minute after your meeting ended.",
+        "Two minutes is 120 seconds. Only the 90-second quote fits before possible delays."
+      ],
+      [
+        "An intern needs a founder sign-off halfway through. The founder will be pitching. What is the conflict?",
+        "The intern will wait for review",
+        "None, they work for free",
+        "Your most expensive employee is now the one waiting for you.",
+        "Supervision uses founder time even if a worker is cheap. Check the handoff before starting."
+      ],
+      [
+        "Two reviewers are free. Only one can interpret a site’s missing visit records. Who gets that task?",
+        "The site data specialist",
+        "The faster logo designer",
+        "The missing rows now match your brand colors.",
+        "Start with the skill required. A short quote is useful only if it covers the actual task."
+      ],
+      [
+        "A job has a signed handoff file. The reviewer leaves. What helps the replacement?",
+        "The file with decisions and sources",
+        "An exit interview about culture",
+        "Your culture scored 9 out of 10. The missing work scored zero.",
+        "A clear record lets someone continue without guessing which version or data were used."
+      ],
+      [
+        "An outside team quotes $5k. Another quotes $4k plus $2k in compulsory fees. Which costs less?",
+        "The $5k quote",
+        "The $4k headline",
+        "You’ve saved $1,000 by spending $2,000.",
+        "Compare complete prices for the same work. The second quote totals $6k."
+      ]
+    ],
+    [
+      [
+        "“An early prediction looks promising.” Your only evidence is a computer forecast.",
+        "Fair with the prediction label",
+        "Call it a cure",
+        "You cured the slide. The patient is still waiting.",
+        "Say where the evidence came from. A forecast can guide investigation."
+      ],
+      [
+        "A headline says “Twice as many improved.” Counts changed from 1 to 2 per 100. What should you include?",
+        "Both counts per 100",
+        "Only “twice as many”",
+        "One extra person has been stretched across the entire billboard.",
+        "Absolute counts and a shared group size show the scale behind the relative claim."
+      ],
+      [
+        "A reporter asks about a study you haven’t finished. What can you announce?",
+        "Its purpose and current status",
+        "Its successful result",
+        "You have discovered a faster alternative to follow-up. Fiction.",
+        "Progress is news. The outcome is still unknown."
+      ],
+      [
+        "A public post confuses a lab result with symptom relief. What should happen?",
+        "Correct it clearly",
+        "Quietly change the font",
+        "The false claim now looks more trustworthy. Well done.",
+        "Name the mistake and explain what was actually observed."
+      ],
+      [
+        "You have approval for one fictional use. How broad should the announcement be?",
+        "The reviewed use only",
+        "Every related condition",
+        "Your press release has approved four products overnight.",
+        "A decision has a specific scope. Broader claims require their own support."
+      ],
+      [
+        "One person liked the product in a testimonial. What does that tell you?",
+        "That person’s experience",
+        "The usual effect for everyone",
+        "One quote is doing the work of an entire study. Pay it accordingly.",
+        "A personal account can be meaningful without representing a whole group."
+      ]
+    ],
+    [
+      [
+        "Your post got 10,000 views and 20 visits. What measures interest beyond viewing?",
+        "20 visits",
+        "10,000 customers",
+        "An entire stadium apparently bought the product without leaving X.",
+        "A view records exposure. Visiting the page is a separate action. Neither confirms a purchase."
+      ],
+      [
+        "Post A got 10 clicks from 100 views. B got 20 from 400. Which had a higher click rate?",
+        "A",
+        "B",
+        "You bought four times the audience for twice the clicks.",
+        "Ten out of 100 is 10%. Twenty out of 400 is 5%."
+      ],
+      [
+        "You spent $100 for 5 qualified inquiries. What was the cost per inquiry?",
+        "$20",
+        "$5",
+        "You’ve misplaced $75. The ad platform knows exactly where it went.",
+        "Divide total spending by the number of qualified inquiries."
+      ],
+      [
+        "A celebrity shared your clip. Traffic jumped on the day you changed the headline. Was the headline responsible?",
+        "Cannot isolate it",
+        "Definitely",
+        "The celebrity’s agent wants the headline to pay their fee.",
+        "Two things changed together. You cannot separate their effects from that comparison alone."
+      ],
+      [
+        "Fifty people signed up. Five returned a week later. What share came back?",
+        "10%",
+        "90%",
+        "You just celebrated the people who left.",
+        "Divide returning users by starting users. Five of fifty is one tenth."
+      ],
+      [
+        "Your campaign doubled followers. Trial inquiries stayed flat. Which improved?",
+        "Audience size",
+        "Trial interest",
+        "The follower count has volunteered for the study. Nobody else has.",
+        "Follower growth measures audience size. Track the action you actually care about separately."
+      ]
+    ]
+  ],
+  "studies": [
+    [
+      "1",
+      "Market analysis",
+      "350",
+      "3",
+      "Two clinics share a waiting list. One reports 80 eligible people, the other reports 60.",
+      "What belongs in the forecast?",
+      "A range until we check overlap",
+      "140 guaranteed customers",
+      "You sold two subscriptions to the same insomnia patient. Neither helped them sleep.",
+      "A name can appear on both lists. Eligibility also tells us nothing about who will buy."
+    ],
+    [
+      "1",
+      "Patient interviews",
+      "450",
+      "3",
+      "Our survey reached only people who stopped treatment. All mention morning fatigue.",
+      "What have we learned?",
+      "Why some people quit",
+      "Everyone quits because of fatigue",
+      "You interviewed the exit queue and declared the building empty.",
+      "People who stayed on treatment were never asked. Keep the claim tied to those interviewed."
+    ],
+    [
+      "1",
+      "Patent landscape",
+      "650",
+      "4",
+      "A rival’s patent title mentions sleep. The detailed claims cover a different use.",
+      "What needs checking next?",
+      "Claim scope and country",
+      "Abandon the entire field",
+      "One title just acquired every bedroom on Earth.",
+      "A title helps find a document. The actual claims and their status determine what needs review."
+    ],
+    [
+      "2",
+      "In vitro activity",
+      "900",
+      "4",
+      "Cells in a dish showed a weaker signal with C17. A second lab saw the same change. Neither studied sleep.",
+      "Which conclusion fits?",
+      "Activity in isolated cells",
+      "Better sleep in people",
+      "The cells would have completed the sleep diary if you’d asked nicely.",
+      "In vitro means outside the body. The reports support a change in a cell signal. They cannot establish a benefit to people."
+    ],
+    [
+      "2",
+      "Cell toxicity",
+      "1100",
+      "5",
+      "In a fictional lab report, C28 reduces the signal most. It also leaves many fewer healthy cells.",
+      "What could explain the drop?",
+      "Fewer healthy cells produced a signal",
+      "C28 is the clean winner",
+      "A silent office is easy to achieve if you fire the entire staff.",
+      "Cell toxicity means harm to cells. A weaker signal may reflect damage, so the apparent effect is hard to interpret."
+    ],
+    [
+      "2",
+      "Independent replication",
+      "1200",
+      "5",
+      "A consultant presents an identical result. Their appendix cites the first lab’s raw file.",
+      "What did you buy?",
+      "Another reading of the same data",
+      "An independent experiment",
+      "You paid for a second opinion from the same spreadsheet.",
+      "Independent confirmation needs separate evidence. A new interpretation can be useful but cannot count as a new observation."
+    ],
+    [
+      "3",
+      "Candidate comparison",
+      "1350",
+      "4",
+      "One candidate has three similar reports. A second has one impressive result and two missing records.",
+      "Which is better documented?",
+      "The candidate with three reports",
+      "The best single result",
+      "You’ve given the other two reports unlimited paid leave.",
+      "Consistency describes the available evidence. A missing result belongs in the unknown column."
+    ],
+    [
+      "3",
+      "Product stability",
+      "1600",
+      "5",
+      "The main product has six months of storage data. The sales slide promises two years.",
+      "What is supported?",
+      "Only the period actually observed",
+      "The full two years",
+      "Your pitch deck has aged eighteen months faster than the product.",
+      "Storage evidence applies to the conditions and period assessed. Longer storage remains an open question."
+    ],
+    [
+      "4",
+      "In vivo activity review",
+      "2200",
+      "6",
+      "A supplied animal study reports a biological response in a living organism. No human sleep outcomes were collected.",
+      "How do you record this?",
+      "Preclinical response only",
+      "Proof that patients sleep better",
+      "Your press release jumped species and three clinical phases in one sentence.",
+      "In vivo means in a living organism. A finding in an animal study can inform further research without establishing human benefit."
+    ],
+    [
+      "4",
+      "Safety report review",
+      "2600",
+      "6",
+      "The summary says no issues. A signed appendix describes an unresolved safety finding.",
+      "What belongs in the file?",
+      "The discrepancy and open finding",
+      "Only the executive summary",
+      "The finding has been successfully removed from slide four. It remains in reality.",
+      "The concern needs a documented explanation. A short summary cannot overrule the source record."
+    ],
+    [
+      "4",
+      "Drug exposure review",
+      "2300",
+      "5",
+      "One report describes how much medicine was present over time. Another describes how the signal changed.",
+      "Which report describes exposure?",
+      "Amounts over time",
+      "Changes in the signal",
+      "You answered what the medicine did. The question was where it went.",
+      "Exposure concerns the amount present over time. Response describes what changed."
+    ],
+    [
+      "5",
+      "Batch comparison",
+      "3000",
+      "6",
+      "Two production runs have matching packaging. One quality record is incomplete.",
+      "What can you vouch for?",
+      "Only the documented results",
+      "Both passed because they look alike",
+      "Your printer has just become the head of quality.",
+      "A batch is one production run. Comparable appearance cannot replace the recorded quality checks."
+    ],
+    [
+      "5",
+      "Supply traceability",
+      "3200",
+      "6",
+      "The clinic received six boxes. One lacks the record linking it to its production run.",
+      "Which record is missing?",
+      "The batch link",
+      "The delivery address",
+      "The box knows where it lives. It’s its family history we’re missing.",
+      "Traceability lets reviewers connect a delivered product with its production records."
+    ],
+    [
+      "6",
+      "Consent comprehension",
+      "2800",
+      "6",
+      "Most readers sign the form. Several still think they cannot leave the study.",
+      "What did signatures miss?",
+      "Understanding of voluntary participation",
+      "Nothing, everyone signed",
+      "The document has achieved full comprehension of itself.",
+      "People need to understand their choices, including leaving a study. A signature alone cannot establish that."
+    ],
+    [
+      "6",
+      "Site readiness",
+      "3500",
+      "6",
+      "The regulator replied positively. One clinic’s ethics review is still pending.",
+      "Which status fits that site?",
+      "Review still pending",
+      "Open for enrollment",
+      "An email from one office has apparently acquired a second job.",
+      "Separate reviews have different purposes. Check that the required approvals are in place for that site."
+    ],
+    [
+      "7",
+      "Follow-up audit",
+      "4200",
+      "7",
+      "The log lists 24 participants. Two have no final visit report.",
+      "How do you classify the missing two?",
+      "Outcome unknown",
+      "No side effects",
+      "Congratulations on curing two people by losing their paperwork.",
+      "An absent report cannot tell us whether an event occurred. Record the missing information."
+    ],
+    [
+      "7",
+      "Early safety review",
+      "4500",
+      "7",
+      "A small first study found no reports of an uncommon side effect.",
+      "What can you say?",
+      "None was observed in this group",
+      "The risk is impossible",
+      "Twelve participants have been appointed spokespeople for the species.",
+      "A small group may miss an uncommon event. Report what was observed and what remains uncertain."
+    ],
+    [
+      "8",
+      "Sleep diary comparison",
+      "5300",
+      "8",
+      "People taking the medicine reported more good nights. The group taking a look-alike pill improved almost as much.",
+      "What is most informative?",
+      "The difference between groups",
+      "All improvement on the medicine",
+      "Your medicine is claiming credit for the other group’s weekend.",
+      "Improvement can happen for other reasons. A comparison group helps separate those changes from a possible treatment effect."
+    ],
+    [
+      "8",
+      "Outcome validation",
+      "5900",
+      "8",
+      "A blood marker shifts. People report no clear change in their sleep diaries.",
+      "What belongs in the summary?",
+      "Marker changed, sleep benefit unclear",
+      "The marker proves better sleep",
+      "The lab slept beautifully. Nobody asked the patients.",
+      "A biological measurement and a daily experience answer different questions. Report both."
+    ],
+    [
+      "9",
+      "Population review",
+      "6800",
+      "9",
+      "Most participants came from specialist clinics. The proposed claim covers every person with poor sleep.",
+      "Which concern matters?",
+      "Who the results apply to",
+      "The size of the headline",
+      "The headline fits every patient. The study didn’t.",
+      "People at specialist centers may differ from others. A broad claim needs evidence covering that population."
+    ],
+    [
+      "9",
+      "Benefit and risk",
+      "7400",
+      "9",
+      "Sleep improved more often with the medicine. Daytime dizziness was also more frequent.",
+      "What should be presented?",
+      "Both benefits and harms",
+      "Benefits in the main report only",
+      "Dizziness has been relocated to the appendix for its own safety.",
+      "Reviewers need the size and importance of benefits and harms in the same population."
+    ],
+    [
+      "10",
+      "Label check",
+      "8000",
+      "10",
+      "The simulated decision covers interrupted sleep in one group. Your launch copy promises relief for anyone with fatigue.",
+      "What is supported?",
+      "The reviewed sleep indication",
+      "Any fatigue claim",
+      "Marketing has approved a second product before lunch.",
+      "An indication identifies the use and population supported by the decision. Broader claims need separate evidence."
+    ],
+    [
+      "10",
+      "Monitoring plan",
+      "8200",
+      "10",
+      "New concerns arrive after a positive review. Each report is incomplete.",
+      "What belongs in the plan?",
+      "Document and assess the reports",
+      "Close the inbox after approval",
+      "Your inbox is now perfectly safe. Congratulations to the inbox.",
+      "Safety monitoring continues after approval. Individual reports may raise questions without establishing the cause."
+    ],
+    [
+      "3",
+      "Manufacturing feasibility",
+      "1800",
+      "5",
+      "A team made one batch of the candidate. A second batch varied substantially in quality.",
+      "What is still uncertain?",
+      "Whether production is repeatable",
+      "Whether the first batch existed",
+      "The first batch has a photograph and three proud parents. The second one needs explaining.",
+      "Repeatability means being able to produce material of consistent quality across different runs."
+    ]
+  ],
+  "config": [
+    [
+      [
+        "Self-taught",
+        0,
+        0,
+        "Nobody to thank in your bio."
+      ],
+      [
+        "Local university",
+        200,
+        3,
+        "A real alumni mailing list."
+      ],
+      [
+        "Harvard",
+        1400,
+        12,
+        "You can mention it twice per meeting."
+      ],
+      [
+        "Stanford",
+        1920,
+        18,
+        "Investors follow you back."
+      ],
+      [
+        "Stanford dropout",
+        2400,
+        25,
+        "Paid extra to leave early."
+      ]
+    ],
+    [
+      [
+        "Kraków",
+        0,
+        0,
+        "Monthly spend $1,500"
+      ],
+      [
+        "Berlin",
+        400,
+        5,
+        "Monthly spend $2,000"
+      ],
+      [
+        "London",
+        1000,
+        10,
+        "Monthly spend $2,800"
+      ],
+      [
+        "Zurich",
+        1400,
+        15,
+        "Monthly spend $3,300"
+      ],
+      [
+        "Boston",
+        2000,
+        25,
+        "Monthly spend $4,000"
+      ],
+      [
+        "San Francisco",
+        2600,
+        30,
+        "Monthly spend $5,000"
+      ]
+    ],
+    [
+      [
+        "Small molecule",
+        0,
+        0,
+        "A basic idea. No exclusive rights."
+      ],
+      [
+        "Novel target",
+        1000,
+        6,
+        "A new target. Pick a treatment type."
+      ],
+      [
+        "Antibody platform",
+        1320,
+        8,
+        "A protein platform in search of a target."
+      ],
+      [
+        "ADC platform",
+        1640,
+        11,
+        "Antibodies linked to a payload."
+      ],
+      [
+        "RNA platform",
+        1960,
+        14,
+        "A way to work with genetic messages."
+      ],
+      [
+        "Cell therapy",
+        2320,
+        17,
+        "A platform built around living cells."
+      ],
+      [
+        "Gene therapy",
+        2600,
+        20,
+        "A platform for genetic medicines."
+      ]
+    ]
+  ],
+  "cards": [
+    [
+      "Flagstone called",
+      "One early pitch with Flagstone Pioneering.",
+      "They’re bringing their own CEO. Try not to make it awkward.",
+      3
+    ],
+    [
+      "Coffee with a scheduler",
+      "Skip one scientist’s calendar delay.",
+      "She opened the calendar. Six consultants are furious.",
+      7
+    ],
+    [
+      "Reviewer Two took leave",
+      "Cover one citation check.",
+      "The reviewer found a hobby. The field can finally move on.",
+      2
+    ],
+    [
+      "Pfister froze hiring",
+      "Half off your next hire.",
+      "You’re suddenly everyone’s first choice again.",
+      0
+    ],
+    [
+      "Trendy Tech",
+      "Gain 8 hype and 10% off the next review.",
+      "The technology hasn’t changed. A podcast has.",
+      5
+    ],
+    [
+      "Uncle’s bridge round",
+      "Add $1,500 in game cash.",
+      "The only investor who read your deck still has you saved as “little idiot”.",
+      4
+    ],
+    [
+      "Accidental press",
+      "Gain 2 hype.",
+      "The journalist meant to email a different Helix Bio.",
+      6
+    ],
+    [
+      "Free coffee",
+      "Cover one networking game.",
+      "The hotel no longer validates parking or your career.",
+      8
+    ]
+  ],
+  "reportClues": [
+    "The clinics may share patients. Check overlap before expanding.",
+    "People who quit mentioned morning fatigue. Ask current users too.",
+    "A similar title can hide a different legal claim.",
+    "C17 changed the cell signal twice. Sleep benefits remain untested.",
+    "C28 left fewer healthy cells. Its apparent effect may be misleading.",
+    "The consultant reused the first lab’s file.",
+    "The steadiest candidate also has the most complete file.",
+    "Storage evidence stops at six months.",
+    "The signal changed in a living model. Sleep in people remains untested.",
+    "The signed appendix still flags a safety concern.",
+    "Amount in the body and biological response answer different questions.",
+    "A second production record is incomplete.",
+    "One shipment cannot be traced back to a production run.",
+    "Some readers think they cannot withdraw from the study.",
+    "One clinic still needs ethics clearance.",
+    "Two people lack a final visit record.",
+    "A small study could miss an uncommon problem.",
+    "The comparison group also slept better.",
+    "The blood measurement changed. Sleep diaries barely did.",
+    "Specialist clinics may miss people with milder symptoms.",
+    "The improvement in sleep came with more daytime dizziness.",
+    "The proposed label covers interrupted sleep in one group only.",
+    "Incomplete safety reports still deserve follow-up.",
+    "The second batch varied in quality."
+  ],
+  "wordsNew": [
+    [
+      "a proven cure",
+      "an early signal"
+    ],
+    [
+      "in patients",
+      "in a model"
+    ],
+    [
+      "ready to prescribe",
+      "awaiting confirmation"
+    ]
+  ],
+  "badgePeople": [
+    [
+      "Mia",
+      "Registry",
+      "Check duplicate records",
+      1,
+      "Mia can remove duplicates. The rest of the job was missing to begin with."
+    ],
+    [
+      "Dr Vale",
+      "Clinic",
+      "Confirm clinic capacity",
+      7,
+      "Dr Vale has patients waiting. Your pitch is somehow less urgent."
+    ],
+    [
+      "Lena",
+      "Patents",
+      "Check patent wording",
+      3,
+      "Lena bills by the hour. You’ve just bought a very expensive “no”."
+    ],
+    [
+      "Clive",
+      "Investor",
+      "Discuss a seed check",
+      4,
+      "Clive wants to know who else is interested in answering you."
+    ]
+  ],
+  "investors": [
+    {
+      "name": "Family capital · Friends & family",
+      "capThousands": "25",
+      "unlock": "Start",
+      "hype": "0",
+      "seconds": "15",
+      "closeHype": "0",
+      "line": "Your parents have invested. Your sister would like to know whether this comes out of your half."
+    },
+    {
+      "name": "Y Collective · Angel syndicate",
+      "capThousands": "100",
+      "unlock": "1.5",
+      "hype": "12",
+      "seconds": "30",
+      "closeHype": "1",
+      "line": "We usually invest in the founding team. Is the postdoc available?"
+    },
+    {
+      "name": "Indeva Ventures · EU seed",
+      "capThousands": "250",
+      "unlock": "1.5",
+      "hype": "20",
+      "seconds": "60",
+      "closeHype": "1",
+      "line": "We’ve decided to wait for a US lead. We’re happy to help you explain why European capital matters."
+    },
+    {
+      "name": "First Close Capital · US Tier 3",
+      "capThousands": "400",
+      "unlock": "2.5",
+      "hype": "25",
+      "seconds": "75",
+      "closeHype": "1",
+      "line": "We can move very quickly once somebody else has done the diligence."
+    },
+    {
+      "name": "a15z · US Tier 2",
+      "capThousands": "1000",
+      "unlock": "2.5",
+      "hype": "35",
+      "seconds": "120",
+      "closeHype": "2",
+      "line": "We passed on your therapeutics company in March. We’d love to meet the AI company you renamed it in April."
+    },
+    {
+      "name": "Third Stone Ventures · Boston specialists",
+      "capThousands": "2000",
+      "unlock": "3.3",
+      "hype": "42",
+      "seconds": "180",
+      "closeHype": "2",
+      "line": "We’ve asked your former supervisor for an independent assessment. He’s asked us for a board seat."
+    },
+    {
+      "name": "Sequora Capital · Silicon Valley Tier 1",
+      "capThousands": "5000",
+      "unlock": "3.3",
+      "hype": "70",
+      "seconds": "240",
+      "closeHype": "5",
+      "line": "We’re very interested. We’ll be even more interested once someone else invests."
+    },
+    {
+      "name": "Flagstone Pioneering · Boston Tier 1",
+      "capThousands": "6000",
+      "unlock": "3.3",
+      "hype": "65",
+      "seconds": "300",
+      "closeHype": "4",
+      "line": "We’d like to build a company around your discovery. We’ll keep you posted on the CEO search."
+    },
+    {
+      "name": "Forvion Partners · EU growth",
+      "capThousands": "8000",
+      "unlock": "5.3",
+      "hype": "72",
+      "seconds": "360",
+      "closeHype": "3",
+      "line": "Our investment committee would like to see another six months of data. We understand you have four months of cash."
+    },
+    {
+      "name": "Arcstone Venture Partners · Manufacturing syndicate",
+      "capThousands": "4000",
+      "unlock": "5.3",
+      "hype": "68",
+      "seconds": "300",
+      "closeHype": "2",
+      "line": "We’ve approved the manufacturing budget. We’re still reviewing your salary."
+    },
+    {
+      "name": "Tigris Global · Global crossover",
+      "capThousands": "12000",
+      "unlock": "6.3",
+      "hype": "80",
+      "seconds": "480",
+      "closeHype": "4",
+      "line": "Our analyst has spent the weekend in your data room. He starts full-time in September."
+    },
+    {
+      "name": "Orbion Advisors · Clinical syndicate",
+      "capThousands": "20000",
+      "unlock": "7.3",
+      "hype": "85",
+      "seconds": "600",
+      "closeHype": "5",
+      "line": "Our clinical adviser disagrees with yours. We understand they’re the same person."
+    },
+    {
+      "name": "Bessford Venture Partners · Late-stage fund",
+      "capThousands": "45000",
+      "unlock": "8.3",
+      "hype": "92",
+      "seconds": "900",
+      "closeHype": "6",
+      "line": "We’ve known you since the seed round. We’re finally comfortable investing at thirty times the price."
+    },
+    {
+      "name": "Brookwater Associates · Approval bridge",
+      "capThousands": "15000",
+      "unlock": "9.3",
+      "hype": "95",
+      "seconds": "600",
+      "closeHype": "3",
+      "line": "We’re willing to finance the last six months. We remember you calling them that last year."
+    }
+  ],
+  "hypeBands": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      11,
+      5,
+      10
+    ],
+    [
+      26,
+      10,
+      25
+    ],
+    [
+      51,
+      20,
+      50
+    ],
+    [
+      76,
+      30,
+      75
+    ],
+    [
+      91,
+      40,
+      100
+    ]
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "name": "Research strategy",
+      "short": "Strategy",
+      "requires": [],
+      "completionHype": 3,
+      "fundCap": 6000,
+      "choiceFee": 600
+    },
+    {
+      "id": 2,
+      "name": "Discovery",
+      "short": "Discovery",
+      "requires": [
+        1
+      ],
+      "completionHype": 4,
+      "fundCap": 14000,
+      "choiceFee": 1350
+    },
+    {
+      "id": 3,
+      "name": "Candidate development",
+      "short": "Candidate",
+      "requires": [
+        2
+      ],
+      "completionHype": 5,
+      "fundCap": 32000,
+      "choiceFee": 3200
+    },
+    {
+      "id": 4,
+      "name": "Preclinical",
+      "short": "Preclinical",
+      "requires": [
+        3
+      ],
+      "completionHype": 5,
+      "fundCap": 75000,
+      "choiceFee": 6200
+    },
+    {
+      "id": 5,
+      "name": "CMC & supply",
+      "short": "CMC",
+      "requires": [
+        3
+      ],
+      "completionHype": 5,
+      "fundCap": 90000,
+      "choiceFee": 7600
+    },
+    {
+      "id": 6,
+      "name": "Trial authorization",
+      "short": "Trial filing",
+      "requires": [
+        4,
+        5
+      ],
+      "completionHype": 7,
+      "fundCap": 140000,
+      "choiceFee": 9000
+    },
+    {
+      "id": 7,
+      "name": "Phase I",
+      "short": "Phase I",
+      "requires": [
+        6
+      ],
+      "completionHype": 7,
+      "fundCap": 250000,
+      "choiceFee": 13000
+    },
+    {
+      "id": 8,
+      "name": "Phase II",
+      "short": "Phase II",
+      "requires": [
+        7
+      ],
+      "completionHype": 8,
+      "fundCap": 400000,
+      "choiceFee": 16000
+    },
+    {
+      "id": 9,
+      "name": "Phase III",
+      "short": "Phase III",
+      "requires": [
+        8
+      ],
+      "completionHype": 10,
+      "fundCap": 600000,
+      "choiceFee": 22000
+    },
+    {
+      "id": 10,
+      "name": "Approval",
+      "short": "Approval",
+      "requires": [
+        9
+      ],
+      "completionHype": 15,
+      "fundCap": 850000,
+      "choiceFee": 25000
+    }
+  ],
+  "rules": {
+    "cash": 3000,
+    "marketingHype": 2,
+    "entry": [
+      75,
+      0,
+      0,
+      0,
+      100
+    ],
+    "decayHours": 4,
+    "discount": 0.2,
+    "grant": 1500,
+    "shield": 0.25,
+    "incidentsAt": 0.55,
+    "avatar": 6,
+    "age": 29,
+    "name": "Alex",
+    "citySpend": [
+      1500,
+      2000,
+      2800,
+      3300,
+      4000,
+      5000
+    ],
+    "pitchFactor": 0.5,
+    "missFactor": 0.65,
+    "backupFee": 1400,
+    "maxDiscount": 0.75,
+    "cardHype": [
+      0,
+      0,
+      0,
+      0,
+      8,
+      0,
+      2,
+      0
+    ],
+    "swipeCut": 0.5,
+    "trendCut": 0.9,
+    "rotation": [
+      [
+        0,
+        1,
+        10
+      ],
+      [
+        11,
+        2,
+        3
+      ],
+      [],
+      [
+        13,
+        6,
+        7
+      ],
+      [
+        14,
+        8,
+        9
+      ]
+    ]
+  },
+  "staff": [
+    [
+      "Leo Park",
+      "PhD student",
+      680,
+      40,
+      "18% · May graduate",
+      "“I can start Monday. Pfister said Tuesday.”",
+      "Strong on price. Weak on staying until Friday."
+    ],
+    [
+      "Amara Cole",
+      "Scientist",
+      1400,
+      27,
+      "10% · Calendar clash",
+      "“I have extensive experience in three labs. All on Monday.”",
+      "Faster work. Two teams may book her at once."
+    ],
+    [
+      "Dr Weiss",
+      "Senior scientist",
+      2350,
+      14,
+      "5% · Citation check",
+      "“My AI found six papers. Two even exist.”",
+      "Fastest reviewer. References may require a second look."
+    ]
+  ],
+  "workers": {
+    "founder": {
+      "name": "Founder",
+      "factor": 1,
+      "cost": 0,
+      "risk": 0,
+      "icon": 6,
+      "event": "solo",
+      "riskText": "Founder activities pause"
+    },
+    "contract": {
+      "name": "Specialist",
+      "factor": 0.44,
+      "cost": 1,
+      "risk": 9,
+      "icon": 1,
+      "event": "late",
+      "riskText": "Schedule conflict"
+    },
+    "desk": {
+      "name": "AI + analyst",
+      "factor": 0.68,
+      "cost": 0.38,
+      "risk": 24,
+      "icon": 5,
+      "event": "fiction",
+      "riskText": "Invented source"
+    },
+    "cro": {
+      "name": "Contract lab",
+      "factor": 0.55,
+      "cost": 0.62,
+      "risk": 16,
+      "icon": 7,
+      "event": "handoff",
+      "riskText": "Missing handoff"
+    },
+    "site": {
+      "name": "Clinic network",
+      "factor": 0.63,
+      "cost": 0.55,
+      "risk": 19,
+      "icon": 8,
+      "event": "site",
+      "riskText": "Incomplete records"
+    },
+    "hire0": {
+      "name": "Leo Park",
+      "factor": 0.66,
+      "cost": 0.14,
+      "risk": 18,
+      "icon": 0,
+      "event": "quit",
+      "riskText": "May graduate"
+    },
+    "hire1": {
+      "name": "Amara Cole",
+      "factor": 0.45,
+      "cost": 0.24,
+      "risk": 10,
+      "icon": 1,
+      "event": "late",
+      "riskText": "Calendar clash"
+    },
+    "hire2": {
+      "name": "Dr Weiss",
+      "factor": 0.28,
+      "cost": 0.31,
+      "risk": 5,
+      "icon": 2,
+      "event": "fiction",
+      "riskText": "Citation check"
+    }
+  },
+  "events": {
+    "solo": {
+      "title": "You booked yourself twice.",
+      "copy": "Your assistant has resigned. You were the assistant.",
+      "fix": "Resume",
+      "delay": 0
+    },
+    "late": {
+      "title": "Monday was optimistic.",
+      "copy": "Two founders booked the same specialist. The other one pays on time.",
+      "fix": "Move the meeting",
+      "delay": 14
+    },
+    "fiction": {
+      "title": "Peer review found a problem.",
+      "copy": "The cited author exists. The journal exists. They’ve never met.",
+      "fix": "Check the sources",
+      "delay": 18
+    },
+    "handoff": {
+      "title": "Attachment missing.",
+      "copy": "The lab sent the invoice twice and the results zero times.",
+      "fix": "Request the file",
+      "delay": 20
+    },
+    "site": {
+      "title": "One clinic vanished.",
+      "copy": "They sent a spreadsheet with a single cell that says “done”.",
+      "fix": "Reconcile records",
+      "delay": 16
+    },
+    "quit": {
+      "title": "You’ve been dumped.",
+      "copy": "Leo graduated. Pfister offered him something you never thought of. A salary.",
+      "fix": "Cover the handover",
+      "delay": 25
+    }
+  },
+  "jobs": [
+    {
+      "id": "1.1",
+      "stage": 1,
+      "title": "Everyone is not an indication",
+      "role": "Market analyst",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 40,
+      "base": 420,
+      "choice": [
+        "Who are we building for?",
+        "In fictional Lumen syndrome, broken sleep leaves people exhausted. Clinics can reach one group now.",
+        "Start with one sleep clinic",
+        "Track nights without waking.",
+        "Bring in a second clinic",
+        "Also track next-day fatigue.",
+        "You finally asked a patient. The advisory board is taking it personally."
+      ],
+      "clues": [
+        1,
+        0
+      ],
+      "bonus": 7,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "1.2",
+      "stage": 1,
+      "title": "Half a pitch deck",
+      "role": "IP specialist",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 85,
+      "base": 420,
+      "choice": [
+        "What do you need to secure first?",
+        "{ipstory}",
+        "{lean}",
+        "Use public evidence to narrow the search.",
+        "{bold}",
+        "Pay an outside team to challenge the fit.",
+        "The deck now has a second slide. Both use the same diagram."
+      ],
+      "clues": [
+        2,
+        0
+      ],
+      "bonus": 6,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "1.3",
+      "stage": 1,
+      "title": "Your spreadsheet cured everyone",
+      "role": "Clinic liaison",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 110,
+      "base": 420,
+      "choice": [
+        "Where will the first users come from?",
+        "{target} Referrals are limited.",
+        "Stay with direct referrals",
+        "Small reach, a clear path to patients.",
+        "Map a wider referral network",
+        "Pay for interviews across the region.",
+        "Your reachable market fits on a bus. The other slide needed a continent."
+      ],
+      "clues": [
+        0,
+        1
+      ],
+      "bonus": 2,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "1.4",
+      "stage": 1,
+      "title": "You invented it second",
+      "role": "Patent adviser",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 135,
+      "base": 420,
+      "choice": [
+        "A rival filed first. Now what?",
+        "Their patent title sounds familiar. The exact rights are unclear.",
+        "Hold the disputed idea",
+        "Keep a clearly separate alternative in play.",
+        "Commission a legal review",
+        "Investigate whether the main idea overlaps.",
+        "The lawyer found the word “potentially” and billed you for each syllable."
+      ],
+      "clues": [
+        2
+      ],
+      "bonus": 1,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "1.5",
+      "stage": 1,
+      "title": "Friday was ambitious",
+      "role": "Finance lead",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 150,
+      "base": 420,
+      "choice": [
+        "What should the first round fund?",
+        "You have one team and two ideas. Investors want a plan by Friday.",
+        "Concentrate on one lead",
+        "Compare both, then back only the winner.",
+        "Protect a backup",
+        "Keep the runner-up ready for another look.",
+        "The investors love focus. They also want to know why you have only one product."
+      ],
+      "clues": [
+        0,
+        2
+      ],
+      "bonus": 3,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "2.1",
+      "stage": 2,
+      "title": "You own a lab coat",
+      "role": "Cell biologist",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 270,
+      "base": 930,
+      "choice": [
+        "What counts as a promising hit?",
+        "Two drug ideas change a signal in cells. A big change can also mean the cells were harmed.",
+        "Prioritize repeatable results",
+        "Favor a small effect that keeps showing up.",
+        "Investigate the biggest effect",
+        "Fund a closer look at possible cell damage.",
+        "Your biggest result has been asked to prove it didn’t just empty the room."
+      ],
+      "clues": [
+        4,
+        3
+      ],
+      "bonus": 7,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "2.2",
+      "stage": 2,
+      "title": "You cited the headline",
+      "role": "Research lead",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 270,
+      "base": 930,
+      "choice": [
+        "How strong is the target story?",
+        "An overactive signal might disturb sleep. Three papers came from one patient registry.",
+        "Call it an early clue",
+        "Keep the claim narrow and preserve cash.",
+        "Look for an unrelated cohort",
+        "Pay for evidence from a different group.",
+        "Three publications have been downgraded to one observation. Academia is appealing."
+      ],
+      "clues": [
+        5,
+        3
+      ],
+      "bonus": 6,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "2.3",
+      "stage": 2,
+      "title": "You can’t afford all your favorites",
+      "role": "Data scientist",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 270,
+      "base": 930,
+      "choice": [
+        "Which candidate do you back?",
+        "C17 gives steady predictions. C28 has more upside and a much wider spread. Neither has human results.",
+        "Back consistent C17",
+        "Choose the steadier forecast.",
+        "Explore higher-risk C28",
+        "Budget an independent check of the outlier.",
+        "Your favorite graph is being asked to provide references."
+      ],
+      "clues": [
+        4,
+        3
+      ],
+      "bonus": 2,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "2.4",
+      "stage": 2,
+      "title": "Once could be luck",
+      "role": "External reviewer",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 270,
+      "base": 930,
+      "choice": [
+        "How will you challenge {lead}?",
+        "A second team likes the result. It used the original spreadsheet.",
+        "Check the original records",
+        "Audit the claim and keep it provisional.",
+        "Buy an independent review",
+        "Bring in new evidence from outside the team.",
+        "Independent confirmation has stopped reporting to the founder."
+      ],
+      "clues": [
+        5,
+        4,
+        3
+      ],
+      "bonus": 1,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "2.5",
+      "stage": 2,
+      "title": "One gets funded",
+      "role": "Project lead",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 270,
+      "base": 930,
+      "choice": [
+        "Who gets the development budget?",
+        "{lead} leads the file. {backup}",
+        "Move one lead forward",
+        "Archive the other candidate.",
+        "Retain backup rights",
+        "Keep an alternative available for later.",
+        "The board wanted two winners and funded one."
+      ],
+      "clues": [
+        4,
+        3
+      ],
+      "bonus": 3,
+      "hype": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "3.1",
+      "stage": 3,
+      "title": "Your favorite has issues",
+      "role": "Development lead",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 1200,
+      "base": 2500,
+      "choice": [
+        "Where is {lead} most exposed?",
+        "Predictable performance and practical production both matter. Which review comes first?",
+        "Review consistency first",
+        "Check why the reports differ.",
+        "Review production first",
+        "Get an outside assessment of repeatability.",
+        "The breakthrough has entered its paperwork era."
+      ],
+      "clues": [
+        23,
+        6
+      ],
+      "bonus": 7,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "3.2",
+      "stage": 3,
+      "title": "One is a souvenir",
+      "role": "Supply analyst",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 1200,
+      "base": 2500,
+      "choice": [
+        "How do you handle the supply risk?",
+        "Two suppliers offer similar prices. Only one has a complete quality record.",
+        "Keep the documented supplier",
+        "Accept dependence on one partner.",
+        "Qualify a backup supplier",
+        "Fund a second review before relying on it.",
+        "The cheapest quote has become the most expensive attachment."
+      ],
+      "clues": [
+        23,
+        7
+      ],
+      "bonus": 6,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "3.3",
+      "stage": 3,
+      "title": "You’ve picked a favorite",
+      "role": "Scientific chair",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 1200,
+      "base": 2500,
+      "choice": [
+        "What goes into nomination?",
+        "{lead} is ready for deeper work. A forecast still leaves open questions.",
+        "Nominate with risk notes",
+        "Name the remaining uncertainties.",
+        "Convene an outside panel",
+        "Challenge the main assumptions first.",
+        "Your candidate now has a title and an unreasonable calendar."
+      ],
+      "clues": [
+        7,
+        23,
+        6
+      ],
+      "bonus": 2,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "4.1",
+      "stage": 4,
+      "title": "Your body missed the pitch",
+      "role": "Pharmacologist",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 2400,
+      "base": 4800,
+      "choice": [
+        "Which uncertainty deserves a closer look?",
+        "One report tracks the amount of {lead} in the body. Another tracks changes in the signal.",
+        "Review exposure gaps",
+        "Check what the timeline leaves out.",
+        "Commission a joint review",
+        "Look at exposure and response together.",
+        "The body has declined to follow your forecast."
+      ],
+      "clues": [
+        10,
+        8
+      ],
+      "bonus": 1,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "4.2",
+      "stage": 4,
+      "title": "The appendix you skipped",
+      "role": "Safety reviewer",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 2400,
+      "base": 4800,
+      "choice": [
+        "Who reconciles the safety reports?",
+        "An appendix flags a concern missing from the summary. Progress pauses until it is reconciled.",
+        "Return to the study lead",
+        "Have the author resolve the discrepancy.",
+        "Seek independent review",
+        "Get a separate safety assessment too.",
+        "Someone opened the appendix. Three meetings have been cancelled."
+      ],
+      "clues": [
+        9
+      ],
+      "bonus": 3,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "4.3",
+      "stage": 4,
+      "title": "Final means final this time",
+      "role": "Study lead",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 2400,
+      "base": 4800,
+      "choice": [
+        "How will you document readiness?",
+        "The open safety question is now resolved in the signed record.",
+        "Build a traceable summary",
+        "Link every conclusion to its source.",
+        "Add an external challenge",
+        "Ask what a skeptical reviewer might question.",
+        "The binder now has its own travel budget."
+      ],
+      "clues": [
+        8,
+        10
+      ],
+      "bonus": 7,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "5.1",
+      "stage": 5,
+      "title": "You forgot to book the factory",
+      "role": "Production lead",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 2400,
+      "base": 5200,
+      "choice": [
+        "Who should make the product?",
+        "Both partners meet the quality requirements. One has a shorter queue.",
+        "Book standard capacity",
+        "Reserve one production slot.",
+        "Reserve flexible capacity",
+        "Buy room to handle schedule changes.",
+        "You have secured a place in line. The line has its own line."
+      ],
+      "clues": [
+        11,
+        23
+      ],
+      "bonus": 6,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "5.2",
+      "stage": 5,
+      "title": "Congratulations, you made two",
+      "role": "Quality specialist",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 2400,
+      "base": 5200,
+      "choice": [
+        "Which presentation should advance?",
+        "One version has longer storage data. The other is easier for clinics to handle.",
+        "Stick to the documented version",
+        "Use the established storage limits.",
+        "Fund the easier version’s review",
+        "Check the missing quality evidence first.",
+        "The box now has more data than the pitch deck."
+      ],
+      "clues": [
+        7,
+        11
+      ],
+      "bonus": 2,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "5.3",
+      "stage": 5,
+      "title": "The box needs a plan",
+      "role": "Logistics lead",
+      "routes": [
+        "founder",
+        "contract",
+        "cro"
+      ],
+      "seconds": 2400,
+      "base": 5200,
+      "choice": [
+        "What is your supply backup?",
+        "Every shipment needs a record linking it to its production batch.",
+        "Use one tracked route",
+        "Reconcile delivery at every clinic.",
+        "Arrange a second verified route",
+        "Pay for an alternative if delivery slips.",
+        "Logistics has located your shipment. It was in logistics."
+      ],
+      "clues": [
+        12,
+        11
+      ],
+      "bonus": 1,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "6.1",
+      "stage": 6,
+      "title": "You paid to be told to prepare",
+      "role": "Regulatory lead",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 3600,
+      "base": 7400,
+      "choice": [
+        "Who should answer the reviewers?",
+        "They want to know who handles urgent safety information.",
+        "Name an accountable lead",
+        "Document a cover plan with the team.",
+        "Add external oversight",
+        "Arrange a second review of the plan.",
+        "A real name has replaced “someone on the team.”"
+      ],
+      "clues": [
+        13
+      ],
+      "bonus": 3,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "6.2",
+      "stage": 6,
+      "title": "The study needs an adult",
+      "role": "Patient liaison",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 3600,
+      "base": 7400,
+      "choice": [
+        "Which burden will you reduce?",
+        "People are worried about long visits. Essential safety checks must stay.",
+        "Rework the clinic schedule",
+        "Preserve checks while combining visits.",
+        "Fund travel support",
+        "Keep visits and help people get there.",
+        "Patients have once again failed to live next door to the clinic."
+      ],
+      "clues": [
+        13
+      ],
+      "bonus": 7,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "6.3",
+      "stage": 6,
+      "title": "They replied. Sit down.",
+      "role": "Site manager",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 3600,
+      "base": 7400,
+      "choice": [
+        "What happens after the review letter?",
+        "The regulator has replied. Ethics and local checks are still outstanding.",
+        "Coordinate the remaining checks",
+        "Open only once all required reviews clear.",
+        "Fund a readiness team",
+        "Check site files in parallel with review.",
+        "The regulator’s email did not contain the word “congratulations.”"
+      ],
+      "clues": [
+        14
+      ],
+      "bonus": 6,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "7.1",
+      "stage": 7,
+      "title": "You’ve hired a meeting",
+      "role": "Study coordinator",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 5400,
+      "base": 9800,
+      "choice": [
+        "Who should coordinate the first sites?",
+        "Each clinic needs qualified oversight. Coordination can stay in-house or go outside.",
+        "Use the internal coordinator",
+        "Keep fewer site relationships.",
+        "Hire a research contractor",
+        "Add an external team for site logistics.",
+        "You outsourced the paperwork. The inbox has doubled."
+      ],
+      "clues": [
+        14
+      ],
+      "bonus": 2,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "7.2",
+      "stage": 7,
+      "title": "Your forecast enrolled nobody",
+      "role": "Recruitment lead",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 5400,
+      "base": 9800,
+      "choice": [
+        "How do you respond to slow enrollment?",
+        "Eligible volunteers say weekday visits are hard to attend.",
+        "Offer more flexible slots",
+        "Use existing staff hours differently.",
+        "Fund travel and scheduling help",
+        "Remove more barriers to attendance.",
+        "The enrollment chart has finally met a commuter."
+      ],
+      "clues": [
+        13
+      ],
+      "bonus": 1,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "7.3",
+      "stage": 7,
+      "title": "Your investors can wait",
+      "role": "Monitor",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 5400,
+      "base": 9800,
+      "choice": [
+        "Who reviews the missing visits?",
+        "Two final visit records are missing. Nobody advances until their status is understood.",
+        "Ask the sites to reconcile",
+        "Require the source documents.",
+        "Bring in an independent monitor",
+        "Check the wider pattern of missing data.",
+        "Two empty rows nearly got promoted to “no events.”"
+      ],
+      "clues": [
+        15,
+        16
+      ],
+      "bonus": 3,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "8.1",
+      "stage": 8,
+      "title": "Proof was in the next slide",
+      "role": "Clinical scientist",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 7200,
+      "base": 13500,
+      "choice": [
+        "Which result should lead the next study?",
+        "{target} The team still needs to show a change that people notice.",
+        "Focus on uninterrupted nights",
+        "Use one clear main question.",
+        "Add a daytime outcome",
+        "Track fatigue separately as supporting evidence.",
+        "Nobody in the clinic requested a prettier biomarker."
+      ],
+      "clues": [
+        18,
+        17
+      ],
+      "bonus": 7,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "8.2",
+      "stage": 8,
+      "title": "You discovered time zones",
+      "role": "Data manager",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 7200,
+      "base": 13500,
+      "choice": [
+        "How do you handle conflicting diaries?",
+        "One clinic used minutes and the other used hours.",
+        "Reconcile with the sites",
+        "Verify units against the source forms.",
+        "Commission a cross-site audit",
+        "Check whether other fields differ too.",
+        "A sixtyfold improvement has been traced to the clock."
+      ],
+      "clues": [
+        18
+      ],
+      "bonus": 6,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "8.3",
+      "stage": 8,
+      "title": "The graph won’t take direction",
+      "role": "Statistician",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 7200,
+      "base": 13500,
+      "choice": [
+        "What do you do with a mixed result?",
+        "Sleep improved on average. The size of that benefit is still uncertain.",
+        "Limit the next claim",
+        "Focus on the group best supported by data.",
+        "Buy a separate assessment",
+        "Check whether the finding holds across sites.",
+        "The confidence interval has declined a speaking slot."
+      ],
+      "clues": [
+        17,
+        18
+      ],
+      "bonus": 2,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "9.1",
+      "stage": 9,
+      "title": "You wanted global exposure",
+      "role": "Trial director",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 10800,
+      "base": 20000,
+      "choice": [
+        "Where will the final study run?",
+        "The comparison must address the intended population.",
+        "Use experienced sites",
+        "Keep the study close to the existing group.",
+        "Add qualified regional sites",
+        "Seek wider representation with more oversight.",
+        "Somebody said “global” and your calendar stopped sleeping."
+      ],
+      "clues": [
+        19
+      ],
+      "bonus": 1,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "9.2",
+      "stage": 9,
+      "title": "Your calendar needs an assistant",
+      "role": "Auditor",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 10800,
+      "base": 20000,
+      "choice": [
+        "What gets audited first?",
+        "A clinic has unanswered data questions. One supplier has an incomplete file. Both need closing.",
+        "Prioritize the clinic records",
+        "Close supply documentation next.",
+        "Fund simultaneous reviews",
+        "Resolve both workstreams together.",
+        "The last visit was six weeks ago. The last spreadsheet was born this morning."
+      ],
+      "clues": [
+        12
+      ],
+      "bonus": 3,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "9.3",
+      "stage": 9,
+      "title": "Refreshing won’t change it",
+      "role": "Medical writer",
+      "routes": [
+        "founder",
+        "contract",
+        "site"
+      ],
+      "seconds": 10800,
+      "base": 20000,
+      "choice": [
+        "What claim can the evidence support?",
+        "The clearest benefit is fewer interrupted nights. Daytime benefits remain uncertain.",
+        "File for the sleep outcome",
+        "Keep the intended use narrow.",
+        "Seek another evidence review",
+        "Test the robustness of the sleep claim before filing.",
+        "The word “transformative” did not survive the meeting."
+      ],
+      "clues": [
+        20,
+        19
+      ],
+      "bonus": 7,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "10.1",
+      "stage": 10,
+      "title": "Your attachment bounced",
+      "role": "Dossier lead",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 14400,
+      "base": 24000,
+      "choice": [
+        "Who checks the final application?",
+        "The product’s proposed use must match the evidence and manufacturing records.",
+        "Run an internal sign-off",
+        "Have each owner verify their section.",
+        "Pay for an external read-through",
+        "Find inconsistencies across sections.",
+        "The filing is attached. For once, so is the attachment."
+      ],
+      "clues": [
+        21,
+        20
+      ],
+      "bonus": 6,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "10.2",
+      "stage": 10,
+      "title": "They opened the folder",
+      "role": "Records auditor",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 14400,
+      "base": 24000,
+      "choice": [
+        "Two records disagree. Who fixes it?",
+        "An inspection found incompatible dates. Both paths must document the correction.",
+        "Trace the signed original",
+        "Record who corrected what and why.",
+        "Audit the full set of dates",
+        "Resolve this discrepancy and check others.",
+        "The file called FINAL has been arrested for impersonation."
+      ],
+      "clues": [
+        22
+      ],
+      "bonus": 2,
+      "hype": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "10.3",
+      "stage": 10,
+      "title": "You can stop rehearsing your speech",
+      "role": "Label specialist",
+      "routes": [
+        "founder",
+        "contract",
+        "desk"
+      ],
+      "seconds": 14400,
+      "base": 24000,
+      "choice": [
+        "How do you close the review?",
+        "The fictional review supports a limited sleep indication. Monitoring continues after approval.",
+        "Accept the supported use",
+        "Publish the agreed scope and monitoring plan.",
+        "Add a patient-facing guide",
+        "Explain the limits in plain language too.",
+        "Approved for one use. Marketing has been informed under supervision."
+      ],
+      "clues": [
+        22,
+        21
+      ],
+      "bonus": 1,
+      "hype": [
+        1,
+        3
+      ]
+    }
+  ],
+  "activities": [
+    "Networking",
+    "Fundraising",
+    "Research",
+    "Recruitment",
+    "Marketing"
+  ],
+  "stories": {
+    "launch": [
+      "Helix Bio exists",
+      "The coffee machine is on a payment plan."
+    ],
+    "finish": [
+      "Approved. They checked twice.",
+      "Marketing has been informed under supervision."
+    ],
+    "marketing": [
+      "Three people read it.",
+      "One journalist. One doctor. One analyst who thought you were a different company."
+    ]
+  },
+  "copy": {
+    "hire": "Hire a teammate",
+    "manage": "Manage job",
+    "decision": "Current decision",
+    "assign": "Who does the work?",
+    "founder": "Build your founder",
+    "balance": "Company books",
+    "focus": "Founder at work",
+    "intro": "No favors left. Try a conference. Bring your own personality.",
+    "done": "Job complete",
+    "settings": "Settings",
+    "help": "How to play",
+    "pass": "The fund passed",
+    "win": "Founder by default",
+    "winText": "You held a unanimous board vote. Attendance was one."
+  }
+}
