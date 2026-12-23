@@ -51,5 +51,6 @@ X and Google developer accounts, Stripe approval for selling game cash, the doma
 
 | Checkpoint | Link | Keep | Change | Defer | Status |
 | --- | --- | --- | --- | --- | --- |
-| Scope, revision 2 | This folder | | | | Ready for review |
-| 1A | Pending | | | | Not started |
+| Scope, revision 2 | This folder | All | | | Approved 23 December 2026 |
+| 1B, first version | [app](../../app/README.md) | | | | Ready to play. Results are still calculated in the browser. |
+| 1A | Pending | | | | Needs domain, hosting and developer accounts |

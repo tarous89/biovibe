@@ -6,7 +6,7 @@ Aim: see exactly where players laugh, stop, fail and pay, change one thing, and 
 
 **From the first screen, for everyone.** The server needs these records to run the game: company created, job booked, answer given, round closed, setback drawn, card opened, purchase made. They cover almost everything we need.
 
-**Extra screen detail** such as time on a card, scroll depth, buttons looked at and not tapped, and animation skips. On by default. In the EU, EEA, UK and Switzerland the game asks first, because the law there requires a separate yes.
+**Extra screen detail** such as time on a card, scroll depth, buttons looked at and not tapped, and animation skips. On for everyone in every country, as part of the terms. This is the owner's decision of 23 December 2026. See the [accepted risks](DECISIONS.md#accepted-risks).
 
 | Area | Events |
 | --- | --- |
@@ -55,4 +55,4 @@ Do not run two money experiments on the same players. With few players, prefer c
 
 ## Keeping it safe
 
-Raw events are kept for 13 months and then only as totals. Players can export or delete their data. Deleting an account removes the link to past events. The privacy notice lists everything above in plain words. A lawyer reviews the notice, the EU and UK question and the age rules before launch.
+Raw events are kept for 13 months and then only as totals. Players can export or delete their data. Deleting an account removes the link to past events. The privacy notice lists everything above in plain words. A lawyer reviews the notice and the age rules before launch.

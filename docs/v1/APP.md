@@ -110,7 +110,7 @@ The shop is **Rich In-Laws**. "They passed on the science. They liked the weddin
 
 ## Settings
 
-Account, company name, public name and ranking choice, spend-earned-cash-only switch, purchase history, sound, reduced motion, larger text, alerts, privacy choices, export, delete account, help, close company.
+Account, company name, public name and ranking choice, spend-earned-cash-only switch, purchase history, sound, reduced motion, larger text, alerts, export, delete account, help, close company.
 
 ## Ready to launch when
 

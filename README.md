@@ -16,6 +16,8 @@ python3 docs/v1/build_review.py    # writes BioVibe-Review.html, an interactive 
 
 ## The prototype
 
+The first playable version, stage 1, is in [app](app/README.md). Decisions and remaining actions are in the [decision log](docs/v1/DECISIONS.md).
+
 The [garage prototype](game/README.md) still uses its old working title, Lab Life, and the old rules. It shows the look and the first jobs. Run `python3 game/server.py` and open [the local game](http://127.0.0.1:8000/). The [database guide](game/DATABASE.md) covers its content editing.
 
 ## Background material

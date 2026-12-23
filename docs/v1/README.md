@@ -13,9 +13,10 @@ You name a company, get $3,000 and a garage, and try to take a drug to approval 
 | [ANALYTICS.md](ANALYTICS.md) | What is recorded, how changes ship and how Claude helps iterate |
 | [BACKEND.md](BACKEND.md) | API, saves, payments, loading speed, operations |
 | [REVIEW.md](REVIEW.md) | Build order and acceptance tests |
+| [DECISIONS.md](DECISIONS.md) | Every decision, accepted risks and remaining actions |
 | [REFERENCES.md](REFERENCES.md) | Sources and what they do not prove |
 
-Data files: [balance.json](balance.json) holds every number, [events.json](events.json) holds 137 written event cards, [decisions.json](decisions.json) gives each of the 34 decisions a consequence, and [schema.sql](schema.sql) defines the database.
+Data files: [balance.json](balance.json) holds every number, [events.json](events.json) holds 143 written event cards, [decisions.json](decisions.json) gives each of the 34 decisions a consequence, and [schema.sql](schema.sql) defines the database.
 
 ## Decisions
 
@@ -31,7 +32,7 @@ Data files: [balance.json](balance.json) holds every number, [events.json](event
 | Packs | US$4.99, 9.99, 19.99 and 49.99. The $9.99 pack always equals one medium round at the player's current stage. |
 | Sharing | Every event, setback and achievement can be shared as its own picture. The link always opens the game. |
 | Start | Play as a guest at once. Sign-up is required before stage 3, a purchase or a public ranking. |
-| Data | Gameplay is recorded from the first screen, under the terms and privacy notice. Every number and text can be changed without a code release. |
+| Data | Gameplay is recorded from the first screen, for everyone, as part of the terms. Every number and text can be changed without a code release. |
 | Name | The game is **BioVibe**. The player names the company. |
 | Real names | Universities and public bodies such as Harvard and the FDA may appear by name, without logos, and the joke lands on the founder. Private companies always get invented names. |
 | Sales region | No sales in the EU. See [the store](APP.md#store). |
@@ -47,16 +48,14 @@ Not in v1: native apps, multiplayer, automatic posting, prizes, trading, a daily
 | Reports that state the fact a decision depends on | 0 | 10 per drug |
 | Research reports | 24 with two answers | 66 with three answers |
 | Pitch, hiring and networking questions | 88, mostly two answers | 88 with three answers |
-| Event, setback, shortcut, ending and achievement cards | 137 | 250 |
+| Event, setback, shortcut, ending and achievement cards | 143 | 250 |
 | Shareable card layouts | 0 | 6 |
 
 The second and third drug need their own stories. Without them, a player who loses a drug would answer the same questions again.
 
-## Needs your decision
+## Decisions and open actions
 
-1. **Name.** A web search found no game called BioVibe. It did find a live US trademark filing for BIOVIBE in cosmetics. Have a lawyer check games and entertainment classes before launch.
-2. **Players in the EU and UK.** Not selling there does not remove privacy law there. Agreeing to terms does not count as consent for extra tracking in those countries. The scope records normal gameplay for everyone and asks EU and UK players separately about extra screen tracking. The alternative is not to offer the game there.
-3. **Countries for sale.** The store needs a list of countries it sells to. Start with the US and add others on advice.
+The scope is approved. [DECISIONS.md](DECISIONS.md) records every choice, the accepted risks and what is still to do, by the owner and by the build.
 
 ## Checks
 
