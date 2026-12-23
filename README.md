@@ -1,25 +1,31 @@
 # BioVibe
 
-A mobile web strategy game about getting one fictional drug approved before the company runs out of cash. You can do the work yourself for free. You are also the only person who can raise money.
+A mobile web game about taking a drug to approval before the money runs out. Good decisions help. Biology can still say no.
 
-This repository contains the design, complete first campaign and interactive previews. The original files use the working title **Biotech Founder**. There is no production game server, live checkout or account system here.
+This repository holds the full launch scope, a playable garage prototype and the first written campaign. There is no production server, account system or live payment here yet.
 
-## Commercial v1 scope
+## The launch scope
 
-[Start with the product scope](docs/v1/README.md) for the next build. The [mobile experience](docs/v1/APP.md), [backend contract](docs/v1/BACKEND.md), [database schema](docs/v1/schema.sql) and [design references](docs/v1/REFERENCES.md) cover the proposed launch. Follow the [review checkpoints](docs/v1/REVIEW.md) in order, starting with the first playable loop. X, Google or email sign-in protects saved campaigns. Stripe sells game cash. [Staffing and rankings](docs/v1/TEAMS.md) define how helpers shorten jobs and which runs qualify for each leaderboard. These are specifications. The Garage demo does not sign in or take payments.
+[Start here](docs/v1/README.md). It links to the [screens](docs/v1/APP.md), [setbacks](docs/v1/SETBACKS.md), [money and simulation results](docs/v1/ECONOMY.md), [team and rankings](docs/v1/TEAMS.md), [data](docs/v1/ANALYTICS.md), [backend](docs/v1/BACKEND.md) and [build order](docs/v1/REVIEW.md).
 
-## Current playable build
+```sh
+python3 docs/v1/check_scope.py     # checks rules, content links and money targets
+python3 docs/v1/simulate.py        # plays the game thousands of times
+python3 docs/v1/build_review.py    # writes BioVibe-Review.html, an interactive review sheet
+```
 
-Start with [Lab Life · Garage Edition](game/README.md). Run `python3 game/server.py` and open [the local game](http://127.0.0.1:8000/). The [database guide](game/DATABASE.md) covers editing, publishing a cached snapshot and interpreting playtest drop-offs. The historical campaign materials below remain available.
+## The prototype
 
-## Start here
+The [garage prototype](game/README.md) still uses its old working title, Lab Life, and the old rules. It shows the look and the first jobs. Run `python3 game/server.py` and open [the local game](http://127.0.0.1:8000/). The [database guide](game/DATABASE.md) covers its content editing.
+
+## Background material
 
 | To explore | Open |
 | --- | --- |
 | The first campaign, its decisions and its evidence | [Campaign 01 guide](campaigns/01/README.md) |
-| The player experience, economy and mobile interface | [Game design principles](docs/game-design.md) |
+| The thinking behind the design | [Game design principles](docs/game-design.md) |
 | The narrator, fictional firms and decision writing | [Editorial guidelines](docs/editorial-guidelines.md) |
-| Original design, balance model and quote calculator | [Design workbook](docs/Biotech-Founder-Design.html) |
+| Original design workbook, historical | [Design workbook](docs/Biotech-Founder-Design.html) |
 | Interactive reports, cards, cases and debrief | [Campaign reader](campaigns/01/Biotech-Founder-Campaign.html) |
 | Structured content for implementation | [Campaign JSON](campaigns/01/Biotech-Founder-Content.json) |
 

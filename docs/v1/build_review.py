@@ -10,7 +10,7 @@ for line in (here/'REVIEW.md').read_text().splitlines():
         rows.append([cells[0],cells[1],cells[-1],cells[2] if len(cells)==4 else ''])
 assert len(rows)==13
 page="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab Life · Review desk</title>
+<title>BioVibe · Review desk</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#142d47;background:#fff8e4;font:16px/1.45 system-ui,sans-serif}
 main{max-width:970px;margin:auto;padding:20px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -29,7 +29,7 @@ input[type=range]{width:100%;accent-color:#142d47;min-height:26px;margin:0;paddi
 #foot{margin:10px 0;font-size:13px}#overview{margin:10px 0 14px}a{color:inherit}button:focus-visible,input:focus-visible{outline:3px solid #3082d4}
 @media(max-width:720px){.cols{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr 1fr}main{padding:14px}section{padding:14px}header{gap:12px}}
 </style>
-<main><header><div><span class="mini">Lab Life / v1</span><h1>Review desk</h1><div id="count"></div></div><button id="download">Export notes ↓</button></header>
+<main><header><div><span class="mini">BioVibe / v1</span><h1>Review desk</h1><div id="count"></div></div><button id="download">Export notes ↓</button></header>
 <nav id="tabs"></nav>
 <div class="cols"><div>
 <section id="step"><div id="steps"></div><h2 id="title"></h2><p id="demo"></p><small id="edit"></small>
@@ -40,52 +40,50 @@ input[type=range]{width:100%;accent-color:#142d47;min-height:26px;margin:0;paddi
 <section><h2>Leaderboard rules</h2><label for="funds">Simulate a completed run</label>
 <select id="funds"><option>Earned cash only</option><option>Purchased cash held, never spent</option><option>Purchased cash spent</option></select><p id="rank"></p>
 <small>Only verified, opted-in finishes qualify. Funding a wallet alone keeps both tracks available.</small></section></div>
-<div><section id="timer"><h2>What does extra help buy?</h2>
-<small>Late-game example · 60 minutes solo · $2,500 base fee. Assume all licences and hires are available.</small>
-<label for="lead">Lead</label><select id="lead"><option value="10000">Founder</option><option value="4400">Specialist</option><option value="2800">Senior scientist</option></select>
-<label for="helpers" id="amount"></label><input id="helpers" type="range" min="0" max="5" value="2">
-<label for="done" id="progress"></label><input id="done" type="range" min="0" max="90" value="0" step="10">
+<div><section id="timer"><h2>What does a better team buy?</h2>
+<label for="stage">Stage</label><select id="stage"></select>
+<label for="lead">Who leads</label><select id="lead"></select>
+<label for="agents" id="amount"></label><input id="agents" type="range" min="0" max="5" value="0">
 <div class="row"><b id="remain"></b><span id="fee"></span></div><div class="bar"><div id="fill"></div></div>
 <div id="summary"></div><small id="team"></small></section>
-<section><div class="row"><h2>Rich In-Laws</h2><span class="mini">USD</span></div><small>Adjust proposed game cash. Real prices are fixed.</small><div id="packs"></div></section></div></div>
+<section><div class="row"><h2>The round at this stage</h2></div>
+<label for="hype" id="hypeText"></label><input id="hype" type="range" min="0" max="100" value="55"><div id="round"></div></section>
+<section><div class="row"><h2>Rich In-Laws</h2><span class="mini">USD</span></div><small>What each pack gives at the chosen stage.</small><div id="packs"></div></section></div></div>
 <div id="foot">Planning sheet only. This file sends nothing, makes no purchases and never updates GitHub. Export notes to keep a portable copy.</div>
 </main><script>
-const cfg=CONFIG_HERE,rows=ROWS_HERE,$=id=>document.getElementById(id),key='lab-review-01',usd=n=>'$'+n.toLocaleString('en-US')
-let state={items:rows.map(()=>({status:'Pending',notes:''})),cash:cfg.packages.map(x=>x.gameCash)},cursor=0
-try{let stored=JSON.parse(localStorage.getItem(key));if(stored?.items?.length===rows.length&&stored?.cash?.length===4)state=stored}catch(e){}
+const cfg=CONFIG_HERE,rows=ROWS_HERE,$=id=>document.getElementById(id),key='biovibe-review-02',usd=n=>'$'+n.toLocaleString('en-US')
+let state={items:rows.map(()=>({status:'Pending',notes:''}))},cursor=0
+try{let stored=JSON.parse(localStorage.getItem(key));if(stored?.items?.length===rows.length)state=stored}catch(e){}
 function count(){$('count').textContent=state.items.filter(x=>x.status!=='Pending').length+' of '+rows.length+' reviewed'}
 function save(){count();try{localStorage.setItem(key,JSON.stringify(state));$('saved').textContent='Saved on this device'}catch(e){$('saved').textContent='Export to keep edits'}}
 function button(where,name,active,click){let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',active);b.onclick=click;$(where).appendChild(b)}
 function show(i){cursor=i;let phase=rows[i][0][0];$('tabs').replaceChildren();$('steps').replaceChildren()
-;['1 Gameplay','2 UI & graphics','3 Content','4 Backend & DB'].forEach((t,j)=>button('tabs',t,phase===t[0],()=>show(rows.findIndex(r=>r[0][0]===t[0]))))
+;['1 First playable','2 Look and feel','3 Whole game','4 Launch'].forEach((t,j)=>button('tabs',t,phase===t[0],()=>show(rows.findIndex(r=>r[0][0]===t[0]))))
 rows.forEach((r,j)=>{if(r[0][0]===phase)button('steps',r[0].slice(0,2),j===i,()=>show(j))})
 ;['title','demo','test','edit'].forEach((id,j)=>$(id).textContent=(j===3&&rows[i][3]?'Adjust here · ':'')+rows[i][j])
 $('status').value=state.items[i].status;$('notes').value=state.items[i].notes;$('next').textContent=i===rows.length-1?'First checkpoint':'Next →';count()}
 $('next').onclick=()=>show((cursor+1)%rows.length)
 for(let id of ['status','notes'])$(id).oninput=()=>{state.items[cursor][id]=$(id).value;save()}
-function duration(s){return Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s'}
+cfg.stages.forEach(s=>$('stage').add(new Option(s.id+' · '+s.name,s.id)));$('stage').value=7
+Object.entries(cfg.leads).forEach(([k,v])=>$('lead').add(new Option(v.label,k)));$('lead').value='founder'
+function span(s){return s<60?Math.round(s)+' s':s<3600?(s/60).toFixed(s<600?1:0)+' min':(s/3600).toFixed(1)+' h'}
 function time(){
-let lead=+$('lead').value,done=+$('done').value,n=+$('helpers').value
-let rate=k=>Math.max(cfg.minEffectiveBps,lead*(10000-cfg.helperReductionBps[k])/10000)
-let max=cfg.helperReductionBps.findIndex((r,k)=>rate(k)===cfg.minEffectiveBps)
-n=Math.min(n,max);$('helpers').max=max;$('helpers').value=n
-let human=Math.min(lead===2800?2:3,n),ai=n-human
-let secs=q=>Math.ceil(3600*(100-done)*q/1000000)
-let fee=k=>Math.ceil(2500*(100-done)*cfg.supportFeeBps[k]/1000000)
-$('amount').textContent=n+' extra '+(n===1?'helper':'helpers')+' · '+max+' useful slots'
-$('progress').textContent=done+'% of the job already complete'
-$('remain').textContent=duration(secs(rate(n)))+' left';$('fee').textContent=usd(human*fee('employee')+ai*fee('ai'))+' extra'
-$('fill').style.width=rate(n)/100+'%';$('summary').textContent=duration(secs(lead)-secs(rate(n)))+' saved on the remaining work'
-$('team').textContent=human+' employees + '+ai+' AI · '+(+((10000-rate(n))/100).toFixed(2))+'% shorter than the solo baseline'+(n===max?' · Limit reached':'')}
-for(let id of ['lead','helpers','done'])$(id).oninput=time
+let s=cfg.stages.find(x=>x.id==$('stage').value),lead=cfg.leads[$('lead').value],n=+$('agents').value,solo=s.seconds.reduce((a,b)=>a+b)
+let f=Math.max(cfg.minTimeFactor,lead.time*cfg.agents.timeMultiplier[n]),fee=s.labor*s.seconds.length*(lead.fee+cfg.agents.feeEach*n)
+$('amount').textContent=n+' AI agent'+(n===1?'':'s');$('remain').textContent=span(solo*f)
+$('fee').textContent=usd(Math.round(fee))+' labor';$('fill').style.width=f*100+'%'
+$('summary').textContent='Whole stage, one job after another. Alone it takes '+span(solo)+'.'
+$('team').textContent='Study cost '+usd(s.studyCost.reduce((a,b)=>a+b))+' in every case. Everyday trouble '+(lead.mishap+(lead.supervises?0:cfg.agents.mishapEach*n))+'% per job.'
+let h=+$('hype').value,m=s.id===5?cfg.stages[3].round:s.round,seats=cfg.hype.seatThresholds.filter(x=>h>=x).length
+$('hypeText').textContent='Hype '+h;$('round').textContent=m.name+': '+usd(m.min)+' guaranteed, up to '+usd(m.min+(m.max-m.min)/4*(seats-1))+' with '+seats+(seats===1?' investor':' investors')+'.'
+$('packs').replaceChildren(...cfg.packages.map(v=>{let d=document.createElement('div');d.className='price';for(const x of [v.name+' · $'+(v.priceMinor/100).toFixed(2),usd(Math.round(v.mediumRounds*1.5*m.min))]){let e=document.createElement('span');e.textContent=x;d.append(e)}return d}))}
+for(let id of ['stage','lead','agents','hype'])$(id).oninput=time
 $('funds').onchange=()=>$('rank').textContent=$('funds').selectedIndex===2?'Open only':'Bootstrapped + Open'
-cfg.packages.forEach((v,i)=>{let l=document.createElement('label'),x=document.createElement('input');l.className='price';l.textContent=v.name+' · $'+(v.priceMinor/100).toFixed(2);x.type='number';x.min=1;x.max=99999999;x.required=true;x.value=state.cash[i];x.oninput=()=>{if(x.validity.valid){state.cash[i]=+x.value;save()}};l.append(x);$('packs').append(l)})
-$('download').onclick=()=>{for(const x of document.querySelectorAll('#packs input'))if(!x.reportValidity())return
-let t=['Lab Life v1 review',...rows.map((r,i)=>r[0]+' — '+state.items[i].status+'\\n'+state.items[i].notes),'Proposed game cash',...cfg.packages.map((v,i)=>v.name+' · US$'+(v.priceMinor/100).toFixed(2)+' → '+usd(state.cash[i]))].join('\\n\\n')
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='Lab-Life-Notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('download').onclick=()=>{let t=['BioVibe v1 review',...rows.map((r,i)=>r[0]+' — '+state.items[i].status+'\\n'+state.items[i].notes)].join('\\n\\n')
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='BioVibe-Notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 show(0);time();$('funds').onchange()
 </script></html>"""
 def embed(x):
     return json.dumps(x,ensure_ascii=False).replace("<","\\u003c")
-Path(sys.argv[1] if len(sys.argv)>1 else 'Lab-Life-Review.html').write_text(page.replace('CONFIG_HERE',embed(config)).replace('ROWS_HERE',embed(rows)))
+Path(sys.argv[1] if len(sys.argv)>1 else 'BioVibe-Review.html').write_text(page.replace('CONFIG_HERE',embed(config)).replace('ROWS_HERE',embed(rows)))
 

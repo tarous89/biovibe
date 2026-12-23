@@ -1,0 +1,58 @@
+# Data and iteration
+
+Aim: see exactly where players laugh, stop, fail and pay, change one thing, and know whether it helped.
+
+## What is recorded
+
+**From the first screen, for everyone.** The server needs these records to run the game: company created, job booked, answer given, round closed, setback drawn, card opened, purchase made. They cover almost everything we need.
+
+**Extra screen detail** such as time on a card, scroll depth, buttons looked at and not tapped, and animation skips. On by default. In the EU, EEA, UK and Switzerland the game asks first, because the law there requires a separate yes.
+
+| Area | Events |
+| --- | --- |
+| Arrival | landing opened, source, card code, browser, load time, start or leave |
+| Start | guest started, name rolled, name typed, opening choices, first job |
+| Decisions | shown, read time, clue available, option, supported or not, shortcut offered, taken, confessed |
+| Work | booking opened, lead and agents compared, booked, agents added, paused, finished, collected |
+| Money | round opened, hype at pitch, seat answered, round closed, shortfall, out of runway, choice made |
+| Setbacks | kind, event, cause, time to read, next action, left the game within 10 minutes |
+| Humor | card opened, reread, shared, share method, visits and new players from that card |
+| Learning | question, first answer, explanation opened, later question on the same idea |
+| Return | time away, alert that brought them back, unfinished work |
+| Sign-up and store | prompt shown, provider, error, completed, pack viewed, checkout, paid, refunded |
+| Quality | failed request, retry, save conflict, crash, slow frame |
+
+Every event carries company, drug, stage, cash, hype, release and experiment arm. No names, email, post content, payment details or typed text. Player identities stay out of the reporting tables.
+
+## Questions the first dashboard answers
+
+1. How many visitors start, finish 1.1, finish stage 1, reach sign-up and return the next day?
+2. At which decision, wait or setback do people leave for good? Waiting for a long job does not count as leaving.
+3. Which cards are shared, and which bring new players?
+4. Which questions are too easy, too hard or misleading?
+5. Does reality match the [simulation](ECONOMY.md#simulation-results): approval rate, cash at each stage, hype at each round?
+6. Who buys, at what moment, and do they keep playing?
+
+## What can change without a code release
+
+Prices, waits, odds, hype, rounds, packs, unlocks, sign-up moment, event text, questions, decisions, card layouts, experiment arms and switches for each feature.
+
+- **Text fixes** reach everyone at once.
+- **Balance changes** apply to new companies. A running company keeps its rules, so nobody's odds change halfway.
+- **Emergency switches** can turn off the store, sharing, sign-up requirements or one broken event immediately.
+- Every release can be rolled back.
+
+## How a change is made
+
+1. **Look.** Claude reads the reporting tables through a read-only account and writes a weekly summary: what moved, where players leave, which cards work.
+2. **Propose.** Claude edits a draft with the reason and the expected effect.
+3. **Check.** The draft must pass [check_scope.py](check_scope.py) and the simulation. The before and after tables are stored with the release.
+4. **Approve.** A person approves it. Claude cannot publish, change prices or see identities.
+5. **Test.** Release to part of the new players when the effect is uncertain. Decide the main measure and the sample size before starting.
+6. **Decide.** Keep, change or roll back, and record why.
+
+Do not run two money experiments on the same players. With few players, prefer clear fixes over experiments, because small samples mostly show noise.
+
+## Keeping it safe
+
+Raw events are kept for 13 months and then only as totals. Players can export or delete their data. Deleting an account removes the link to past events. The privacy notice lists everything above in plain words. A lawyer reviews the notice, the EU and UK question and the age rules before launch.

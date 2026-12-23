@@ -22,7 +22,23 @@ An investor’s change of heart is funnier when the player recognizes why it hap
 - Keep jokes clean. Never use suffering, patients, illness or clinical harm as the punchline.
 - Avoid pun chains, forced acronyms, generic insults and repeated exclamation marks. A single specific detail is enough.
 - Use callbacks only when the game state supports them. A founder who never hired a PhD student should never receive that departure message.
-- Use understated fictional company names. Alter the distinctive name itself. Keep the chosen identity through pitches, cards, email, replays and exports. Use fictional marks and label the work as satire.
+- Private companies always get understated fictional names. Alter the distinctive name itself and keep it the same everywhere. Never imitate a real logo.
+- Universities, public research bodies and agencies such as Harvard, Stanford and the FDA may appear by name. The joke lands on the founder or the process. Never invent a quote, scandal or decision for a named person, and never copy a letterhead or logo.
+- Label every shared picture as satire.
+
+## Failure is part of the comedy
+
+A setback card has three parts: what happened, one dry line, and one plain sentence on how this happens in real life. Say clearly whether it was biology, a decision or a shortcut. Never blame the player for biology.
+
+> **Clinical hold.**
+>
+> The FDA has 30 days to respond. They used 29.
+
+Shortcuts may be tempting and funny. Their consequences must be accurate. Never present hiding harm as clever.
+
+## Cards have to work alone
+
+People will see the picture on X without knowing the game. Forty words at most. Name the company, the situation and the line. If it needs an explanation, it stays in the feed.
 
 ## A milestone has two voices
 
@@ -32,7 +48,7 @@ An investor’s change of heart is funnier when the player recognizes why it hap
 | Brief and science | Explain the question in ordinary language. Define unfamiliar terms where they matter. |
 | Advice | Explain why either approach could make sense, what it costs and which prior choice matters. |
 | Results | State what was observed, what is missing and what remains uncertain. |
-| Interpretation | Give one defensible answer, a plausible mistake and a reason. Let the player correct it. |
+| Interpretation | Give one defensible answer, two plausible mistakes and a reason. Do not make the cautious answer always right. No joke answers. |
 | Feed and badge | Pull one dry observation from the actual outcome. Put the consequence and action in plain language. |
 
 The founder is free to prefer visibility over a simpler handoff. That strategic preference has no correct answer. Whether a reported difference establishes the claim is an evidence question and should have a defensible answer.
@@ -51,4 +67,5 @@ For example, Campaign 01 reports improvements of 4.1 and 1.8 days. The estimated
 2. Write the setup and one pointed observation. Keep both short enough for a phone.
 3. State the real effect, including zero effect for a collectible, and give an action the player can actually take.
 4. Save the original event state for a faithful replay. Verify that opening an old event grants nothing twice.
-5. Check every linked number and downstream variation against the campaign JSON.
+5. Check every linked number and later variation against the content release.
+6. Run `python3 docs/v1/check_scope.py`.

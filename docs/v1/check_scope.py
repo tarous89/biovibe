@@ -1,134 +1,166 @@
-"""Dependency-free checks for the design, not an integration test of live services."""
+"""Repeatable checks for the v1 scope. Standard library only, about 15 seconds.
+
+Covers table constraints, balance rules, event coverage and the money simulation.
+It does not test PostgreSQL locking, live providers or how real people behave.
+"""
 from pathlib import Path
-import sqlite3, math, json, statistics, random
+import json, sqlite3
+import simulate as sim
 
-HERE=Path(__file__).parent
-seed=json.loads((HERE/'../../game/content.json').read_text())
-config=json.loads((HERE/'balance.json').read_text())
-db=sqlite3.connect(':memory:', isolation_level=None)
-db.execute('PRAGMA foreign_keys=ON')
-db.executescript((HERE/'schema.sql').read_text())
-
-def add(table,*values):
-    db.execute('INSERT INTO '+table+' VALUES ('+','.join(['?']*len(values))+')',values)
-
-def reject(table,*values):
-    try:
-        add(table,*values)
-    except sqlite3.IntegrityError:
-        return
-    raise AssertionError('Expected rejection on '+table)
-
-add('content_release','v1','c',1,'1','sha','{}','{}',1,'editor')
-for i in ('a','b'):
-    add('player',i,'sub'+i,'active',0)
-    add('company','run'+i,i,'v1','active','{}',0,1,1,None)
-    add('balance','wallet'+i,i,None,'paid_cash',0,0)
-reject('company','again','a','v1','active','{}',0,1,1,None)
-reject('balance','wrong','b','runa','hype',0,0)
-reject('balance','negative','a','runa','earned_cash',-1,0)
-reject('balance','duplicate','a',None,'paid_cash',0,0)
-add('command_log','a','cmd','runa','assign','digest',0,'{}',1)
-reject('command_log','a','cmd','runa','assign','digest',0,'{}',2)
-packs=config['packages']
-assert [v['priceMinor'] for v in packs]==[499,999,1999,4999]
-for v in packs:
-    add('store_pack',v['sku'],v['name'],'price_demo_'+v['sku'],'usd',v['priceMinor'],v['gameCash'],v['after'],False)
-price,units=packs[0]['priceMinor'],packs[0]['gameCash']
-add('purchase','p','a','runa','pay','envelope','price_demo_envelope','usd',price,units,'test','cs1','pi1','paid',1,2)
-add('provider_event','e1','checkout.session.completed','cs1','p','done',1,1,None,2)
-reject('provider_event','e1','checkout.session.completed','cs1','p','done',1,1,None,2)
-add('ledger_entry','l1','a','walleta',1,'p','purchase_credit','p',None,units,units,2)
-reject('ledger_entry','l2','a','walleta',2,'second','purchase_credit','p',None,units,2*units,3)
-reject('ledger_entry','l3','b','walletb',1,'other','purchase_credit','p',None,units,units,3)
-for worker in ('x','y'):
-    add('inventory','runa',worker,'hire','scientist','active',None,None,'{}')
-for i,stage,worker in [('1','4','x'),('2','4','y'),('3','5','x'),('4','5','y')]:
-    add('quote','runa',i,0,stage,i,'lean',200)
-    add('offer','runa',i,0,worker,100,60,10,'{}')
-    fn=reject if i in ('2','3') else add
-    fn('job','runa',i,i,stage,i,0,worker,worker,'running',100,55,0,60,None,None)
-assert not db.execute('pragma foreign_key_check').fetchall()
-print('Portable constraints passed on SQLite. PostgreSQL and provider tests remain release gates.')
-
-jobs=seed['jobs']
-assert len(jobs)==34 and len(seed['levels'])==10 and len(seed['studies'])==24
-assert all(len(j['routes'])==3 and j['routes'][0]=='founder' for j in jobs)
-assert seed['rules']['cash']==3000
-print('Stage | founder seconds | Garage specialist | v1 lead without helpers')
-for n in range(1,11):
-    t=[j['seconds'] for j in jobs if j['stage']==n]
-    f=seed['workers']['contract']['factor']
-    print(n,sum(t),sum(math.ceil(x*f) for x in t),sum(math.ceil(x*max(f,config['leadMinBpsByStage'].get(str(n),0)/10000)) for x in t))
-
-# Sensitivity check. Sequential play, lean branch, no spending except quotes.
-# Use the shipped durations. Ignore hype discounts, parallelism and time spent
-# reading, pitching, or fixing incidents. Resolve immediately, include delay.
-def run(policy,rng):
-    cash=seed['rules']['cash']
-    total=paid=incidents=0
-    for job in jobs:
-        route=job['routes'][policy]
-        worker=seed['workers'][route]
-        price=math.floor(job['base']*worker['cost']+.5)
-        if price>cash: worker=seed['workers']['founder']; price=0
-        cash-=price
-        paid+=int(price>0)
-        total+=math.ceil(job['seconds']*worker['factor'])
-        if rng.random()<worker['risk']/100:
-            total+=seed['events'][worker['event']]['delay']
-            incidents+=1
-    return total,paid,incidents,cash
-for route in range(3):
-    runs=[run(route,random.Random(i)) for i in range(1000)]
-    print('Route',route,'mean seconds, paid bookings, incidents, cash left',*[round(statistics.mean(c),2) for c in zip(*runs)])
+HERE = Path(__file__).parent
+bal = json.loads((HERE/'balance.json').read_text())
+events = json.loads((HERE/'events.json').read_text())['events']
+decisions = json.loads((HERE/'decisions.json').read_text())['decisions']
+seed = json.loads((HERE/'../../game/content.json').read_text())
+stages = {s['id']: s for s in bal['stages']}
 
 
-# Design contract for job staffing and rankings. Fixtures are intentionally tiny.
-def factor(lead,n):
-    return max(config['minEffectiveBps'],lead*(10000-config['helperReductionBps'][n])//10000)
-def remaining(base,lead,n,done=0):
-    return math.ceil(base*factor(lead,n)*(1-done)/10000)
+def check_schema():
+    db = sqlite3.connect(':memory:', isolation_level=None)
+    db.execute('PRAGMA foreign_keys=ON')
+    db.executescript((HERE/'schema.sql').read_text())
 
-assert [remaining(3600,10000,n) for n in range(6)]==[3600,2880,2160,1440,900,360]
-assert remaining(3600,10000,5,.5)==180
-assert remaining(85,10000,1)==68
-assert remaining(3600,2800,4)==remaining(3600,2800,5)==360
-assert sum(math.ceil(2500*.5*config['supportFeeBps'][role]/10000)
-           for role in ['employee']*3+['ai']*2)==550
-for job in jobs:
-    for role in seed['workers'].values():
-        lead=max(round(10000*role['factor']),config['leadMinBpsByStage'].get(str(job['stage']),0))
-        durations=[remaining(job['seconds'],lead,n) for n in range(6)]
-        assert durations==sorted(durations,reverse=True)
-        assert durations[-1]==math.ceil(job['seconds']/10)
-add('resource_reservation','runa','x','1',None,'lead',1)
-reject('resource_reservation','runa','x','4',None,'helper',2)
-add('inventory','runa','ai1','ai','reader','active',None,None,'{}')
-add('resource_reservation','runa','ai1','4',None,'helper',2)
-reject('resource_reservation','runa','ai1','1',None,'helper',2)
-reject('job_progress','runa','1',0,60000,10000,999,0,1)
+    def add(table, **v):
+        db.execute(f"INSERT INTO {table}({','.join(v)}) VALUES({','.join('?'*len(v))})", list(v.values()))
 
-for player in ('a','b','c'):
-    if player=='c':
-        add('player','c','subc','active',0)
-        add('company','runc','c','v1','active','{}',0,1,1,None)
-    add('public_profile',player,'Alias'+player,True,1,1)
-    finish=201 if player=='c' else 101
-    db.execute("UPDATE company SET status='won',ended_ms=? WHERE player_id=?",(finish,player))
-    add('competition_state','run'+player,'01','season',False,None,None)
-    add('finish_result','run'+player,'e'+player,finish,301,'eligible',True,True)
-def ranks(track):
-    return db.execute('SELECT player_id,position_no FROM standings WHERE track=? ORDER BY player_id',(track,)).fetchall()
-assert ranks('open')==ranks('bootstrapped')==[('a',1),('b',1),('c',3)]
-add('ledger_entry','l4','a','walleta',2,'job','game_spend',None,'runa',-500,units-500,4)
-assert ranks('bootstrapped')==[('b',1),('c',2)] and len(ranks('open'))==3
-add('company','second','b','v1','won','{}',0,1,2,70)
-add('competition_state','second','01','season',True,None,None)
-add('finish_result','second','best',70,310,'eligible',True,True)
-assert ranks('open')==[('a',2),('b',1),('c',3)]
-db.execute("UPDATE public_profile SET visible=FALSE WHERE player_id='b'")
-assert ranks('open')==[('a',1),('c',2)] and ranks('bootstrapped')==[('c',1)]
-assert not db.execute('PRAGMA foreign_key_check').fetchall()
-print('Pack pricing, acceleration bounds, resource contention, board eligibility, ties, best run and withdrawal passed.')
+    def reject(why, table, **v):
+        try:
+            add(table, **v)
+        except sqlite3.IntegrityError:
+            return
+        raise AssertionError('Database accepted: ' + why)
 
+    add('player', id='a', guest_key_hash='g', state='active', created_ms=0)
+    add('player', id='b', auth_subject='sub', state='active', created_ms=0)
+    reject('player without guest key or sign-in', 'player', id='x', state='active', created_ms=0)
+    add('content_release', id='v1', campaign='c', schema_version=1, engine_version='1', digest='d', public_bundle='{}',
+        private_rules='{}', simulation='{}', created_ms=1, publisher='e')
+    for p in 'ab':
+        add('company', id='co'+p, player_id=p, release_id='v1', name='Placebo Domingo', status='active', founder='{}', last_tick_ms=0, created_ms=1)
+        add('balance', id='w'+p, player_id=p, asset='paid_cash')
+        add('asset', company_id='co'+p, asset_no=1, scenario_set='lumen', status='active', start_stage=1, started_ms=1)
+    reject('second live company', 'company', id='z', player_id='a', release_id='v1', name='Again', status='active', founder='{}', last_tick_ms=0, created_ms=1)
+    reject('second live drug', 'asset', company_id='coa', asset_no=2, scenario_set='x', status='active', start_stage=3, started_ms=2)
+    reject('negative cash', 'balance', id='n', player_id='a', company_id='coa', asset='earned_cash', units=-1)
+
+    for w in ('you', 'lab'):
+        add('inventory', company_id='coa', instance=w, kind='lead', item_key=w, state='active', details='{}')
+
+    def book(i, task, stage, who, attempt=1, fn=add, why=''):
+        add('quote', company_id='coa', id=i, revision=0, asset_no=1, attempt_no=attempt, stage=stage, task=task, branch='A', expires_ms=9)
+        add('offer', company_id='coa', quote_id=i, slot=0, executor=who, cost=1, seconds=60, risk_bps=0, breakdown='{}')
+        args = dict(company_id='coa', id=i, asset_no=1, task=task, attempt_no=attempt, stage=stage, quote_id=i, slot=0,
+                    booked_executor=who, executor=who, status='running', roll_bps=1, started_ms=0, due_ms=60)
+        fn(why, 'job', **args) if fn is reject else fn('job', **args)
+    book('1', '4.1', '4', 'you')
+    book('2', '4.2', '4', 'lab', fn=reject, why='two jobs in one stage')
+    book('3', '5.1', '5', 'you', fn=reject, why='one lead on two jobs')
+    book('4', '5.1', '5', 'lab')
+    db.execute("UPDATE job SET status='done'")
+    book('5', '4.1', '4', 'you', attempt=2)            # a repeated job after a setback is a new attempt
+    db.execute("UPDATE job SET status='done'")
+    reject('setback without an event', 'readout', company_id='coa', asset_no=1, stage=4, attempt_no=1, odds='{}', roll_bps=1, result='bad', reveal_ms=1)
+    add('readout', company_id='coa', asset_no=1, stage=4, attempt_no=1, odds='{}', roll_bps=1, result='kill', event_key='kill.01', cause='biology', reveal_ms=1)
+    reject('second roll for one readout', 'readout', company_id='coa', asset_no=1, stage=4, attempt_no=1, odds='{}', roll_bps=9, result='clear', reveal_ms=1)
+    db.execute("UPDATE asset SET status='dead',cause_event='kill.01'")
+    add('asset', company_id='coa', asset_no=2, scenario_set='meridian', status='active', start_stage=3, started_ms=3)
+    db.execute("UPDATE asset SET status='active' WHERE company_id='cob'")
+
+    add('funding_round', company_id='coa', asset_no=1, round_key='seed', floor_units=10, cap_units=20, opened_ms=1)
+    reject('same round twice', 'funding_round', company_id='coa', asset_no=1, round_key='seed', floor_units=10, cap_units=20, opened_ms=1)
+    add('funding_seat', company_id='coa', asset_no=1, round_key='seed', seat=0, investor='a15z', hype_at=0, full_check=1, amount=10, signed_ms=1)
+    reject('same investor seat twice', 'funding_seat', company_id='coa', asset_no=1, round_key='seed', seat=0, investor='x', hype_at=0, full_check=1, amount=10, signed_ms=1)
+    reject('sixth investor', 'funding_seat', company_id='coa', asset_no=1, round_key='seed', seat=5, investor='x', hype_at=0, full_check=1, amount=10, signed_ms=1)
+
+    add('feed_entry', company_id='coa', id='f', source_key='k', template='t', snapshot='{}', created_ms=1)
+    add('share_card', code='7Kq2', company_id='coa', source_key='k', event_key='kill.01', template_version=1, state='drawing', created_ms=1)
+    reject('card marked ready without a picture', 'share_card', code='x', company_id='coa', source_key='k', event_key='e', template_version=2, state='ready', created_ms=1)
+
+    pk = bal['packages'][1]
+    add('store_pack', sku=pk['sku'], label=pk['name'], stripe_price='p', currency='usd', price_minor=pk['priceMinor'], medium_round_bps=int(pk['mediumRounds']*10000), requires_award=pk['after'])
+    add('purchase', id='p', player_id='a', origin_company='coa', request_id='r', round_key='seed', country='US', sku=pk['sku'], stripe_price='p',
+        currency='usd', price_minor=999, game_cash=15, mode='test', status='paid', created_ms=1)
+    credit = dict(player_id='a', balance_id='wa', kind='purchase_credit', purchase_id='p', delta=15, at_ms=2)
+    add('ledger_entry', id='l1', sequence_no=1, source_key='p', after_units=15, **credit)
+    reject('double credit', 'ledger_entry', id='l2', sequence_no=2, source_key='q', after_units=30, **credit)
+    reject('credit to another player', 'ledger_entry', id='l3', sequence_no=1, source_key='q', after_units=15, **{**credit, 'player_id': 'b', 'balance_id': 'wb'})
+    reject('experiment running without approval', 'experiment', id='e', hypothesis='h', primary_metric='m', arms='{}', state='running')
+
+    for p, end in (('a', 101), ('b', 101)):
+        add('public_profile', player_id=p, alias='Alias'+p, visible=True, consent_ms=1, updated_ms=1)
+        db.execute("UPDATE company SET status='won',ended_ms=? WHERE id=?", (end, 'co'+p))
+        add('competition_state', company_id='co'+p, campaign='c', ruleset='v2')
+        add('finish_result', company_id='co'+p, entry_id='e'+p, finished_ms=end, verified_ms=1, review_state='eligible', publish_open=True, publish_bootstrapped=True)
+    ranks = lambda tr: db.execute('SELECT player_id,position_no FROM standings WHERE track=? ORDER BY 1', (tr,)).fetchall()
+    assert ranks('open') == ranks('bootstrapped') == [('a', 1), ('b', 1)]
+    add('ledger_entry', id='l4', player_id='a', balance_id='wa', sequence_no=2, source_key='s', kind='game_spend', company_id='coa', delta=-5, after_units=10, at_ms=3)
+    assert ranks('bootstrapped') == [('b', 1)] and len(ranks('open')) == 2
+    assert not db.execute('PRAGMA foreign_key_check').fetchall()
+    print('Schema: guests, one live drug, repeat attempts, single rolls, closed rounds, payments and rankings hold on SQLite.')
+
+
+def check_balance():
+    secs = [x for s in bal['stages'] for x in s['seconds']]
+    assert len(secs) == 34 and all(len(s['seconds']) == len(s['studyCost']) == len(s['months']) for s in bal['stages'])
+    serial = [x for s in bal['stages'] if s['id'] != 5 for x in s['seconds']]
+    assert serial == sorted(serial), 'waits must grow'
+    assert sum(stages[1]['seconds']) <= 300 and 38 <= sum(secs)/3600 <= 42
+    lead, mult = bal['leads'], bal['agents']['timeMultiplier']
+    cuts = [mult[i]-mult[i+1] for i in range(5)]
+    assert cuts == sorted(cuts, reverse=True) and cuts[-1] > 0, 'each agent helps less than the last'
+    t = lambda who, n: max(bal['minTimeFactor'], lead[who]['time']*mult[n])
+    assert lead['expert']['time'] < t('team', 5) < t('founder', 5), 'an expert alone beats a scientist with five agents'
+    assert t('expert', 5) < lead['expert']['time'] and lead['agi']['time'] < t('expert', 5) and t('agi', 5) == bal['minTimeFactor']
+    assert [p['priceMinor'] for p in bal['packages']] == [499, 999, 1999, 4999] and bal['packages'][1]['mediumRounds'] == 1
+    value = [p['mediumRounds']/p['priceMinor'] for p in bal['packages']]
+    assert value == sorted(value)
+    for s in bal['stages']:
+        assert s['round']['max'] == 2*s['round']['min']
+    print(f'Balance: 34 jobs, {sum(stages[1]["seconds"])} seconds of stage 1 timers, {sum(secs)/3600:.1f} hours in total, {sum(m for s in bal["stages"] for m in s["months"])/12:.1f} company years.')
+
+
+def check_content():
+    ids = [e['id'] for e in events]
+    assert len(ids) == len(set(ids)) and len({e['title'] for e in events if e['kind'] != 'shortcut'}) == sum(e['kind'] != 'shortcut' for e in events)
+    for n, s in stages.items():
+        for kind in ('medium', 'bad', 'kill'):
+            have = sum(e['kind'] == kind and e['stages'][0] <= n <= e['stages'][1] for e in events)
+            assert (have >= 2) if s['odds'][kind] else True, (n, kind, have)
+    for e in events:
+        assert len(e.get('copy', e.get('offer', ''))) <= 150 and '!' not in json.dumps(e, ensure_ascii=False), e['id']
+        assert '<' not in json.dumps(e) and (e['kind'] in ('ending', 'achievement') or e['fact']), e['id']
+    jobs = [j['id'] for j in seed['jobs']]
+    assert [d['id'] for d in decisions] == jobs
+    for e in events:
+        if e['kind'] == 'shortcut':
+            assert e['decision'] in jobs and e['stage'] < e['bite']['stage'] <= 10 and e['bite']['copy']
+    for d in decisions:
+        assert jobs.index(d['echoAt']) >= jobs.index(d['id']) and d['sound'][0] in 'ABd'
+    share = max(sum(d['sound'][0] == k for d in decisions) for k in 'ABd')/34
+    assert share < .4, 'no answer pattern to learn'
+    print(f'Content: {len(events)} event cards, a cause for every setback the odds allow, a consequence for all 34 decisions.')
+
+
+def check_money():
+    e = sim.exact(700)
+    c = lambda k, who='careful': e[who, k]
+    assert c('nothing goes wrong') >= .97 and c('1 medium') >= .95 and c('2 medium') >= .8
+    assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .8
+    assert c('2 bad') <= .1 and c('1 dead drug + 1 bad') <= .25
+    assert c('1 bad', 'average') < .35 and c('1 bad', 'average + $9.99') > .9
+    s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
+    assert .4 <= s['careful, free']['approved'] <= .57 and .2 <= s['average, free']['approved'] <= .36
+    assert s['reckless, free']['approved'] < .16
+    assert 40 <= s['careful, free']['timer_hours'] <= 48
+    assert s['careful, free, may sell and restart twice']['approved'] > s['careful, free']['approved'] + .08
+    for start in ((0, 0, 0), (4, 0, 0), (0, 5, 0), (1, 0, 6), (2, 3, 0)):
+        got = [sim.Run('careful', sim.random.Random(i), start=start).play().end for i in range(1500)]
+        assert .4 <= got.count('approved')/1500 <= .58, ('unfair opening', start)
+    fast = s['average, AGI + 5 agents, buys $49.99']
+    assert fast['timer_hours'] > 8, 'money must never make it instant'
+    assert fast['first_asset'] < .75, 'money must never buy better biology'
+    print(f"Money: careful free {s['careful, free']['approved']:.0%}, average free {s['average, free']['approved']:.0%}, reckless {s['reckless, free']['approved']:.0%}. One bad event leaves a careful player at {c('1 bad'):.0%}, two at {c('2 bad'):.0%}.")
+
+
+if __name__ == '__main__':
+    check_schema(); check_balance(); check_content(); check_money()

@@ -1,0 +1,322 @@
+"""Monte Carlo economy model for BioVibe v1. Reads balance.json. Standard library only.
+
+Usage: python3 docs/v1/simulate.py [--runs 3000] [--json out.json]
+It models rules, not people. Player profiles are assumptions to be replaced by live data.
+"""
+import argparse, json, random, statistics as st
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+B = json.loads((Path(__file__).parent / 'balance.json').read_text())
+S = {s['id']: s for s in B['stages']}
+SHORT = [e for e in json.loads((Path(__file__).parent / 'events.json').read_text())['events'] if e['kind'] == 'shortcut']
+LAST = max(S)
+H = 3600
+
+PROFILES = {
+    # fit = picks the option the evidence supports, quiz = first-try answers, pitch = closes a seat,
+    # reports = share of studies bought, shortcuts = chance of taking an offered shortcut,
+    # lag = minutes before a finished job is noticed while awake, awake = hours available per day
+    'careful': dict(fit=.92, quiz=.90, pitch=.90, reports=1.0, shortcuts=0, lag=15, awake=16),
+    'average': dict(fit=.72, quiz=.70, pitch=.70, reports=.6, shortcuts=.15, lag=60, awake=14),
+    'reckless': dict(fit=.50, quiz=.45, pitch=.55, reports=.1, shortcuts=.75, lag=60, awake=14),
+}
+
+
+def medium_round(stage):
+    r = S[stage]['round']
+    return r['min'] + (r['max'] - r['min']) * 2 / 4
+
+
+def round_name_stage(stage):  # stages 4 and 5 share one round
+    return 4 if stage == 5 else stage
+
+
+def lead_factor(lead, agents):
+    return max(B['minTimeFactor'], B['leads'][lead]['time'] * B['agents']['timeMultiplier'][agents])
+
+
+def job_fee(stage, lead, agents):
+    lab = S[stage]['labor']
+    return lab * (B['leads'][lead]['fee'] + B['agents']['feeEach'] * agents)
+
+
+class Broke(Exception):
+    pass
+
+
+class Run:
+    def __init__(self, profile, rng, staffing=('founder', 0), buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0)):
+        self.p, self.r = PROFILES[profile], rng
+        self.staffing, self.buyer, self.max_buys, self.luck = staffing, buyer, max_buys, luck
+        picks = [B['start'][k][i] for k, i in zip(('background', 'city', 'asset'), start)]
+        self.cash, self.hype = B['openingGrant'] - sum(x[1] for x in picks), float(sum(x[2] for x in picks))
+        assert self.cash >= 0
+        self.city = picks[1][3]             # expensive cities raise every study cost
+        self.clock = self.work = 0.0
+        self.spent_usd, self.buys = 0.0, 0
+        self.log = Counter()
+        self.closet = []          # shortcut ids waiting to bite
+        self.risk = defaultdict(float)   # avoidable medium risk per readout stage
+        self.done_rounds, self.asset, self.months = set(), 1, 0
+        self.first_hits = []
+        self.reached = 1
+        self.best_round = 0
+        self.sales, self.sold = sales, 0        # how often a broke player sells the asset and restarts
+        self.plan = {}
+        if isinstance(luck, dict):               # force an exact set of setbacks, placed by their real odds
+            for kind, count in luck.items():
+                open_ = [n for n in S if S[n]['odds'][kind] and n not in self.plan]
+                for _ in range(count):
+                    n = rng.choices(open_, [S[x]['odds'][kind] for x in open_])[0]
+                    open_.remove(n)
+                    self.plan[n] = kind
+        self.hype_at = {}
+
+    def gain(self, x):
+        self.hype = max(0, min(100, self.hype + x))
+
+    def tick(self, seconds, lag=True):
+        """Advance real time, including noticing lag and nights. Jobs keep running overnight."""
+        self.work += seconds
+        t = seconds + (self.p['lag'] * 60 * self.r.random() * 2 if lag and seconds > 300 else 20)
+        end = self.clock + t
+        day = 24 * H
+        if (end % day) > self.p['awake'] * H:      # finished while asleep, continue in the morning
+            end = (end // day + 1) * day
+        left = (end - self.clock) / H
+        while left > 0 and self.hype > 0:           # the higher the hype, the faster people forget
+            per = next(b['hoursPerPoint'] for b in reversed(B['hype']['decay']) if self.hype >= b['from'])
+            step = min(left, per)
+            self.gain(-step / per)
+            left -= step
+        self.clock = end
+
+    def raise_round(self, stage):
+        key = (self.asset, round_name_stage(stage))
+        if key in self.done_rounds:
+            return False
+        self.done_rounds.add(key)
+        r = S[round_name_stage(stage)]['round']
+        self.hype_at.setdefault(stage, self.hype)
+        seat = (r['max'] - r['min']) / 4
+        total, seats = r['min'], 0
+        for need in B['hype']['seatThresholds'][1:]:
+            if self.hype >= need:
+                ok = self.r.random() < self.p['pitch']
+                seats += 1
+                total += seat * (1 if ok else B['rounds']['missedPitch'])
+        n = round_name_stage(stage)
+        if n <= self.best_round:                        # investors already funded this milestone once
+            total *= B['rounds']['repeatMilestone']
+        self.best_round = max(self.best_round, n)
+        self.cash += total
+        self.gain(-B['hype']['seatCost'] * seats)       # attention is spent when the round closes
+        return True
+
+    def pay(self, amount, stage):
+        while self.cash < amount:
+            if self.raise_round(stage):
+                continue
+            if self.buyer is None or self.buys >= self.max_buys:
+                raise Broke
+            pack = next((p for p in B['packages'] if p['sku'] == self.buyer))
+            self.cash += pack['mediumRounds'] * medium_round(round_name_stage(stage))
+            self.spent_usd += pack['priceMinor'] / 100
+            self.buys += 1
+        self.cash -= amount
+
+    def job(self, stage, i, misfit=False, rerun=False):
+        s = S[stage]
+        lead, agents = self.staffing
+        if stage == 1 and i == 0 and lead != 'founder':
+            lead, agents = 'team', 0
+        if lead == 'agi' and (stage < B['agi']['fromStage'] or self.hype < B['agi']['hype']):
+            lead = 'expert'
+        extra = 0
+        if not rerun and self.r.random() < .5:
+            key = (self.asset, round_name_stage(stage))
+            if key not in self.done_rounds or self.cash > sum(s['studyCost'][i:]) * 1.25:
+                extra = B['decisions']['fundedShare'] * s['studyCost'][i]   # sound choice sometimes costs more
+        self.pay(s['studyCost'][i] * self.city + extra + job_fee(stage, lead, agents), stage)
+        secs = s['seconds'][i] * lead_factor(lead, agents)
+        if self.r.random() * 100 < B['leads'][lead]['mishap'] + (0 if B['leads'][lead]['supervises'] else B['agents']['mishapEach'] * agents):
+            secs *= 1 + B['mishap']['delayShare'] * (.5 if self.r.random() < .5 else 1)
+            self.gain(-B['mishap']['hype'])
+            self.log['mishap'] += 1
+        self.tick(secs)
+        self.months += s['months'][i]
+
+    def stage(self, n, repeat=False):
+        s = S[n]
+        self.reached = max(self.reached, n)
+        if not repeat:
+            key = (self.asset, round_name_stage(n))
+            to_come = 0 if key in self.done_rounds else S[round_name_stage(n)]['round']['min']
+            need = sum(s['studyCost']) + (sum(S[5]['studyCost']) if n == 4 else 0)
+            for cost, hype in s['reports']:
+                if self.cash < cost and self.cash + to_come - cost > need:
+                    self.raise_round(n)
+                    to_come = 0
+                if self.r.random() < self.p['reports'] and self.cash >= cost and self.cash + to_come - cost > need:
+                    self.cash -= cost
+                    ok = self.r.random() < self.p['quiz']
+                    self.gain(hype if ok else hype * B['hype']['secondTry'])
+                    self.tick(120, False)
+            self.gain(B['hype']['marketing'])
+        for i in range(len(s['studyCost'])):
+            fit = repeat or self.r.random() < self.p['fit']
+            if not fit:
+                self.risk[min(LAST, n)] += B['decisions']['misfitRisk']
+                self.log['misfit'] += 1
+            for e in ([] if repeat or self.luck is not None else [x for x in SHORT if x['decision'] == f'{n}.{i+1}']):
+                if self.r.random() < self.p['shortcuts']:
+                    self.closet.append((e['bite']['stage'], e['bite']['severity']))
+                    self.gain(B['shortcuts']['hype'])
+                    self.cash += B['shortcuts']['saves'] * s['studyCost'][i]
+                    self.log['shortcut'] += 1
+            self.job(n, i, rerun=repeat)
+            self.gain(B['hype']['decision'])
+        # readout
+        while True:
+            hit = self.readout(n, repeat)
+            if hit != 'medium':
+                return hit
+            self.log['medium'] += 1
+            self.gain(-B['setbacks']['medium']['hype'])
+            self.job(n, len(s['studyCost']) - 1, rerun=True)
+            repeat = True
+
+    def readout(self, n, repeat):
+        if self.luck is not None:
+            return self.plan.pop(n, None)
+        o = S[n]['odds']
+        k = B['setbacks']['repeatOdds'] if repeat else 1
+        due = [c for c in self.closet if c[0] <= n]
+        for c in due:
+            self.closet.remove(c)
+            if self.r.random() * 100 < B['shortcuts']['biteOdds']:
+                self.log['bite'] += 1
+                if self.log['bite'] >= B['shortcuts']['theranopeBites']:
+                    return 'theranope'
+                return c[1]
+        x = self.r.random() * 100
+        if x < o['kill'] * k: return 'kill'
+        x -= o['kill'] * k
+        if x < o['bad'] * k: return 'bad'
+        x -= o['bad'] * k
+        if x < (o['medium'] + self.risk.pop(n, 0)) * k: return 'medium'
+        return None
+
+    def new_asset(self):
+        self.asset += 1
+        self.closet.clear()
+        self.risk.clear()
+
+    def play(self):
+        n, repeat = 1, False
+        self.end = 'approved'
+        while n <= LAST:
+            try:
+                hit = self.stage(n, repeat)
+            except Broke:
+                if self.sold >= self.sales:
+                    self.end = 'broke'
+                    return self
+                self.sold += 1                          # free way out: license the asset, keep the company
+                self.cash += max(B['sale']['floor'], B['sale']['share'] * medium_round(round_name_stage(n)))
+                self.gain(-B['setbacks']['kill']['hype'])
+                self.new_asset()
+                n, repeat = B['sale']['restartStage'], False
+                continue
+            if hit == 'theranope':
+                self.end = hit
+                return self
+            repeat = hit == 'bad'
+            if hit:
+                self.log[hit] += 1
+                self.gain(-B['setbacks'][hit]['hype'])
+            if hit == 'kill':
+                self.new_asset()
+                n = B['setbacks']['kill']['restartStage']
+            elif not hit:
+                self.gain(S[n]['completionHype'])
+                n += 1
+        return self
+
+
+def batch(args):
+    name, kw, n, seed = args
+    out = []
+    for i in range(n):
+        g = Run(rng=random.Random(seed * 1_000_003 + i), **kw).play()
+        out.append((g.end, g.asset, dict(g.log), g.work / H, g.clock / 86400, g.spent_usd, g.buys, g.reached, g.cash, g.months / 12))
+    return name, out
+
+
+SCENARIOS = {
+    'careful, free': dict(profile='careful'),
+    'average, free': dict(profile='average'),
+    'reckless, free': dict(profile='reckless'),
+    'careful, free, may sell and restart twice': dict(profile='careful', sales=2),
+    'average, free, may sell and restart twice': dict(profile='average', sales=2),
+    'careful, up to 1 rescue pack ($9.99)': dict(profile='careful', buyer='office', max_buys=1),
+    'average, up to 1 rescue pack ($9.99)': dict(profile='average', buyer='office', max_buys=1),
+    'average, up to 3 rescue packs ($9.99)': dict(profile='average', buyer='office', max_buys=3),
+    'average, expert + 3 agents, buys $19.99': dict(profile='average', staffing=('expert', 3), buyer='favorite', max_buys=99),
+    'average, AGI + 5 agents, buys $49.99': dict(profile='average', staffing=('agi', 5), buyer='inheritance', max_buys=99),
+}
+
+
+def simulate(runs=3000, seed=1):
+    jobs = [(k, v, runs, seed) for k, v in SCENARIOS.items()]
+    with ProcessPoolExecutor(max_workers=4) as ex:
+        return dict(ex.map(batch, jobs))
+
+
+EXACT = {'nothing goes wrong': {}, '1 medium': {'medium': 1}, '2 medium': {'medium': 2}, '3 medium': {'medium': 3},
+         '1 bad': {'bad': 1}, '1 bad + 1 medium': {'bad': 1, 'medium': 1}, '2 bad': {'bad': 2}, '1 dead drug': {'kill': 1},
+         '1 dead drug + 1 bad': {'kill': 1, 'bad': 1}}
+
+
+def exact(runs=1500, seed=7):
+    """Free play with an exact number of setbacks, so early bankruptcies cannot hide later ones."""
+    who = {'careful': dict(profile='careful'), 'average': dict(profile='average'),
+           'average + $9.99': dict(profile='average', buyer='office', max_buys=1)}
+    jobs = [((w, k), dict(kw, luck=v), runs, seed) for w, kw in who.items() for k, v in EXACT.items()]
+    with ProcessPoolExecutor(max_workers=4) as ex:
+        return {k: sum(r[0] == 'approved' for r in rows) / len(rows) for k, rows in ex.map(batch, jobs)}
+
+
+def summary(rows):
+    win = [r for r in rows if r[0] == 'approved']
+    med = lambda i, x=win: st.median(r[i] for r in x) if x else float('nan')
+    return dict(approved=len(win) / len(rows), first_asset=sum(r[1] == 1 for r in win) / len(rows),
+                timer_hours=med(3), days=med(4), usd=st.mean(r[5] for r in rows),
+                usd_winner=med(5), years=med(9),
+                setbacks=st.mean(sum(r[2].get(k, 0) for k in ('medium', 'bad', 'kill')) for r in rows))
+
+
+if __name__ == '__main__':
+    a = argparse.ArgumentParser()
+    a.add_argument('--runs', type=int, default=3000)
+    a.add_argument('--seed', type=int, default=1)
+    a.add_argument('--json')
+    o = a.parse_args()
+    res = simulate(o.runs, o.seed)
+    print(f"{'scenario':44} approved  1st asset  timer h  days  mean $  winner $  setbacks")
+    out = {}
+    for k, rows in res.items():
+        s = out[k] = summary(rows)
+        print(f"{k:44} {s['approved']:7.0%} {s['first_asset']:9.0%} {s['timer_hours']:9.1f} {s['days']:5.1f} {s['usd']:7.2f} {s['usd_winner']:8.2f} {s['setbacks']:8.2f}")
+    e = exact(o.runs // 2)
+    print('\nexact setbacks               careful  average  average + one $9.99 pack')
+    for k in EXACT:
+        print(f"  {k:26} {e['careful', k]:8.0%} {e['average', k]:8.0%} {e['average + $9.99', k]:8.0%}")
+    out['exact'] = {f'{w}: {k}': v for (w, k), v in e.items()}
+    print('\nreckless, free · endings', dict(Counter(r[0] for r in res['reckless, free'])))
+    stuck = Counter(r[7] for r in res['average, free'] if r[0] == 'broke')
+    print('\naverage, free · stage where cash ran out', dict(sorted(stuck.items())))
+    if o.json:
+        Path(o.json).write_text(json.dumps(out, indent=1))
