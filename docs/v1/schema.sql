@@ -1,0 +1,182 @@
+-- Lab Life v1 reference DDL. Create in a new private schema, separate from game/schema.sql.
+-- PostgreSQL target, portable relational subset for the SQLite contract checks.
+-- IDs are opaque application-generated text. Clock values are UTC epoch milliseconds.
+-- JSONB contains versioned data validated by the service. No secrets or provider tokens.
+CREATE TABLE player (
+ id TEXT PRIMARY KEY, auth_subject TEXT UNIQUE, state TEXT NOT NULL CHECK(state IN ('active','closing','closed')),
+ created_ms BIGINT NOT NULL, CHECK(state='closed' OR auth_subject IS NOT NULL)
+);
+CREATE TABLE preference (
+ player_id TEXT PRIMARY KEY REFERENCES player, revision BIGINT NOT NULL DEFAULT 0,
+ options JSONB NOT NULL, analytics_opt_in BOOLEAN NOT NULL DEFAULT FALSE, updated_ms BIGINT NOT NULL
+);
+CREATE TABLE permission_log (
+ id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES player, purpose TEXT NOT NULL,
+ policy_version TEXT NOT NULL, allowed BOOLEAN NOT NULL, at_ms BIGINT NOT NULL
+);
+CREATE TABLE staff_role (
+ player_id TEXT REFERENCES player, role TEXT CHECK(role IN ('editor','publisher','support','analyst','finance')),
+ PRIMARY KEY(player_id,role)
+);
+CREATE TABLE audit_log (
+ id TEXT PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, subject TEXT NOT NULL,
+ before_ref TEXT, after_ref TEXT, reason TEXT NOT NULL, at_ms BIGINT NOT NULL
+);
+CREATE TABLE draft_item (
+ campaign TEXT NOT NULL, kind TEXT NOT NULL, item_key TEXT NOT NULL, sort_order INTEGER NOT NULL,
+ revision BIGINT NOT NULL, body JSONB NOT NULL, edited_by TEXT NOT NULL REFERENCES player,
+ PRIMARY KEY(campaign,kind,item_key)
+);
+CREATE TABLE content_release (
+ id TEXT PRIMARY KEY, campaign TEXT NOT NULL, schema_version INTEGER NOT NULL,
+ engine_version TEXT NOT NULL, digest TEXT NOT NULL, public_bundle JSONB NOT NULL,
+ private_rules JSONB NOT NULL, created_ms BIGINT NOT NULL, publisher TEXT NOT NULL,
+ UNIQUE(campaign,digest), UNIQUE(campaign,id)
+);
+CREATE TABLE campaign_channel (
+ campaign TEXT NOT NULL, channel TEXT NOT NULL, release_id TEXT NOT NULL,
+ PRIMARY KEY(campaign,channel), FOREIGN KEY(campaign,release_id) REFERENCES content_release(campaign,id)
+);
+CREATE TABLE company (
+ id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES player, release_id TEXT NOT NULL REFERENCES content_release,
+ status TEXT NOT NULL CHECK(status IN ('active','won','retired')), founder JSONB NOT NULL,
+ revision BIGINT NOT NULL DEFAULT 0, last_tick_ms BIGINT NOT NULL, created_ms BIGINT NOT NULL, ended_ms BIGINT,
+ UNIQUE(player_id,id)
+);
+CREATE UNIQUE INDEX one_live_company ON company(player_id) WHERE status='active';
+CREATE TABLE command_log (
+ player_id TEXT NOT NULL REFERENCES player, request_id TEXT NOT NULL, company_id TEXT,
+ verb TEXT NOT NULL, input_digest TEXT NOT NULL, expected_revision BIGINT, response JSONB NOT NULL,
+ at_ms BIGINT NOT NULL, PRIMARY KEY(player_id,request_id),
+ FOREIGN KEY(player_id,company_id) REFERENCES company(player_id,id)
+);
+CREATE TABLE inventory (
+ company_id TEXT NOT NULL REFERENCES company, instance TEXT NOT NULL, kind TEXT NOT NULL, item_key TEXT NOT NULL,
+ state TEXT NOT NULL, uses_left INTEGER CHECK(uses_left>=0), expires_ms BIGINT, details JSONB NOT NULL,
+ PRIMARY KEY(company_id,instance)
+);
+CREATE TABLE quote (
+ company_id TEXT NOT NULL REFERENCES company, id TEXT NOT NULL, revision BIGINT NOT NULL,
+ stage TEXT NOT NULL, task TEXT NOT NULL, branch TEXT NOT NULL, expires_ms BIGINT NOT NULL,
+ PRIMARY KEY(company_id,id), UNIQUE(company_id,id,task,stage)
+);
+CREATE TABLE offer (
+ company_id TEXT NOT NULL, quote_id TEXT NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 2),
+ executor TEXT NOT NULL, cost BIGINT NOT NULL CHECK(cost>=0), seconds INTEGER NOT NULL CHECK(seconds>0),
+ risk_bps INTEGER NOT NULL CHECK(risk_bps BETWEEN 0 AND 10000), breakdown JSONB NOT NULL,
+ PRIMARY KEY(company_id,quote_id,slot), UNIQUE(company_id,quote_id,slot,executor),
+ FOREIGN KEY(company_id,quote_id) REFERENCES quote(company_id,id),
+ FOREIGN KEY(company_id,executor) REFERENCES inventory(company_id,instance)
+);
+CREATE TABLE job (
+ company_id TEXT NOT NULL REFERENCES company, id TEXT NOT NULL, task TEXT NOT NULL, stage TEXT NOT NULL,
+ quote_id TEXT NOT NULL, slot INTEGER NOT NULL, booked_executor TEXT NOT NULL, executor TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('running','paused','incident','review','done')),
+ roll_bps INTEGER NOT NULL CHECK(roll_bps BETWEEN 0 AND 9999), checkpoint_ms BIGINT,
+ started_ms BIGINT NOT NULL, due_ms BIGINT NOT NULL, paused_ms BIGINT, completed_ms BIGINT,
+ PRIMARY KEY(company_id,id), UNIQUE(company_id,task), UNIQUE(company_id,quote_id),
+ FOREIGN KEY(company_id,quote_id,task,stage) REFERENCES quote(company_id,id,task,stage),
+ FOREIGN KEY(company_id,executor) REFERENCES inventory(company_id,instance),
+ FOREIGN KEY(company_id,quote_id,slot,booked_executor) REFERENCES offer(company_id,quote_id,slot,executor)
+);
+CREATE UNIQUE INDEX job_stage ON job(company_id,stage) WHERE status<>'done';
+CREATE UNIQUE INDEX job_executor ON job(company_id,executor) WHERE status IN ('running','paused','incident');
+CREATE INDEX job_due ON job(due_ms) WHERE status='running';
+CREATE INDEX job_check ON job(checkpoint_ms) WHERE status='running';
+CREATE TABLE incident (
+ company_id TEXT NOT NULL, job_id TEXT NOT NULL, checkpoint TEXT NOT NULL, event_key TEXT NOT NULL,
+ raised_ms BIGINT NOT NULL, resolution TEXT, resolution_details JSONB, resolved_ms BIGINT, extra_seconds INTEGER CHECK(extra_seconds>=0),
+ PRIMARY KEY(company_id,job_id,checkpoint), FOREIGN KEY(company_id,job_id) REFERENCES job(company_id,id)
+);
+CREATE TABLE attempt (
+ company_id TEXT NOT NULL REFERENCES company, id TEXT NOT NULL, activity TEXT NOT NULL, game_key TEXT NOT NULL,
+ stage TEXT NOT NULL, target TEXT CHECK(activity<>'research' OR target IS NOT NULL), cost BIGINT NOT NULL CHECK(cost>=0), state TEXT NOT NULL,
+ started_ms BIGINT NOT NULL, finished_ms BIGINT, result JSONB, PRIMARY KEY(company_id,id)
+);
+CREATE UNIQUE INDEX one_foreground ON attempt(company_id) WHERE state='playing';
+CREATE UNIQUE INDEX one_study_fee ON attempt(company_id,target) WHERE activity='research';
+CREATE TABLE answer (
+ company_id TEXT NOT NULL, attempt_id TEXT NOT NULL, turn INTEGER NOT NULL, question_key TEXT NOT NULL,
+ option_order JSONB NOT NULL, selected TEXT, correct BOOLEAN, elapsed_ms BIGINT,
+ PRIMARY KEY(company_id,attempt_id,turn), FOREIGN KEY(company_id,attempt_id) REFERENCES attempt(company_id,id)
+);
+CREATE TABLE award (
+ company_id TEXT NOT NULL REFERENCES company, kind TEXT NOT NULL, item_key TEXT NOT NULL,
+ source TEXT NOT NULL, earned_ms BIGINT NOT NULL, details JSONB NOT NULL, PRIMARY KEY(company_id,kind,item_key)
+);
+CREATE TABLE investor_round (
+ company_id TEXT NOT NULL REFERENCES company, round_key TEXT NOT NULL, slot TEXT NOT NULL,
+ cap BIGINT NOT NULL CHECK(cap>=0), raised BIGINT NOT NULL CHECK(raised BETWEEN 0 AND cap),
+ activation TEXT, used_ms BIGINT, PRIMARY KEY(company_id,round_key,slot)
+);
+CREATE TABLE feed_entry (
+ company_id TEXT NOT NULL REFERENCES company, id TEXT NOT NULL, source_key TEXT NOT NULL, template TEXT NOT NULL,
+ snapshot JSONB NOT NULL, created_ms BIGINT NOT NULL, seen_ms BIGINT,
+ PRIMARY KEY(company_id,id), UNIQUE(company_id,source_key)
+);
+CREATE INDEX feed_recent ON feed_entry(company_id,created_ms DESC);
+
+-- Commercial data is independent from campaign releases. A paid balance survives a restart.
+CREATE TABLE store_pack (
+ sku TEXT PRIMARY KEY, label TEXT NOT NULL, stripe_price TEXT UNIQUE NOT NULL, currency TEXT NOT NULL,
+ price_minor BIGINT NOT NULL CHECK(price_minor>0), game_cash BIGINT NOT NULL CHECK(game_cash>0),
+ requires_award TEXT NOT NULL, active BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE TABLE purchase (
+ id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES player, origin_company TEXT NOT NULL,
+ request_id TEXT NOT NULL, sku TEXT NOT NULL REFERENCES store_pack, stripe_price TEXT NOT NULL,
+ currency TEXT NOT NULL, price_minor BIGINT NOT NULL CHECK(price_minor>0), game_cash BIGINT NOT NULL CHECK(game_cash>0),
+ mode TEXT NOT NULL CHECK(mode IN ('test','live')), checkout_session TEXT UNIQUE, payment_intent TEXT UNIQUE,
+ status TEXT NOT NULL CHECK(status IN ('created','pending','paid','expired','failed','review','disputed','refunded')),
+ created_ms BIGINT NOT NULL, paid_ms BIGINT,
+ UNIQUE(player_id,request_id), UNIQUE(player_id,id),
+ FOREIGN KEY(player_id,origin_company) REFERENCES company(player_id,id)
+);
+CREATE TABLE provider_event (
+ event_id TEXT PRIMARY KEY, event_type TEXT NOT NULL, object_id TEXT NOT NULL, purchase_id TEXT REFERENCES purchase,
+ state TEXT NOT NULL CHECK(state IN ('queued','processing','done','review')), received_ms BIGINT NOT NULL,
+ attempts INTEGER NOT NULL DEFAULT 0, retry_ms BIGINT, processed_ms BIGINT
+);
+CREATE TABLE adjustment (
+ id TEXT PRIMARY KEY, purchase_id TEXT NOT NULL REFERENCES purchase, external_ref TEXT NOT NULL UNIQUE,
+ reason TEXT NOT NULL, amount_minor BIGINT NOT NULL CHECK(amount_minor>=0),
+ game_cash_reversed BIGINT NOT NULL CHECK(game_cash_reversed>=0), state TEXT NOT NULL, created_ms BIGINT NOT NULL
+);
+CREATE TABLE balance (
+ id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES player, company_id TEXT,
+ asset TEXT NOT NULL CHECK(asset IN ('earned_cash','paid_cash','hype')),
+ units BIGINT NOT NULL DEFAULT 0 CHECK(units>=0), revision BIGINT NOT NULL DEFAULT 0,
+ CHECK((asset='paid_cash' AND company_id IS NULL) OR (asset<>'paid_cash' AND company_id IS NOT NULL)),
+ CHECK(asset<>'hype' OR units<=100), UNIQUE(player_id,id),
+ FOREIGN KEY(player_id,company_id) REFERENCES company(player_id,id)
+);
+CREATE UNIQUE INDEX paid_wallet ON balance(player_id) WHERE asset='paid_cash';
+CREATE UNIQUE INDEX company_balances ON balance(company_id,asset) WHERE company_id IS NOT NULL;
+CREATE TABLE ledger_entry (
+ id TEXT PRIMARY KEY, player_id TEXT NOT NULL, balance_id TEXT NOT NULL, sequence_no BIGINT NOT NULL,
+ source_key TEXT NOT NULL, kind TEXT NOT NULL, purchase_id TEXT, company_id TEXT,
+ delta BIGINT NOT NULL CHECK(delta<>0), after_units BIGINT NOT NULL CHECK(after_units>=0), at_ms BIGINT NOT NULL,
+ UNIQUE(balance_id,sequence_no), UNIQUE(balance_id,source_key),
+ CHECK(kind<>'purchase_credit' OR (purchase_id IS NOT NULL AND delta>0)),
+ FOREIGN KEY(player_id,balance_id) REFERENCES balance(player_id,id),
+ FOREIGN KEY(player_id,purchase_id) REFERENCES purchase(player_id,id),
+ FOREIGN KEY(player_id,company_id) REFERENCES company(player_id,id)
+);
+CREATE UNIQUE INDEX credit_once ON ledger_entry(purchase_id) WHERE kind='purchase_credit';
+CREATE TABLE payment_hold (
+ adjustment_id TEXT PRIMARY KEY REFERENCES adjustment, player_id TEXT NOT NULL REFERENCES player,
+ units BIGINT NOT NULL CHECK(units>=0), opened_ms BIGINT NOT NULL, released_ms BIGINT
+);
+CREATE TABLE outbox (
+ id TEXT PRIMARY KEY, effect_key TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, payload JSONB NOT NULL,
+ due_ms BIGINT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, delivered_ms BIGINT
+);
+CREATE INDEX pending_effects ON outbox(due_ms) WHERE delivered_ms IS NULL;
+CREATE TABLE play_event (
+ session_key TEXT NOT NULL, seq INTEGER NOT NULL, visit_key TEXT NOT NULL, run_key TEXT,
+ version_key TEXT NOT NULL, variant TEXT, screen TEXT NOT NULL, action TEXT NOT NULL, task TEXT, activity TEXT,
+ attrs JSONB NOT NULL, client_ms BIGINT NOT NULL, received_ms BIGINT NOT NULL, PRIMARY KEY(session_key,seq)
+);
+CREATE INDEX play_funnel ON play_event(version_key,action,received_ms);
+CREATE INDEX play_visit ON play_event(visit_key,received_ms);
+
