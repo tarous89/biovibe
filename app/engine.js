@@ -307,10 +307,12 @@ const Engine = ((C, B, EV) => {
   }
   // After a dead or sold drug: three new ideas for the same technology, and the backup if there is one.
   function ideas(s) {
-    if (!s.limbo) return []; const a = asset(s), used = [...s.old.map(o => o.tgt + '.' + o.ind)], ok = x => sound(x.t.style) && sound(x.d.style);
-    const all = a.targets.flatMap((t, i) => t.inds.map((d, k) => ({ tgt: i, ind: k, t, d: illness(d) }))).filter(x => !used.includes(x.tgt + '.' + x.ind)), mixed = shuffle(s, 'idea' + s.drug.no, all.length > 2 ? all : a.targets.flatMap((t, i) => t.inds.map((d, k) => ({ tgt: i, ind: k, t, d: illness(d) }))));
-    const good_ = mixed.filter(ok), weak = mixed.filter(x => !ok(x)), three = [...(good_.length ? good_.slice(0, 1) : mixed.slice(0, 1)), ...weak.slice(0, 2), ...good_.slice(1)].slice(0, 3);
-    const list = shuffle(s, 'order' + s.drug.no, three).map((x, k) => ({ ...x, key: ABC[k], style: ok(x) ? 'smart' : sound(x.t.style) ? x.d.style : x.t.style }));
+    if (!s.limbo) return []; const a = asset(s), used = [...s.old.map(o => o.tgt + '.' + o.ind), s.drug.tgt + '.' + s.drug.ind], full = x => sound(x.t.style) && sound(x.d.style);
+    const all = a.targets.flatMap((t, i) => t.inds.map((d, k) => ({ tgt: i, ind: k, t, d: illness(d) }))), left = all.filter(x => !used.includes(x.tgt + '.' + x.ind)), mixed = shuffle(s, 'idea' + s.drug.no, left.length > 2 ? left : all);
+    // There is always one sound idea. If none is left without a weakness, it is the one with the best evidence on a target this technology can reach.
+    const worth = x => (x.t.r[0][0] > 1 ? 100 : 0) + x.t.r.reduce((q, r) => q + r[0], 0) + 2 * x.d.r[0][0], top = mixed.find(full) || [...mixed].sort((x, y) => worth(y) - worth(x))[0], ok = x => x === top || full(x);
+    const rest = mixed.filter(x => x !== top), three = [top, ...rest.filter(x => !ok(x)), ...rest.filter(ok)].slice(0, 3), style = x => full(x) ? 'smart' : x === top ? 'careful' : sound(x.t.style) ? x.d.style : x.t.style;
+    const list = shuffle(s, 'order' + s.drug.no, three).map((x, k) => ({ ...x, key: ABC[k], style: style(x) }));
     if (s.drug.backup && s.limbo.how === 'dead') { const x = a.targets[s.drug.tgt]; list.push({ tgt: s.drug.tgt, ind: s.drug.ind, t: x, d: illness(x.inds[s.drug.ind]), key: 'D', backup: true, style: s.limbo.idea ? 'dull' : 'careful' }); }
     return list;
   }

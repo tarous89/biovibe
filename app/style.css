@@ -227,3 +227,6 @@ textarea{width:100%;min-height:80px;border:2.5px solid var(--ink);border-radius:
 .shot.wait{aspect-ratio:1200/628;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:12px;background:var(--card)}
 .lanes{margin-bottom:12px}
 @media(max-height:680px){.v-decide .art{flex-basis:118px}.art{flex-basis:140px}}@media(max-width:350px){.sumup{font-size:13px;gap:6px}}
+/* Setbacks explain their cause, so they get a little more room */
+.k-medium .tell,.k-bad .tell,.k-kill .tell,.k-bite .tell{max-height:53%;gap:7px}.k-medium .tell h2,.k-bad .tell h2,.k-kill .tell h2,.k-bite .tell h2{font-size:30px}
+@media(max-height:680px){.k-medium .tell h2,.k-bad .tell h2,.k-kill .tell h2,.k-bite .tell h2{font-size:25px}.k-medium .tell,.k-bad .tell,.k-kill .tell,.k-bite .tell{gap:6px;max-height:56%}}

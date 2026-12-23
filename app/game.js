@@ -464,7 +464,7 @@ const act = {
   ending() { ending(); }, standings() { log('standings_opened'); standings(); }, move() { log('move_opened'); move(); }, claim() { claim(); },
   async claimgo(d, b) { const code = $('#hand').value.trim(); if (!code) return; b.disabled = true; try { await Net.api('POST', '/v1/handoff/claim', { code }); localStorage.removeItem(KEY); location.reload(); } catch (e) { claim(e.message); } },
   async publish(d, b) { b.disabled = true; try { await Net.flush(); await Net.api('POST', '/v1/standings', { company: Net.company, alias: $('#alias').value.trim() }); log('published'); standings(); } catch (e) { b.disabled = false; $('#aerr').textContent = e.message; } }, async unpublish() { try { await Net.api('DELETE', '/v1/standings'); } catch (e) { toast('Not possible', e.message); } standings(); },
-  async forget(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to delete it all'; return; } b.disabled = true; try { await Net.api('DELETE', '/v1/me'); localStorage.removeItem(KEY); Net.drop(); S = null; location.reload(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
+  async forget(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to delete it all'; return; } b.disabled = true; try { await Net.api('DELETE', '/v1/me'); Net.drop(); S = null; page = 'land'; F.step = 0; fb = {}; localStorage.removeItem(KEY); location.reload(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
   feed() { log('feed_opened'); feedN = 40; feedPage(); }, morefeed() { feedN += 60; feedPage(true); }, allseen() { run('seen', { all: true }); feedPage(true); },
   story(d) { const f = S.feed.find(x => x.id === +d.id); if (!f) return; log('card_opened', { card: f.kind, key: f.key }); whacks = 0; full(f); },
   uncard() { uncard(); },
@@ -505,12 +505,13 @@ function clock() {
 }
 let lastLoop = Date.now();
 function loop() {
-  if (!S) return; const gap = Date.now() - lastLoop; lastLoop = Date.now(); const out = G.tick(S, now());
+  if (!S) return; const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), out = G.tick(S, now()), ended = ran !== Object.keys(S.jobs).join();
   if (out.length) {
     out.forEach(f => log('event', { kind: f.kind, key: f.key })); save();
     if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) push(() => finale(1)); }
     else { present(out); if (!Games.busy() && card.hidden) { if (view === 'run') S.jobs[runN] ? running(runN, true) : close(); else if (view === 'person') close(); else if (pg.hidden) render(); } }
-  } else if (view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close();
+  } else if (ended) { save(); if (view === 'person' || view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close(); else if (pg.hidden) render(); }
+  else if (view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close();
   clock();
 }
 

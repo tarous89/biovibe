@@ -6,10 +6,10 @@ fs.mkdirSync(OUT, { recursive: true });
 const files = () => new Promise(ok => { const srv = http.createServer((q, r) => { let u = q.url.split('?')[0]; if (u === '/') u = '/index.html'; fs.readFile(path.join(root, u), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(u)] || 'text/plain' }); r.end(b || ''); }); }).listen(0, () => ok({ url: `http://127.0.0.1:${srv.address().port}/`, close: () => srv.close() })); });
 
 // The clock in the page runs `rate` times faster and can jump ahead.
-const warp = rate => {
+const warp = ([rate, real]) => {
   let k = rate, d0 = Date.now(), p0 = performance.now(), dv = d0, pv = p0; const D = Date, now = D.now.bind(D), pn = performance.now.bind(performance), raf = requestAnimationFrame.bind(window), st = setTimeout.bind(window), si = setInterval.bind(window);
   const T = () => dv + (now() - d0) * k, P = () => pv + (pn() - p0) * k, set = r => { dv = T(); d0 = now(); pv = P(); p0 = pn(); k = r; };
-  window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(T()); } static now() { return Math.round(T()); } };
+  if (!real) window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(T()); } static now() { return Math.round(T()); } };
   performance.now = P; window.requestAnimationFrame = f => raf(() => f(P())); window.setTimeout = (f, ms = 0, ...a) => st(f, ms / k, ...a); window.setInterval = (f, ms = 0, ...a) => si(f, ms / Math.min(k, 3), ...a);
   window.__warp = { rate: set, jump: ms => { dv += ms; }, real: st };
 };
@@ -20,11 +20,11 @@ const spy = () => { // remembers which game runs and what is true in it
 async function open(url, o = {}) {
   const b = o.browser || await chromium.launch(), ctx = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 800 }, hasTouch: true, ...(o.context || {}) }), p = await ctx.newPage(), problems = []; p.setDefaultTimeout(8000);
   p.on('pageerror', e => problems.push('ERROR ' + e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('console', m => m.type() === 'error' && !/404|Failed to load/.test(m.text()) && problems.push('CONSOLE ' + m.text()));
-  await p.addInitScript(warp, o.rate || 1); await p.addInitScript(spy); if (o.save) await p.addInitScript(d => { if (!sessionStorage.put) { sessionStorage.put = 1; localStorage['biovibe.v4'] = d; } }, JSON.stringify({ S: o.save, at: Date.now(), page: 'hq', net: { local: true } })); await p.goto(url); await p.waitForSelector('body[data-ready]');
+  await p.addInitScript(warp, [o.rate || 1, !!o.realDate]); await p.addInitScript(spy); if (o.save) await p.addInitScript(d => { if (!sessionStorage.put) { sessionStorage.put = 1; localStorage['biovibe.v4'] = d; } }, JSON.stringify({ S: o.save, at: Date.now(), page: 'hq', net: { local: true } })); await p.goto(url); await p.waitForSelector('body[data-ready]');
   const R = { b, ctx, p, problems, tag: o.tag || 'x', n: 0, seen: {}, o, url }; R.close = () => ctx.close().then(() => o.browser ? 0 : b.close()); return R;
 }
 const state = R => R.p.evaluate(() => { const d = JSON.parse(localStorage['biovibe.v4'] || '{}'); return d.S || null; }), wait = (R, ms) => R.p.waitForTimeout(ms);
-async function shot(R, name, always) { if (R.o.noshot || R.seen[name] && !always) return; R.seen[name] = 1; await R.p.screenshot({ path: `${OUT}/${R.tag}_${String(R.n++).padStart(3, '0')}_${name}.png` }); }
+async function shot(R, name, always) { if (!always && (R.o.noshot || R.seen[name])) return; R.seen[name] = 1; await R.p.screenshot({ path: `${OUT}/${R.tag}_${String(R.n++).padStart(3, '0')}_${name}.png` }); }
 // Text that is cut off, buttons outside the screen, cards that hide their picture
 async function fits(R, name) {
   const bad = await R.p.evaluate(() => {
@@ -85,7 +85,7 @@ async function play(R, kind, until, o = {}) {
   const P = POLICY[kind], p = R.p, did = R.did ||= {}, once = k => did[k] ? false : did[k] = true; let last = '', same = 0;
   for (let turn = 0; turn < 4000; turn++) {
     if (Date.now() > (R.o.deadline || Infinity)) return state(R);
-    const w = R.at = await where(R), s = await state(R), n = E.focus(s), st = s.st[n]; if (until(s, w)) return s; const key = [w, s.n, s.cash, n, st?.i, turn % 1].join(); same = key === last ? same + 1 : 0; last = key; if (same > 60) { await shot(R, 'STUCK', true); throw Error(`stuck on ${w} in stage ${n} step ${st?.i}`); }
+    const w = R.at = await where(R), s = await state(R), n = E.focus(s), st = s.st[n]; if (until(s, w)) return s; const key = [w, s.n, s.cash, n, st?.i, turn % 1].join(); same = key === last ? same + 1 : 0; last = key; if (same > 60) { await shot(R, 'STUCK', true); fs.writeFileSync(`${OUT}/stuck_${R.tag}.json`, JSON.stringify({ s, now: await p.evaluate(() => Date.now()) })); throw Error(`stuck on ${w} in stage ${n} step ${st?.i}`); }
     if (w === 'game') { await game(R, P.good); continue; }
     if (w === 'card') { const c = await p.evaluate(() => { const k = document.querySelector('#card').className.trim().split(' ')[0], id = +document.querySelector('#card [data-act=share]').dataset.id; return [k, id]; }), f = s.feed.find(x => x.id === c[1]); await look(R, `card_${f ? f.kind + '_' + String(f.key).replace(/\W/g, '-') : c[0]}`, 420); if (f?.kind === 'mishap' && !f.fixed && await p.$('.trouble')) { for (let i = 0; i < 8; i++) { await click(R, '[data-act=whack]'); if (i === 4) await look(R, 'whack', 60); } await wait(R, 80); if (await where(R) === 'card') await click(R, '[data-act=uncard]'); } else await click(R, '[data-act=uncard]'); await wait(R, 90); continue; }
     if (w === 'finale') { await look(R, 'finale' + (turn && Object.keys(s.st).join('')), 200); await click(R, '#page .foot [data-act=close]'); await wait(R, 120); continue; }
@@ -138,4 +138,12 @@ function savedAt(n, kind = 'careful', o = {}) {
     const d = Date.now() - got.clock, move = x => { for (const q in x) if (typeof x[q] === 'number' && x[q] > 9e11) x[q] += d; else if (x[q] && typeof x[q] === 'object') move(x[q]); }; move(got); got.feed.forEach(f => { f.seen = true; }); return got; }
   throw Error('no such company');
 }
-module.exports = { savedAt, E, OUT, files, open, state, wait, shot, look, fits, game, where, click, need, found, play, raise, warp, chromium };
+// Moves every time in a finished or prepared company so that it happened just now
+function fresh(s, ago = 0) { const d = Date.now() - ago - s.clock, move = x => { for (const q in x) if (typeof x[q] === 'number' && x[q] > 9e11) x[q] += d; else if (x[q] && typeof x[q] === 'object') move(x[q]); }; s = structuredClone(s); move(s); s.feed.forEach(f => { f.seen = true; }); return s; }
+// Plays companies without a screen until one ends, or stands, the way you want
+function wanted(kind, pick, during) {
+  const bot = require('../../app/bot.js');
+  for (let k = 0; k < 4000; k++) { let got = null; const o = { start: { background: 0, city: 0, asset: k % 7, name: 'Placebo & Sons', face: k % 6 }, stars: 2 }; if (during) o.step = s => { if (pick(s)) { got = structuredClone(s); throw Error('enough'); } }; try { const r = bot.play(kind, 'want' + k, o); if (!during && pick(r.s)) got = r.s; } catch (e) { if (e.message !== 'enough') throw e; } if (got) return fresh(got); }
+  throw Error('no such company');
+}
+module.exports = { savedAt, wanted, fresh, E, OUT, files, open, state, wait, shot, look, fits, game, where, click, need, found, play, raise, warp, chromium };
