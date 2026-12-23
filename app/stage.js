@@ -230,6 +230,8 @@ const Stage = (() => {
   let cur = 0; const calm = () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches, PEAK = { desk: 2.5, rope: 5, podcast: 1, beach: 4.6, cross: 4.4, invoice: 3.4, curve: 5.6, boards: 3.6, quadrant: 4.6, sit: 3, nda: 4.8, snail: 7.6, logo: 5, mom: 3.4, scope: 3, band: 1, cite: 3.8, check: 4.5, door: 3.4, chair: 3, appendix: 3.8, tumble: 4.6, kevin: 3, pipette: 4.4, trophy: 3, detective: 5, cards: 4, horn: 4.8, phonecheck: 5, closed: 2.6, date: 1, copier: 3.6, dock: 2.4 };
   function draw(ctx, name, t, o) { g = ctx; g.imageSmoothingEnabled = false; g.save(); g.clearRect(0, 0, W, H); const c = name.indexOf(':'), key = c < 0 ? name : name.slice(0, c), a = c < 0 ? [] : name.slice(c + 1).split('~'); (S[key] || S.think)(t, { who: 0, ...o }, a); g.restore(); }
   const peak = n => PEAK[n.split(':')[0]] || 1;
+  // One head on somebody else’s canvas, for the small games
+  const head = (c, i, f, x, y, z) => { const im = i < 29 ? sheet : more; if (im.width) c.drawImage(im, f * N, (i < 29 ? i : i - 29) * N, N, N, x, y, z, z); };
   // app/gags.js adds its scenes here
   function add(make, peaks) { Object.assign(S, make({ ctx: () => g, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
   const starts = {}; // a scene that is drawn again keeps its place in the joke
@@ -253,7 +255,7 @@ const Stage = (() => {
     scene: (n, o = {}) => `<canvas class="scenec" data-s="${esc(n)}" data-o="${attr(o)}" width="128" height="160"></canvas>`,
     pic: (n, z = 64) => `<canvas class="picc" data-pic="${n}" width="40" height="40" style="--z:${z}px"></canvas>`,
     set(el, n, o) { if (!el) return; el.dataset.o = JSON.stringify(o); el.dataset.s = n; },
-    async still(n, o, t) { await Promise.all([sheet, more, ...Object.values(rooms)].map(i => i.decode?.().catch(() => {}))); const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), n, t ?? peak(n), o); return c; }, add, peak,
+    async still(n, o, t) { await Promise.all([sheet, more, ...Object.values(rooms)].map(i => i.decode?.().catch(() => {}))); const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), n, t ?? peak(n), o); return c; }, add, peak, head,
     pics: Object.keys(P), pic1(ctx, n, t) { g = ctx; P[n](t); }, flush: () => paint(performance.now()), get names() { return Object.keys(S); }, tint, draw, PEAK
   };
 })();

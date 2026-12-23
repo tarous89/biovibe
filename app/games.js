@@ -17,7 +17,7 @@ const Games = (() => {
       box.innerHTML = `<div class="gtop"><button class="x" data-g="quit" aria-label="Leave game">×</button><b>${o.title}</b><span class="gnote" id="gnote"></span></div><div class="gtime"><i id="gtime"></i></div><div class="play" id="play"></div>`;
       const play = $('#play');
       const api = {
-        play, note: t => { const n = $('#gnote'); if (n) n.innerHTML = t; }, alive: () => me === run, finish,
+        play, bot: f => { games.bot = f; }, note: t => { const n = $('#gnote'); if (n) n.innerHTML = t; }, alive: () => me === run, finish,
         // Instructions, the limit and 3, 2, 1 over the real playing field. A tap skips the wait.
         ready() {
           const r = el('ready', `<div><h2>${o.how}</h2><p class="limit">${o.limit ? `<b>${o.limit}</b> seconds` : 'No time limit'}</p>${o.prize ? `<p class="prize">${o.prize}</p>` : ''}<strong id="cnt">3</strong><small>Tap to start now</small></div>`, 'button'); box.append(r); play.inert = true;
