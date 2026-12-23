@@ -31,12 +31,12 @@ AI agents all cost the same, 10% of labor each. Each one helps less than the one
 1. At the start only the founder works here. The booking screen lists the founder, everyone recruited so far and a card to recruit someone. AI agents are cards like everyone else. Time and cost update on every tap.
 2. Agents and people can be added while a job runs. The fee covers only the unfinished part, and work already done stays done. A faster person takes over the lead. Extra risk of everyday trouble is drawn when an agent joins.
 3. One lead per job and one job per lead. You can pitch, read reports and do every other activity while leading. Only one activity at a time.
-4. **Hires.** Freelancers, experts and partners can be recruited from the first minute and cost nothing until they work. Every new name moves hype and risk. Up to three employees can join the company, after 1.1, 1.5 and 3.3. A hire takes the scientist or expert role at 40% off every job after a one-time retainer of half that stage's labor. They can lead one job at a time. At the end of each stage there is a 10% chance that one of them graduates or gets poached. Never in the middle of a job.
+4. **Hires.** Freelancers, experts and partners can be recruited from the first minute and cost nothing until they work. Every new name moves hype and risk. Up to three employees can join the company, after 1.1, 1.5 and 3.3. A hire takes the scientist or expert role at 40% off every job after a one-time retainer of half that stage's labor. **Hype discount:** whoever joins at 25, 50 or 75 hype works for 5%, 10% or 15% less, for good. It also lowers the retainer. AI agents and AGI always cost the same. They can lead one job at a time. At the end of each stage there is a 10% chance that one of them graduates or gets poached. Never in the middle of a job.
 5. The lead changes speed, price and everyday trouble. The lead never changes a readout.
 
 ```text
 time = solo time × max(0.10, lead × agents)
-fee  = labor × (lead fee + 0.10 × agents)
+fee  = labor × (lead fee × (1 − hype discount) + 0.10 × agents)
 fee for agents added later = labor × 0.10 × new agents × unfinished share
 ```
 

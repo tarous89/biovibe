@@ -37,7 +37,7 @@ There is no other repeatable source of cash.
 
 ## Hype
 
-Hype runs from 0 to 100. It buys investors and access to AGI. It no longer discounts work.
+Hype runs from 0 to 100. It brings investors, access to AGI and a small [discount on new people](TEAMS.md#rules).
 
 It fades only while work is running, and faster the higher it is: one point every 4 hours below 50, every 2 hours from 50, and every hour from 75. Faster teams therefore keep more hype. Every choice changes it. Decisions give −3 to +4, reports 1 to 3, a pitch −1 or +1, one in-game post per stage 2 or more, and finishing a stage 3 to 8. In the simulation, careful players enter most rounds from Series A extension onward with about 65 hype and average players with about 53. That means four investors for a careful player and three for an average one. The fifth almost always takes a lucky event or a shortcut, which is the joke.
 
@@ -75,8 +75,8 @@ A medium round is the lead investor plus two more with full checks. The packs un
 | Average, free, sells and restarts up to twice | 44% | 47 h | 5.0 | $0 |
 | Average, may buy one $9.99 pack when broke | 62% | 48 h | 5.0 | $7 |
 | Average, may buy three $9.99 packs when broke | 85% | 53 h | 5.2 | $11 |
-| Average, expert and 3 agents on every job | 90% | 18 h | 3.1 | $106 |
-| Average, AGI and 5 agents whenever allowed | 90% | 15 h | 3.0 | $164 |
+| Average, expert and 3 agents on every job | 90% | 18 h | 3.1 | $103 |
+| Average, AGI and 5 agents whenever allowed | 90% | 15 h | 3.0 | $162 |
 
 Days assume someone who checks the game all day, except in the row that says otherwise. Checking less often takes longer and costs nothing else.
 

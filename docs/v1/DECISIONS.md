@@ -74,6 +74,20 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Header and tabs | Bell next to hype. Tabs static, in one color. |
 | In real life | On every decision and card. |
 
+## Decided after the third playtest, 23 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Colors | Hype is always orange like fire. Risk is always red. Plus and minus only show the direction. |
+| Roadmap | Follows the owner's Garage prototype: green board, dashed route, numbered tiles, stages 4 and 5 side by side. Replaces the plain line. |
+| Roadmap times | How long a stage takes real companies. Never the waiting time in the game. |
+| Roadmap tab | A folded map as the icon. |
+| Hype and hiring | Hype makes new people cheaper: 5% from 25 hype, 10% from 50, 15% from 75. The discount is set on the day they join and stays. AI agents always cost the same. |
+
+## Waiting for the owner
+
+[STAGES.md](STAGES.md) proposes what stages 2 to 10 decide and the order of building.
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. Revisit before public launch. A consent question or a country block can be switched on with the `extra_analytics` setting.
@@ -85,7 +99,7 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 
 | Action | Needed for |
 | --- | --- |
-| Play the third version of stage 1 and mark Keep, Change or Defer | Stage 2 |
+| Approve or change the [stage plan](STAGES.md) | Stage 2 |
 | Buy the domain | 1A, links on X |
 | Open X and Google developer accounts | 1A sign-in |
 | Choose hosting and open a Supabase project | 1A, real server |
@@ -105,6 +119,6 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 
 ### Content still to write
 
-The decisions of stages 2 to 10 were written for one invented disease. They must be rewritten to follow the technology, target and disease the player chose, and every option needs one of the four [styles](SETBACKS.md#decisions). This comes before building stage 2.
+The decisions of stages 2 to 10 were written for one invented disease. They must be rewritten as proposed in [STAGES.md](STAGES.md) to follow the technology, target and disease the player chose, and every option needs one of the four [styles](SETBACKS.md#decisions). This comes before building stage 2.
 
 Also: 58 decisions for the second and third drug, 104 event cards, new three-answer versions of the remaining reports and questions, and six share layouts, of which three exist.

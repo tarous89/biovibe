@@ -53,13 +53,15 @@ const Engine = (C => {
   const risk = s => Math.max(C.risk.min, Math.min(C.risk.max, C.risk.base + sum(s.causes.map(c => c[1]))));
 
   const people = s => Object.keys(s.crew).filter(id => member(id).kind !== 'agent'), agents = s => Object.keys(s.crew).filter(id => member(id).kind === 'agent');
-  const fee = id => { const m = member(id); return m.kind === 'agent' ? C.agents.fee : C.leads[m.kind].fee * (m.hire ? C.hire.fee : 1); };
+  // Hype makes people a little cheaper. The discount is set on the day they join and stays. AI agents do not care.
+  const cut = s => (C.hire.hype.filter(x => s.hype >= x[0]).pop() || [0, 0])[1];
+  const fee = (s, id) => { const m = member(id); return m.kind === 'agent' ? C.agents.fee : C.leads[m.kind].fee * (m.hire ? C.hire.fee : 1) * (1 - (s.crew[id]?.cut || 0) / 100); };
   const pace = (i, m) => C.leads[m.kind].time * (m.good.includes(i) ? C.play.good : 1);
   function quote(s, i, who, n, choice) {
     const m = member(who), l = C.leads[m.kind], good = m.good.includes(i), done = s.played[i] === undefined ? 0 : C.play.cut[s.played[i]];
     return {
       seconds: Math.round(C.seconds[i] * Math.max(C.minTime, pace(i, m) * C.agents.mult[n] * (1 - done))),
-      study: study(s, i, funded(i, choice)), labor: Math.ceil(C.labor * fee(who)) + Math.ceil(C.labor * C.agents.fee) * n,
+      study: study(s, i, funded(i, choice)), labor: Math.ceil(C.labor * fee(s, who)) + Math.ceil(C.labor * C.agents.fee) * n,
       risk: Math.round(l.risk * (good ? C.play.calm : 1)) + (l.sup ? 0 : C.agents.risk * n), good
     };
   }
@@ -93,7 +95,7 @@ const Engine = (C => {
     if (i === 0) s.tgt = ABC.indexOf(choice);
     if (i === 1) s.ind = ABC.indexOf(choice);
     if (q.study) add(s, `${id} study cost`, -q.study);
-    const own = Math.ceil(C.labor * fee(who));
+    const own = Math.ceil(C.labor * fee(s, who));
     if (own) { add(s, `${id} ${member(who).name}`, -own); s.crew[who].paid += own; }
     help.forEach(h => { const f = Math.ceil(C.labor * C.agents.fee); add(s, `${id} ${member(h).name}`, -f); s.crew[h].paid += f; });
     const hit = rnd() * 100 < q.risk, ms = q.seconds * 1000, got = move(s, fx, `${id} You chose “${o[1]}”`);
@@ -108,7 +110,7 @@ const Engine = (C => {
     const m = member(id), left = Math.max(0, j.due - now), share = Math.min(1, left / (j.total * 1000)), l = C.leads[member(j.who).kind];
     if (m.kind === 'agent') return j.help.length >= slots(s) ? null : { cost: Math.ceil(C.labor * C.agents.fee * share), left: left * C.agents.mult[j.help.length + 1] / C.agents.mult[j.help.length], risk: l.sup ? 0 : C.agents.risk * share };
     const speed = pace(j.i, m) / pace(j.i, member(j.who));
-    return speed >= 1 ? null : { cost: Math.ceil(C.labor * fee(id) * share), left: left * speed, risk: 0, lead: true };
+    return speed >= 1 ? null : { cost: Math.ceil(C.labor * fee(s, id) * share), left: left * speed, risk: 0, lead: true };
   }
   function join(s, now, id) {
     const q = joinQuote(s, now, id), j = s.job;
@@ -197,13 +199,13 @@ const Engine = (C => {
   }
   const desk = s => !Object.keys(s.crew).some(id => member(id).hire) || slots(s) > 1;
   const pool = s => C.crew.filter(m => m.ref && !s.crew[m.id] && (!m.hire || slots(s) && desk(s)) && (m.kind !== 'agent' || slots(s)));
-  const signing = id => member(id).hire ? C.labor * C.hire.retainer : 0;
+  const signing = (s, id) => member(id).hire ? Math.ceil(C.labor * C.hire.retainer * (1 - cut(s) / 100)) : 0;
   function hire(s, now, id) {
-    const m = member(id), cost = signing(id);
+    const m = member(id), cost = signing(s, id);
     if (!pool(s).includes(m)) throw Error('No desk for that yet.');
     if (cost > s.cash || cost > free(s)) throw Error('That would leave the rest of the stage unpaid.');
     if (cost) add(s, `${m.name} signed`, -cost);
-    s.crew[id] = { paid: cost }; const fx = move(s, m.fx, `${m.name} joined`);
+    s.crew[id] = { paid: cost, cut: m.kind === 'agent' ? 0 : cut(s) }; const fx = move(s, m.fx, `${m.name} joined`);
     if (m.kind === 'agent') return [badge(s, now, 'first_ai', fx)];
     return [feed(s, now, 'hire', `${m.name} is in`, m.joined, { face: m.face, cash: -cost || undefined, scene: 'chair', fact: C.facts.hire, ...fx }), badge(s, now, 'first_hire', { face: m.face })].filter(Boolean);
   }
@@ -229,6 +231,6 @@ const Engine = (C => {
     else if (k === 'press') fx = move(s, C.moves.press, 'A journalist expects an update');
     s.wilds.splice(at, 1); return fx;
   }
-  return { found, asset, target, disease, diseases, fill, slots, seatNeed, seatValue, seatOpen, options, style, study, funded, reserve, free, risk, people, agents, member, fee, quote, sound, best, why, book, joinQuote, join, play, tick, fix, pitch, closeRound, report, buyReport, pool, signing, desk, hire, network, post, useWild, sum };
+  return { found, asset, target, disease, diseases, fill, slots, seatNeed, seatValue, seatOpen, options, style, study, funded, reserve, free, risk, people, agents, member, cut, fee, quote, sound, best, why, book, joinQuote, join, play, tick, fix, pitch, closeRound, report, buyReport, pool, signing, desk, hire, network, post, useWild, sum };
 })(typeof module !== 'undefined' ? require('./content.js') : CONTENT);
 if (typeof module !== 'undefined') module.exports = Engine;

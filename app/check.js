@@ -10,6 +10,9 @@ assert.deepEqual([C.agents.mult, C.agents.fee, C.agents.risk, C.mishap.delay, C.
 assert.deepEqual([C.moves, C.early, C.risk], [B.moves, B.earlyInvestors.seats, { base: B.stages[1].odds.medium, min: B.stages[1].odds.medium * B.risk.floorShare, max: B.risk.max }]);
 for (const [k, e] of Object.entries(B.decisions.effects)) assert.deepEqual(C.effects[k], [e.hype, e.risk, +e.sound]);
 for (const k of ['founder', 'team', 'expert']) { const a = C.leads[k], b = B.leads[k]; assert.deepEqual([a.time, a.fee, a.risk, a.sup], [b.time, b.fee, b.mishap, b.supervises]); }
+assert.deepEqual(C.hire.hype, B.hires.hypeDiscount);
+assert.deepEqual(C.steps, B.stages.map(s => s.seconds.length));
+assert(C.stages.length === 10 && C.stages.every(s => s[5] && s[6] && !/\b(min|h|s)$/.test(s[1])), 'the roadmap shows real-life time');
 assert.deepEqual([C.hire.fee, C.hire.retainer, C.network.cost, C.network.intro], [B.hires.feeFactor, B.hires.retainerShareOfLabor, B.networking.costShareOfLabor, B.networking.introChance]);
 const same = (id, title, copy) => assert(E.some(x => x.id === id && x.title === title && x.copy === copy), 'differs from events.json: ' + id);
 for (const e of [...C.everyday, ...Object.values(C.mishaps)]) same(e.id, e.title, e.copy);

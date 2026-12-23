@@ -7,6 +7,7 @@ You name a company, get $3,000 and a garage, and try to take a drug to approval 
 | Read | For |
 | --- | --- |
 | [DESIGN-RULES.md](DESIGN-RULES.md) | How the game must feel. Applies to everything new |
+| [STAGES.md](STAGES.md) | What stages 2 to 10 decide and the order of building. Proposed |
 | [APP.md](APP.md) | Screens, first five minutes, waiting, sharing, store, sign-up |
 | [SETBACKS.md](SETBACKS.md) | How drugs fail, how shortcuts come back, what a setback costs |
 | [ECONOMY.md](ECONOMY.md) | Fundraising, prices and the simulation results |

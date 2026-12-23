@@ -41,9 +41,11 @@ def lead_factor(lead, agents):
     return max(B['minTimeFactor'], B['leads'][lead]['time'] * B['agents']['timeMultiplier'][agents])
 
 
-def job_fee(stage, lead, agents):
+def job_fee(stage, lead, agents, hype=0):
     lab = S[stage]['labor']
-    return lab * (B['leads'][lead]['fee'] + B['agents']['feeEach'] * agents)
+    # The game fixes the discount on the day somebody joins. The model uses today's hype.
+    cut = max([c for need, c in B['hires']['hypeDiscount'] if hype >= need] or [0]) if lead in ('team', 'expert') else 0
+    return lab * (B['leads'][lead]['fee'] * (1 - cut / 100) + B['agents']['feeEach'] * agents)
 
 
 class Broke(Exception):
@@ -157,7 +159,7 @@ class Run:
             lead, agents = 'team', 0
         if lead == 'agi' and (stage < B['agi']['fromStage'] or self.hype < B['agi']['hype']):
             lead = 'expert'
-        extra, base = 0, s['studyCost'][i] * self.city + job_fee(stage, lead, agents)
+        extra, base = 0, s['studyCost'][i] * self.city + job_fee(stage, lead, agents, self.hype)
         if not rerun and self.r.random() < .5:      # the supported option is sometimes the funded one
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
             if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:

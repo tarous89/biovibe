@@ -17,7 +17,7 @@ const CONTENT = {
   effects: { smart: [3, -1, 1], careful: [-1, -2, 1], flashy: [4, 12, 0], dull: [-3, 12, 0] },
   moves: { pitchYes: [1, -1], pitchNo: [-1, 2], reportOk: [3, -2], reportRough: [1, 1], networkOk: [1, -1], networkNo: [1, 1], postTrue: [2, -1], postFalse: [2, 3], done: [3, 0], press: [3, 1] },
   risk: { base: 14, min: 7, max: 60 }, // chance in % that the next stage goes wrong, before and after every cause
-  hire: { retainer: 0.5, fee: 0.6 },
+  hire: { retainer: 0.5, fee: 0.6, hype: [[25, 5], [50, 10], [75, 15]] }, // hype: at this much hype, people join for this % less
   network: { cost: 0.1, intro: 50 },
   play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2 },
 
@@ -302,17 +302,18 @@ const CONTENT = {
     stage_1: ['A strategy exists', 'It has five parts and one of them is true.', 'trophy', 'trophy', 'Most first strategies change. Writing one down shows you which part was wrong.']
   },
 
-  // Roadmap. name, waiting, share of drugs lost, what it includes, what goes wrong
+  steps: [5, 5, 3, 3, 3, 3, 3, 3, 3, 3], // decisions per stage
+  // Roadmap. name, time it takes real companies, share of drugs lost in the game, what it includes, what goes wrong, real-life fact, short name
   stages: [
-    ['Research strategy', '4 min', 0, ['Choose what your drug should hit', 'Choose the disease', 'Define what the drug must do', 'Check if you are free to operate', 'Run the first discovery experiment'], 'You pick the disease with the best logo.'],
-    ['Discovery', '20 min', 0, ['Confirm the target in relevant cells', 'Test many starting points', 'Turn the best hits into leads', 'Check that they hit little else'], 'The best hit turns out to be soap.'],
-    ['Candidate', '1 h', 0, ['Improve strength, stability and dosing', 'Test it in a disease model', 'Name one candidate and one backup', 'File your own patents'], 'The backup is better. Nobody wants to say it.'],
-    ['Preclinical', '2 h', 6, ['Safety studies in animals', 'Check heart, lungs and brain', 'Work out a safe first dose'], 'The rat has a finding. The rat had it before.'],
-    ['CMC and supply', '2 h', 0, ['Make it the same way twice', 'Prove it is pure and stays stable', 'Produce the batch for people'], 'Batch two disagrees with batch one.'],
-    ['Trial authorization', '3 h', 0, ['Write the protocol and consent form', 'File a CTA in Europe or an IND in the US', 'Get the ethics committee’s opinion', 'Answer every question in time'], 'They have 30 days to answer. They use 29.'],
-    ['Phase I', '4.5 h', 6, ['First people, small groups', 'Raise the dose step by step', 'Measure safety and drug levels'], 'The clinic is ready. The freezer is in customs.'],
-    ['Phase II', '6 h', 12, ['Patients, for the first time at scale', 'Compare with a control group', 'Choose the dose, or stop'], 'Most drugs that fail, fail here.'],
-    ['Phase III', '9 h', 8, ['Hundreds or thousands of patients', 'Many hospitals, one main question', 'Lock the data, then look'], 'Forty sites open. Eleven enroll.'],
-    ['Approval', '12 h', 0, ['Submit the full dossier', 'Pass inspections', 'Agree on the label', 'Talk about the price'], 'A committee reads all of it. Somebody has to.']]
+    ['Research strategy', 'Months', 0, ['Choose what your drug should hit', 'Choose the disease', 'Define what the drug must do', 'Check if you are free to operate', 'Run the first discovery experiment'], 'You pick the disease with the best logo.', 'Every later year depends on this choice, and it is the cheapest one to change.', 'Strategy'],
+    ['Discovery', '2–3 years', 0, ['Confirm the target in relevant cells', 'Test many starting points', 'Turn the best hits into leads', 'Check that they hit little else'], 'The best hit turns out to be soap.', 'Finding the first hits takes about a year. Turning them into leads takes longer.', 'Discovery'],
+    ['Candidate', 'About 2 years', 0, ['Improve strength, stability and dosing', 'Test it in a disease model', 'Name one candidate and one backup', 'File your own patents'], 'The backup is better. Nobody wants to say it.', 'Teams often make hundreds of versions to find one worth testing in people.', 'Candidate'],
+    ['Preclinical', 'About 1 year', 6, ['Safety studies in animals', 'Check heart, lungs and brain', 'Work out a safe first dose'], 'The rat has a finding. The rat had it before.', 'Before the first person gets a drug, it is usually tested for safety in two animal species.', 'Preclinical'],
+    ['CMC and supply', '1–1.5 years', 0, ['Make it the same way twice', 'Prove it is pure and stays stable', 'Produce the batch for people'], 'Batch two disagrees with batch one.', 'CMC means chemistry, manufacturing and controls. It runs next to the safety studies.', 'CMC'],
+    ['Trial authorization', '1–4 months', 0, ['Write the protocol and consent form', 'File a CTA in Europe or an IND in the US', 'Get the ethics committee’s opinion', 'Answer every question in time'], 'They have 30 days to answer. They use 29.', 'The FDA has 30 days to object. In the EU the review can take up to 106 days.', 'Trial filing'],
+    ['Phase I', 'About 1 year', 6, ['First people, small groups', 'Raise the dose step by step', 'Measure safety and drug levels'], 'The clinic is ready. The freezer is in customs.', 'Usually 20 to 100 people. The main question is whether it is safe.', 'Phase I'],
+    ['Phase II', 'Up to 2 years', 12, ['Patients, for the first time at scale', 'Compare with a control group', 'Choose the dose, or stop'], 'Most drugs that fail, fail here.', 'Up to several hundred patients. No phase stops more drugs.', 'Phase II'],
+    ['Phase III', '1–4 years', 8, ['Hundreds or thousands of patients', 'Many hospitals, one main question', 'Lock the data, then look'], 'Forty sites open. Eleven enroll.', 'Usually 300 to 3,000 patients. This is the most expensive part.', 'Phase III'],
+    ['Approval', 'About 1 year', 0, ['Submit the full dossier', 'Pass inspections', 'Agree on the label', 'Talk about the price'], 'A committee reads all of it. Somebody has to.', 'A standard FDA review takes about a year. In the EU it is 210 days, not counting the time you need to answer.', 'Approval']]
 };
 if (typeof module !== 'undefined') module.exports = CONTENT;
