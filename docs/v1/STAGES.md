@@ -1,6 +1,6 @@
 # Stages 2 to 10: what each one decides
 
-**Proposed on 23 December 2026, waiting for the owner.** It replaces the older decisions written for one invented disease. The number of decisions per stage stays the same, so timers, costs and the simulation keep working.
+**Approved on 23 December 2026.** It replaces the older decisions written for one invented disease. The number of decisions per stage stays the same, so timers, costs and the simulation keep working.
 
 Every question is about the player's own technology, target and disease. Every option gets a [style](SETBACKS.md#decisions), an animated scene, a cause for the risk list and an "In real life" line. Every step gets its own game.
 
@@ -19,6 +19,8 @@ Every question is about the player's own technology, target and disease. Every o
 Earlier choices return. The disease from 1.2 sets who can join in 6.2 and what is measured in 8.1. The patients asked in 1.3 make 7.1 faster. The backup from 2.5 decides how much a dead drug hurts.
 
 ## Order of building
+
+**Owner's decision, 23 December 2026:** build the full game end to end with full content and logic. Accounts and Stripe come later. Pushing to `main` deploys to Render.
 
 1. **Stages 2 and 3**, with setbacks, shortcuts and running out of money. This tests whether risk feels fair.
 2. **Server and a real test inside X** on iPhone and Android. Sharing is the main way people find the game, so it cannot wait until the end.

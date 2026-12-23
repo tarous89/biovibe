@@ -16,4 +16,6 @@ python3 docs/v1/check_scope.py   # scope, schema and money targets
 python3 tools/check_campaign.py  # first campaign
 ```
 
+Browser tests: `sh tools/play/run.sh 390 800` and `sh tools/play/run.sh 320 568`. They play stage 1, open every card and test leaving, sharing and restoring.
+
 Then open the app at 390 × 800 and 320 × 568 and look at what changed.

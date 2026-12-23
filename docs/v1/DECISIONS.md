@@ -84,9 +84,14 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Roadmap tab | A folded map as the icon. |
 | Hype and hiring | Hype makes new people cheaper: 5% from 25 hype, 10% from 50, 15% from 75. The discount is set on the day they join and stays. AI agents always cost the same. |
 
-## Waiting for the owner
+## Full build, 23 December 2026
 
-[STAGES.md](STAGES.md) proposes what stages 2 to 10 decide and the order of building.
+| Topic | Decision |
+| --- | --- |
+| Stage plan | [STAGES.md](STAGES.md) is approved. |
+| Scope | Full game, all ten stages, full content and logic, with a server, saved games and share links. |
+| Later | X, Google and email sign-in, and Stripe. Build so they can be added without changing saves. |
+| Deployment | Push to `main`. Render deploys automatically and replaces the earlier app. |
 
 ## Accepted risks
 
@@ -99,7 +104,7 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 
 | Action | Needed for |
 | --- | --- |
-| Approve or change the [stage plan](STAGES.md) | Stage 2 |
+| Connect Render to Claude, or share the service's build, start and database settings | Full build |
 | Buy the domain | 1A, links on X |
 | Open X and Google developer accounts | 1A sign-in |
 | Choose hosting and open a Supabase project | 1A, real server |
