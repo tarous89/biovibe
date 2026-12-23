@@ -250,6 +250,57 @@ oyyyyyyyyyyyyyo.
 oYYYYYYYYYYYYYo.
 .oooooooooooooo.
 ................`],
+    clock: [`
+................
+.....oooooo.....
+...oorrrrrroo...
+..orrwwwwwwrro..
+..orwwwwowwwro..
+.orwwwwwowwwwro.
+.orwwwwwowwwwro.
+.orwwwwwowwwwro.
+.orwwwwwooooowro
+.orwwwwwwwwwwro.
+.orwwwwwwwwwwro.
+..orwwwwwwwwro..
+..orrwwwwwwrro..
+...oorrrrrroo...
+.....oooooo.....
+................`],
+    book: [`
+................
+..oooooooooooo..
+.obbbbbbbbbbbbo.
+.obBBBBBBBBBBbo.
+.obBwwwwwwwwBbo.
+.obBwooooowwBbo.
+.obBwwwwwwwwBbo.
+.obBwooowwwwBbo.
+.obBwwwwwwwwBbo.
+.obBBBByyBBBBbo.
+.obBBBByyBBBBbo.
+.obbbbbbbbbbbbo.
+.oBwwwwwwwwwwwo.
+.oBssssssssssso.
+.oBBBBBBBBBBBBo.
+..oooooooooooo..`],
+    truck: [`
+................
+................
+................
+.ooooooooo......
+.owwwwwwwo......
+.owwwrwwwoooo...
+.owwrrrwwobbbo..
+.owwwrwwwobsbbo.
+.owwwwwwwobsssbo
+.owwwwwwwobbbbbo
+.orrrrrrrorrrrro
+.oooooooooooooo.
+..oSSo....oSSo..
+..oSSo....oSSo..
+...oo......oo...
+................`],
     phone: [`
 ....oooooooo....
 ...oSSSSSSSSo...

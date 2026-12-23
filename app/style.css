@@ -1,3 +1,5 @@
+@font-face { font-family: 'Jersey 15'; src: url(fonts/jersey15.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'DM Sans'; src: url(fonts/dmsans.woff2) format('woff2'); font-weight: 100 1000; font-display: swap; }
 :root{color-scheme:light;--ink:#172e47;--soft:#4a5d70;--bg:#fff6de;--chrome:#dcf4f4;--card:#fffdf5;--sun:#ffcf47;--mint:#a8e7d4;--sky:#bce6ff;--peach:#ffccae;--lilac:#dbd1ff;--green:#13783f;--red:#f4573f;--fire:#c24a00;--risk:#c2182b;--line:#d9cfae;--px:'Jersey 15','Courier New',monospace}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}

@@ -11,7 +11,7 @@ const Games = (() => {
   function open(o, start) {
     box = $('#game'); const me = ++run; cancelAnimationFrame(frame);
     return new Promise(done => {
-      const finish = r => { if (me !== run) return; run++; cancelAnimationFrame(frame); box.hidden = true; box.innerHTML = ''; $('#root').inert = false; $('#page').inert = false; done(r); };
+      const finish = r => { if (me !== run) return; run++; games.bot = null; cancelAnimationFrame(frame); box.hidden = true; box.innerHTML = ''; $('#root').inert = false; $('#page').inert = false; done(r); };
       quit = () => finish(null);
       box.hidden = false; $('#root').inert = true; $('#page').inert = true;
       box.innerHTML = `<div class="gtop"><button class="x" data-g="quit" aria-label="Leave game">×</button><b>${o.title}</b><span class="gnote" id="gnote"></span></div><div class="gtime"><i id="gtime"></i></div><div class="play" id="play"></div>`;
@@ -215,5 +215,6 @@ const Games = (() => {
     const stars = !good ? 1 : hit >= 4 && !bad ? 3 : 2; a.end({ stars, wrong, text, hit }, good ? [`${hit} real ${hit === 1 ? 'reader' : 'readers'}`, bad ? `You also answered ${bad} ${bad === 1 ? 'bot' : 'bots'}. One of them owns a yacht now.` : 'And every word survives a lawyer.'] : ['It was popular', `${wrong} ${wrong === 1 ? 'thing in it is' : 'things in it are'} not true. Somebody took a screenshot.`], `<div class="quote">“${esc(text)}”</div>`);
   });
 
-  return { torch, dates, listen, claims, pipette, twins, stamp, mark, pitch, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, busy: () => !!$('#game') && !$('#game').hidden };
+  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, pitch, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden };
+  return games;
 })();

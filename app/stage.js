@@ -2,9 +2,10 @@
 // scene on a 128 x 160 pixel canvas. Screens only write <canvas data-…>; the clock at the bottom draws them.
 const Stage = (() => {
   const W = 128, H = 160, INK = '#172e47', N = 76;
-  const sheet = new Image(); sheet.src = 'assets/actors.webp';
+  const sheet = new Image(); sheet.src = 'assets/actors.webp'; const more = new Image(); more.src = 'assets/actors2.webp'; // faces 0 to 28, and from 29 on
   const rooms = {}; for (const n of ['garage', 'attic', 'pitch', 'conference', 'lab']) { rooms[n] = new Image(); rooms[n].src = `assets/${n}.webp`; }
   const tint = ['#4aa8f5', '#55e0a6', '#ff8fc7', '#b9a0f5', '#ffa24d', '#5fe0b8', '#ffe063', '#ffa467', '#ff7d72', '#9fd6ff', '#ffd27a', '#a8e7d4', '#8fd0ff', '#ffc4b0', '#d8c9ff', '#8fe3d0', '#ffb8d2', '#ffe08a', '#c3b2ff', '#ffd07a', '#ffb36b', '#9be08a', '#d6c4a8', '#ffd9a8', '#c9f08a', '#cfd6e2', '#bfe3ff', '#ffd9a0', '#ffc2ec'];
+  for (let i = 29; i < 86; i++) tint.push(['#ffd27a', '#9fd6ff', '#ffc4b0', '#a8e7d4', '#ffe08a', '#c3b2ff', '#ffb8d2', '#8fd0ff', '#c9f08a', '#ffb36b', '#bfe3ff'][i * 7 % 11]);
   let g; const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ph = (t, a, b) => clamp((t - a) / (b - a)), sin = Math.sin, fl = Math.floor;
   const soft = x => x * x * (3 - 2 * x), drop = x => x * x, bounce = x => x < .6 ? (x / .6) ** 2 : 1 - .25 * sin((x - .6) / .4 * Math.PI);
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
@@ -16,7 +17,7 @@ const Stage = (() => {
   const tag = (s, x, y, c = '#fff', z = 15, f = INK) => { g.font = `400 ${z}px "Jersey 15",monospace`; const w = g.measureText(s).width + 8; B(x - w / 2, y - z / 2 - 1, w, z + 2, c); T(s, x, y, f, z); };
   const say = (s, x, y, dx = 0) => { tag(s, x, y); R(x + dx - 2, y + 9, 5, 2, '#fff'); R(x + dx - 1, y + 11, 3, 2, '#fff'); R(x + dx, y + 13, 1, 2, INK); };
   // an actor stands on y with the middle of the sprite at x
-  const A = (i, x, y, o = {}) => { if (!sheet.width) return; g.save(); g.translate(Math.round(x), Math.round(y)); if (o.r) g.rotate(o.r); g.scale((o.flip ? -1 : 1) * (o.s || 1) * (o.sx || 1), (o.s || 1) * (o.sy || 1)); g.drawImage(sheet, (o.f || 0) * N, i * N, N, N, -N / 2, -N, N, N); g.restore(); };
+  const A = (i, x, y, o = {}) => { const im = i < 29 ? sheet : more; if (!im.width) return; g.save(); g.translate(Math.round(x), Math.round(y)); if (o.r) g.rotate(o.r); g.scale((o.flip ? -1 : 1) * (o.s || 1) * (o.sx || 1), (o.s || 1) * (o.sy || 1)); g.drawImage(im, (o.f || 0) * N, (i < 29 ? i : i - 29) * N, N, N, -N / 2, -N, N, N); g.restore(); };
   const talk = t => fl(t * 7) % 2 ? 2 : 0, wink = (t, k = 0) => (t + k) % 2.9 < .15 ? 1 : 0, bob = (t, k = 1, s = 5) => sin(t * s) * k;
   const icon = (n, x, y, z = 24, r = 0, fr = 0) => { const raw = Art.raw[n]; if (!raw) return; at(x, y, r, () => g.drawImage(pic(n, fr % raw.length), -z / 2, -z / 2, z, z)); };
   const pics = {}; const pic = (n, f) => pics[n + f] ??= Art.grid(Art.raw[n][f].trim().split('\n').map(r => r.padEnd(16, '.')), Art.P);
@@ -227,28 +228,32 @@ const Stage = (() => {
     for (const k of [-1, 1]) { const y = 88 - Math.max(0, s * k) * 5; R(38 + k * 9 - 4, 72, 8, y - 72, c); R(38 + k * 9 - 5, y - 3, 11, 5, INK); } A(i, 38, 77 - Math.abs(s) * 2, { r: s * .04, f: el.dataset.busy ? talk(t) : wink(t, i) });
   }
   let cur = 0; const calm = () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches, PEAK = { desk: 2.5, rope: 5, podcast: 1, beach: 4.6, cross: 4.4, invoice: 3.4, curve: 5.6, boards: 3.6, quadrant: 4.6, sit: 3, nda: 4.8, snail: 7.6, logo: 5, mom: 3.4, scope: 3, band: 1, cite: 3.8, check: 4.5, door: 3.4, chair: 3, appendix: 3.8, tumble: 4.6, kevin: 3, pipette: 4.4, trophy: 3, detective: 5, cards: 4, horn: 4.8, phonecheck: 5, closed: 2.6, date: 1, copier: 3.6, dock: 2.4 };
-  function draw(ctx, name, t, o) { g = ctx; g.imageSmoothingEnabled = false; g.save(); g.clearRect(0, 0, W, H); (S[name] || S.think)(t, { who: 0, ...o }); g.restore(); }
+  function draw(ctx, name, t, o) { g = ctx; g.imageSmoothingEnabled = false; g.save(); g.clearRect(0, 0, W, H); const c = name.indexOf(':'), key = c < 0 ? name : name.slice(0, c), a = c < 0 ? [] : name.slice(c + 1).split('~'); (S[key] || S.think)(t, { who: 0, ...o }, a); g.restore(); }
+  const peak = n => PEAK[n.split(':')[0]] || 1;
+  // app/gags.js adds its scenes here
+  function add(make, peaks) { Object.assign(S, make({ ctx: () => g, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
   const starts = {}; // a scene that is drawn again keeps its place in the joke
   function tick(ms) { requestAnimationFrame(tick); if (ms - cur < 66 || document.hidden) return; paint(ms); }
   function paint(ms) {
     cur = ms; const t = ms / 1000, still = calm();
     for (const el of document.querySelectorAll('canvas[data-f],canvas[data-s],canvas[data-p],canvas[data-pic]')) {
       if (!el.isConnected || !el.offsetWidth) continue; if (el._bad || still && el.dataset.done === (el.dataset.s || 'x') + (el.dataset.o || '')) continue; const D = el.dataset; try {
-      if (D.s) { let o = {}; if (el._o !== D.o) { el._o = D.o; el._v = JSON.parse(D.o || '{}'); } o = el._v; if (el._s !== D.s) { const b = starts[D.s]; el._s = D.s; el._t = b && t - b.last < .4 ? b.t : t; } starts[D.s] = { t: el._t, last: t }; draw(el.getContext('2d'), D.s, still ? PEAK[D.s] || 1 : t - el._t, o); }
+      if (D.s) { let o = {}; if (el._o !== D.o) { el._o = D.o; el._v = JSON.parse(D.o || '{}'); } o = el._v; if (el._s !== D.s) { const b = starts[D.s]; el._s = D.s; el._t = b && t - b.last < .4 ? b.t : t; } starts[D.s] = { t: el._t, last: t }; draw(el.getContext('2d'), D.s, still ? peak(D.s) : t - el._t, o); }
       else if (D.f) faceAt(el, still ? .5 : t, !still && !!el.closest(':hover,.sel,[aria-pressed=true],.picked,.live') && !el.closest(':disabled')); else if (D.p) pawnAt(el, still ? 0 : t);
       else { g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 40, 40); const live = !still && el.closest(':hover,.sel,[aria-pressed=true],.picked,.live'); at(20, 20, live ? sin(t * 8) * .12 : 0, () => P[D.pic](live ? t : 0), live ? 1.1 : 1); }
       if (still && sheet.complete) D.done = (D.s || 'x') + (D.o || ''); } catch (e) { el._bad = 1; setTimeout(() => { throw e; }); } // report once, keep the rest moving
     }
   }
   requestAnimationFrame(tick);
+  const esc = x => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const attr = o => JSON.stringify(o).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   return {
     face: (i, z = 52, cls = '') => `<canvas class="face ${cls}" data-f="${i}" width="76" height="76" style="--z:${z}px;background-color:${tint[i]}"></canvas>`,
     pawn: (i, busy, z = 58) => `<canvas class="pawn" data-p="${i}" ${busy ? 'data-busy="1"' : ''} width="76" height="92" style="width:${z}px"></canvas>`,
-    scene: (n, o = {}) => `<canvas class="scenec" data-s="${n}" data-o="${attr(o)}" width="128" height="160"></canvas>`,
+    scene: (n, o = {}) => `<canvas class="scenec" data-s="${esc(n)}" data-o="${attr(o)}" width="128" height="160"></canvas>`,
     pic: (n, z = 64) => `<canvas class="picc" data-pic="${n}" width="40" height="40" style="--z:${z}px"></canvas>`,
     set(el, n, o) { if (!el) return; el.dataset.o = JSON.stringify(o); el.dataset.s = n; },
-    async still(n, o, t) { await Promise.all([sheet, ...Object.values(rooms)].map(i => i.decode?.().catch(() => {}))); const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), n, t ?? PEAK[n] ?? 1, o); return c; },
-    pics: Object.keys(P), pic1(ctx, n, t) { g = ctx; P[n](t); }, flush: () => paint(performance.now()), names: Object.keys(S), tint, draw, PEAK
+    async still(n, o, t) { await Promise.all([sheet, more, ...Object.values(rooms)].map(i => i.decode?.().catch(() => {}))); const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), n, t ?? peak(n), o); return c; }, add, peak,
+    pics: Object.keys(P), pic1(ctx, n, t) { g = ctx; P[n](t); }, flush: () => paint(performance.now()), get names() { return Object.keys(S); }, tint, draw, PEAK
   };
 })();
