@@ -34,6 +34,22 @@ The record of what the owner decided, and what is left to do. Newest decisions w
 | Real names | Universities and public bodies may be named. Private companies get invented names. |
 | Sales region | No sales in the EU. |
 
+## Decided after the first playtest, 23 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| First page | Two buttons: sign up, or start as a guest. |
+| Founders | Six faces, never used for anyone else in the game. |
+| Cities | Warsaw replaces Kraków. |
+| Science | The player starts with a technology, learns what it can do, then chooses a real disease that fits. This replaces the invented Lumen syndrome. |
+| People | Everyone who works for the company is a resource in one list: freelancers, experts, partners, CROs, employees and AI agents. Each shows its task, time and cost. |
+| AI agents | Chosen like anyone else, not with plus and minus. |
+| Actions | Five: research, fundraising, networking, hiring, marketing. Plus wildcards. |
+| Playing | Every activity is a game that fits the current step. Skill saves time or wins wildcards. It never changes the science. |
+| Cards | Events and achievements fill the screen and move. Jokes appear there, not on the map. |
+| Money | Green for money coming in, black for costs. |
+| Roadmap | A map with numbered stages. Tap one to see its steps. |
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. Revisit before public launch. A consent question or a country block can be switched on with the `extra_analytics` setting.
@@ -45,7 +61,7 @@ The record of what the owner decided, and what is left to do. Newest decisions w
 
 | Action | Needed for |
 | --- | --- |
-| Play stage 1 and mark Keep, Change or Defer | Next build |
+| Play the new stage 1 and mark Keep, Change or Defer | Stage 2 |
 | Buy the domain | 1A, links on X |
 | Open X and Google developer accounts | 1A sign-in |
 | Choose hosting and open a Supabase project | 1A, real server |
@@ -65,4 +81,6 @@ The record of what the owner decided, and what is left to do. Newest decisions w
 
 ### Content still to write
 
-58 decisions for the second and third drug, 107 event cards, new three-answer versions of the remaining reports and questions, and six share layouts, of which three exist.
+The decisions of stages 2 to 10 were written for one invented disease. They must be rewritten to follow the technology and disease the player chose. This comes before building stage 2.
+
+Also: 58 decisions for the second and third drug, 104 event cards, new three-answer versions of the remaining reports and questions, and six share layouts, of which three exist.

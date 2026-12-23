@@ -4,7 +4,7 @@
   "openingGrant": 3000,
   "start": {
     "background": [["Self-taught", 0, 0], ["Local university", 200, 2], ["Harvard", 1400, 6], ["Stanford", 1920, 8], ["Stanford dropout", 2400, 10]],
-    "city": [["Kraków", 0, 0, 1.00], ["Berlin", 400, 3, 1.01], ["London", 1000, 6, 1.02], ["Zurich", 1400, 8, 1.03], ["Boston", 2000, 13, 1.03], ["San Francisco", 2400, 16, 1.035]],
+    "city": [["Warsaw", 0, 0, 1.00], ["Berlin", 400, 3, 1.01], ["London", 1000, 6, 1.02], ["Zurich", 1400, 8, 1.03], ["Boston", 2000, 13, 1.03], ["San Francisco", 2400, 16, 1.035]],
     "asset": [["Small molecule", 0, 0], ["Novel target", 1000, 4], ["Antibody platform", 1320, 5], ["ADC platform", 1640, 6], ["RNA platform", 1960, 8], ["Cell therapy", 2320, 9], ["Gene therapy", 2600, 10]]
   },
   "minTimeFactor": 0.10,

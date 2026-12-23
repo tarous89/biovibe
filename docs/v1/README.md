@@ -16,7 +16,7 @@ You name a company, get $3,000 and a garage, and try to take a drug to approval 
 | [DECISIONS.md](DECISIONS.md) | Every decision, accepted risks and remaining actions |
 | [REFERENCES.md](REFERENCES.md) | Sources and what they do not prove |
 
-Data files: [balance.json](balance.json) holds every number, [events.json](events.json) holds 143 written event cards, [decisions.json](decisions.json) gives each of the 34 decisions a consequence, and [schema.sql](schema.sql) defines the database.
+Data files: [balance.json](balance.json) holds every number, [events.json](events.json) holds 146 written event cards, [decisions.json](decisions.json) gives each of the 34 decisions a consequence, and [schema.sql](schema.sql) defines the database.
 
 ## Decisions
 
@@ -48,7 +48,7 @@ Not in v1: native apps, multiplayer, automatic posting, prizes, trading, a daily
 | Reports that state the fact a decision depends on | 0 | 10 per drug |
 | Research reports | 24 with two answers | 66 with three answers |
 | Pitch, hiring and networking questions | 88, mostly two answers | 88 with three answers |
-| Event, setback, shortcut, ending and achievement cards | 143 | 250 |
+| Event, setback, shortcut, ending and achievement cards | 146 | 250 |
 | Shareable card layouts | 0 | 6 |
 
 The second and third drug need their own stories. Without them, a player who loses a drug would answer the same questions again.

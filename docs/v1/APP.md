@@ -1,10 +1,10 @@
 # Screens and play
 
-Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Resources**, **Action**. The header shows company name, cash, hype and alerts. The existing Garage look and layout stay.
+Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Resources**, **Action**. The header shows company name, cash, hype and alerts. The look follows the owner's Garage prototype: bright pixel world, thick outlines, animated icons.
 
 ## The first five minutes
 
-A link from X opens the garage with **You have $3,000. Your first hire wants $420.** Two buttons: **Start as a guest** and **Sign in**. One line below: "By playing you agree to the terms and privacy notice, including gameplay analytics." Both words are links.
+A link from X opens the garage with **You have $3,000, a garage and a drug that might work.** Two buttons: **Start as a guest** and **Sign up**. One line below: "By playing you agree to the terms and privacy notice, including gameplay analytics." Both words are links.
 
 1. **While that screen is up**, the game loads everything needed for stages 1 and 2. A short loading line appears only if the player taps before it is done.
 2. **Name the company.** A dice button suggests silly names: Placebo Domingo, Series Eh, Mostly Mice, Phase Zero. Pick a face. Background, city and first asset have cheap defaults, so one tap is enough.
@@ -67,13 +67,24 @@ Example where the bold answer is right:
 
 ## Activities
 
+Every activity is a short game about the player's own drug, disease and next step. The list for stage 1 is in the [app notes](../../app/README.md#the-games).
+
 | Activity | What it does |
 | --- | --- |
-| Fundraising | Pitch each investor seat once in the open round |
-| Research | Paid reports with a clue and hype |
-| Hiring | Swipe through CVs, check references, pay a retainer |
-| Networking | Once per stage for 10% of that stage's labor. Half the time it gives an introduction, which lets the player redo one missed pitch in the open round. Otherwise a memorable, useless card. |
+| Steps on the roadmap | Playing your part saves up to 15% of the step's time. Three stars win a wildcard. Skipping has no penalty. |
+| Fundraising | Pitch each investor seat once in the open round: three slides, then one question |
+| Research | Paid reports, each a small case, with a clue and hype |
+| Hiring | Swipe through CVs, check references, choose one person |
+| Networking | Once per stage for 10% of that stage's labor. Finding two of three useful people wins an introduction. |
 | Marketing | One post per stage for 2 hype. Repeats are for fun. |
+
+**Wildcards:** warm introduction (pitch one missed investor again), night shift (a fifth off the running step), second opinion (cross out one weak option), good press (3 hype).
+
+**Rule:** skill changes time and wildcards. It never changes the scientific result of a decision.
+
+## Full-screen cards
+
+Events and achievements fill the screen: a moving scene, a large character or object, the joke, what it cost or brought in, and one real-life fact. They wait while a game or sheet is open. Everyday trouble can be fixed on its card by tapping. Money coming in is green, costs are black.
 
 ## Sharing
 

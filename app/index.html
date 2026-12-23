@@ -3,19 +3,26 @@
 <head>
 <meta charset="utf-8">
 <title>BioVibe</title>
-<meta name="claude:search" content="A funny pixel-art management game about founding a biotech company in a garage. The player names a company, chooses a founder, makes five research strategy decisions, pitches relatives for money, hires, reads reports and shares satirical cards. Bright cartoon garden, chunky buttons, phone layout. Similar to Game Dev Tycoon, for drug development.">
+<meta name="claude:search" content="A funny pixel-art management game about founding a biotech company in a garage. The player starts with a technology, chooses a disease, runs a first experiment, pitches relatives and hires people, each through a small arcade game. Bright cartoon world with a winding roadmap, animated full-screen event cards and a phone layout. Similar to Game Dev Tycoon, for drug development.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f6fd6">
+<meta name="theme-color" content="#dcf4f4">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Jersey+15&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700;9..40,800&family=Jersey+15&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app"><main id="root"><h1 class="boot">BioVibe</h1></main></div>
+<div id="app">
+  <main id="root"><h1 class="boot">BioVibe</h1></main>
+  <section id="game" hidden aria-label="Mini-game"></section>
+  <section id="card" hidden role="dialog" aria-modal="true" aria-labelledby="cardTitle"></section>
+  <div id="fly" aria-hidden="true"></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+</div>
 <dialog id="sheet" aria-labelledby="sheetTitle"><div id="sheetBody"></div></dialog>
-<div id="toasts" role="status" aria-live="polite"></div>
 <script src="content.js"></script>
 <script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="games.js"></script>
 <script src="cards.js"></script>
 <script src="game.js"></script>
 </body>

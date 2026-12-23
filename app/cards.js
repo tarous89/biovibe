@@ -1,15 +1,14 @@
-// Share pictures. Each layout has to be funny without the game around it.
+// Share pictures. Each one has to be funny without the game around it.
 const Cards = (() => {
-  const ink = '#20233f', px = '"Jersey 15",monospace', body = 'Nunito,sans-serif';
-  let sheet;
-  async function faces() {
-    if (sheet !== undefined) return sheet;
+  const ink = '#172e47', px = '"Jersey 15",monospace', body = '"DM Sans",sans-serif', cache = {};
+  async function image(name) {
+    if (name in cache) return cache[name];
     try {
-      const blob = await (await fetch('assets/faces.webp')).blob(), img = new Image();
+      const blob = await (await fetch(`assets/${name}.webp`)).blob(), img = new Image();
       img.src = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
-      await img.decode(); sheet = img;
-    } catch (e) { sheet = null; }
-    return sheet;
+      await img.decode(); cache[name] = img;
+    } catch (e) { cache[name] = null; }
+    return cache[name];
   }
   function lines(g, text, width) {
     const out = []; let line = '';
@@ -18,36 +17,29 @@ const Cards = (() => {
   }
   function text(g, str, x, y, width, size, font, weight, color, gap = 1.2, max = 9) {
     let ls; do { g.font = `${weight} ${size}px ${font}`; ls = lines(g, str, width); size -= 2; } while (ls.length > max && size > 20);
-    size += 2; g.fillStyle = color; g.textBaseline = 'top';
-    ls.forEach((l, i) => g.fillText(l, x, y + i * size * gap)); return y + ls.length * size * gap;
+    size += 2; g.fillStyle = color; g.textBaseline = 'top'; ls.forEach((l, i) => g.fillText(l, x, y + i * size * gap)); return y + ls.length * size * gap;
   }
-  // card: {layout, title, copy, company, face, stamp, quote}
+  // card: {title, copy, quote, company, face, prop, scene, stamp, color}
   async function draw(card, tall) {
-    await document.fonts?.load(`400 60px ${px}`).catch(() => {}); await document.fonts?.load(`800 30px ${body}`).catch(() => {});
-    const W = tall ? 1080 : 1200, H = tall ? 1350 : 628, c = document.createElement('canvas'), g = c.getContext('2d'), img = await faces();
-    c.width = W; c.height = H; g.imageSmoothingEnabled = false;
-    const look = { memo: ['#2f6fd6', '#fffaf0'], certificate: ['#ffc933', '#fffaf0'], front: ['#e0452f', '#fffaf0'] }[card.layout], m = tall ? 48 : 34;
-    g.fillStyle = look[0]; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(32,35,63,.35)'; g.fillRect(m + 12, m + 12, W - 2 * m, H - 2 * m);
-    g.fillStyle = look[1]; g.fillRect(m, m, W - 2 * m, H - 2 * m); g.strokeStyle = ink; g.lineWidth = 7; g.strokeRect(m, m, W - 2 * m, H - 2 * m);
-    if (card.layout === 'certificate') { g.lineWidth = 3; g.strokeRect(m + 16, m + 16, W - 2 * m - 32, H - 2 * m - 32); }
-    const x = m + 44, fs = tall ? 330 : 250, fx = tall ? x : W - m - 44 - fs, fy = tall ? m + 150 : m + 106, tw = tall ? W - 2 * x : fx - x - 40;
-    g.fillStyle = ink;
-    const head = { memo: 'INTERNAL MEMO', certificate: 'CERTIFICATE OF PROGRESS', front: 'THE DAILY PIPELINE' }[card.layout];
-    text(g, head, x, m + 34, W - 2 * x, 46, px, 400, ink, 1.1, 1);
-    g.fillRect(x, m + 86, W - 2 * x, 5);
-    if (img) { const s = img.width / 3, f = Math.max(0, card.face); g.drawImage(img, (f % 3) * s, Math.floor(f / 3) * s, s, s, fx, fy, fs, fs); g.lineWidth = 7; g.strokeRect(fx, fy, fs, fs); }
-    let y = tall ? fy + fs + 44 : m + 112;
-    y = text(g, card.company, x, y, tw, tall ? 34 : 28, body, 800, '#5a5f7d', 1.2, 1) + 8;
-    y = text(g, card.title, x, y, tw, tall ? 124 : 92, px, 400, ink, .95, 3) + (tall ? 24 : 14);
-    if (card.quote) y = text(g, `“${card.quote}”`, x, y, tw, tall ? 50 : 36, body, 800, '#1e4ea3', 1.25, 3) + 10;
-    text(g, card.copy, x, y, tw, tall ? 62 : 44, body, 700, ink, 1.28, tall ? 8 : 5);
-    // lower left stays empty: X may put the link title there
-    g.textAlign = 'right'; g.font = `800 25px ${body}`; g.fillStyle = '#5a5f7d'; g.fillText('BioVibe · satire', W - m - 44, H - m - 50);
-    if (card.stamp) {
-      g.save(); g.translate(W - m - 44, H - m - (tall ? 120 : 108)); g.rotate(-0.05); g.font = `400 ${tall ? 42 : 34}px ${px}`; const w = g.measureText(card.stamp).width + 32;
-      g.fillStyle = look[1]; g.strokeStyle = '#c23a26'; g.lineWidth = 5; const h = tall ? 60 : 48; g.fillRect(-w, -10, w, h); g.strokeRect(-w, -10, w, h); g.fillStyle = '#c23a26'; g.fillText(card.stamp, -16, tall ? 2 : 0); g.restore();
-    }
+    await Promise.all([document.fonts?.load(`400 60px ${px}`), document.fonts?.load(`700 30px ${body}`)].map(p => p?.catch(() => {})));
+    const W = tall ? 1080 : 1200, H = tall ? 1350 : 628, c = document.createElement('canvas'), g = c.getContext('2d'), [cast, room] = await Promise.all([image('cast'), image(card.scene || 'garage')]);
+    c.width = W; c.height = H;
+    const [ax, ay, aw, ah] = tall ? [0, 0, W, 640] : [690, 0, 510, H];
+    g.fillStyle = '#fff6de'; g.fillRect(0, 0, W, H); g.fillStyle = card.color; g.fillRect(ax, ay, aw, ah);
+    if (room) { const s = Math.max(aw / room.width, ah / room.height), w = aw / s, h = ah / s; g.imageSmoothingEnabled = false; g.drawImage(room, (room.width - w) / 2, (room.height - h) / 2, w, h, ax, ay, aw, ah); g.globalAlpha = .45; g.fillRect(ax, ay, aw, ah); g.globalAlpha = 1; }
+    const cx = ax + aw / 2, cy = ay + ah / 2 - (tall ? 0 : 20), z = tall ? 400 : 330; g.imageSmoothingEnabled = false;
+    if (card.prop) {
+      const p = Art.grid(Art.raw[card.prop][0].trim().split('\n').map(r => r.padEnd(16, '.')), Art.P); g.save(); g.translate(cx, cy); g.fillStyle = '#ffffff66'; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(z * .95, -z * .12); g.lineTo(z * .95, z * .12); g.fill(); } g.restore(); g.drawImage(p, cx - z / 2, cy - z / 2, z, z * p.height / p.width);
+    } else if (cast) { const s = cast.width / 5, f = card.face; g.fillStyle = ink; g.fillRect(cx - z / 2 + 6, cy - z / 2 + 8, z + 10, z + 10); g.fillRect(cx - z / 2 - 8, cy - z / 2 - 8, z + 16, z + 16); g.drawImage(cast, (f % 5) * s, Math.floor(f / 5) * s, s, s, cx - z / 2, cy - z / 2, z, z); }
+    g.fillStyle = ink; tall ? g.fillRect(0, ah, W, 10) : g.fillRect(ax - 10, 0, 10, H);
+    const x = 56, w = tall ? W - 112 : ax - 110; let y = tall ? ah + 48 : 48;
+    y = text(g, card.company, x, y, w, tall ? 40 : 32, body, 700, '#44586a', 1.2, 1) + 12;
+    y = text(g, card.title, x, y, w, tall ? 118 : 90, px, 400, ink, .92, 3) + (tall ? 22 : 18);
+    if (card.quote) y = text(g, `“${card.quote}”`, x, y, w, tall ? 44 : 32, body, 700, '#2f67c4', 1.25, 3) + 12;
+    text(g, card.copy, x, y, w, tall ? 52 : 40, body, 700, ink, 1.28, tall ? 6 : 5);
+    // The lower left stays empty: X may put the link title there.
+    g.textAlign = 'right'; g.textBaseline = 'alphabetic'; const rx = W - 40, ry = H - 40, t = 'BioVibe · satire'; g.font = `700 28px ${body}`; const tw = g.measureText(t).width; g.fillStyle = '#fff6de'; g.fillRect(rx - tw - 16, ry - 32, tw + 32, 48); g.fillStyle = ink; g.fillText(t, rx, ry);
+    g.save(); g.translate(tall ? W - 60 : W - 40, tall ? H - 130 : 78); g.rotate(-.05); g.font = `400 ${tall ? 46 : 38}px ${px}`; const sw = g.measureText(card.stamp).width + 36; g.fillStyle = '#fff6de'; g.strokeStyle = '#b8322a'; g.lineWidth = 6; g.fillRect(-sw, -38, sw, 58); g.strokeRect(-sw, -38, sw, 58); g.fillStyle = '#b8322a'; g.fillText(card.stamp, -18, 4); g.restore();
     return c;
   }
   return { draw };
