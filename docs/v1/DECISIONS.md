@@ -50,6 +50,30 @@ The record of what the owner decided, and what is left to do. Newest decisions w
 | Money | Green for money coming in, black for costs. |
 | Roadmap | A map with numbered stages. Tap one to see its steps. |
 
+## Decided after the second playtest, 23 December 2026
+
+The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.md).
+
+| Topic | Decision |
+| --- | --- |
+| Start | The technology is chosen at the start. The target and the disease are tested and chosen in the game, in 1.1 and 1.2. |
+| Names | More than 100 funny company names. |
+| Choices | Every choice with a picture animates when pointed at and when selected. |
+| Hype and risk | Every choice changes both. Hidden before the choice, shown right after. Hype counts at once, risk leads to failure events later. |
+| Risk on screen | A third meter next to cash and hype. It lists every cause. |
+| Marketing | Bold claims give more hype and more risk. |
+| People | Everyone is recruited before they appear, AI included. |
+| Screens | Full screens for everything. Pop-ups only for events, achievements and updates, covering most of the screen. |
+| Running tasks | Full screen. Resources can be added while the work runs. |
+| After a decision | The task or its game starts by itself. |
+| Games | Short instruction, time limit and countdown over the playing field. No start page. |
+| Cards | A written, funny animation for each. Text in the bottom 30 to 40%. |
+| Hiring | Portraits in the founders' quality. Kept people celebrate, rejected CVs are shredded. |
+| Investors | A list of all investors by stage and hype. Early hype can reach later investors. |
+| Roadmap | Abstract. No scenery. |
+| Header and tabs | Bell next to hype. Tabs static, in one color. |
+| In real life | On every decision and card. |
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. Revisit before public launch. A consent question or a country block can be switched on with the `extra_analytics` setting.
@@ -61,7 +85,7 @@ The record of what the owner decided, and what is left to do. Newest decisions w
 
 | Action | Needed for |
 | --- | --- |
-| Play the new stage 1 and mark Keep, Change or Defer | Stage 2 |
+| Play the third version of stage 1 and mark Keep, Change or Defer | Stage 2 |
 | Buy the domain | 1A, links on X |
 | Open X and Google developer accounts | 1A sign-in |
 | Choose hosting and open a Supabase project | 1A, real server |
@@ -81,6 +105,6 @@ The record of what the owner decided, and what is left to do. Newest decisions w
 
 ### Content still to write
 
-The decisions of stages 2 to 10 were written for one invented disease. They must be rewritten to follow the technology and disease the player chose. This comes before building stage 2.
+The decisions of stages 2 to 10 were written for one invented disease. They must be rewritten to follow the technology, target and disease the player chose, and every option needs one of the four [styles](SETBACKS.md#decisions). This comes before building stage 2.
 
 Also: 58 decisions for the second and third drug, 104 event cards, new three-answer versions of the remaining reports and questions, and six share layouts, of which three exist.

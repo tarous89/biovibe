@@ -6,6 +6,7 @@ You name a company, get $3,000 and a garage, and try to take a drug to approval 
 
 | Read | For |
 | --- | --- |
+| [DESIGN-RULES.md](DESIGN-RULES.md) | How the game must feel. Applies to everything new |
 | [APP.md](APP.md) | Screens, first five minutes, waiting, sharing, store, sign-up |
 | [SETBACKS.md](SETBACKS.md) | How drugs fail, how shortcuts come back, what a setback costs |
 | [ECONOMY.md](ECONOMY.md) | Fundraising, prices and the simulation results |
@@ -16,7 +17,7 @@ You name a company, get $3,000 and a garage, and try to take a drug to approval 
 | [DECISIONS.md](DECISIONS.md) | Every decision, accepted risks and remaining actions |
 | [REFERENCES.md](REFERENCES.md) | Sources and what they do not prove |
 
-Data files: [balance.json](balance.json) holds every number, [events.json](events.json) holds 146 written event cards, [decisions.json](decisions.json) gives each of the 34 decisions a consequence, and [schema.sql](schema.sql) defines the database.
+Data files: [balance.json](balance.json) holds every number, [events.json](events.json) holds 150 written event cards, [decisions.json](decisions.json) gives each of the 34 decisions a consequence, and [schema.sql](schema.sql) defines the database.
 
 ## Decisions
 
@@ -26,6 +27,7 @@ Data files: [balance.json](balance.json) holds every number, [events.json](event
 | Speed-ups | People and AI shorten work for game cash. Nothing is instant. The best possible team still needs 10% of the time. |
 | Failure | Every stage from 2 onward can go wrong through biology, a poor decision or an old shortcut. A dead drug does not close the company. |
 | Odds | About 72% of drugs survive the biology in this game. The real figure from Phase I to approval is about 8%. |
+| Hype and risk | Every choice changes both. The effect stays hidden until the choice is made. Risk is stored with its cause and can come back as a setback. |
 | Setback effects | Two only. Hype drops, and work has to be repeated. Repeating work costs money and time. |
 | Money | A free player who decides well and has no bad luck can finish. One bad event is survivable with luck. Two usually are not. |
 | Fundraising | One round per milestone, then it closes. The milestone sets the minimum. Hype adds investors, up to five. |
@@ -48,7 +50,7 @@ Not in v1: native apps, multiplayer, automatic posting, prizes, trading, a daily
 | Reports that state the fact a decision depends on | 0 | 10 per drug |
 | Research reports | 24 with two answers | 66 with three answers |
 | Pitch, hiring and networking questions | 88, mostly two answers | 88 with three answers |
-| Event, setback, shortcut, ending and achievement cards | 146 | 250 |
+| Event, setback, shortcut, ending and achievement cards | 150 | 250 |
 | Shareable card layouts | 0 | 6 |
 
 The second and third drug need their own stories. Without them, a player who loses a drug would answer the same questions again.

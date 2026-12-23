@@ -1,0 +1,47 @@
+# Design rules
+
+What the owner decided about how the game must feel. They apply to every stage, screen and card. Check new work against this page. If a new decision changes a rule, edit the rule here and log it in [DECISIONS.md](DECISIONS.md).
+
+## Player freedom
+
+1. **Nothing is decided for the player.** Starting choices describe what the technology can do. The player picks the target and the disease in the game, after testing them.
+2. **Nobody appears unasked.** Every person, partner and AI agent is recruited by the player before they show up at HQ or in Resources.
+3. **No extra buttons.** Once a decision is made, the task starts. Never ask the player to press Play for something they already chose.
+
+## Every choice counts twice
+
+4. **Every choice moves hype and risk.** Decisions, marketing, hiring, research, networking and pitches all do.
+5. **The effect is hidden until the choice is made.** Then it pops up on screen. A hint such as "this is risky" before the choice is not allowed. The founding steps are purchases, so a selected one shows the hype it buys.
+6. **Hype applies at once. Risk is stored with the name of its cause.** The risk meter sits next to hype. Tapping it lists every cause.
+7. **A later failure names the choice behind it.** "Biology" is a cause too, and nobody's fault.
+8. **Flashy options pay now and cost later.** They must be tempting. Good decisions must still win in the simulation.
+
+## Screens
+
+9. **Screens are full screens.** Decisions, staffing, running tasks, lists, settings and games fill the phone.
+10. **Pop-ups are only for events, achievements and updates.** They cover most of the screen.
+11. **On a card the picture leads.** The text covers the bottom 30 to 40%, and never much more than half on the smallest phones.
+12. **Tabs are static and quiet.** One color, no motion. The header shows cash, risk, hype and the bell.
+13. **The roadmap is abstract.** A line, points and steps. No trees, houses or map decoration.
+14. **A running task has its own full screen**, where the player can add people, agents and wildcards at any time.
+
+## Pictures and motion
+
+15. **Every picture tells a joke with a beginning and an end.** A desk loses a leg. A mug swings on a rope. A letter crosses the garden by snail. Parts that move at random are not animation.
+16. **Every choice with a picture reacts** when the player points at it and when they select it. The scene above the options changes with the selection.
+17. **Keeping and passing must be fun.** A kept CV cheers. A rejected one goes through the shredder. Both say something.
+18. **Portraits share one quality**, that of the six founders. The founders' faces are never used for anyone else.
+
+## Games
+
+19. **Show the field, then explain, then count down.** One short instruction, the time limit, 3, 2, 1, start.
+20. **Every activity is its own game** and is about the player's own drug, disease and step. Skill saves time or wins wildcards. It never changes the science.
+
+## Writing
+
+21. **Funny because it is true.** Dry, realistic, a little mean. No silly answers among the options.
+22. **Every decision and card has an "In real life" line.** One or two plain sentences, accurate.
+23. **Company names must be funny.** Offer many. The player can always type their own.
+24. **Private companies get invented names.** Universities and public agencies may be named, without logos.
+25. **Investors are shown as a map** of everyone, grouped by stage and hype. Enough hype lets an early company reach a later investor.
+26. **Money coming in is green. Costs are black.**

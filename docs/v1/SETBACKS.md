@@ -23,21 +23,21 @@ Each stage ends with one readout. The result is drawn when the last job is booke
 | --- | ---: | ---: | ---: |
 | 1 | 0% | 0% | 0% |
 | 2 | 14% | 0% | 0% |
-| 3 | 12% | 4% | 0% |
-| 4 | 10% | 6% | 6% |
-| 5 | 12% | 6% | 0% |
-| 6 | 12% | 4% | 0% |
-| 7 | 10% | 6% | 6% |
-| 8 | 10% | 8% | 12% |
-| 9 | 8% | 7% | 8% |
-| 10 | 10% | 10% | 0% |
+| 3 | 12% | 6% | 0% |
+| 4 | 10% | 8% | 6% |
+| 5 | 12% | 8% | 0% |
+| 6 | 12% | 6% | 0% |
+| 7 | 10% | 8% | 6% |
+| 8 | 10% | 10% | 12% |
+| 9 | 8% | 9% | 8% |
+| 10 | 10% | 12% | 0% |
 
-- **Biology** is the table above. Money, staff and hype never change it.
-- **Decisions** add 10 points to the medium risk of that stage for each choice the evidence did not support. Stage 1 has no setbacks, so its misses count in stage 2.
+- **Biology** is the table above. Money, staff and hype never change the bad and dead-drug odds.
+- **The player's own choices** move the medium risk of that stage. A choice the evidence did not support adds 12 points. Good work, such as a checked report or an honest pitch, takes off 1 or 2. It can halve the biology number and never remove it. The total never exceeds 60%. Stage 1 has no setbacks, so everything done there counts in stage 2.
 - **Shortcuts** are checked first. See below.
 - **A repeated stage has half the risk.** The team knows more the second time.
 
-Before booking the last job, the card shows the risk split into "biology" and "your decisions". An open shortcut shows as "something in the closet". The result card names the real cause, so bad luck never looks like a mistake and a mistake never looks like bad luck.
+The **risk meter** next to hype shows this number at all times. Tapping it lists biology and every choice that moved it, by name. Before booking the last job, the same list is shown again. An open shortcut shows as "something in the closet". The result card names the real cause, so bad luck never looks like a mistake and a mistake never looks like bad luck.
 
 **Sleeping is safe.** Everyday trouble delays a job and never stops it. Handling it while the job runs halves the delay. A readout waits for the player. Nothing expires overnight.
 
@@ -51,7 +51,16 @@ Before booking the last job, the card shows the risk split into "biology" and "y
 
 ## Decisions
 
-Each of the 34 decisions has a supported option, a reason and a later callback, listed in [decisions.json](decisions.json). The cheap option is right 11 times, the funded one 11 times, and 12 depend on something the player can find out: the bank balance, an earlier choice, or a fact stated in that stage's report. Twelve decisions have a third ordinary option, right in half the cases. Callbacks are text. They never change a number.
+Each of the 34 decisions has a supported option, a reason and a later callback, listed in [decisions.json](decisions.json). Each option also has one of four styles. The player sees the result only after choosing.
+
+| Style | Supported | Hype now | Risk later |
+| --- | --- | ---: | ---: |
+| Smart | Yes | +3 | −1 |
+| Careful | Yes | −1 | −2 |
+| Flashy | No | +4 | +12 |
+| Dull | No | −3 | +12 |
+
+The first two decisions follow the player's technology: three real targets for each, then three real diseases for each target, all in [content.js](../../app/content.js). The cheap option is right 11 times, the funded one 11 times, and 12 depend on something the player can find out: the bank balance, an earlier choice, or a fact stated in that stage's report. Twelve decisions have a third ordinary option, right in five of twelve cases. Callbacks are text. They never change a number.
 
 After a medium setback the job runs again without repeating the question. After a bad setback the player walks through the stage again and may change earlier choices, now knowing what happened. Repeated choices give no hype. A new drug has its own story.
 

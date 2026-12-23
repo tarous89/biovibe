@@ -1,14 +1,14 @@
 # Screens and play
 
-Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Resources**, **Action**. The header shows company name, cash, hype and alerts. The look follows the owner's Garage prototype: bright pixel world, thick outlines, animated icons.
+Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Resources**, **Action**. The header shows the founder, cash, risk, hype and a bell with the number of new cards. The look follows the owner's Garage prototype: bright pixel world, thick outlines, animated characters. All screens follow the [design rules](DESIGN-RULES.md).
 
 ## The first five minutes
 
 A link from X opens the garage with **You have $3,000, a garage and a drug that might work.** Two buttons: **Start as a guest** and **Sign up**. One line below: "By playing you agree to the terms and privacy notice, including gameplay analytics." Both words are links.
 
 1. **While that screen is up**, the game loads everything needed for stages 1 and 2. A short loading line appears only if the player taps before it is done.
-2. **Name the company.** A dice button suggests silly names: Placebo Domingo, Series Eh, Mostly Mice, Phase Zero. Pick a face. Background, city and first asset have cheap defaults, so one tap is enough.
-3. **First job in under a minute.** 1.1 takes 15 seconds if you do it yourself. The five jobs take 15, 30, 45, 60 and 90 seconds.
+2. **Found the company.** Five full screens: founder, name, technology, education, city. One scene above them grows with every choice. More than 100 names, such as Placebo Domingo, Series Eh and Mostly Mice. Each step has a free default, so **Next** is enough.
+3. **First job.** 1.1 starts with a flashlight game that finds the test results of three targets. The step itself takes 15 seconds if you do it yourself. The five jobs take 15, 30, 45, 60 and 90 seconds.
 4. **While something runs, there is something to do.** First pitch, first report, first hire, first in-game post.
 5. **By minute five or so** the player has finished stage 1, closed a round, met an everyday disaster and seen a new room open at HQ.
 
@@ -38,7 +38,9 @@ Offer **X**, **Google** and **email code**. Inside X's browser, show X and email
 
 ## Decisions
 
-A decision shows a short situation, any clue from filed reports, and two or three options with their price. Shortcuts look like normal options with better numbers. After choosing, the player books the work: who leads, how many agents, how long, how much.
+A decision shows a short situation, any clue from filed reports, and two or three options with their price. Shortcuts look like normal options with better numbers. After choosing, the player picks who does the work and sees the time and price. Pressing **Start** opens the running task, shows what the choice did to hype and risk, and starts the game of that step.
+
+In 1.1 and 1.2 the options are compared in a grid. It shows only the test results the player found. Before a choice is confirmed, nothing on the screen may reveal its effect on hype or risk.
 
 Every option must sound reasonable to a smart person. See [how decisions pay off](SETBACKS.md#decisions).
 
@@ -71,20 +73,20 @@ Every activity is a short game about the player's own drug, disease and next ste
 
 | Activity | What it does |
 | --- | --- |
-| Steps on the roadmap | Playing your part saves up to 15% of the step's time. Three stars win a wildcard. Skipping has no penalty. |
-| Fundraising | Pitch each investor seat once in the open round: three slides, then one question |
+| Steps on the roadmap | The games of 1.1 and 1.2 come before the choice, because they find the evidence. Later games start by themselves. Playing saves up to 15% of the step's time. Three stars win a wildcard. Leaving has no penalty. |
+| Fundraising | A list of all investors, grouped by stage, with the hype each one wants. Pitch each open seat once: three slides, then one question |
 | Research | Paid reports, each a small case, with a clue and hype |
-| Hiring | Swipe through CVs, check references, choose one person |
+| Hiring | Swipe through five CVs, keep or shred, check references, choose one. Freelancers, experts, partners, employees and AI agents are all recruited here |
 | Networking | Once per stage for 10% of that stage's labor. Finding two of three useful people wins an introduction. |
-| Marketing | One post per stage for 2 hype. Repeats are for fun. |
+| Marketing | One post per stage. A true post gives 2 hype and lowers risk by 1. Each false claim left in it adds 2 hype and 3 risk. Repeats are for fun. |
 
-**Wildcards:** warm introduction (pitch one missed investor again), night shift (a fifth off the running step), second opinion (cross out one weak option), good press (3 hype).
+**Wildcards:** warm introduction (pitch one missed investor again), night shift (a fifth off the running step), second opinion (cross out one weak option), good press (3 hype and 1 risk).
 
 **Rule:** skill changes time and wildcards. It never changes the scientific result of a decision.
 
-## Full-screen cards
+## Cards
 
-Events and achievements fill the screen: a moving scene, a large character or object, the joke, what it cost or brought in, and one real-life fact. They wait while a game or sheet is open. Everyday trouble can be fixed on its card by tapping. Money coming in is green, costs are black.
+Events, achievements and updates are the only pop-ups. A card covers most of the screen. The top shows a short written scene with the player's own founder and the people involved. The text covers the bottom 30 to 40%: title, joke, what it changed, and one real-life fact. Cards wait while a game or another screen is open. Everyday trouble can be fixed on its card by tapping the scene. Money coming in is green, costs are black.
 
 ## Sharing
 

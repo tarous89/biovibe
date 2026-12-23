@@ -141,6 +141,15 @@ def check_content():
             rule = d['bIf']
             assert rule['type'] in ('cash', 'choice', 'fact') and rule.get('report', 1) <= int(d['id'].split('.')[0]), d['id']
             assert rule['type'] != 'choice' or jobs.index(rule['key']) < jobs.index(d['id'])
+    styles = bal['decisions']['effects']
+    assert all(e['hype'] and e['risk'] for e in styles.values()), 'every choice moves hype and risk'
+    assert all((e['risk'] < 0) == e['sound'] for e in styles.values()) and all(any(m) for m in bal['moves'].values())
+    for d in decisions[:5]:
+        assert d.get('perAsset') or 'styles' in d, d['id']
+        for k, names in d.get('styles', {}).items():     # a pair means: fact false, fact true
+            for i, name in enumerate(names if isinstance(names, list) else [names]):
+                right = d['third']['sound'] if k == 'C' else k == ('B' if i else 'A') if d['sound'] == 'depends' else k == d['sound']
+                assert styles[name]['sound'] == right, (d['id'], k)
     extra = [d['third'] for d in decisions if 'third' in d]
     offered = {e['decision'] for e in events if e['kind'] == 'shortcut'}
     assert len(extra) >= 10 and .3 < sum(x['sound'] for x in extra)/len(extra) < .7, 'a third option must not always be a trap'

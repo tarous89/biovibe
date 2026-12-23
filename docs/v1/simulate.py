@@ -81,6 +81,15 @@ class Run:
     def gain(self, x):
         self.hype = max(0, min(100, self.hype + x))
 
+    def move(self, stage, effect, factor=1):
+        """Every choice changes hype at once and leaves risk for the next readout. Stage 1 counts in stage 2."""
+        self.gain(effect[0] * factor)
+        self.risk[max(2, stage)] += effect[1]
+
+    def style(self, name):
+        e = B['decisions']['effects'][name]
+        return e['hype'], e['risk']
+
     def tick(self, seconds, lag=True):
         """Advance real time, including noticing lag and nights. Jobs keep running overnight."""
         self.work += seconds
@@ -111,6 +120,15 @@ class Run:
                 ok = self.r.random() < self.p['pitch']
                 seats += 1
                 total += seat * (1 if ok else B['rounds']['missedPitch'])
+                self.move(stage, B['moves']['pitchYes' if ok else 'pitchNo'])
+        if stage == B['earlyInvestors']['stage']:       # later investors who call early
+            for need, check, risk in B['earlyInvestors']['seats']:
+                if self.hype >= need:
+                    ok = self.r.random() < self.p['pitch']
+                    seats += 1
+                    total += check * (1 if ok else B['rounds']['missedPitch'])
+                    self.move(stage, B['moves']['pitchYes' if ok else 'pitchNo'])
+                    self.risk[2] += risk
         n = round_name_stage(stage)
         if n <= self.best_round:                        # investors already funded this milestone once
             total *= B['rounds']['repeatMilestone']
@@ -144,7 +162,7 @@ class Run:
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
             if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:
                 extra = 0                           # cannot afford it, so take the lean option and its risk
-                self.risk[max(2, stage)] += B['decisions']['misfitRisk']
+                self.risk[max(2, stage)] += B['decisions']['effects']['dull']['risk']
         self.pay(base + extra, stage)
         secs = s['seconds'][i] * lead_factor(lead, agents)
         if self.r.random() * 100 < B['leads'][lead]['mishap'] + (0 if B['leads'][lead]['supervises'] else B['agents']['mishapEach'] * agents):
@@ -169,9 +187,9 @@ class Run:
                 if self.r.random() < self.p['reports'] and self.cash >= cost and self.cash + to_come - cost > need:
                     self.cash -= cost
                     ok = self.r.random() < self.p['quiz']
-                    self.gain(hype if ok else hype * B['hype']['secondTry'])
+                    self.move(n, B['moves']['reportOk' if ok else 'reportRough'])
                     self.tick(120, False)
-            self.gain(B['hype']['marketing'])
+            self.move(n, B['moves']['postTrue'])
         for i in range(len(s['studyCost'])):
             took = False
             for e in ([] if repeat or self.luck is not None else [x for x in SHORT if x['decision'] == f'{n}.{i+1}']):
@@ -182,9 +200,10 @@ class Run:
                     self.gain(B['shortcuts']['hype'])
                     self.cash += gift
                     self.log['shortcut'] += 1
-            if not (repeat or took or self.r.random() < self.p['fit']):
-                self.risk[max(2, n)] += B['decisions']['misfitRisk']    # stage 1 misses count in stage 2
-                self.log['misfit'] += 1
+            if not (repeat or took):                    # both sound and both unsound options come in two styles
+                fits = self.r.random() < self.p['fit']
+                self.move(n, self.style(self.r.choice(('smart', 'careful') if fits else ('flashy', 'dull'))))
+                self.log['misfit'] += not fits
             if self.p.get('confess') and i == len(s['studyCost']) - 1:
                 for c in [c for c in self.closet if c[0] == n]:
                     owed = c[2] * B['shortcuts']['confessRepay']
@@ -193,7 +212,6 @@ class Run:
                         self.gain(-B['shortcuts']['confessHype'])
                         self.closet.remove(c)
             self.job(n, i, rerun=repeat)
-            self.gain(B['hype']['decision'])
         # readout
         while True:
             self.raise_round(n)                     # the round closes with the stage at the latest
@@ -223,7 +241,9 @@ class Run:
         x -= o['kill'] * k
         if x < o['bad'] * k: return 'bad'
         x -= o['bad'] * k
-        if x < (o['medium'] + self.risk.pop(n, 0)) * k: return 'medium'
+        if o['medium']:                                 # good work can halve the avoidable part, never remove it
+            total = max(o['medium'] * B['risk']['floorShare'], min(B['risk']['max'], o['medium'] + self.risk.pop(n, 0)))
+            if x < total * k: return 'medium'
         return None
 
     def new_asset(self):

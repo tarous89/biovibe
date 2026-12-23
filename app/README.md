@@ -1,25 +1,26 @@
 # BioVibe, stage 1
 
-Second playable version. Found a company with a technology, choose a real disease, run a first experiment, pitch relatives, hire people and share the result. Every activity is a small game. Plain HTML, CSS and JavaScript, no build step.
+Third playable version. Found a company with a technology, test and choose a real target and a real disease, run a first experiment, pitch relatives, recruit people and share the result. Every choice moves hype and risk. Every activity is a small game. It follows the [design rules](../docs/v1/DESIGN-RULES.md). Plain HTML, CSS and JavaScript, no build step.
 
 - **Run:** `python3 -m http.server` in this folder, then open the address it prints.
-- **Check:** `node check.js` compares the numbers and decisions with [`docs/v1`](../docs/v1/README.md) and plays 4,000 random companies to the end.
+- **Check:** `node check.js` compares the numbers and decisions with [`docs/v1`](../docs/v1/README.md) and plays 4,000 random companies to the end. `node scenes.js` draws every scene through its whole length.
 
 | File | Holds |
 |---|---|
 | `content.js` | Every text and number of stage 1 |
 | `engine.js` | The rules, without any screen |
 | `games.js` | The twelve games |
-| `game.js` | Screens, full-screen cards, saving, gameplay records |
-| `art.js` | Pixel icons, walking people and the map, drawn in code |
+| `game.js` | Screens, cards, saving, gameplay records |
+| `stage.js` | The characters and every animated scene, drawn on small canvases |
+| `art.js` | Pixel icons and passers-by, drawn in code |
 | `cards.js` | Share pictures |
-| `assets/` | Portraits (`cast.webp`, 5 by 4) and five places |
+| `assets/` | Characters (`actors.webp`, 29 people with three faces each) and five places |
 
 ## The games
 
 | Activity | Game | What the player does |
 |---|---|---|
-| 1.1 Learn what the asset can do | Lights out | Finds five facts with a flashlight |
+| 1.1 Pick a target | Lights out | Finds nine test results for three targets with a flashlight, then chooses |
 | 1.2 Choose the disease | Disease dating | Spends seven questions on three diseases, then chooses |
 | 1.3 Define what the drug must do | The waiting room | Taps what a drug could fix |
 | 1.4 Check freedom to operate | Freedom to operate | Steers between patent claims |
@@ -29,10 +30,14 @@ Second playable version. Found a company with a technology, choose a real diseas
 | Report: read the patent | The fine print | Highlights the claims that matter |
 | Fundraising | Pitch | Lands three slides, then answers a question |
 | Networking | Badge blackout | Remembers who can help with the next step |
-| Hiring | Swipe to hire | Sorts CVs by their reference |
-| Marketing | Legal is typing | Makes a post true, then answers people, not bots |
+| Hiring | Swipe to hire | Keeps or shreds CVs by their reference |
+| Marketing | Legal is typing | Decides how true a post should be, then answers people, not bots |
 
-Playing your part of a step saves up to 15% of its time, and three stars win a wildcard. Skipping costs nothing. The decision, not the game, sets the scientific result.
+Playing your part of a step saves up to 15% of its time, and three stars win a wildcard. Leaving a game costs nothing. The decision, not the game, sets the scientific result.
+
+## Risk in this version
+
+Stage 1 has no failure events of its own. The risk meter collects every cause and becomes the chance of trouble in stage 2, Discovery. The events that use it arrive with stage 2.
 
 ## What this version does not do
 

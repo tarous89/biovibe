@@ -6,7 +6,7 @@ This repository holds the full launch scope, a playable garage prototype and the
 
 ## The launch scope
 
-[Start here](docs/v1/README.md). It links to the [screens](docs/v1/APP.md), [setbacks](docs/v1/SETBACKS.md), [money and simulation results](docs/v1/ECONOMY.md), [team and rankings](docs/v1/TEAMS.md), [data](docs/v1/ANALYTICS.md), [backend](docs/v1/BACKEND.md) and [build order](docs/v1/REVIEW.md).
+[Start here](docs/v1/README.md). The [design rules](docs/v1/DESIGN-RULES.md) say how everything must feel. It links to the [screens](docs/v1/APP.md), [setbacks](docs/v1/SETBACKS.md), [money and simulation results](docs/v1/ECONOMY.md), [team and rankings](docs/v1/TEAMS.md), [data](docs/v1/ANALYTICS.md), [backend](docs/v1/BACKEND.md) and [build order](docs/v1/REVIEW.md).
 
 ```sh
 python3 docs/v1/check_scope.py     # checks rules, content links and money targets

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BioVibe</title>
-<meta name="claude:search" content="A funny pixel-art management game about founding a biotech company in a garage. The player starts with a technology, chooses a disease, runs a first experiment, pitches relatives and hires people, each through a small arcade game. Bright cartoon world with a winding roadmap, animated full-screen event cards and a phone layout. Similar to Game Dev Tycoon, for drug development.">
+<meta name="claude:search" content="A funny pixel-art management game about founding a biotech company in a garage. The player starts with a technology, picks a target and a disease, runs a first experiment, pitches relatives and hires people, each through a small arcade game. Animated pixel-art characters, short comic scenes on every card and a phone layout. Similar to Game Dev Tycoon, for drug development.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dcf4f4">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,15 +13,17 @@
 <body>
 <div id="app">
   <main id="root"><h1 class="boot">BioVibe</h1></main>
+  <section id="page" hidden tabindex="-1" aria-labelledby="pageTitle"></section>
   <section id="game" hidden aria-label="Mini-game"></section>
   <section id="card" hidden role="dialog" aria-modal="true" aria-labelledby="cardTitle"></section>
+  <div id="fxs" role="status"></div>
   <div id="fly" aria-hidden="true"></div>
   <div id="toasts" role="status" aria-live="polite"></div>
 </div>
-<dialog id="sheet" aria-labelledby="sheetTitle"><div id="sheetBody"></div></dialog>
 <script src="content.js"></script>
 <script src="engine.js"></script>
 <script src="art.js"></script>
+<script src="stage.js"></script>
 <script src="games.js"></script>
 <script src="cards.js"></script>
 <script src="game.js"></script>

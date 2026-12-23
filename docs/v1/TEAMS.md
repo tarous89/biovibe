@@ -24,14 +24,14 @@ AI agents all cost the same, 10% of labor each. Each one helps less than the one
 - **Agents need supervision.** Each one adds 2 points of everyday trouble unless an expert or AGI leads.
 - **AGI beats everyone and costs three experts.** It never changes the biology.
 - **Nothing goes below 10% of the time.** With AGI and five agents wherever allowed, a full run still takes about 12 to 15 hours of waiting.
-- Agents unlock one at a time after 1.1, 1.5, 2.5, 3.3 and 6.3. They are rented per job, so there is nothing to manage.
+- Agents unlock one at a time after 1.1, 1.5, 2.5, 3.3 and 6.3. Each one is **recruited** like a person and then works per job, so there is nothing to manage. Nobody joins by themselves.
 
 ## Rules
 
-1. The booking screen shows You, a scientist or provider, and an expert. AGI appears as a fourth card once unlocked. A stepper adds agents. Time and total cost update on every tap.
-2. Agents can be added while a job runs. The fee covers only the unfinished part, and work already done stays done. Their extra risk of everyday trouble is drawn when they join.
+1. At the start only the founder works here. The booking screen lists the founder, everyone recruited so far and a card to recruit someone. AI agents are cards like everyone else. Time and cost update on every tap.
+2. Agents and people can be added while a job runs. The fee covers only the unfinished part, and work already done stays done. A faster person takes over the lead. Extra risk of everyday trouble is drawn when an agent joins.
 3. One lead per job and one job per lead. You can pitch, read reports and do every other activity while leading. Only one activity at a time.
-4. **Hires.** Up to three people can join the company, after 1.1, 1.5 and 3.3. A hire takes the scientist or expert role at 40% off every job after a one-time retainer of half that stage's labor. They can lead one job at a time. At the end of each stage there is a 10% chance that one of them graduates or gets poached. Never in the middle of a job.
+4. **Hires.** Freelancers, experts and partners can be recruited from the first minute and cost nothing until they work. Every new name moves hype and risk. Up to three employees can join the company, after 1.1, 1.5 and 3.3. A hire takes the scientist or expert role at 40% off every job after a one-time retainer of half that stage's labor. They can lead one job at a time. At the end of each stage there is a 10% chance that one of them graduates or gets poached. Never in the middle of a job.
 5. The lead changes speed, price and everyday trouble. The lead never changes a readout.
 
 ```text
