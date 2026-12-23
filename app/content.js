@@ -1,29 +1,10 @@
-// Stage 1 text and numbers. Amounts, times, odds and effects mirror docs/v1/balance.json. app/check.js compares them.
+// Texts of stage 1 and everything the stages share. Amounts, times, odds and effects live in docs/v1/balance.json (app/data.js).
+// Stages 2 to 10: story1.js, story2.js, story3.js (first, second and third drug) and people.js.
 // {tech} {drug} {target} {ind} are filled in from what the player has chosen so far.
 const CONTENT = {
-  version: 'stage1-v3',
-  grant: 3000,
-  seconds: [15, 30, 45, 60, 90],
-  study: [0, 100, 150, 250, 400],
-  months: [1, 1, 1, 1, 2],
-  labor: 420,
-  fundedShare: 0.25,
-  round: { min: 1500, max: 3000, seats: [0, 20, 40, 60, 75], seatCost: 5, missed: 0.5 },
-  early: [[35, 500, 1], [45, 750, 2], [55, 1500, 5]], // investors from later stages who call early: hype, check, risk
-  agents: { fee: 0.10, mult: [1, 0.85, 0.76, 0.71, 0.68, 0.66], risk: 2 },
-  mishap: { delay: 0.20, hype: 1 },
-  minTime: 0.10,
-  // Every choice moves hype now and risk later. Players never see this before they choose. [hype, risk, supported]
-  effects: { smart: [3, -1, 1], careful: [-1, -2, 1], flashy: [4, 12, 0], dull: [-3, 12, 0] },
-  moves: { pitchYes: [1, -1], pitchNo: [-1, 2], reportOk: [3, -2], reportRough: [1, 1], networkOk: [1, -1], networkNo: [1, 1], postTrue: [2, -1], postFalse: [2, 3], done: [3, 0], press: [3, 1] },
-  risk: { base: 14, min: 7, max: 60 }, // chance in % that the next stage goes wrong, before and after every cause
-  hire: { retainer: 0.5, fee: 0.6, hype: [[25, 5], [50, 10], [75, 15]] }, // hype: at this much hype, people join for this % less
-  network: { cost: 0.1, intro: 50 },
-  play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2 },
+  version: 'full-v4',
+  play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2, calls: 2, asked: 0.75 }, // asked: 7.1 goes faster when patients were asked in 1.3
 
-  background: [['Self-taught', 0, 0], ['Local university', 200, 2], ['Harvard', 1400, 6], ['Stanford', 1920, 8], ['Stanford dropout', 2400, 10]],
-  city: [['Warsaw', 0, 0, 1], ['Berlin', 400, 3, 1.01], ['London', 1000, 6, 1.02], ['Zurich', 1400, 8, 1.03], ['Boston', 2000, 13, 1.03], ['San Francisco', 2400, 16, 1.035]],
-  asset: [['Small molecule', 0, 0], ['Novel target', 1000, 4], ['Antibody platform', 1320, 5], ['ADC platform', 1640, 6], ['RNA platform', 1960, 8], ['Cell therapy', 2320, 9], ['Gene therapy', 2600, 10]],
   blurbs: {
     background: ['Several browser tabs and one long winter.', 'They have a very good canteen.', 'You mention it in the first minute.', 'You mention it before your name.', 'You mention not finishing it even earlier.'],
     city: ['Great scientists, great dumplings, normal prices.', 'The lab opens at noon. So does breakfast.', 'Everyone is two trains away from everyone.', 'Everything works. Everything costs.', 'You can throw a stone and hit a biotech. Please don’t.', 'Your garage is smaller here and costs more. It is called a campus.']
@@ -129,23 +110,18 @@ const CONTENT = {
     hema: ['Hemophilia A', 'hemophilia A', 'I carry ice everywhere.', [1, 'Good injections exist.'], [3, 'A blood test shows the missing factor.'], [2, 'Fairly busy.']]
   },
 
-  leads: { // the three kinds of labor in the balance sheet
-    founder: { time: 1, fee: 0, risk: 6, sup: false },
-    team: { time: 0.7, fee: 0.4, risk: 16, sup: false },
-    expert: { time: 0.45, fee: 1, risk: 7, sup: true }
-  },
   // Everybody and everything that can work for the company. Nobody appears before you hire them.
   // good: jobs they are made for. fx: hype and risk when they join. says: when kept, when passed.
   crew: [
     { id: 'you', name: 'You', type: 'Founder', kind: 'founder', face: -1, good: [], line: 'Free. You were going to worry about it anyway.', idle: 'Refreshing the inbox' },
     { id: 'enzo', name: 'Enzo', type: 'Freelancer, Tony’s cousin', kind: 'team', face: 10, good: [], fx: [1, 2], line: 'Tony said you need a guy. I am the guy. You do not know a Tony.', idle: 'On the phone. Possibly with Tony', cv: 'Does lab work. Also does kitchens.', ref: 'Two labs, reluctantly. And Tony.', joined: 'He brought his own gloves. One is an oven glove.', says: ['Tony says congratulations.', 'Fine. Tony will hear about this.'] },
-    { id: 'kevin', name: 'Kevin', type: 'AI agent', kind: 'agent', face: 18, good: [], fx: [3, 1], line: 'I have read 40 million papers. I agree with all of them.', idle: 'Generating enthusiasm', cv: 'Read 40 million papers. Remembers some of them correctly.', ref: 'A scientist who now checks every source.', joined: '', says: ['I agree with this decision.', 'I agree with this decision too.'] },
-    { id: 'weiss', name: 'Dr Weiss', type: 'Expert, retired twice', kind: 'expert', face: 6, good: [0, 1], fx: [2, -2], line: 'I have seen this fail four times. I know the way.', idle: 'Correcting the sign on the garage', cv: 'Took two drugs to approval. Remembers both dates.', ref: 'Three former colleagues. All picked up.', joined: 'He has already corrected the sign on the garage.', says: ['Good. Where is the blackboard?', 'I have been rejected by better journals.'] },
-    { id: 'lin', name: 'Dr Lin', type: 'Principal investigator', kind: 'team', face: 11, good: [2], fx: [1, -2], line: 'I have nine minutes between patients. Go.', idle: 'With patients', cv: 'Treats patients twice a week. Runs trials the other three.', ref: 'Her study nurse, who runs everything.', joined: 'She answered in one minute. She has eight left.', says: ['Great. I have four minutes left.', 'No problem. My next patient is here.'] },
-    { id: 'marta', name: 'Marta Kowal', type: 'Patent attorney', kind: 'expert', face: 8, good: [3], fx: [1, -2], line: 'It depends. That was the free part.', idle: 'Reading a footnote', cv: 'Reads claims for pleasure. Has opinions on commas.', ref: 'A rival who lost to her. He was very polite.', joined: 'She invoiced you for “hello.” It was itemized.', says: ['That yes was legally binding.', 'That will be one consultation.'] },
-    { id: 'sen', name: 'Dr Sen’s lab', type: 'Academic partner', kind: 'team', face: 15, good: [4], fx: [1, -1], line: 'We are free of charge and of deadlines.', idle: 'Writing a grant', cv: 'Published the method you plan to use. Kept the notebooks.', ref: 'Two labs that repeated his work.', joined: 'The agreement took four minutes. The university needs eleven weeks.', says: ['Wonderful. Who pays?', 'I will put this in a grant.'] },
-    { id: 'jan', name: 'Precisely-ish Labs', type: 'CRO', kind: 'team', face: 12, good: [4], fx: [-1, -1], line: 'Your project is our priority. I have forty priorities.', idle: 'In a kickoff about the kickoff', cv: 'Runs the assay weekly. Shows raw data without being asked.', ref: 'Two clients. One came back.', joined: 'You have an account manager. He has an account manager.', says: ['Let me schedule a call about this call.', 'I will circle back. Forever.'] },
-    { id: 'hania', name: 'Hania', type: 'PhD student, your first employee', kind: 'team', face: 17, good: [0, 4], hire: true, fx: [1, -1], line: 'I can start Monday. My professor thinks Tuesday.', idle: 'Writing her thesis at your desk', cv: 'Ran 200 plates last year. Labeled all of them.', ref: 'Her professor, who tried to talk you out of it.', joined: 'She fixed the freezer. You had not mentioned the freezer.', says: ['I already started.', 'I had already started, though.'] }
+    { id: 'kevin', name: 'Kevin', type: 'AI agent', kind: 'agent', face: 18, good: [], fx: [3, 1], line: 'I have read 40 million papers. I agree with all of them.', idle: 'Generating enthusiasm', cv: 'Read 40 million papers. Remembers some of them correctly.', ref: 'A scientist who now checks every source.', joined: 'He introduced himself to the printer. They agree on everything.', says: ['I agree with this decision.', 'I agree with this decision too.'] },
+    { id: 'weiss', name: 'Dr Weiss', type: 'Expert, retired twice', kind: 'expert', face: 6, good: [], fx: [2, -2], line: 'I have seen this fail four times. I know the way.', idle: 'Correcting the sign on the garage', cv: 'Took two drugs to approval. Remembers both dates.', ref: 'Three former colleagues. All picked up.', joined: 'He has already corrected the sign on the garage.', says: ['Good. Where is the blackboard?', 'I have been rejected by better journals.'] },
+    { id: 'lin', name: 'Dr Lin', type: 'Principal investigator', kind: 'team', face: 11, good: [], fx: [1, -2], line: 'I have nine minutes between patients. Go.', idle: 'With patients', cv: 'Treats patients twice a week. Runs trials the other three.', ref: 'Her study nurse, who runs everything.', joined: 'She answered in one minute. She has eight left.', says: ['Great. I have four minutes left.', 'No problem. My next patient is here.'] },
+    { id: 'marta', name: 'Marta Kowal', type: 'Patent attorney', kind: 'expert', face: 8, good: [], fx: [1, -2], line: 'It depends. That was the free part.', idle: 'Reading a footnote', cv: 'Reads claims for pleasure. Has opinions on commas.', ref: 'A rival who lost to her. He was very polite.', joined: 'She invoiced you for “hello.” It was itemized.', says: ['That yes was legally binding.', 'That will be one consultation.'] },
+    { id: 'sen', name: 'Dr Sen’s lab', type: 'Academic partner', kind: 'team', face: 15, good: [], fx: [1, -1], line: 'We are free of charge and of deadlines.', idle: 'Writing a grant', cv: 'Published the method you plan to use. Kept the notebooks.', ref: 'Two labs that repeated his work.', joined: 'The agreement took four minutes. The university needs eleven weeks.', says: ['Wonderful. Who pays?', 'I will put this in a grant.'] },
+    { id: 'jan', name: 'Precisely-ish Labs', type: 'CRO', kind: 'team', face: 12, good: [], fx: [-1, -1], line: 'Your project is our priority. I have forty priorities.', idle: 'In a kickoff about the kickoff', cv: 'Runs the assay weekly. Shows raw data without being asked.', ref: 'Two clients. One came back.', joined: 'You have an account manager. He has an account manager.', says: ['Let me schedule a call about this call.', 'I will circle back. Forever.'] },
+    { id: 'hania', name: 'Hania', type: 'PhD student, your first employee', kind: 'team', face: 17, good: [], hire: true, fx: [1, -1], line: 'I can start Monday. My professor thinks Tuesday.', idle: 'Writing her thesis at your desk', cv: 'Ran 200 plates last year. Labeled all of them.', ref: 'Her professor, who tried to talk you out of it.', joined: 'She fixed the freezer. You had not mentioned the freezer.', says: ['I already started.', 'I had already started, though.'] }
   ],
   duds: [
     { name: 'Chad Vance', type: 'Interim Chief Vision Officer', face: 21, cv: 'Led three companies to their pivot.', ref: 'Himself, from a second phone.', says: ['Let’s pivot.', 'You just passed on vision.'] },
@@ -167,34 +143,34 @@ const CONTENT = {
       fact: 'Companies often start with a small disease where the biology is clear, then move on to larger ones.' },
     { id: '1.3', title: 'Someone finally asked a patient', task: 'Define what the drug must do', game: 'listen', good: 'patients',
       ask: 'Who decides what a good drug for {ind} looks like?', brief: 'You need one page that says who it is for, how it is taken and what it must improve.',
-      options: [['A', 'Copy the closest label', 'Regulators accepted it once.', 0, 'dull', 'copier'], ['B', 'Patients and their doctors', 'Ask what the current treatment does not do.', 1, 'smart', 'ask'], ['C', 'Ask the investors', 'They know what would sell.', 0, 'flashy', 'cashrain']],
+      options: [['Copy the closest label', 'Regulators accepted it once.', 0, 'dull', 'copier', 0, 0, 'You copied an old label. Nobody asked patients what was missing.'], ['Patients and their doctors', 'Ask what the current treatment does not do.', 1, 'smart', 'ask'], ['Ask the investors', 'They know what would sell.', 0, 'flashy', 'cashrain', 0, 0, 'You asked investors what patients need.']], star: { B: 'patient_first' },
       clue: { report: 0, text: 'The same people sit on several waiting lists. Nobody had asked them anything.' },
       result: 'Page one said “improve lives.” A patient crossed it out and wrote “before work.”', scene: 'cross',
       why: 'Labels show what was accepted before. Only patients and their doctors know what is missing.',
       fact: 'This page is called a target product profile. It is written before the expensive trials.' },
     { id: '1.4', title: 'You invented it second', task: 'Check if you are free to operate', game: 'claims', good: 'patents',
       ask: 'A rival has a patent on {target}. Now what?', brief: 'The title sounds exactly like your company. Nobody on your team has read past the title.',
-      options: [['A', 'Pick another disease', 'Avoid the problem and start over.', 0, 'dull', 'run'], ['B', 'Pay a lawyer to read it', 'All 46 claims, one by one.', 1, 'careful', 'lawyer'], ['C', 'License it right away', 'Pay once and remove the question.', 1, 'flashy', 'pay']],
+      options: [['Pick another disease', 'Avoid the problem and start over.', 0, 'dull', 'run', 0, 0, 'You ran from a patent nobody had read.'], ['Pay a lawyer to read it', 'All 46 claims, one by one.', 1, 'careful', 'lawyer'], ['License it right away', 'Pay once and remove the question.', 1, 'flashy', 'pay', 0, 0, 'You paid for a patent before anyone had read the claims.']],
       clue: { report: 2, text: 'Two claims come close to you. The title was never the problem.' },
       result: 'The lawyer found the word “potentially” and billed you for each syllable.', scene: 'invoice',
       why: 'A title does not settle the rights. The claims do. Read them before you give up or pay up.',
       fact: 'Only the claims of a patent define what it covers. The title and the summary do not count.' },
     { id: '1.5', title: 'The experiment that could kill it', task: 'Run the first discovery experiment', game: 'pipette', good: 'lab work',
       ask: 'You can afford one experiment. Which one?', brief: 'It should be the one that could prove you wrong. That is cheaper now than in Phase II.',
-      options: [['A', 'Repeat the key published result', 'Same cells, same method, your own hands.', 0, 'careful', 'twin'], ['B', 'Test {target} in patient cells', 'A new question, closer to {ind}.', 1, 'smart', 'cells']],
+      dep: 'repeated', options: [['Repeat the key published result', 'Same cells, same method, your own hands.', 0, ['careful', 'dull'], 'twin', 0, 0, 'You repeated a result that others had already repeated.'], ['Test {target} in patient cells', 'A new question, closer to {ind}.', 1, ['flashy', 'smart'], 'cells', 0, 0, 'You built on a result that nobody else had ever repeated.']],
       clue: { report: 1, fact: true, yes: 'Independent labs have already repeated the key result.', no: 'Every paper leads back to the same lab. Nobody else has repeated the key result.' },
       result: 'The curve goes up. You have looked at it from several angles and it still goes up.', scene: 'curve',
-      why: { A: 'Everything rests on one lab’s result. Repeat it before you build on it.', B: 'Others had already repeated the result. Cells from patients were the open question.' },
+      why: ['Everything rests on one lab’s result. Repeat it before you build on it.', 'Others had already repeated the result. Cells from patients were the open question.'],
       fact: 'In 2012, one company tried to repeat 53 landmark cancer studies. It confirmed six.' }
   ],
 
   reports: [
-    { name: 'Count the patients', cost: 350, hype: 3, helps: '1.3', game: 'twins', icon: 'people', pitch: 'Two clinics sent their waiting lists. Some names feel familiar.',
+    { name: 'Count the patients', helps: '1.3', game: 'twins', icon: 'people', pitch: 'Two clinics sent their waiting lists. Some names feel familiar.',
       joke: 'You nearly sold two subscriptions to the same person.', why: 'Lists overlap. Counting patients twice is one of the most common mistakes in a forecast.' },
-    { name: 'Trace the evidence', cost: 450, hype: 3, helps: '1.5', game: 'stamp', icon: 'papers', pitch: 'Six papers support your target. Find out how many of them met each other.',
+    { name: 'Trace the evidence', helps: '1.5', dep: 'repeated', game: 'stamp', icon: 'papers', pitch: 'Six papers support your target. Find out how many of them met each other.',
       joke: { yes: 'They really are different people. One of them sounded annoyed.', no: 'Six papers. One freezer.' },
       why: { yes: 'Several labs with their own samples got the same answer. That is what makes a finding believable.', no: 'Papers that reuse the same samples count as one piece of evidence, however many there are.' } },
-    { name: 'Read the patent', cost: 650, hype: 3, helps: '1.4', game: 'mark', icon: 'check', pitch: 'Mark the claims that would cover your company. Ignore the title. It is trying to scare you.',
+    { name: 'Read the patent', helps: '1.4', game: 'mark', icon: 'check', pitch: 'Mark the claims that would cover your company. Ignore the title. It is trying to scare you.',
       joke: 'For one afternoon, somebody owned your entire personality.', why: 'Each claim stands alone. Broad claims on your target or your use matter. Narrow ones on something else do not.' }
   ],
   claims: [ // 1 = covers you
@@ -212,33 +188,23 @@ const CONTENT = {
     { name: 'Hoot & Sons', face: 27, line: 'We read your deck at 3 a.m. We read everything at 3 a.m.', ask: 'What would make you stop?', options: ['Nothing. We never give up', 'If the key result does not repeat', 'A better offer'], right: 1, yes: 'They blinked, slowly. That is the highest rating.', no: 'Their head turned away. All the way.', why: 'Funds like a clear stop rule. It shows you will not spend years on a drug that does not work.' },
     { name: 'Shiny Horn Capital', face: 28, line: 'We invest in people. Are you available as a person?', ask: 'How does this become a very large company?', options: ['If it works here, three related diseases open up', 'We only need 1% of a huge market', 'We will add AI'], right: 0, yes: 'They wired it before lunch. They now own your lunch.', no: 'They called you “one to watch.” They are not watching.', why: 'Large funds live on a few very large wins. A real path from the first disease to the next beats 1% of anything.' }
   ],
-  // Everyone who might fund you one day. early: position in investors when they can call in stage 1.
-  groups: [
-    { name: 'Friends and family', stage: 1, round: 'Now', seats: [0, 1, 2, 3, 4] },
-    { name: 'Angels', stage: 2, round: 'Pre-seed', seats: [5], later: [['The Dentists’ Syndicate', 'Eleven dentists. One of them read the deck.', 21], ['Sir Reginald', 'Made his money in gravel. Misses gravel.', 14]] },
-    { name: 'Seed funds', stage: 3, round: 'Seed', seats: [6], later: [['Second Breakfast Ventures', 'Decides within a week. Which week is open.', 13], ['Petri & Dish', 'Two partners. They vote. It is always a tie.', 23]] },
-    { name: 'Tier-1 funds', stage: 4, round: 'Series A', seats: [7], later: [['a15z', 'Sixteen was taken.', 9], ['Sequel Capital', 'They only fund the second one.', 24]] },
-    { name: 'Crossover funds', stage: 7, round: 'Series B and C', seats: [], later: [['Impatient Capital', 'Asks for the readout before the trial.', 20], ['Hedge & Hog', 'Buys on Monday. Regrets on Thursday.', 25]] },
-    { name: 'Large pharma', stage: 8, round: 'Partnering', seats: [], later: [['Enormous Pharma AG', 'Eleven committees love you. The twelfth meets in spring.', 7], ['Grandfather & Sons', 'Will buy you as soon as you do not need them.', 22]] },
-    { name: 'Public markets', stage: 9, round: 'IPO', seats: [], later: [['The stock market', 'Reads the headline. Reacts before the end of it.', 16]] }
-  ],
   // Networking: who should you ask? The question follows the next job.
   asks: [
-    [0, 'Which drugs like yours already failed?', 'Retired trial doctor', 'She ran two of them. She brought the reasons.'],
-    [0, 'Does your target matter in people?', 'Human geneticist', 'He knows a family tree that answers it.'],
-    [0, 'What does your target do in a cell?', 'Cell biologist', 'She drew it on a napkin. It is better than your deck.'],
-    [1, 'Who counts how many people have the disease?', 'Epidemiologist', 'He gave you a range. You asked for a number. He gave you a wider range.'],
-    [1, 'How is this disease treated today?', 'Hospital specialist', 'She has nine minutes and used four of them well.'],
-    [1, 'What would regulators accept as a benefit?', 'Former FDA reviewer', 'She answered with a guideline number. You wrote it on your hand.'],
-    [2, 'What do patients actually complain about?', 'Patient group lead', 'He has a list. Your logo is on it.'],
-    [2, 'Could people take this drug at home?', 'Hospital pharmacist', 'She asked where the fridge goes. Nobody had thought of the fridge.'],
-    [2, 'Who sees patients between visits?', 'Study nurse', 'She runs the clinic. The professor runs the photo.'],
-    [3, 'Does that patent actually block you?', 'Patent attorney', 'She said “it depends” and gave you a card. The card also depends.'],
-    [3, 'Could you license the rival’s patent?', 'Tech transfer officer', 'He can discuss it. In the fourth quarter. Of something.'],
-    [3, 'Has this idea been published before?', 'Patent examiner', 'He found it in a 1987 thesis. He was happy for you.'],
-    [4, 'How many wells do you need to trust a result?', 'Biostatistician', 'More. The answer is always more.'],
-    [4, 'Where do you get cells from patients?', 'Biobank manager', 'She has 40,000 tubes and one form. The form is longer.'],
-    [4, 'Why does the control well keep moving?', 'Lab technician', 'It is the pipette. It was always the pipette.']],
+    ['1.1', 'Which drugs like yours already failed?', 'Retired trial doctor', 'She ran two of them. She brought the reasons.'],
+    ['1.1', 'Does your target matter in people?', 'Human geneticist', 'He knows a family tree that answers it.'],
+    ['1.1', 'What does your target do in a cell?', 'Cell biologist', 'She drew it on a napkin. It is better than your deck.'],
+    ['1.2', 'Who counts how many people have the disease?', 'Epidemiologist', 'He gave you a range. You asked for a number. He gave you a wider range.'],
+    ['1.2', 'How is this disease treated today?', 'Hospital specialist', 'She has nine minutes and used four of them well.'],
+    ['1.2', 'What would regulators accept as a benefit?', 'Former FDA reviewer', 'She answered with a guideline number. You wrote it on your hand.'],
+    ['1.3', 'What do patients actually complain about?', 'Patient group lead', 'He has a list. Your logo is on it.'],
+    ['1.3', 'Could people take this drug at home?', 'Hospital pharmacist', 'She asked where the fridge goes. Nobody had thought of the fridge.'],
+    ['1.3', 'Who sees patients between visits?', 'Study nurse', 'She runs the clinic. The professor runs the photo.'],
+    ['1.4', 'Does that patent actually block you?', 'Patent attorney', 'She said “it depends” and gave you a card. The card also depends.'],
+    ['1.4', 'Could you license the rival’s patent?', 'Tech transfer officer', 'He can discuss it. In the fourth quarter. Of something.'],
+    ['1.4', 'Has this idea been published before?', 'Patent examiner', 'He found it in a 1987 thesis. He was happy for you.'],
+    ['1.5', 'How many wells do you need to trust a result?', 'Biostatistician', 'More. The answer is always more.'],
+    ['1.5', 'Where do you get cells from patients?', 'Biobank manager', 'She has 40,000 tubes and one form. The form is longer.'],
+    ['1.5', 'Why does the control well keep moving?', 'Lab technician', 'It is the pipette. It was always the pipette.']],
   bystanders: ['Brand strategist', 'Podcast host', 'Crypto investor', 'Keynote speaker', 'Growth hacker', 'Executive coach', 'Drone consultant', 'Recruiter', 'Man looking for the toilet', 'NFT archivist', 'Event photographer', 'Serial panelist'],
 
   // Marketing: every blank starts wrong. The last choice is the accurate one.
@@ -269,40 +235,6 @@ const CONTENT = {
     early: 'Funds sometimes invest far ahead of their usual stage when a company is talked about. They expect fast progress in return.'
   },
 
-  everyday: [
-    { id: 'everyday.01', title: 'Your adviser is an adviser', copy: 'He has joined your advisory board. He is now on thirty-one advisory boards. He asked which one this is.', fact: 'Early biotechs borrow credibility from well-known scientific advisers.', scene: 'boards' },
-    { id: 'everyday.02', title: 'The deck has a 2x2', copy: 'You are in the top right corner. You drew the axes.', fact: 'Positioning slides show the founder’s view of competitors, not evidence.', scene: 'quadrant' },
-    { id: 'everyday.03', title: 'The investor loved it', copy: 'He is going to sit with it. He has been sitting with another one since 2021.', fact: 'A warm meeting is not a commitment. Only a signed agreement and a transfer count.', scene: 'sit' },
-    { id: 'everyday.04', title: 'Legal reviewed your NDA', copy: 'They returned it with 43 comments. It was their template.', fact: 'Confidentiality agreements often take weeks before any science is discussed.', scene: 'nda' },
-    { id: 'everyday.37', title: 'The professor replied', copy: 'It took five weeks. He wrote “Interesting.” His signature is eleven lines long.', fact: 'Academic experts are busy and unpaid for this. Short, specific questions get better answers.', scene: 'snail' },
-    { id: 'everyday.38', title: 'You have a logo', copy: 'It is a leaf inside a double helix inside a circle. So is everyone’s.', fact: 'Young companies often polish the brand before the science. Neither investors nor regulators test the logo.', scene: 'logo' },
-    { id: 'everyday.43', title: 'Between jobs', copy: 'You are now a founder. Your mother says “between jobs.”', fact: 'Most founders go without a salary at first. It is a real cost that never shows up in the deck.', scene: 'mom' },
-    { id: 'everyday.44', title: 'The microscope has a sticker', copy: 'It is from a school. The sticker says “Well done, Tomek.”', fact: 'Young labs run on second-hand equipment. It works if someone checks and calibrates it.', scene: 'scope' },
-    { id: 'everyday.45', title: 'The neighbors think it is a band', copy: 'They asked when you play. You said it depends on the cells.', fact: 'Real lab work needs approved space. Garages are for planning, not for cells.', scene: 'band' }
-  ],
-  opening: { title: 'You have a garage', copy: 'It has a drain in the floor and a workbench. The workbench has three legs.', fact: 'Several large biotechs really did start in borrowed rooms. Real lab work still needs approved space.', scene: 'desk' },
-  mishaps: {
-    founder: { id: 'everyday.39', title: 'You reorganized the folders', copy: 'There are now eleven. One is called “Misc.” It contains the company.', fact: 'Founders lose real time to tasks that feel like progress.', fix: 'Tap the folders shut', scene: 'folders' },
-    team: { id: 'everyday.40', title: 'Available Thursday', copy: 'They did not say which Thursday. Their assistant did not either. The assistant is new.', fact: 'Contractors juggle several clients. Agree on dates before you agree on the price.', fix: 'Tap to pin down a date', scene: 'thursday' },
-    expert: { id: 'everyday.41', title: 'The expert improved your question', copy: 'You got a better answer. It was not to the question you asked.', fact: 'Senior people reframe problems. Often they are right, and the original answer is still due.', fix: 'Tap to ask again', scene: 'question' },
-    agents: { id: 'everyday.42', title: 'The citation is beautiful', copy: 'It names a journal, a year and an author. None of them have met.', fact: 'AI tools can invent convincing references. Someone has to open the source.', fix: 'Tap to shake the source', scene: 'cite' }
-  },
-
-  // title, text, icon, scene, real life
-  badges: {
-    first_job: ['You own a company', 'It has one employee, who is already behind.', 'trophy', 'rope', 'Many biotechs are one person and a lawyer for the first year.'],
-    first_check: ['Technically funded', 'Your mother would like a board seat. She has the votes.', 'check', 'check', 'The first money often comes from people who love you. Tell them clearly that they may lose it.'],
-    first_hire: ['Somebody believed you', 'There is a mortgage involved. No pressure.', 'people', 'mortgage', 'Early employees usually trade part of their salary for shares.'],
-    first_no: ['They passed politely', '“Too early.” The next one will say “too late.” There is a day in between.', 'letter', 'door', 'Founders often hear dozens of noes before a first yes.'],
-    reader: ['You read the appendix', 'Management is concerned about the precedent.', 'papers', 'appendix', 'Many failed drugs had their warning sign in a table nobody opened.'],
-    no_hype: ['Nobody has heard of you', 'They invested because you were the only one who didn’t say platform.', 'horn', 'tumble', 'Plenty of good companies stay quiet until they have data.'],
-    supervised: ['Adult supervision', 'The expert deleted eleven AI references. Two of them were real.', 'robot', 'cite', 'AI drafts save time. A named person still answers for every line.'],
-    first_ai: ['An AI has joined you', 'Kevin has read 40 million papers and agrees with all of them.', 'robot', 'kevin', 'AI tools read quickly and make things up with confidence. Someone has to check.'],
-    steady: ['Steady hands', 'Five wells, one line. Somebody in Boston pays a robot for this.', 'flask', 'pipette', 'Small pipetting errors add up. Labs repeat each point at least three times.'],
-    stage_1: ['A strategy exists', 'It has five parts and one of them is true.', 'trophy', 'trophy', 'Most first strategies change. Writing one down shows you which part was wrong.']
-  },
-
-  steps: [5, 5, 3, 3, 3, 3, 3, 3, 3, 3], // decisions per stage
   // Roadmap. name, time it takes real companies, share of drugs lost in the game, what it includes, what goes wrong, real-life fact, short name
   stages: [
     ['Research strategy', 'Months', 0, ['Choose what your drug should hit', 'Choose the disease', 'Define what the drug must do', 'Check if you are free to operate', 'Run the first discovery experiment'], 'You pick the disease with the best logo.', 'Every later year depends on this choice, and it is the cheapest one to change.', 'Strategy'],
@@ -316,4 +248,25 @@ const CONTENT = {
     ['Phase III', '1–4 years', 8, ['Hundreds or thousands of patients', 'Many hospitals, one main question', 'Lock the data, then look'], 'Forty sites open. Eleven enroll.', 'Usually 300 to 3,000 patients. This is the most expensive part.', 'Phase III'],
     ['Approval', 'About 1 year', 0, ['Submit the full dossier', 'Pass inspections', 'Agree on the label', 'Talk about the price'], 'A committee reads all of it. Somebody has to.', 'A standard FDA review takes about a year. In the EU it is 210 days, not counting the time you need to answer.', 'Approval']]
 };
-if (typeof module !== 'undefined') module.exports = CONTENT;
+// Later stages. What each step is about, its game, and the shortcut that hides behind it.
+CONTENT.base = {
+  '2.1': ['Prove the target matters', 'impostor', 'shortcut.01'], '2.2': ['Search for a drug', 'plates'], '2.3': ['Choose the hit', 'lock'], '2.4': ['Have it repeated', 'repeat', 'shortcut.02'], '2.5': ['Choose the lead', 'balance'],
+  '3.1': ['Improve the molecule', 'sliders'], '3.2': ['Test it in a disease model', 'shells', 'shortcut.03'], '3.3': ['Name it and file the patent', 'runner', 'shortcut.04'],
+  '4.1': ['Run the safety studies', 'slides', 'shortcut.06'], '4.2': ['Deal with the finding', 'wires', 'shortcut.05'], '4.3': ['Set the first dose', 'corridor'],
+  '5.1': ['Transfer it to a factory', 'conveyor'], '5.2': ['Pack it and keep it stable', 'cold', 'shortcut.07'], '5.3': ['Make the first batches', 'pallets', 'shortcut.08'],
+  '6.1': ['Prepare the application', 'sort'], '6.2': ['Write the entry rules', 'door'], '6.3': ['Answer the agency', 'words', 'shortcut.09'],
+  '7.1': ['Give the first doses', 'memory', 'shortcut.11'], '7.2': ['Raise the dose', 'climb', 'shortcut.10'], '7.3': ['Look after everyone', 'monitor'],
+  '8.1': ['Measure what matters', 'tune', 'shortcut.12'], '8.2': ['Run the comparison', 'arms'], '8.3': ['Read the result', 'noise', 'shortcut.13'],
+  '9.1': ['Open the hospitals', 'route'], '9.2': ['Keep the data blinded', 'peek'], '9.3': ['Write the claim', 'defend', 'shortcut.14'],
+  '10.1': ['Send the application', 'pages'], '10.2': ['Pass the inspection', 'sums'], '10.3': ['Agree on label and price', 'price']
+};
+CONTENT.stories = []; CONTENT.cases = [];
+CONTENT.story = function (no, stages) {
+  this.stories[no] = {}; this.cases[no] = {};
+  for (const n in stages) {
+    this.stories[no][n] = stages[n].steps.map((x, i) => { const id = `${n}.${i + 1}`, [task, game, cut] = this.base[id]; return { id, title: x.t, task, game, cut, ask: x.ask, brief: x.brief, options: x.o.map(o => [o[0], o[1], o[6] || 0, o[2], o[3], o[4], 0, o[5] || '']), result: x.r, scene: x.s, why: x.w, fact: x.f, dep: x.dep, fast: x.fast, flag: x.flag }; });
+    // The answers are turned round by a fixed amount, so the good one is not always first or second.
+    this.cases[no][n] = stages[n].cases.map((x, i) => { const by = (no + +n + i) % 3, turn = k => (k + by) % 3, a = []; x.a.forEach((t, k) => a[turn(k)] = t); return { ...x, a, c: Array.isArray(x.c) ? x.c.map(turn) : turn(x.c) }; }).map(x => ({ name: x.n, helps: x.h, dep: x.dep, pitch: x.p, lines: x.l, hit: x.i, ask: x.q, options: x.a, right: x.c, joke: x.j, why: x.w }));
+  }
+};
+if (typeof module !== 'undefined') { module.exports = CONTENT; ['people', 'story1', 'story2', 'story3'].forEach(f => require(`./${f}.js`)); }

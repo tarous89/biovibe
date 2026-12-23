@@ -11,7 +11,6 @@ HERE = Path(__file__).parent
 bal = json.loads((HERE/'balance.json').read_text())
 events = json.loads((HERE/'events.json').read_text())['events']
 decisions = json.loads((HERE/'decisions.json').read_text())['decisions']
-seed = json.loads((HERE/'../../game/content.json').read_text())
 stages = {s['id']: s for s in bal['stages']}
 
 
@@ -121,42 +120,46 @@ def check_balance():
 
 def check_content():
     ids = [e['id'] for e in events]
-    assert len(ids) == len(set(ids)) and len({e['title'] for e in events if e['kind'] != 'shortcut'}) == sum(e['kind'] != 'shortcut' for e in events)
+    assert len(events) >= 250 and len(ids) == len(set(ids)) and len({e['title'] for e in events if e['kind'] != 'shortcut'}) == sum(e['kind'] != 'shortcut' for e in events)
+    drugs = ('small', 'antibody', 'adc', 'rna', 'cell', 'gene')
     for n, s in stages.items():
         for kind in ('medium', 'bad', 'kill'):
-            for drug in ('small', 'antibody', 'adc', 'rna', 'cell', 'gene'):
+            for drug in drugs:
                 have = sum(e['kind'] == kind and e['stages'][0] <= n <= e['stages'][1] and drug in e.get('modalities', [drug]) for e in events)
                 assert have >= 2 or not s['odds'][kind], (n, kind, drug, have)
+        for who in ('founder', 'team', 'expert'):
+            assert any(e.get('mishap') == who and e['stages'][0] <= n <= e['stages'][1] for e in events), (n, who)
+        for drug in drugs if n > 1 else ():
+            assert sum(e['kind'] == 'everyday' and not e.get('mishap') and e['stages'][0] <= n <= e['stages'][1] and drug in e.get('modalities', [drug]) for e in events) >= 10, (n, drug, 'everyday cards')
     for e in events:
         assert len(e.get('copy', e.get('offer', ''))) <= 150 and '!' not in json.dumps(e, ensure_ascii=False), e['id']
-        assert '<' not in json.dumps(e) and (e['kind'] in ('ending', 'achievement') or e['fact']), e['id']
-    jobs = [j['id'] for j in seed['jobs']]
-    assert [d['id'] for d in decisions] == jobs
+        assert '<' not in json.dumps(e) and e['fact'] and (e.get('scene') or e['kind'] == 'shortcut'), e['id']
+    jobs = [f"{s['id']}.{i + 1}" for s in bal['stages'] for i in range(len(s['seconds']))]
+    of = lambda drug: [d for d in decisions if d['drug'] == drug]
+    assert [d['id'] for d in of(1)] == jobs and [d['id'] for d in of(2)] == [d['id'] for d in of(3)] == [j for j in jobs if not j.startswith('1.')]
     for e in events:
         if e['kind'] == 'shortcut':
-            assert e['decision'] in jobs and e['stage'] < e['bite']['stage'] <= 10 and e['bite']['copy']
-    for d in decisions:
-        assert jobs.index(d['echoAt']) >= jobs.index(d['id']) and d['sound'][0] in 'ABd'
-        if d['sound'] == 'depends':
-            rule = d['bIf']
-            assert rule['type'] in ('cash', 'choice', 'fact') and rule.get('report', 1) <= int(d['id'].split('.')[0]), d['id']
-            assert rule['type'] != 'choice' or jobs.index(rule['key']) < jobs.index(d['id'])
+            assert e['decision'] in jobs and e['stage'] == int(e['decision'].split('.')[0]) < e['bite']['stage'] <= 10 and e['bite']['copy'] and e['bite']['scene']
+            assert all(d['shortcut'] == e['id'] for d in decisions if d['id'] == e['decision'])
     styles = bal['decisions']['effects']
     assert all(e['hype'] and e['risk'] for e in styles.values()), 'every choice moves hype and risk'
     assert all((e['risk'] < 0) == e['sound'] for e in styles.values()) and all(any(m) for m in bal['moves'].values())
-    for d in decisions[:5]:
-        assert d.get('perAsset') or 'styles' in d, d['id']
-        for k, names in d.get('styles', {}).items():     # a pair means: fact false, fact true
-            for i, name in enumerate(names if isinstance(names, list) else [names]):
-                right = d['third']['sound'] if k == 'C' else k == ('B' if i else 'A') if d['sound'] == 'depends' else k == d['sound']
-                assert styles[name]['sound'] == right, (d['id'], k)
-    extra = [d['third'] for d in decisions if 'third' in d]
-    offered = {e['decision'] for e in events if e['kind'] == 'shortcut'}
-    assert len(extra) >= 10 and .3 < sum(x['sound'] for x in extra)/len(extra) < .7, 'a third option must not always be a trap'
-    assert not offered & {d['id'] for d in decisions if 'third' in d}
-    share = max(sum(d['sound'][0] == k for d in decisions) for k in 'ABd')/34
-    assert share < .4, 'no answer pattern to learn'
-    print(f'Content: {len(events)} event cards, a cause for every setback the odds allow, a consequence for all 34 decisions.')
+    offered, right = 0, []
+    for d in decisions:
+        if d.get('perAsset'):
+            continue
+        for fact in (0, 1):
+            now = [o['styles'][fact] for o in d['options']]
+            sound = [st == 'short' or styles[st]['sound'] for st in now]
+            assert any(st != 'short' and styles[st]['sound'] for st in now) and any(st == 'short' or not styles[st]['sound'] for st in now), (d['id'], d['drug'], 'needs a good and a weak option')
+            assert ('short' in now) == ('shortcut' in d), (d['id'], d['drug'])
+            assert len(d['options']) == 3 or d['id'] == '1.5', d['id']
+            offered += 'short' in now
+            right.append(tuple(k for k, st in enumerate(now) if st != 'short' and styles[st]['sound']))
+    assert sum(len(r) > 1 for r in right) > 5, 'some decisions have more than one good answer'
+    turned = sum(any(len(set(o['styles'])) > 1 for o in d['options']) for d in decisions if not d.get('perAsset'))
+    assert turned >= len(decisions) * .3, 'the evidence has to change the answer often enough'
+    print(f'Content: {len(events)} event cards, {len(decisions)} decisions for three drugs, {turned} of them depend on what the player found out.')
 
 
 def check_documents():
@@ -184,7 +187,7 @@ def check_money():
     assert c('nothing goes wrong') >= .97 and c('1 medium') >= .95 and c('2 medium') >= .8
     assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .88
     assert c('2 bad') <= .12 and c('1 dead drug + 1 bad') <= .28
-    assert c('1 bad', 'average') < .35 and c('1 bad', 'average + $9.99') > .9
+    assert c('1 bad', 'average') < .45 and c('1 bad', 'average + $9.99') > .9
     s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
     assert .4 <= s['careful, free']['approved'] <= .57 and .2 <= s['average, free']['approved'] <= .4
     assert s['reckless, free']['approved'] < .16

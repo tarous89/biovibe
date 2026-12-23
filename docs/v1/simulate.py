@@ -12,6 +12,9 @@ B = json.loads((Path(__file__).parent / 'balance.json').read_text())
 S = {s['id']: s for s in B['stages']}
 SHORT = [e for e in json.loads((Path(__file__).parent / 'events.json').read_text())['events'] if e['kind'] == 'shortcut']
 LAST = max(S)
+# How often the written decisions use each style: flashy and dull among the weak options, smart and careful among the sound ones.
+_d = [st for x in json.loads((Path(__file__).parent / 'decisions.json').read_text())['decisions'] for o in x['options'] for st in o['styles']]
+STYLES = {True: (_d.count('smart'), _d.count('careful')), False: (_d.count('flashy'), _d.count('dull'))}
 H = 3600
 
 PROFILES = {
@@ -66,6 +69,7 @@ class Run:
         self.closet = []          # shortcut ids waiting to bite
         self.risk = defaultdict(float)   # avoidable medium risk per readout stage
         self.done_rounds, self.asset, self.months = set(), 1, 0
+        self.closed, self.seats, self.factor = set(), set(), {}
         self.first_hits = []
         self.reached = 1
         self.best_round = 0
@@ -109,35 +113,42 @@ class Run:
         self.clock = end
 
     def raise_round(self, stage):
-        key = (self.asset, round_name_stage(stage))
-        if key in self.done_rounds:
-            return False
-        self.done_rounds.add(key)
-        r = S[round_name_stage(stage)]['round']
-        self.hype_at.setdefault(stage, self.hype)
-        seat = (r['max'] - r['min']) / 4
-        total, seats = r['min'], 0
-        for need in B['hype']['seatThresholds'][1:]:
-            if self.hype >= need:
-                ok = self.r.random() < self.p['pitch']
-                seats += 1
-                total += seat * (1 if ok else B['rounds']['missedPitch'])
-                self.move(stage, B['moves']['pitchYes' if ok else 'pitchNo'])
-        if stage == B['earlyInvestors']['stage']:       # later investors who call early
-            for need, check, risk in B['earlyInvestors']['seats']:
-                if self.hype >= need:
-                    ok = self.r.random() < self.p['pitch']
-                    seats += 1
-                    total += check * (1 if ok else B['rounds']['missedPitch'])
-                    self.move(stage, B['moves']['pitchYes' if ok else 'pitchNo'])
-                    self.risk[2] += risk
+        """Like the game: the leading investor signs first, the others when money is needed or the round is about to close."""
         n = round_name_stage(stage)
-        if n <= self.best_round:                        # investors already funded this milestone once
-            total *= B['rounds']['repeatMilestone']
-        self.best_round = max(self.best_round, n)
-        self.cash += total
-        self.gain(-B['hype']['seatCost'] * seats)       # attention is spent when the round closes
-        return True
+        r, key = S[n]['round'], (self.asset, n)
+        if key in self.closed:
+            return False
+        if key not in self.done_rounds:
+            self.done_rounds.add(key)
+            self.hype_at.setdefault(stage, self.hype)
+            self.factor[key] = B['rounds']['repeatMilestone'] if n <= self.best_round else 1    # funded this milestone before
+            self.best_round = max(self.best_round, n)
+            self.cash += r['min'] * self.factor[key]
+            self.move(stage, B['moves']['pitchYes'])
+            return True
+        early = B['earlyInvestors']
+        seats = [(need, (r['max'] - r['min']) / 4 * self.factor[key], 0) for need in B['hype']['seatThresholds'][1:]]
+        seats += [tuple(x) for x in early['seats']] if n == 1 else [(early['later'][0], early['later'][1] * (r['max'] - r['min']) * self.factor[key], early['later'][2])] if n < LAST else []
+        got = False
+        for i, (need, check, risk) in enumerate(seats):
+            if (key, i) not in self.seats and self.hype >= need:
+                self.seats.add((key, i))
+                ok = self.r.random() < self.p['pitch']
+                got = True
+                self.cash += check * (1 if ok else B['rounds']['missedPitch'])
+                self.move(stage, B['moves']['pitchYes' if ok else 'pitchNo'])
+                self.risk[max(2, stage)] += risk
+        return got
+
+    def close_round(self, stage):
+        n = round_name_stage(stage)
+        key = (self.asset, n)
+        if key in self.closed or stage == 4:            # stages 4 and 5 share one round, it closes with 5
+            return
+        while self.raise_round(stage):
+            pass
+        self.closed.add(key)                            # attention is spent when the round closes
+        self.gain(-B['hype']['seatCost' if n == 1 else 'laterSeatCost'] * sum(k == key for k, _ in self.seats))
 
     def pay(self, amount, stage):
         while self.cash < amount:
@@ -160,7 +171,7 @@ class Run:
         if lead == 'agi' and (stage < B['agi']['fromStage'] or self.hype < B['agi']['hype']):
             lead = 'expert'
         extra, base = 0, s['studyCost'][i] * self.city + job_fee(stage, lead, agents, self.hype)
-        if not rerun and self.r.random() < .5:      # the supported option is sometimes the funded one
+        if not rerun and self.r.random() < .35:     # a third of the supported options cost extra
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
             if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:
                 extra = 0                           # cannot afford it, so take the lean option and its risk
@@ -204,7 +215,7 @@ class Run:
                     self.log['shortcut'] += 1
             if not (repeat or took):                    # both sound and both unsound options come in two styles
                 fits = self.r.random() < self.p['fit']
-                self.move(n, self.style(self.r.choice(('smart', 'careful') if fits else ('flashy', 'dull'))))
+                self.move(n, self.style(self.r.choices(('smart', 'careful') if fits else ('flashy', 'dull'), STYLES[fits])[0]))
                 self.log['misfit'] += not fits
             if self.p.get('confess') and i == len(s['studyCost']) - 1:
                 for c in [c for c in self.closet if c[0] == n]:
@@ -213,10 +224,11 @@ class Run:
                         self.cash -= owed
                         self.gain(-B['shortcuts']['confessHype'])
                         self.closet.remove(c)
+            if i == len(s['studyCost']) - 1:
+                self.close_round(n)
             self.job(n, i, rerun=repeat)
         # readout
         while True:
-            self.raise_round(n)                     # the round closes with the stage at the latest
             hit = self.readout(n, repeat)
             if hit != 'medium':
                 return hit

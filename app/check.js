@@ -1,54 +1,78 @@
-// node app/check.js — compares stage 1 with the approved balance and plays 4,000 random companies.
-const C = require('./content.js'), G = require('./engine.js'), fs = require('fs'), path = require('path'), assert = require('assert');
-const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/v1', f))), B = read('balance.json'), D = read('decisions.json').decisions, E = read('events.json').events;
-const one = B.stages[0];
-assert.deepEqual([C.seconds, C.study, C.months, C.labor, C.grant], [one.seconds, one.studyCost, one.months, one.labor, B.openingGrant]);
-assert.deepEqual([C.round.min, C.round.max, C.round.seats, C.round.seatCost, C.round.missed], [one.round.min, one.round.max, B.hype.seatThresholds, B.hype.seatCost, B.rounds.missedPitch]);
-assert.deepEqual([C.background, C.city, C.asset], [B.start.background, B.start.city, B.start.asset]);
-assert.deepEqual(C.reports.map(r => [r.cost, C.moves.reportOk[0]]), one.reports);
-assert.deepEqual([C.agents.mult, C.agents.fee, C.agents.risk, C.mishap.delay, C.minTime, C.fundedShare], [B.agents.timeMultiplier, B.agents.feeEach, B.agents.mishapEach, B.mishap.delayShare, B.minTimeFactor, B.decisions.fundedShare]);
-assert.deepEqual([C.moves, C.early, C.risk], [B.moves, B.earlyInvestors.seats, { base: B.stages[1].odds.medium, min: B.stages[1].odds.medium * B.risk.floorShare, max: B.risk.max }]);
-for (const [k, e] of Object.entries(B.decisions.effects)) assert.deepEqual(C.effects[k], [e.hype, e.risk, +e.sound]);
-for (const k of ['founder', 'team', 'expert']) { const a = C.leads[k], b = B.leads[k]; assert.deepEqual([a.time, a.fee, a.risk, a.sup], [b.time, b.fee, b.mishap, b.supervises]); }
-assert.deepEqual(C.hire.hype, B.hires.hypeDiscount);
-assert.deepEqual(C.steps, B.stages.map(s => s.seconds.length));
-assert(C.stages.length === 10 && C.stages.every(s => s[5] && s[6] && !/\b(min|h|s)$/.test(s[1])), 'the roadmap shows real-life time');
-assert.deepEqual([C.hire.fee, C.hire.retainer, C.network.cost, C.network.intro], [B.hires.feeFactor, B.hires.retainerShareOfLabor, B.networking.costShareOfLabor, B.networking.introChance]);
-const same = (id, title, copy) => assert(E.some(x => x.id === id && x.title === title && x.copy === copy), 'differs from events.json: ' + id);
-for (const e of [...C.everyday, ...Object.values(C.mishaps)]) same(e.id, e.title, e.copy);
-for (const [k, b] of Object.entries(C.badges)) same('achievement.' + k, b[0], b[1]);
-C.jobs.forEach((j, i) => {
-  const d = D[i]; assert.equal(d.id, j.id);
-  if (d.styles) for (const [k, st] of Object.entries(d.styles)) for (const fact of [false, true]) assert.equal(G.style({ fact }, i, k), Array.isArray(st) ? st[+fact] : st, j.id + k);
-});
-// Design rules: every option in the first two decisions carries evidence, the supported one is findable, and nothing is a joke answer.
-const total = o => o[6].reduce((s, x) => s + x[0], 0);
-C.assets.forEach((a, k) => a.targets.forEach((_, t) => {
-  const s = { pick: [0, 0, k], tgt: t, ind: null };
-  for (const i of [0, 1]) { const o = G.options(s, i), good = o.filter(x => C.effects[x[4]][2]), bad = o.filter(x => !C.effects[x[4]][2]); assert(o.length === 3 && good.length && bad.length && C.effects[o[0][4]][2]); assert(Math.min(...good.map(total)) > Math.max(...bad.map(total)), a.tech + ' ' + o[0][1]); }
-}));
-assert(C.names.length >= 100 && new Set(C.names).size === C.names.length);
-for (const x of [...C.everyday, ...Object.values(C.mishaps), C.opening, ...C.jobs]) assert(x.fact, 'every card and decision needs its real-life fact');
-const pick = a => a[Math.floor(Math.random() * a.length)], attempt = f => { try { f(); } catch (e) { if (e.name === 'TypeError' && !/undefined \(reading 'id'\)/.test(e.message)) throw e; } };
-let done = 0, secs = [], runs = 4000;
-for (let r = 0; r < runs; r++) {
-  let s; while (!s) attempt(() => { s = G.found({ name: 'Test', face: 1, background: pick([0, 1, 2, 3, 4]), city: pick([0, 1, 2, 3, 4, 5]), asset: pick([0, 1, 2, 3, 4, 5, 6]) }, 0); });
-  let t = 0, guard = 0;
-  while (s.next < 5 && guard++ < 400) {
-    for (let k = 0; k < 3; k++) attempt(pick([
-      () => G.pitch(s, t, pick([0, 1, 2, 3, 4, 5, 6, 7]), pick([0, 1, 2]), pick([0, 1, 2, 3])), () => { const i = pick([0, 1, 2]); G.buyReport(s, i); G.report(s, t, i, pick([true, false])); },
-      () => G.hire(s, t, pick(G.pool(s)).id), () => G.network(s, t, pick([0, 1, 2, 3]), ''), () => G.post(s, t, '', pick([0, 1, 2, 3])), () => G.join(s, t, pick(Object.keys(s.crew))), () => G.fix(s, t),
-      () => G.play(s, t, s.next, pick([0, 1, 2, 3])), () => G.useWild(s, t, pick(['night', 'press', 'second']))]));
-    if (!s.job) attempt(() => G.book(s, t, pick(G.options(s, s.next))[0], pick(G.people(s)), pick([[], G.agents(s).slice(0, G.slots(s))])));
-    if (!s.job) attempt(() => G.book(s, t, 'A', 'you', []));
-    if (!s.job) attempt(() => G.pitch(s, t, 0, pick([0, 1, 2])));
-    t += 4000; G.tick(s, t); assert(s.cash >= 0 && s.hype >= 0 && s.hype <= 100 && s.wilds.length <= 5 && G.risk(s) >= C.risk.min && G.risk(s) <= C.risk.max);
+// node app/check.js — checks the texts of all ten stages and plays 4,000 random companies plus 1,200 whole companies through the rules.
+const fs = require('fs'), path = require('path'), assert = require('assert'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+const C = require('./content.js'), E = require('./engine.js'), { BALANCE: B, EVENTS: EV } = require('./data.js'), { play } = require('./bot.js');
+const LETTERS = /[{}]|undefined|null|NaN/;
+const text = (s, f) => { // everything a card shows, filled in for this company
+  const e = E.event[f.key] || E.event['achievement.' + f.key] || E.event['ending.' + f.key]; return e ? [e.title, e.copy, e.fact, e.offer, e.bite?.copy].filter(Boolean).map(t => E.fill(s, t)) : [];
+};
+
+if (!isMainThread) {
+  const { from, to } = workerData, ends = {}, seen = {};
+  for (let i = from; i < to; i++) for (const kind of ['careful', 'average', 'cheat']) {
+    const r = play(kind, i, { stars: i % 4, step(s) {
+      assert(s.cash >= 0 && s.hype >= 0 && s.hype <= 100 && s.wilds.length <= C.play.wild + 1, 'numbers out of range'); assert.equal(s.cash, E.sum(s.books.map(b => b[1])));
+    } }), s = r.s;
+    ends[kind + ' ' + s.end.kind] = (ends[kind + ' ' + s.end.kind] || 0) + 1;
+    for (const f of s.feed) { seen[f.key] = 1; for (const t of text(s, f)) assert(!LETTERS.test(t), f.key + ': ' + t); if (f.sev) assert(f.cause); if (/You chose/.test(f.cause)) assert(f.step && f.later && !LETTERS.test(f.later), 'a failure must name the choice: ' + JSON.stringify(f)); }
+    if (i % 10 === 0) { // the same commands give the same company, which is what the server relies on
+      const again = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0 }, 1e12, 'seed' + i); again.pick[2] = s.pick[2]; for (const [t, name, args] of r.log) E.run(again, t, name, args, r.roll); assert.equal(E.digest(again), E.digest(s), 'replay differs');
+    }
   }
-  assert.equal(s.next, 5, 'stuck at ' + s.next + ' with $' + s.cash + ' ' + JSON.stringify(s.books)); done++; secs.push(t / 1000);
-  assert.equal(s.cash, G.sum(s.books.map(b => b[1])));
-  assert(!/[{}]/.test(JSON.stringify(s.feed.map(f => f.title + f.copy))) && s.ind !== null && s.tgt !== null);
-  assert(s.feed.filter(f => f.kind !== 'round' || f.fact).every(f => f.fact && f.scene), 'card without a fact or a scene: ' + JSON.stringify(s.feed.find(f => !f.fact || !f.scene)));
-  assert.equal(new Set(s.choices.map(c => typeof c.h + typeof c.r)).size, 1);
+  parentPort.postMessage({ ends, seen }); return;
+}
+
+assert(fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8') === require('../tools/build-data.js').out, 'app/data.js is old. Run node tools/build-data.js');
+assert(fs.readFileSync(path.join(__dirname, '../docs/v1/decisions.json'), 'utf8') === require('../tools/build-data.js').decisions(), 'docs/v1/decisions.json is old. Run node tools/build-data.js');
+assert(C.stages.length === 10 && C.stages.every(s => s[5] && s[6] && !/\b(min|h|s)$/.test(s[1])), 'the roadmap shows real-life time');
+assert(C.names.length >= 100 && new Set(C.names).size === C.names.length);
+
+// Every text for every technology, target and disease the player can end up with.
+const bad = [], say = (w, t, max) => { if (typeof t !== 'string' || !t.trim() || LETTERS.test(t) || /!/.test(t) || t.length > max) bad.push(`${w}: ${String(t).slice(0, 90)} (${String(t).length}/${max})`); };
+let companies = 0, choices = 0;
+C.assets.forEach((a, k) => a.targets.forEach((t, tgt) => t.inds.forEach((_, ind) => [1, 2, 3].forEach(no => [0, 1].forEach(flip => {
+  const s = E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'x' + flip); s.pick[2] = k; Object.assign(s.drug, { no, tgt, ind }); companies++;
+  for (let n = no > 1 ? 2 : 1; n <= 10; n++) { s.st[n] = { ...s.st[1], notes: {}, reports: {} }; const J = E.steps(s, n); assert.equal(J.length, B.stages[n - 1].seconds.length); assert.equal(E.reports(s, n).length, B.stages[n - 1].reports.length);
+    J.forEach((j, i) => {
+      const w = `${no}/${j.id}/${a.tech}/${t.n}`, o = E.options(s, n, i), good = o.filter(x => E.sound(x[4])); choices++;
+      say(w + ' ask', E.fill(s, j.ask), 170); if (n > 1) say(w + ' brief', E.fill(s, j.brief), 190); say(w + ' fact', E.fill(s, j.fact), 260); assert(good.length && good.length < o.length, w + ' needs a good and a weak option'); assert.equal(E.shown(s, n, i).length, o.length);
+      o.forEach(x => { say(w + ' option', x[1], 62); if (n > 1 || i > 1) say(w + ' line', x[2], 120); assert(x[5], w); if (n > 1) say(w + ' note', x[7], 150); say(w + ' why', E.why(s, n, i, x[0]), 260); if (x[8]) say(w + ' later', x[8], 150); if (E.effect(x[4])?.risk > 0 && n > 1) assert(x[8], w + ' ' + x[1] + ' needs the sentence for the failure card'); });
+      if (n > 1) say(w + ' result', E.fill(s, Array.isArray(j.result) ? j.result[flip] : j.result), 190);
+    });
+    if (n > 1) E.reports(s, n).forEach(r => { const w = `${no}/${n} ${r.name}`; [r.name, r.pitch, r.ask, r.joke, r.why, ...r.options, ...r.lines.map(l => Array.isArray(l) ? l[flip] : l)].forEach(x => say(w, E.fill(s, x), 220)); assert(r.lines[r.hit] && r.options.length === 3); });
+  }
+})))));
+// Design rule for the first two decisions: the best supported option has the best evidence.
+const total = o => o[6].reduce((x, y) => x + y[0], 0);
+C.assets.forEach((a, k) => a.targets.forEach((_, t) => { const s = E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'x'); s.pick[2] = k; s.drug.tgt = t; for (const i of [0, 1]) { const o = E.options(s, 1, i), g = o.filter(x => E.sound(x[4])), b = o.filter(x => !E.sound(x[4])); assert(o.length === 3 && g.length && b.length && Math.min(...g.map(total)) > Math.max(...b.map(total)), a.tech + ' ' + o[0][1]); } }));
+for (const m of C.crew) { [m.name, m.type, m.line, m.idle].forEach(x => say(m.id, x, 110)); if (m.id !== 'you') [m.cv, m.ref, m.joined, ...m.says].forEach(x => say(m.id, x, 120)); m.good.forEach(g => assert(+g.split('.')[1] <= B.stages[g.split('.')[0] - 1].seconds.length, m.id + g)); }
+for (const n of [1, 2, 3, 4, 6, 7, 8, 9, 10]) { assert(C.rounds[n].length >= 5, 'round ' + n); C.rounds[n].forEach(i => { [i.line, i.ask, ...i.options, i.yes, i.no, i.why].forEach(x => say(i.name, x, 200)); assert(i.options.length === 3 && i.right >= 0 && i.right < 3); }); }
+for (let n = 1; n <= 10; n++) { const own = C.asks.filter(q => String(q[0]).startsWith(n + (n === 1 ? '.' : '')) && (n === 1 || +q[0] === n)); assert(own.length >= 3, 'networking questions for stage ' + n); assert(C.drafts[n - 1], 'post for stage ' + n); }
+for (const pos of [C.rounds]) { const c = [0, 0, 0]; Object.values(pos).flat().forEach(i => c[i.right]++); assert(Math.max(...c) / E.sum(c) < .5, 'no answer pattern to learn: ' + c); }
+{ const c = [0, 0, 0]; C.cases.forEach(d => Object.values(d).flat().forEach(r => c[[r.right].flat()[0]]++)); assert(Math.max(...c) / E.sum(c) < .5, 'report answers ' + c); }
+for (const t of [{}, { x: 'constructor' }]) assert.throws(() => E.run(E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'x'), 1, t.x || 'nothing'));
+if (bad.length) { console.log([...new Set(bad)].slice(0, 60).join('\n')); console.log([...new Set(bad)].length, 'texts to fix'); process.exit(1); }
+
+// Stage 1 with random taps: nobody goes broke or gets stuck before the first readout.
+const pick = a => a[Math.floor(Math.random() * a.length)], secs = []; let sure = 0;
+for (let r = 0; r < 4000; r++) {
+  let s, t = 0, guard = 0; while (!s) try { s = E.found({ name: 'Test', face: 1, background: pick([0, 1, 2, 3, 4]), city: pick([0, 1, 2, 3, 4, 5]), asset: pick([0, 1, 2, 3, 4, 5, 6]) }, 0, 'r' + r); } catch (e) { if (!/backstory/.test(e.message)) throw e; }
+  const go = (name, args) => { try { return E.run(s, t, name, args); } catch (e) { if (e.name !== 'Error') throw e; } };
+  while (!s.st[1].done && guard++ < 400) {
+    for (let k = 0; k < 3; k++) { const x = pick([['pitch', { n: 1, seat: pick([0, 1, 2, 3, 4, 5, 6, 7]), answer: pick([0, 1, 2]), hits: pick([0, 1, 3]) }], ['buy', { n: 1, i: pick([0, 1, 2]) }], ['file', { n: 1, i: pick([0, 1, 2]), ok: pick([true, false]) }], ['hire', { who: pick(E.pool(s))?.id }], ['network', { n: 1, score: pick([0, 1, 2, 3]), last: 0 }], ['post', { n: 1, words: [0, 1, 2], wrong: pick([0, 1, 2, 3]) }], ['join', { n: 1, who: pick(Object.keys(s.crew)) }], ['fix', { n: 1 }], ['game', { n: 1, i: s.st[1].i, stars: pick([0, 1, 2, 3]) }], ['wild', { n: 1, k: pick(['night', 'press', 'second']) }]]); if (x[0] !== 'hire' || x[1].who) go(...x); }
+    go('test', { seen: [[0, 1], [0], [2]], stars: 1 });
+    if (!s.jobs[1]) go('book', { n: 1, choice: pick(E.options(s, 1, s.st[1].i))[0], who: pick(E.people(s)), help: pick([[], E.agents(s).slice(0, s.slots)]) });
+    if (!s.jobs[1]) go('book', { n: 1, choice: 'A', who: 'you', help: [] }); if (!s.jobs[1]) go('pitch', { n: 1, seat: 0, answer: 1 });
+    t += 4000; E.tick(s, t);
+  }
+  assert(s.st[1].done, `stuck in stage 1 with $${s.cash}`); sure++; secs.push(t / 1000); assert.equal(s.cash, E.sum(s.books.map(b => b[1])));
 }
 secs.sort((a, b) => a - b);
-console.log(`Stage 1 matches the approved scope. ${done} of ${runs} random companies finished, none went broke or got stuck. Median running time ${secs[runs / 2]} s.`);
+const N = 400, parts = 4;
+Promise.all([...Array(parts).keys()].map(p => new Promise((ok, no) => new Worker(__filename, { workerData: { from: p * N / parts, to: (p + 1) * N / parts } }).on('message', ok).on('error', no)))).then(all => {
+  const ends = {}, seen = {}; for (const r of all) { Object.assign(seen, r.seen); for (const k in r.ends) ends[k] = (ends[k] || 0) + r.ends[k]; }
+  const share = k => (ends[k] || 0) / N; assert(share('careful approved') > .42 && share('careful approved') < .64, JSON.stringify(ends)); assert(share('average approved') > .25 && share('average approved') < .46, JSON.stringify(ends)); assert(share('cheat theranope') > .85);
+  const never = EV.filter(e => !seen[e.id] && !seen[e.id.replace(/^(achievement|ending)\./, '')]).map(e => e.id);
+  console.log(`Texts: ${companies} drugs with ${choices} decisions checked for every technology, target and disease.`);
+  console.log(`Stage 1: ${sure} random companies finished. Median running time ${secs[2000]} s.`);
+  console.log(`Whole games: ${N * 3} companies played to an ending. Careful ${Math.round(share('careful approved') * 100)}% approved, average ${Math.round(share('average approved') * 100)}%. ${EV.length - never.length} of ${EV.length} cards came up. Not seen: ${never.join(', ') || 'none'}.`);
+}).catch(e => { console.error(e); process.exit(1); });

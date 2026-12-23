@@ -1,0 +1,38 @@
+// Plays whole companies through the engine, without a screen. Used by app/check.js and tools/play.
+const E = require('./engine.js'), C = require('./content.js'), { BALANCE: B } = require('./data.js');
+const PLAYER = { // chances: right choice, right answer, pitch, buys a report, takes a shortcut
+  careful: { fit: .92, quiz: .9, pitch: .9, reports: 1, cut: 0, sell: 0 }, average: { fit: .72, quiz: .7, pitch: .7, reports: .6, cut: .15, sell: 0 }, reckless: { fit: .5, quiz: .45, pitch: .55, reports: .1, cut: .75, sell: 0 },
+  seller: { fit: .92, quiz: .9, pitch: .9, reports: 1, cut: 0, sell: 2 }, cheat: { fit: .6, quiz: .5, pitch: .6, reports: .2, cut: 1, sell: 2 }, fool: { fit: 0, quiz: 0, pitch: .3, reports: 0, cut: 0, sell: 0 }
+};
+function play(kind, seed, o = {}) {
+  const p = PLAYER[kind]; let x = E.hash('bot' + seed) % 4294967296; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }, roll = k => E.chance('server' + seed, k);
+  let t = 1e12, log = [], n = 0, slept = 0; const s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || {}) }, t, 'seed' + seed);
+  const go = (name, args) => { const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|open|desk|closed|Nobody|starving|Not enough|spare|speed|Late|late/.test(e.message)) throw e; return null; } };
+  if (!o.start) { const a = E.hash('a' + seed) % 7; if (B.start.asset[a][1] <= 1400) s.pick[2] = a; }
+  while (!s.end && ++n < 900) {
+    if (s.limbo) { const l = E.ideas(s), good = l.filter(i => E.sound(i.style)); go('next', { k: ((rnd() < p.fit && good[0]) || l[Math.floor(rnd() * l.length)]).key }); continue; }
+    const ready = E.active(s).find(k => s.st[k].ready); if (ready) { go('open', { n: ready }); continue; }
+    let acted = false;
+    for (const k of E.active(s)) {
+      const st = s.st[k]; if (s.jobs[k] || st.ready) continue; const i = st.i;
+      const raise = () => { for (let q = 0; q < E.investors(s, k).length; q++) if (E.seatOpen(s, k, q)) { const ok = rnd() < p.pitch, Q = E.question(s, k, q); go('pitch', { n: k, seat: q, answer: ok ? Q.right : (Q.right + 1) % 3, hits: 3 }); } };
+      if (i === 0 && !st.redo) { if (k === 1) { may('test', { seen: [[0, 1, 2], [0, 1, 2], [0, 1, 2]], stars: 3 }); } if (st.post === null) go('post', { n: k, words: [2, 2, 2], wrong: 0 });
+        E.ST(k).reports.forEach((r, q) => { if (!st.reports[q] && rnd() < p.reports) { if (s.cash < r[0] * 1.5) raise(); if (may('buy', { n: k, i: q })) go('file', { n: k, i: q, ok: rnd() < p.quiz }); } }); }
+      if (k === 1 && i === 1 && !s.seen) go('test', { seen: [[0], [0], [0]], stars: 2 });
+      const all = E.options(s, k, i), cut = all.find(q => q[4] === 'short'), fit = all.filter(q => E.sound(q[4])), bad = all.filter(q => !E.sound(q[4]) && q[4] !== 'short');
+      const any = a => a[Math.floor(rnd() * a.length)][0], c = st.redo ? st.choices[i].choice : cut && rnd() < p.cut ? cut[0] : any(rnd() < p.fit || !bad.length ? fit : bad);
+      if (k > 1 && st.played[i] === undefined) go('game', { n: k, i, stars: o.stars ?? 0 });
+      const tries = [c, ...all.map(q => q[0])], booked = () => tries.some(c2 => { const q = E.quote(s, k, 'you', 0, c2); return q.study <= s.cash && may('book', { n: k, choice: c2, who: 'you', help: [] }); });
+      if (!E.busy(s, 'you')) { if (E.isLast(s, k)) raise(); let ok = booked(); if (!ok) { raise(); ok = booked(); } if (ok) acted = true; }
+      if (s.end) break;
+    }
+    if (acted) continue;
+    const next = Object.values(s.jobs).sort((a, b) => a.due - b.due)[0];
+    if (next) { t = Math.max(t, next.due) + 1000 * 60 * rnd() * 20; E.tick(s, t); n > 899 && 0; continue; }
+    if (E.broke(s)) { if (E.canSell(s) && s.sold < p.sell) go('sell'); else go('fold'); continue; }
+    throw Error(`Stuck at ${JSON.stringify({ at: E.active(s), cash: s.cash, st: s.st[E.focus(s)] })}`);
+  }
+  return { s, log, t, roll };
+}
+module.exports = { play, PLAYER };
+if (require.main === module) for (const k of Object.keys(PLAYER)) { const N = +process.argv[2] || 500, c = {}, f = {}; let h = 0, w = 0; for (let i = 0; i < N; i++) { const { s, t } = play(k, i); c[s.end?.kind] = (c[s.end?.kind] || 0) + 1; s.feed.forEach(e => e.sev && (f[e.sev] = (f[e.sev] || 0) + 1 / N)); if (s.end?.kind === 'approved') { w++; h += (t - 1e12) / 36e5; } } console.log(k.padEnd(9), Object.entries(c).map(([a, b]) => `${a} ${(b / N * 100).toFixed(1)}%`).join('  '), 'hours', (h / w).toFixed(1), JSON.stringify(f)); }

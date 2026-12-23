@@ -20,8 +20,9 @@
   "windfalls": {"fromStage": 2, "chancePerStage": 20, "maxPerStages": 2, "hype": [3, 6], "waitCut": 0.5},
   "agi": {"fromStage": 4, "hype": 60},
   "mishap": {"delayShare": 0.20, "hype": 1},
-  "hype": {"decay": [{"from": 0, "hoursPerPoint": 4}, {"from": 50, "hoursPerPoint": 2}, {"from": 75, "hoursPerPoint": 1}], "fadesOnlyWhileWorking": true, "seatThresholds": [0, 20, 40, 60, 75], "seatCost": 5},
-  "rounds": {"missedPitch": 0.5, "repeatMilestone": 0.45},
+  "hype": {"decay": [{"from": 0, "hoursPerPoint": 4}, {"from": 50, "hoursPerPoint": 2}, {"from": 75, "hoursPerPoint": 1}], "fadesOnlyWhileWorking": true, "seatThresholds": [0, 20, 40, 60, 75], "seatCost": 5, "laterSeatCost": 9},
+  "backup": {"stage3": 0.5},
+  "rounds": {"missedPitch": 0.5, "repeatMilestone": 0.5},
   "decisions": {
     "fundedShare": 0.25,
     "effects": {
@@ -39,7 +40,7 @@
     "done": [3, 0], "press": [3, 1]
   },
   "risk": {"floorShare": 0.5, "max": 60},
-  "earlyInvestors": {"stage": 1, "seats": [[35, 500, 1], [45, 750, 2], [55, 1500, 5]]},
+  "earlyInvestors": {"stage": 1, "seats": [[35, 500, 1], [45, 750, 2], [55, 1500, 5]], "later": [88, 0.25, 3]},
   "shortcuts": {"hype": 8, "saves": 1.5, "biteOdds": 35, "theranopeBites": 3, "confessHype": 10, "confessRepay": 2.0},
   "setbacks": {
     "repeatOdds": 0.5,
