@@ -24,8 +24,9 @@ The game rules live in one shared package. The client uses it to respond at once
 2. **Respond first, confirm after.** A tap updates the screen within 100 ms from the shared rules. The command goes to the server in the background, in order, with a unique key.
 3. **Survive bad connections.** Commands wait in a local queue and are resent. The screen shows a small "saving" mark after 3 seconds. If the server disagrees, the client loads the server's state and explains the change in one sentence.
 4. **Results arrive early.** The server draws mishaps and readouts when work is booked. It sends a result with the booking for jobs under five minutes, and otherwise 30 seconds before it is due. The client asks again when the player returns.
-5. **Only these wait for the server:** sign-in, payment, the first purchase-cash warning and publishing a ranking.
-6. **Images.** The current 6.9 MB of PNG files shrink to about 0.8 MB as WebP. Use content-hashed names and permanent caching. Use a service worker where the browser supports one and normal caching elsewhere, because X's browser may not support it.
+5. **Answers for the current question are sent with it,** so the reveal is immediate. The server still scores the answer itself. Someone who inspects traffic could look answers up, which gains no more than asking a friend.
+6. **Only these wait for the server:** sign-in, payment, the first purchase-cash warning and publishing a ranking.
+7. **Images.** The current 6.9 MB of PNG files shrink to about 0.8 MB as WebP. Use content-hashed names and permanent caching. Use a service worker where the browser supports one and normal caching elsewhere, because X's browser may not support it.
 
 An early result could be read by someone who inspects traffic. The draw cannot be changed or repeated, so the effect is small. Rankings use server time and server rules.
 
@@ -47,7 +48,7 @@ All paths are under `/v1`. Writes carry an idempotency key and the expected comp
 | GET /bootstrap | Player, settings, company state, release, pending results, server time |
 | GET /releases/{digest} | Public rules and text, cached permanently |
 | POST /companies, GET /companies/{id} | Found a company, read state |
-| POST /companies/{id}/quotes | Prices and times for each lead and agent count, valid for 60 seconds |
+| POST /companies/{id}/quotes | Prices and times for every available lead with 0 to 5 agents, valid for 60 seconds |
 | POST /companies/{id}/commands | Every game action, singly or in an ordered batch |
 | GET /companies/{id}/feed | Cards and achievements |
 | POST /cards | Create the share code and picture for a feed entry |
@@ -64,21 +65,21 @@ All paths are under `/v1`. Writes carry an idempotency key and the expected comp
 
 | Command | Server rule |
 | --- | --- |
-| assign | Check quote, cash, lead and stage. Charge once. Draw everyday trouble. On the last job of a stage, also draw the readout and store its odds. |
-| addAgents | Charge the unfinished share, apply the new speed from now on. |
+| assign | Check quote, cash, lead, agents and stage. Charge once. Draw everyday trouble. On the last job of a stage, also draw the readout and store its odds. |
+| addAgents | Charge the unfinished share, draw their extra trouble, apply the new speed from now on. |
 | pause, resume | Keep progress. The lead stays reserved while paused, except you. |
 | handleTrouble | Halve the remaining delay once. |
 | openReadout | Reveal the stored result, apply hype and repeats, revoke badges or end the drug. |
-| takeShortcut, comeClean | Add or settle a closet entry. Charge the repayment. |
+| takeShortcut, comeClean | Add or settle a closet entry. Refuse confession once the last job of its stage is booked. |
 | pitchSeat, closeRound | One answer per seat. The round closes permanently. |
 | startActivity, playTurn, suspendActivity | One activity at a time. The first answer sets the reward. |
 | hire, release, useCard, markRead | As in [TEAMS.md](TEAMS.md) and [APP.md](APP.md). |
-| sellAsset, foldCompany | Allowed only when out of runway, or for fold at any time with confirmation. |
+| sellAsset, foldCompany | Selling needs an empty bank, a closed round and fewer than two earlier sales. Folding is always possible with confirmation and converts unspent purchased cash. |
 
 ### Rules every command follows
 
 1. Lock the player, then the company, balances and jobs in a fixed order. A repeated key returns the first answer. The same key with different content is refused.
-2. First bring the company up to the current server time: finish jobs, apply delays, fade hype. The worker and a returning player use the same code.
+2. First bring the company up to the current server time: finish jobs, apply delays, fade hype for the hours in which work was running. The worker and a returning player use the same code.
 3. Check the revision, then write the change, ledger lines, badges, feed entry and outbox effects in one transaction.
 4. Never accept an amount, time, result, score or eligibility from the browser.
 5. A readout is drawn once per drug, stage and attempt. Paying, reconnecting or reloading cannot draw it again.
@@ -99,7 +100,7 @@ Only the game operator issues and accepts the credits. Before launch verify the 
 2. Create the pending order locally. Create a one-time hosted Checkout Session with the official SDK, quantity one, provider idempotency key derived from the order, and internal order ID in metadata. Persist the session ID. Return to the same order on retry. Do not send profile data in metadata. Never use a client-supplied Price or store card details.
 3. Verify the raw webhook using the official SDK, endpoint secret and expected mode. Reject invalid signatures. Persist the unique event ID and durable processing reference, then acknowledge promptly. Handle checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed and checkout.session.expired. Retrieve the current session server-side, validate merchant context, session, order association, final total, currency, quantity and Price. Credit only a confirmed paid order. Redirects and client analytics cannot grant cash. Refuse a session whose billing or card country is outside the approved list, and refund it automatically if it was already captured. Keep the country list in live settings and mirror it in Stripe Radar.
 4. Lock the player and purchase. Inside one transaction record a single purchase_credit to the player's paid wallet, update its balance, payment intent, receipt, state and revision, and emit the outbox effect. Unique ledger constraints cover differently identified events for the same order. Resolve a late payment after restart to the owning account. A mismatched amount, unknown order or closed account goes to review. A browser cancellation alone does not establish a failed payment.
-5. Support full and partial refunds, disputes and reinstatements using verified provider state. Track the cumulative successful refunded amount, compute the proportional cumulative target in integer game dollars and apply only its difference from prior reversals. Cap reversals at the original purchase. Freeze disputed unspent paid funds pending review. Under the player lock validate that each hold belongs to that player’s purchase. Subtract active holds from spendable paid cash and release holds exactly once when settled. If the paid balance is insufficient, quarantine further paid spending and open a review. Never debit earned funds, make a negative balance or undo an evidence result. On a won dispute restore only the net amount previously held or reversed. Do not double reverse a disputed refund.
+5. Support full and partial refunds, disputes and reinstatements using verified provider state. Track the cumulative successful refunded amount, compute the proportional cumulative target in integer game dollars and apply only its difference from prior reversals. Cap reversals at the original purchase. Freeze disputed unspent paid funds pending review. Under the player lock validate that each hold belongs to that player’s purchase. Subtract active holds from spendable paid cash and release holds exactly once when settled. If the paid balance is insufficient, quarantine further paid spending and open a review. Never debit earned funds, make a negative balance or undo an evidence result. On a won dispute restore only the net amount previously held or reversed. Do not double reverse a disputed refund. When a company closes, convert unspent purchased cash to the new company's milestone in one ledger entry and record the unspent share of each purchase. Refunds use that share, not the converted dollar amount.
 6. Reconcile pending sessions and unmatched provider events every 15 minutes. Compare receipts, grants and reversals daily. Page on a duplicate credit, a paid order with no credit after reconciliation, persistent signature failures or an unmatched adjustment. Test out-of-order webhooks and two concurrent workers. Use a kill switch for new purchases.
 
 ## Publishing

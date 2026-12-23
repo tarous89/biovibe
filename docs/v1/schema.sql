@@ -49,6 +49,7 @@ CREATE UNIQUE INDEX one_live_company ON company(player_id) WHERE status='active'
 -- A company can outlive its drug. Every job, round and badge belongs to one asset.
 CREATE TABLE asset (
  company_id TEXT NOT NULL REFERENCES company, asset_no INTEGER NOT NULL CHECK(asset_no>0), scenario_set TEXT NOT NULL,
+ modality TEXT NOT NULL CHECK(modality IN ('small','antibody','adc','rna','cell','gene')), facts JSONB NOT NULL,
  status TEXT NOT NULL CHECK(status IN ('active','dead','sold','approved')), start_stage INTEGER NOT NULL,
  calendar_months INTEGER NOT NULL DEFAULT 0, cause_event TEXT, started_ms BIGINT NOT NULL, ended_ms BIGINT,
  PRIMARY KEY(company_id,asset_no)
@@ -72,8 +73,10 @@ CREATE TABLE quote (
  PRIMARY KEY(company_id,id), UNIQUE(company_id,id,asset_no,task,attempt_no,stage),
  FOREIGN KEY(company_id,asset_no) REFERENCES asset(company_id,asset_no)
 );
+-- One row per possible lead: you, provider, expert, AGI and up to three hires.
+-- cost and seconds are without agents. breakdown lists cost, seconds and risk for 0 to 5 agents.
 CREATE TABLE offer (
- company_id TEXT NOT NULL, quote_id TEXT NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 3),
+ company_id TEXT NOT NULL, quote_id TEXT NOT NULL, slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 6),
  executor TEXT NOT NULL, cost BIGINT NOT NULL CHECK(cost>=0), seconds INTEGER NOT NULL CHECK(seconds>0),
  risk_bps INTEGER NOT NULL CHECK(risk_bps BETWEEN 0 AND 10000), breakdown JSONB NOT NULL,
  PRIMARY KEY(company_id,quote_id,slot), UNIQUE(company_id,quote_id,slot,executor),
@@ -83,7 +86,8 @@ CREATE TABLE offer (
 CREATE TABLE job (
  company_id TEXT NOT NULL REFERENCES company, id TEXT NOT NULL, asset_no INTEGER NOT NULL, task TEXT NOT NULL,
  attempt_no INTEGER NOT NULL, stage TEXT NOT NULL,
- quote_id TEXT NOT NULL, slot INTEGER NOT NULL, booked_executor TEXT NOT NULL, executor TEXT NOT NULL,
+ quote_id TEXT NOT NULL, slot INTEGER NOT NULL, agents INTEGER NOT NULL DEFAULT 0 CHECK(agents BETWEEN 0 AND 5),
+ cost BIGINT NOT NULL DEFAULT 0 CHECK(cost>=0), booked_executor TEXT NOT NULL, executor TEXT NOT NULL,
  status TEXT NOT NULL CHECK(status IN ('running','paused','review','done')),
  roll_bps INTEGER NOT NULL CHECK(roll_bps BETWEEN 0 AND 9999), checkpoint_ms BIGINT,
  started_ms BIGINT NOT NULL, due_ms BIGINT NOT NULL, paused_ms BIGINT, completed_ms BIGINT,

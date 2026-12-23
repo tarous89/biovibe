@@ -72,7 +72,7 @@ Example where the bold answer is right:
 | Fundraising | Pitch each investor seat once in the open round |
 | Research | Paid reports with a clue and hype |
 | Hiring | Swipe through CVs, check references, pay a retainer |
-| Networking | Costs a little, gives an introduction, a useful card or a useless one. An introduction lets the player redo one missed pitch. |
+| Networking | Once per stage for 10% of that stage's labor. Half the time it gives an introduction, which lets the player redo one missed pitch in the open round. Otherwise a memorable, useless card. |
 | Marketing | One post per stage for 2 hype. Repeats are for fun. |
 
 ## Sharing
@@ -103,8 +103,8 @@ The shop is **Rich In-Laws**. "They passed on the science. They liked the weddin
 
 - Each pack shows the real price, the game cash and what it covers now: "One full Series B".
 - The store opens from Books, from a job the player cannot afford and from the out-of-runway screen, where the free ways out come first. It never appears on a setback card and never uses a countdown.
-- Purchased cash can pay for anything earned cash can. It cannot buy better biology, hype, answers or skipped waiting.
-- Earned cash is spent first. Unspent purchased cash moves to the next company.
+- Purchased cash can pay for anything earned cash can. It cannot change the biology, reveal an answer or make anything instant.
+- Earned cash is spent first. Unspent purchased cash moves to the next company at the same value in rounds. Half a Series B becomes half a Friends and family round. The game shows the new amount before the player closes a company.
 - Buying requires an account and an age confirmation of 18 or over.
 - **Sales are limited to an approved country list, with no EU or EEA country on it.** The game checks location before showing prices, the billing country at checkout, and the card's country. A mismatch cancels the payment. Players elsewhere see the free game without a store.
 

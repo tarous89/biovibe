@@ -19,7 +19,7 @@ You run a small biotech with one drug, too little money and strong opinions. The
 ## Choices that matter
 
 - **Every decision has a cost now and an effect later.** The reason is always shown afterwards.
-- **Money and time pull against each other.** Do the work yourself and nobody is fundraising. Pay for help and the next bad event may finish you.
+- **Money and time pull against each other.** Doing the work yourself is free and slow. Pay for help and the next bad event may finish you.
 - **Hype is useful and dangerous.** It brings investors and fades. Shortcuts produce it quickly and may come back.
 - **Luck is honest.** The game shows the odds, draws once and names the cause.
 - **Failure continues the story.** A dead drug gets an obituary and the company gets another chance, if it can pay for one.

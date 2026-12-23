@@ -9,7 +9,7 @@ Every job has one lead and up to five AI agents. "Labor" is a fee per job that g
 | You | 100% | Free | 6% | From the start |
 | Scientist or service provider | 70% | 40% | 16% | From the start |
 | Expert | 45% | 100% | 7% | From the start |
-| AGI | 15% | 300% | 3% | After 3.3, with at least 70 hype when booking |
+| AGI | 15% | 300% | 3% | After 3.3, with at least 60 hype when booking |
 
 AI agents all cost the same, 10% of labor each. Each one helps less than the one before.
 
@@ -23,15 +23,15 @@ AI agents all cost the same, 10% of labor each. Each one helps less than the one
 - **An expert alone beats a scientist with five agents.** An expert with agents is the best normal team.
 - **Agents need supervision.** Each one adds 2 points of everyday trouble unless an expert or AGI leads.
 - **AGI beats everyone and costs three experts.** It never changes the biology.
-- **Nothing goes below 10% of the time.** With AGI and five agents wherever allowed, a full run still takes about 10 to 14 hours of waiting.
+- **Nothing goes below 10% of the time.** With AGI and five agents wherever allowed, a full run still takes about 12 to 15 hours of waiting.
 - Agents unlock one at a time after 1.1, 1.5, 2.5, 3.3 and 6.3. They are rented per job, so there is nothing to manage.
 
 ## Rules
 
 1. The booking screen shows You, a scientist or provider, and an expert. AGI appears as a fourth card once unlocked. A stepper adds agents. Time and total cost update on every tap.
-2. Agents can be added while a job runs. The fee covers only the unfinished part, and work already done stays done.
-3. One lead per job. You can lead only one job at a time, and you cannot pitch or do activities while leading unless you pause.
-4. **Hires.** Up to three people can join the company, after 1.1, 1.5 and 3.3. A hire takes the scientist or expert role at 40% off every job after a one-time retainer of half that stage's labor. They can lead one job at a time. They graduate, get poached and double-book like everyone else.
+2. Agents can be added while a job runs. The fee covers only the unfinished part, and work already done stays done. Their extra risk of everyday trouble is drawn when they join.
+3. One lead per job and one job per lead. You can pitch, read reports and do every other activity while leading. Only one activity at a time.
+4. **Hires.** Up to three people can join the company, after 1.1, 1.5 and 3.3. A hire takes the scientist or expert role at 40% off every job after a one-time retainer of half that stage's labor. They can lead one job at a time. At the end of each stage there is a 10% chance that one of them graduates or gets poached. Never in the middle of a job.
 5. The lead changes speed, price and everyday trouble. The lead never changes a readout.
 
 ```text

@@ -38,9 +38,9 @@ def check_schema():
     for p in 'ab':
         add('company', id='co'+p, player_id=p, release_id='v1', name='Placebo Domingo', status='active', founder='{}', last_tick_ms=0, created_ms=1)
         add('balance', id='w'+p, player_id=p, asset='paid_cash')
-        add('asset', company_id='co'+p, asset_no=1, scenario_set='lumen', status='active', start_stage=1, started_ms=1)
+        add('asset', company_id='co'+p, asset_no=1, scenario_set='lumen', modality='small', facts='{}', status='active', start_stage=1, started_ms=1)
     reject('second live company', 'company', id='z', player_id='a', release_id='v1', name='Again', status='active', founder='{}', last_tick_ms=0, created_ms=1)
-    reject('second live drug', 'asset', company_id='coa', asset_no=2, scenario_set='x', status='active', start_stage=3, started_ms=2)
+    reject('second live drug', 'asset', company_id='coa', asset_no=2, scenario_set='x', modality='small', facts='{}', status='active', start_stage=3, started_ms=2)
     reject('negative cash', 'balance', id='n', player_id='a', company_id='coa', asset='earned_cash', units=-1)
 
     for w in ('you', 'lab'):
@@ -63,7 +63,7 @@ def check_schema():
     add('readout', company_id='coa', asset_no=1, stage=4, attempt_no=1, odds='{}', roll_bps=1, result='kill', event_key='kill.01', cause='biology', reveal_ms=1)
     reject('second roll for one readout', 'readout', company_id='coa', asset_no=1, stage=4, attempt_no=1, odds='{}', roll_bps=9, result='clear', reveal_ms=1)
     db.execute("UPDATE asset SET status='dead',cause_event='kill.01'")
-    add('asset', company_id='coa', asset_no=2, scenario_set='meridian', status='active', start_stage=3, started_ms=3)
+    add('asset', company_id='coa', asset_no=2, scenario_set='meridian', modality='cell', facts='{}', status='active', start_stage=3, started_ms=3)
     db.execute("UPDATE asset SET status='active' WHERE company_id='cob'")
 
     add('funding_round', company_id='coa', asset_no=1, round_key='seed', floor_units=10, cap_units=20, opened_ms=1)
@@ -115,7 +115,7 @@ def check_balance():
     value = [p['mediumRounds']/p['priceMinor'] for p in bal['packages']]
     assert value == sorted(value)
     for s in bal['stages']:
-        assert s['round']['max'] == 2*s['round']['min']
+        assert 'sharedWith' in s['round'] or 1.5 < s['round']['max']/s['round']['min'] <= 2
     print(f'Balance: 34 jobs, {sum(stages[1]["seconds"])} seconds of stage 1 timers, {sum(secs)/3600:.1f} hours in total, {sum(m for s in bal["stages"] for m in s["months"])/12:.1f} company years.')
 
 
@@ -124,8 +124,9 @@ def check_content():
     assert len(ids) == len(set(ids)) and len({e['title'] for e in events if e['kind'] != 'shortcut'}) == sum(e['kind'] != 'shortcut' for e in events)
     for n, s in stages.items():
         for kind in ('medium', 'bad', 'kill'):
-            have = sum(e['kind'] == kind and e['stages'][0] <= n <= e['stages'][1] for e in events)
-            assert (have >= 2) if s['odds'][kind] else True, (n, kind, have)
+            for drug in ('small', 'antibody', 'adc', 'rna', 'cell', 'gene'):
+                have = sum(e['kind'] == kind and e['stages'][0] <= n <= e['stages'][1] and drug in e.get('modalities', [drug]) for e in events)
+                assert have >= 2 or not s['odds'][kind], (n, kind, drug, have)
     for e in events:
         assert len(e.get('copy', e.get('offer', ''))) <= 150 and '!' not in json.dumps(e, ensure_ascii=False), e['id']
         assert '<' not in json.dumps(e) and (e['kind'] in ('ending', 'achievement') or e['fact']), e['id']
@@ -136,21 +137,50 @@ def check_content():
             assert e['decision'] in jobs and e['stage'] < e['bite']['stage'] <= 10 and e['bite']['copy']
     for d in decisions:
         assert jobs.index(d['echoAt']) >= jobs.index(d['id']) and d['sound'][0] in 'ABd'
+        if d['sound'] == 'depends':
+            rule = d['bIf']
+            assert rule['type'] in ('cash', 'choice', 'fact') and rule.get('report', 1) <= int(d['id'].split('.')[0]), d['id']
+            assert rule['type'] != 'choice' or jobs.index(rule['key']) < jobs.index(d['id'])
+    extra = [d['third'] for d in decisions if 'third' in d]
+    offered = {e['decision'] for e in events if e['kind'] == 'shortcut'}
+    assert len(extra) >= 10 and .3 < sum(x['sound'] for x in extra)/len(extra) < .7, 'a third option must not always be a trap'
+    assert not offered & {d['id'] for d in decisions if 'third' in d}
     share = max(sum(d['sound'][0] == k for d in decisions) for k in 'ABd')/34
     assert share < .4, 'no answer pattern to learn'
     print(f'Content: {len(events)} event cards, a cause for every setback the odds allow, a consequence for all 34 decisions.')
+
+
+def check_documents():
+    eco, setb, team = ((HERE/f).read_text() for f in ('ECONOMY.md', 'SETBACKS.md', 'TEAMS.md'))
+    for n, s in stages.items():
+        o = s['odds']
+        assert f"| {n} | {o['medium']}% | {o['bad']}% | {o['kill']}% |" in setb, ('odds in SETBACKS.md', n)
+        want = [f"${sum(s['studyCost']):,}", f"${sum(r[0] for r in s['reports']):,}"]
+        if 'min' in s['round']:
+            want += [f"${s['round']['min']:,}", f"${s['round']['max']:,}"]
+        row = next(x for x in eco.splitlines() if x.startswith(f'| {n} '))
+        assert all(w in row for w in want), ('amounts in ECONOMY.md', n)
+    for p in bal['packages']:
+        value = p['mediumRounds']*(stages[7]['round']['min']+stages[7]['round']['max'])/2
+        assert f'${round(value):,}' in eco, ('pack in ECONOMY.md', p['sku'])
+    for v in bal['leads'].values():
+        row = ' | '.join(f"{int(100*max(bal['minTimeFactor'], v['time']*m)+.5)}%" for m in bal['agents']['timeMultiplier'])
+        assert row in team, ('times in TEAMS.md', row)
+    print('Documents: odds, costs, rounds, packs and team speeds match balance.json.')
 
 
 def check_money():
     e = sim.exact(700)
     c = lambda k, who='careful': e[who, k]
     assert c('nothing goes wrong') >= .97 and c('1 medium') >= .95 and c('2 medium') >= .8
-    assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .8
-    assert c('2 bad') <= .1 and c('1 dead drug + 1 bad') <= .25
+    assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .88
+    assert c('2 bad') <= .12 and c('1 dead drug + 1 bad') <= .28
     assert c('1 bad', 'average') < .35 and c('1 bad', 'average + $9.99') > .9
     s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
-    assert .4 <= s['careful, free']['approved'] <= .57 and .2 <= s['average, free']['approved'] <= .36
+    assert .4 <= s['careful, free']['approved'] <= .57 and .2 <= s['average, free']['approved'] <= .4
     assert s['reckless, free']['approved'] < .16
+    assert s['careful, free, borrows from shortcuts and confesses']['approved'] <= s['careful, free']['approved'], 'confessing must not be a free loan'
+    assert abs(s['careful, free, checks a few times a day']['approved'] - s['careful, free']['approved']) < .05, 'sleep must be free'
     assert 40 <= s['careful, free']['timer_hours'] <= 48
     assert s['careful, free, may sell and restart twice']['approved'] > s['careful, free']['approved'] + .08
     for start in ((0, 0, 0), (4, 0, 0), (0, 5, 0), (1, 0, 6), (2, 3, 0)):
@@ -163,4 +193,4 @@ def check_money():
 
 
 if __name__ == '__main__':
-    check_schema(); check_balance(); check_content(); check_money()
+    check_schema(); check_balance(); check_content(); check_documents(); check_money()

@@ -21,6 +21,10 @@ PROFILES = {
     'careful': dict(fit=.92, quiz=.90, pitch=.90, reports=1.0, shortcuts=0, lag=15, awake=16),
     'average': dict(fit=.72, quiz=.70, pitch=.70, reports=.6, shortcuts=.15, lag=60, awake=14),
     'reckless': dict(fit=.50, quiz=.45, pitch=.55, reports=.1, shortcuts=.75, lag=60, awake=14),
+    # checks the game a few times a day
+    'careful, relaxed': dict(fit=.92, quiz=.90, pitch=.90, reports=1.0, shortcuts=0, lag=240, awake=15),
+    # tries to use every shortcut as a loan and confesses at the last moment
+    'schemer': dict(fit=.92, quiz=.90, pitch=.90, reports=1.0, shortcuts=1, confess=True, lag=15, awake=16),
 }
 
 
@@ -85,7 +89,7 @@ class Run:
         day = 24 * H
         if (end % day) > self.p['awake'] * H:      # finished while asleep, continue in the morning
             end = (end // day + 1) * day
-        left = (end - self.clock) / H
+        left = seconds / H                          # hype fades only while work is running, so sleep is free
         while left > 0 and self.hype > 0:           # the higher the hype, the faster people forget
             per = next(b['hoursPerPoint'] for b in reversed(B['hype']['decay']) if self.hype >= b['from'])
             step = min(left, per)
@@ -121,7 +125,8 @@ class Run:
                 continue
             if self.buyer is None or self.buys >= self.max_buys:
                 raise Broke
-            pack = next((p for p in B['packages'] if p['sku'] == self.buyer))
+            want = next(i for i, p in enumerate(B['packages']) if p['sku'] == self.buyer)
+            pack = [p for p in B['packages'][:want + 1] if p['after'] == '1.1' or int(p['after'].split('.')[0]) < self.reached][-1]
             self.cash += pack['mediumRounds'] * medium_round(round_name_stage(stage))
             self.spent_usd += pack['priceMinor'] / 100
             self.buys += 1
@@ -134,12 +139,13 @@ class Run:
             lead, agents = 'team', 0
         if lead == 'agi' and (stage < B['agi']['fromStage'] or self.hype < B['agi']['hype']):
             lead = 'expert'
-        extra = 0
-        if not rerun and self.r.random() < .5:
-            key = (self.asset, round_name_stage(stage))
-            if key not in self.done_rounds or self.cash > sum(s['studyCost'][i:]) * 1.25:
-                extra = B['decisions']['fundedShare'] * s['studyCost'][i]   # sound choice sometimes costs more
-        self.pay(s['studyCost'][i] * self.city + extra + job_fee(stage, lead, agents), stage)
+        extra, base = 0, s['studyCost'][i] * self.city + job_fee(stage, lead, agents)
+        if not rerun and self.r.random() < .5:      # the supported option is sometimes the funded one
+            extra = B['decisions']['fundedShare'] * s['studyCost'][i]
+            if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:
+                extra = 0                           # cannot afford it, so take the lean option and its risk
+                self.risk[max(2, stage)] += B['decisions']['misfitRisk']
+        self.pay(base + extra, stage)
         secs = s['seconds'][i] * lead_factor(lead, agents)
         if self.r.random() * 100 < B['leads'][lead]['mishap'] + (0 if B['leads'][lead]['supervises'] else B['agents']['mishapEach'] * agents):
             secs *= 1 + B['mishap']['delayShare'] * (.5 if self.r.random() < .5 else 1)
@@ -154,7 +160,8 @@ class Run:
         if not repeat:
             key = (self.asset, round_name_stage(n))
             to_come = 0 if key in self.done_rounds else S[round_name_stage(n)]['round']['min']
-            need = sum(s['studyCost']) + (sum(S[5]['studyCost']) if n == 4 else 0)
+            # the game blocks optional spending that would eat the stage's own costs
+            need = 1.15 * self.city * (sum(s['studyCost']) + (sum(S[5]['studyCost']) if n == 4 else 0))
             for cost, hype in s['reports']:
                 if self.cash < cost and self.cash + to_come - cost > need:
                     self.raise_round(n)
@@ -166,20 +173,30 @@ class Run:
                     self.tick(120, False)
             self.gain(B['hype']['marketing'])
         for i in range(len(s['studyCost'])):
-            fit = repeat or self.r.random() < self.p['fit']
-            if not fit:
-                self.risk[min(LAST, n)] += B['decisions']['misfitRisk']
-                self.log['misfit'] += 1
+            took = False
             for e in ([] if repeat or self.luck is not None else [x for x in SHORT if x['decision'] == f'{n}.{i+1}']):
                 if self.r.random() < self.p['shortcuts']:
-                    self.closet.append((e['bite']['stage'], e['bite']['severity']))
+                    took = True                     # a shortcut replaces the choice
+                    gift = B['shortcuts']['saves'] * s['studyCost'][i]
+                    self.closet.append((e['bite']['stage'], e['bite']['severity'], gift))
                     self.gain(B['shortcuts']['hype'])
-                    self.cash += B['shortcuts']['saves'] * s['studyCost'][i]
+                    self.cash += gift
                     self.log['shortcut'] += 1
+            if not (repeat or took or self.r.random() < self.p['fit']):
+                self.risk[max(2, n)] += B['decisions']['misfitRisk']    # stage 1 misses count in stage 2
+                self.log['misfit'] += 1
+            if self.p.get('confess') and i == len(s['studyCost']) - 1:
+                for c in [c for c in self.closet if c[0] == n]:
+                    owed = c[2] * B['shortcuts']['confessRepay']
+                    if self.cash - owed > s['studyCost'][i] * 1.3:
+                        self.cash -= owed
+                        self.gain(-B['shortcuts']['confessHype'])
+                        self.closet.remove(c)
             self.job(n, i, rerun=repeat)
             self.gain(B['hype']['decision'])
         # readout
         while True:
+            self.raise_round(n)                     # the round closes with the stage at the latest
             hit = self.readout(n, repeat)
             if hit != 'medium':
                 return hit
@@ -226,7 +243,7 @@ class Run:
                     return self
                 self.sold += 1                          # free way out: license the asset, keep the company
                 self.cash += max(B['sale']['floor'], B['sale']['share'] * medium_round(round_name_stage(n)))
-                self.gain(-B['setbacks']['kill']['hype'])
+                self.gain(-B['sale']['hype'])
                 self.new_asset()
                 n, repeat = B['sale']['restartStage'], False
                 continue
@@ -261,6 +278,8 @@ SCENARIOS = {
     'reckless, free': dict(profile='reckless'),
     'careful, free, may sell and restart twice': dict(profile='careful', sales=2),
     'average, free, may sell and restart twice': dict(profile='average', sales=2),
+    'careful, free, checks a few times a day': dict(profile='careful, relaxed'),
+    'careful, free, borrows from shortcuts and confesses': dict(profile='schemer'),
     'careful, up to 1 rescue pack ($9.99)': dict(profile='careful', buyer='office', max_buys=1),
     'average, up to 1 rescue pack ($9.99)': dict(profile='average', buyer='office', max_buys=1),
     'average, up to 3 rescue packs ($9.99)': dict(profile='average', buyer='office', max_buys=3),
@@ -305,11 +324,11 @@ if __name__ == '__main__':
     a.add_argument('--json')
     o = a.parse_args()
     res = simulate(o.runs, o.seed)
-    print(f"{'scenario':44} approved  1st asset  timer h  days  mean $  winner $  setbacks")
+    print(f"{'scenario':52} approved  1st asset  timer h  days  mean $  winner $  setbacks")
     out = {}
     for k, rows in res.items():
         s = out[k] = summary(rows)
-        print(f"{k:44} {s['approved']:7.0%} {s['first_asset']:9.0%} {s['timer_hours']:9.1f} {s['days']:5.1f} {s['usd']:7.2f} {s['usd_winner']:8.2f} {s['setbacks']:8.2f}")
+        print(f"{k:52} {s['approved']:7.0%} {s['first_asset']:9.0%} {s['timer_hours']:9.1f} {s['days']:5.1f} {s['usd']:7.2f} {s['usd_winner']:8.2f} {s['setbacks']:8.2f}")
     e = exact(o.runs // 2)
     print('\nexact setbacks               careful  average  average + one $9.99 pack')
     for k in EXACT:

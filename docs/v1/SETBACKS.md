@@ -9,7 +9,7 @@ The message of the game: you can do everything right and biology can still say n
 | Everyday | A funny card. Sometimes the job takes up to 20% longer. | 0 or −1 | The CRO responded with a scope for a different company's drug. |
 | Medium | Repeat the last job of the stage. | −6 | These are not your cells. |
 | Bad | Repeat the whole stage. | −12 | Clinical hold. |
-| Dead drug | Start a new drug at stage 3 with a backup, or stage 2 without one. | −20 | It did nothing, precisely. |
+| Dead drug | Start a new drug at stage 3. The team keeps what it learned. | −20 | It did nothing, precisely. |
 
 A setback has only these two effects: hype falls and work is repeated. The repeated job charges its study cost again. The badge for a lost stage stays in the collection, crossed out, and can be earned again.
 
@@ -33,7 +33,7 @@ Each stage ends with one readout. The result is drawn when the last job is booke
 | 10 | 10% | 10% | 0% |
 
 - **Biology** is the table above. Money, staff and hype never change it.
-- **Decisions** add 10 points to the medium risk of that stage for each choice the evidence did not support.
+- **Decisions** add 10 points to the medium risk of that stage for each choice the evidence did not support. Stage 1 has no setbacks, so its misses count in stage 2.
 - **Shortcuts** are checked first. See below.
 - **A repeated stage has half the risk.** The team knows more the second time.
 
@@ -41,9 +41,17 @@ Before booking the last job, the card shows the risk split into "biology" and "y
 
 **Sleeping is safe.** Everyday trouble delays a job and never stops it. Handling it while the job runs halves the delay. A readout waits for the player. Nothing expires overnight.
 
+## Two tracks and new drugs
+
+- Stages 4 and 5 both open after stage 3 and can run at the same time. Stage 6 needs both.
+- If the drug dies in stage 4, running and finished stage 5 work goes with it. Nothing is refunded.
+- A sold drug also ends all its work. The next one starts at stage 2.
+- The first three drugs have their own stories. From the fourth on, stories return with new facts and a different order.
+- Cards match the drug type, so a cell therapy never fails because of a crystal. A novel target counts as a small molecule.
+
 ## Decisions
 
-Each of the 34 decisions has a supported option, a reason and a later callback, listed in [decisions.json](decisions.json). The cheap option is right 11 times, the funded one 11 times, and 12 depend on earlier results. No pattern can be learned.
+Each of the 34 decisions has a supported option, a reason and a later callback, listed in [decisions.json](decisions.json). The cheap option is right 11 times, the funded one 11 times, and 12 depend on something the player can find out: the bank balance, an earlier choice, or a fact stated in that stage's report. Twelve decisions have a third ordinary option, right in half the cases. Callbacks are text. They never change a number.
 
 After a medium setback the job runs again without repeating the question. After a bad setback the player walks through the stage again and may change earlier choices, now knowing what happened. Repeated choices give no hype. A new drug has its own story.
 
@@ -51,17 +59,19 @@ After a medium setback the job runs again without repeating the question. After 
 
 Fourteen decisions offer a third option that looks great. It pays 1.5 times the study cost of that job and gives 8 hype. It then goes into **the closet**, a private list the player can open at any time.
 
+- A shortcut replaces the choice, so it does not also count as unsupported.
 - Each shortcut has a fixed stage at which it can surface, with a 35% chance. The result depends on the shortcut: medium, bad or a dead drug.
-- **Come clean** at any time before that. Pay back what it gave, lose 4 hype, and it is gone. The achievement for this is one of the kindest cards in the game.
+- **Come clean** at any time until the last job of that stage is booked. Pay back double, lose 10 hype, and it is gone. The achievement for this is one of the kindest cards in the game. Using shortcuts as a loan does worse in the simulation than never taking them.
+- When a drug dies or is sold, its closet closes with it. The count of shortcuts that surfaced stays with the company.
 - **Three shortcuts that surface in one company end it.** "Congratulations, you built Theranope. The office was beautiful. The magazine cover is still up. Nobody has found the machine."
 
 One or two shortcuts slightly help a player in trouble. Making a habit of it almost always ends the company. The simulation confirms both.
 
-A shortcut is always a business or reporting trick. It never invites the player to hurt someone, and the card explains what the practice does in real life.
+A shortcut is always a business or reporting trick. It never puts a patient at risk, and the card explains what the practice does in real life.
 
 ## Good surprises
 
-Windfalls balance the bad luck: a rival fails, a factory slot opens, a lab that dislikes you repeats your result. They appear at most once every two stages and give 3 to 6 hype or halve one job's remaining wait. They never give cash and never change a readout.
+Windfalls balance the bad luck: a rival fails, a factory slot opens, a lab that dislikes you repeats your result. From stage 2 each stage has a 20% chance of one, at most once every two stages. It gives 3 to 6 hype or halves one job's remaining wait. They never give cash and never change a readout.
 
 ## Endings
 
