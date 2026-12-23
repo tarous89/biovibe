@@ -114,7 +114,7 @@ const Engine = ((C, B, EV) => {
 
   /* ---------- cards ---------- */
   function feed(s, now, kind, key, more = {}) {
-    const f = { id: ++s.n, at: now, kind, key, month: s.month, stage: focus(s) || undefined, ...more }; s.feed.unshift(f);
+    const f = { id: ++s.n, at: now, kind, key, no: s.drug.no, month: s.month, stage: focus(s) || undefined, ...more }; s.feed.unshift(f);
     if (s.feed.length > 260) { const i = s.feed.findLastIndex(x => ['memo', 'pitch', 'report', 'job', 'post', 'network'].includes(x.kind)); s.feed.splice(i, 1); }
     return f;
   }
@@ -397,7 +397,7 @@ const Engine = ((C, B, EV) => {
     const st = s.st[n]; need(st && !st.done && st.post === null, 'One post counts per stage.'); wrong = clamp(Math.round(+wrong) || 0, 0, 3); st.post = wrong; const [h, r] = B.moves.postFalse;
     const fx = move(s, n, wrong ? [h * wrong + 1, r * wrong] : B.moves.postTrue, wrong ? `Your post had ${wrong} ${wrong === 1 ? 'claim' : 'claims'} you can’t prove` : 'Your post was true', wrong ? { step: 'the post', later: 'Somebody saved a screenshot and asked for the data.' } : null);
     s.true = wrong ? 0 : s.true + 1;
-    return [wrong ? badge(s, now, 'screenshot') : s.true > 2 && badge(s, now, 'truthful'), feed(s, now, 'post', wrong ? 'boast.' + (wrong > 1 ? 1 : 0) : 'true.' + (n - 1) % C.posts.length, { words: (Array.isArray(quote_) ? quote_ : []).slice(0, 6).map(x => clamp(+x || 0, 0, 2)), stage: n, ...fx })].filter(Boolean).reverse();
+    return [wrong ? badge(s, now, 'screenshot') : s.true > 2 && badge(s, now, 'truthful'), feed(s, now, 'post', wrong ? 'boast.' + (wrong > 1 ? 1 : 0) : 'true.' + (n - 1) % C.posts.length, { words: (Array.isArray(quote_) ? quote_ : []).slice(0, 6).map(x => clamp(+x || 0, 0, 2)), d: n > 1 ? n + 1 : st.i < 2 ? 0 : st.i < 4 ? 1 : 2, stage: n, ...fx })].filter(Boolean).reverse();
   }
   function useWild(s, now, k, n) {
     const at = s.wilds.indexOf(k); need(at >= 0, 'You do not have that card.'); let fx = null;

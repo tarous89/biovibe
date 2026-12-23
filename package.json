@@ -1,0 +1,14 @@
+{
+  "name": "biovibe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A funny mobile web game about taking a drug to approval",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node server/build.js",
+    "start": "node server/index.js",
+    "migrate": "node server/db.js",
+    "check": "node app/check.js && node app/scenes.js && node server/check.js"
+  },
+  "dependencies": { "@napi-rs/canvas": "1.2.1", "pg": "8.23.1" }
+}
