@@ -110,6 +110,14 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Companies from before | Converted once by `upgrade` in `app/engine.js` when they are opened, on the server and in the browser. `unit: 100` in the company marks it as done. Orders are converted by migration 005. |
 | Records | Events from before keep their old amounts. Their version is `full-v4` or older. |
 
+## Store doors, icon and campaigns, 24 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Store | Reached from HQ and from the money button. Shown after the first step is done and only where we sell. |
+| Icon | The Fusion pill from `docs/brand/fusion` everywhere, on yellow for phone home screens. |
+| Campaigns | The campaign and ad in a link are recorded per visit. Our records measure our own campaigns. They never go to ad networks. The privacy policy says so in its third version, and names AI tools for analysis. Older companies are asked to accept once. |
+
 ## Decided on 24 December 2026, accounts, store and records
 
 | Topic | Decision |
@@ -170,7 +178,6 @@ Nobody was asked about these. Change any of them.
 | Move the database to a paid plan before 23 January 2027, when the free one expires | Keeping every save |
 | Close the database to outside addresses in Render | Safety |
 | Load credits at X | Sign-in with X |
-| Add the event `charge.refunded` to the webhook in Stripe. The other six are there ([list](../../server/README.md#payments)) | Taking back game cash after a refund |
 | Confirm that Stripe accepts the sale of game cash, and make one real purchase and refund | Selling |
 | Lawyer: terms, privacy, age rules, name | Public launch |
 | Name more countries for the store, and settle sales tax for each | Selling outside the US |

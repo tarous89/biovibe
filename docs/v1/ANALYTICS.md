@@ -32,7 +32,7 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 | Tab | Shows |
 | --- | --- |
-| Overview | Visitors, companies, sign-ups, time played, who came back, approvals, sales, sources and devices, per day |
+| Overview | Visitors, companies, sign-ups, time played, who came back, approvals, sales, sources, campaigns and devices, per day |
 | Drop-out | Every founding screen and all 34 steps: who got there, who finished, who is there now and who left |
 | Choices | Every option with how often it was taken and what it led to, plus the opening choices and endings |
 | Activities | Mini-games, time per screen, shares, feedback and everything else players did |
@@ -41,6 +41,14 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 **It does not slow the game.** The browser collects events and sends them every six seconds in the background. The dashboard reads through its own single connection, keeps each answer for a minute, and a query that takes too long is stopped.
 
 **What it leaves out.** Players are numbers, companies are drug codes. No names, addresses, X profiles, IP addresses or post texts.
+
+## Campaign links
+
+Every post and ad gets its own link: `https://biovibe.fun/?utm_source=x&utm_campaign=founders&utm_content=video1`. The campaign and the ad are kept with the visit (`visit.campaign`), and a player belongs to the first campaign that brought them. We do not store click numbers of ad networks and send nothing back to them. What a campaign cost is only known to the network.
+
+## How Claude reads it
+
+[insights.sql](insights.sql) returns everything in one read-only query, without our own test games. Claude runs it on the game's database through the Render connector. It needs no PIN. Look before proposing a change to the game or a campaign, name the number of people behind each finding, and do not conclude anything from a handful.
 
 ## Questions the first dashboard answers
 

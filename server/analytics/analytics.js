@@ -37,10 +37,11 @@ document.addEventListener('pointermove', e => {
 
 /* ---------- the pages ---------- */
 const PAGE = {
-  overview({ totals: t, days: D, sources, devices }) {
+  overview({ totals: t, days: D, sources, devices, campaigns }) {
     const share = rows => table([['Where from'], ['Visitors', 'n'], ['Founded', 'n'], ['Signed up', 'n'], ['Time per visit', 'n']], rows.map(r => [esc(r.name), num(r.visitors), pct(r.founded, r.visitors), pct(r.signed, r.visitors), span(r.ms)]));
     return `<div class="tiles">${tile('Visitors', num(t.visitors), said(t.visits, 'visit'))}${tile('Founded a company', num(t.founded), pct(t.founded, t.visitors) + ' of visitors')}${tile('Signed up', num(t.signed), `${num(t.by_email)} by email, ${num(t.by_x)} with X`)}${tile('Played in the last 7 days', num(t.active_week), `${num(t.active_day)} in the last 24 hours`)}${tile('Time played', span(t.median_ms), `per person, the middle value. ${span(t.total_ms)} altogether`)}${tile('Back within 2 days', pct(t.back1, t.could1), `${num(t.back1)} of ${num(t.could1)}`)}${tile('Back after a week', pct(t.back7, t.could7), `${num(t.back7)} of ${num(t.could7)}`)}${tile('Got a drug approved', num(t.approved), said(t.companies, 'company').replace('companys', 'companies') + ' founded')}${tile('Sales', money(t.cents), said(t.buyers, 'buyer'))}</div>
-      ${cardx('Per day', '', D.length ? lines(D, [['visitors', 'Visitors', 's1'], ['founded', 'Founded', 's2'], ['signed', 'Signed up', 's3']]) : '<p>Nothing yet.</p>')}${cardx('Where they come from', '', share(sources), 'half')}${cardx('Devices', '', share(devices).replace('Where from', 'Device'), 'half')}`;
+      ${cardx('Per day', '', D.length ? lines(D, [['visitors', 'Visitors', 's1'], ['founded', 'Founded', 's2'], ['signed', 'Signed up', 's3']]) : '<p>Nothing yet.</p>')}${cardx('Where they come from', '', share(sources), 'half')}${cardx('Devices', '', share(devices).replace('Where from', 'Device'), 'half')}
+      ${cardx('Campaigns', 'Each player counts for the first campaign link they opened. Links look like biovibe.fun/?utm_source=x&amp;utm_campaign=founders&amp;utm_content=video1', campaigns.length ? table([['Campaign / ad'], ['From'], ['Visitors', 'n'], ['Founded', 'n'], ['Finished stage 1', 'n'], ['Signed up', 'n'], ['Came back', 'n'], ['Sales', 'n']], campaigns.map(r => [esc(r.name), esc(r.source || ''), num(r.visitors), pct(r.founded, r.visitors), pct(r.stage2, r.visitors), pct(r.signed, r.visitors), pct(r.back, r.visitors), money(r.cents)])) : '<p>Nobody has come through a campaign link yet.</p>')}`;
   },
   funnel({ founding, steps, exits }) {
     const all0 = founding[0][1], start = founding.at(-1)[1]; let stage = '';
