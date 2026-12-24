@@ -15,7 +15,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `PORT` | Set by the host. 3000 otherwise |
 | `PUBLIC_URL` | Address used in share links. `https://biovibe.fun` in production |
 | `PLAYTEST_KEY` | Optional. Opening `/?tools=KEY` once shows the playtest tools in that browser for 30 days. Companies that use them stay out of the rankings |
-| `RESEND_API_KEY` | Sends the sign-in codes. Without it there is no email button |
+| `RESEND_API_KEY` | Sends the sign-in codes and the order confirmations. Without it there is no email button and no confirmation |
 | `MAIL_FROM` | Optional sender. `BioVibe <hello@biovibe.fun>` otherwise |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | Sign-in with X. The callback is `https://biovibe.fun/v1/auth/x/callback` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | The store. It stays closed unless both are there |
@@ -30,6 +30,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `db.js`, `migrations/` | Connection and tables. Add a new numbered file, never change an old one |
 | `cards.js`, `fonts/` | Draws share pictures with the same code as the browser |
 | `auth.js` | Sign-in by email code and X, two companies that meet, signing out |
+| `mail.js` | Sends one email through Resend |
 | `store.js` | Orders, Stripe Checkout, webhook, refunds and disputes |
 | `stats.js`, `analytics/` | The dashboard and its PIN |
 | `check.js`, `check2.js`, `testdb.js`, `fakes.js` | The tests. They start their own database and stand-ins for Resend, X and Stripe, and remove them |

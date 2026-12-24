@@ -128,7 +128,7 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | When sign-up is asked | Offered after stage 1 and before the first long wait, required before stage 3, for the rankings and for buying. The `signin_from` setting moves or removes that limit. |
 | Store | The four packs are sold for real money through Stripe Checkout. |
 | What is sold | A fictional game token with no value outside the game. It is not money or a currency, and it cannot be paid out, transferred or exchanged. The game keeps showing it in dollars. The terms say all of this. |
-| Refunds | None. Every purchase is final, and the terms say so. By the owner’s decision of 24 December 2026. |
+| Refunds | None. Every purchase is final, and the terms say so. The buyer ticks a box before each payment, the words and the time are kept with the order, and an email confirms them. By the owner’s decision of 24 December 2026. |
 | Founding | The first screen asks for the founder's name only. The second suggests one company name, which can be edited or replaced with "Generate randomly". No list of names. |
 | Updates | Cards never follow each other without a break. The player goes back to HQ and the next one comes after about three seconds. |
 | Card labels | Every card says in large type what it is: Task completed, Achievement!, Setback, and so on. |
@@ -170,7 +170,7 @@ Nobody was asked about these. Change any of them.
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Revisit before public launch.
 - **Selling everywhere.** Prices are in US dollars and no tax is calculated or shown.
-- **No refunds in the EU.** A sale there is only final if the buyer agrees to instant delivery and to losing the 14 days before paying, and gets that confirmed. The payment screen does not ask this yet. A lawyer has not checked it.
+- **No refunds in the EU.** The buyer agrees to instant delivery and to losing the 14 days before every payment, and gets it confirmed by email. A lawyer has not checked the wording or the email.
 - **Name.** There is a live US filing for BIOVIBE in cosmetics and a biotech company called Vibe Bio. Revisit before spending on the brand.
 
 ## Remaining actions

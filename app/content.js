@@ -262,6 +262,8 @@ CONTENT.base = {
 };
 // The store. Prices and sizes are in docs/v1/balance.json.
 CONTENT.inlaws = {
+  // The box before every payment. The server keeps these words with the order and sends them in the confirmation
+  agree: 'Deliver it right away. I agree that I then lose my right to cancel, including the 14 days in the EU. No refunds.',
   line: 'They passed on the science. They liked the wedding photos.',
   packs: { envelope: 'Slightly bent. Somebody has written “for the house” on it and crossed it out.', office: 'Four people in soft shoes manage it. None of them asked about the molecule.', favorite: 'You now outrank an actual child. Nobody will say this at dinner.', inheritance: 'They would like to see it spent while they can still comment.' },
   cards: { envelope: ['The envelope arrived', 'It came with a card. The card says “not a loan.” It is underlined twice.'], office: ['The family office has wired', 'The reference line says “hobby.” The amount says otherwise.'], favorite: ['You are the favorite now', 'The other one found out at brunch. There was a silence, and then a transfer.'], inheritance: ['You inherited early', 'Everybody is alive and well. They will be asking about it at every birthday.'], kept: ['The in-laws remembered', 'They kept what you had left from the last company. They also kept the receipt.'] },

@@ -118,7 +118,7 @@ The shop is **Rich In-Laws**. "They passed on the science. They liked the weddin
 - Father-in-law stands at HQ once the first pack is open, and the coin in the header carries a small plus. Both only while the store is open. The store also opens from Books, from a job the player cannot afford and from the out-of-runway screen, where the free ways out come first. It never appears on a setback card and never uses a countdown.
 - Purchased cash can pay for anything earned cash can. It cannot change the biology, reveal an answer or make anything instant.
 - Earned cash is spent first. Unspent purchased cash moves to the next company at the same value in rounds. Half a Series B becomes half a Friends and family round. The game shows the new amount before the player closes a company.
-- Game cash is a fictional token with no value outside the game. Purchases are final, without refunds.
+- Game cash is a fictional token with no value outside the game. Purchases are final, without refunds. The buyer agrees to that with a box before each payment and gets a confirmation by email.
 - Buying requires an account and an age confirmation of 18 or over.
 - **Sales are open in every country**, since the owner’s decision of 24 December 2026. `STORE_COUNTRIES` can limit them to a list. The game then checks the visitor’s location, the billing country and the card’s country, and a mismatch cancels the payment.
 

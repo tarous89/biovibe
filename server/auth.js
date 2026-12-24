@@ -1,8 +1,8 @@
 // Sign-in with an email code or with X. A guest stays the same player and only gets a way back in.
 // A way of signing in that has no key is switched off and the game shows no button for it.
-const { q, tx } = require('./db.js'), crypto = require('crypto'), P = require('./play.js');
+const { q, tx } = require('./db.js'), crypto = require('crypto'), P = require('./play.js'), M = require('./mail.js');
 const E = process.env, TEST = !E.RENDER && E.NODE_ENV !== 'production', base = (k, url) => (TEST && E[k]) || url; // other addresses only in tests
-const MAIL = base('RESEND_BASE', 'https://api.resend.com'), XAPI = base('X_BASE', 'https://api.x.com'), XGO = base('X_GO', 'https://x.com/i/oauth2/authorize'), FROM = E.MAIL_FROM || 'BioVibe <hello@biovibe.fun>';
+const XAPI = base('X_BASE', 'https://api.x.com'), XGO = base('X_GO', 'https://x.com/i/oauth2/authorize');
 const ways = [E.RESEND_API_KEY && 'email', E.X_CLIENT_ID && E.X_CLIENT_SECRET && 'x'].filter(Boolean), sha = t => crypto.createHash('sha256').update(t).digest('hex'), token = n => crypto.randomBytes(n).toString('base64url');
 const no = (status, message, code) => { throw new P.Refused(status, message, code); }, post = (url, o) => fetch(url, { method: 'POST', signal: AbortSignal.timeout(10000), ...o });
 
@@ -38,8 +38,7 @@ async function sendCode(address) {
   const r = (await q(`insert into login_code (email, code_hash, expires_at) values ($1, $2, now() + interval '10 minutes') on conflict (email) do update set code_hash = excluded.code_hash, expires_at = excluded.expires_at, tries = 0, sent = case when login_code.sent_at < now() - interval '1 hour' then 1 else login_code.sent + 1 end, sent_at = now()
     where login_code.sent_at < now() - interval '30 seconds' and (login_code.sent < 6 or login_code.sent_at < now() - interval '1 hour') returning sent`, [to, sha(code + to)])).rows[0];
   if (!r) no(429, 'A code is on its way already. Look in the spam folder too, or wait a minute.', 'slow_down');
-  const a = await post(MAIL + '/emails', { headers: { authorization: `Bearer ${E.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: FROM, to: [to], ...letter(code) }) }).catch(e => ({ ok: false, status: e.name }));
-  if (!a.ok) { console.error('mail not sent', a.status, a.json ? String((await a.json().catch(() => ({}))).name || '') : ''); await q('delete from login_code where email = $1', [to]); no(503, 'The mail did not go out. Try again in a few minutes.', 'mail'); }
+  if (!await M.send(to, letter(code))) { await q('delete from login_code where email = $1', [to]); no(503, 'The mail did not go out. Try again in a few minutes.', 'mail'); }
 }
 async function checkCode(pid, address, text) {
   const to = mail(address), code = String(text || '').replace(/\D/g, ''), r = (await q('update login_code set tries = tries + 1 where email = $1 and expires_at > now() and tries < 5 returning code_hash', [to])).rows[0];
