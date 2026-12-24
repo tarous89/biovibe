@@ -382,7 +382,7 @@ function after(r, game, stars) { log('game', { game, stars, saved: Math.round(r.
 async function playJob(n) {
   const j = S.jobs[n], i = j?.i; if (!j || st(n).played[i] !== undefined || Games.busy()) return; const D = G.disease(S), g = G.steps(S, n)[i].game; log('game_opened', { game: g });
   const r = await Games[g]({ me: S.face, prize, noise: C.noise, need: D?.need, needs: D ? [D.need, ...C.needs] : C.needs, target: G.target(S)?.n || 'your target', illness: D?.s, marker: D ? `${D.marker[0].toUpperCase()}${D.marker.slice(1)}`.slice(0, 26) : undefined, name: G.asset(S).drug.replace(/^y/, 'Y'), icon: ['pill', 'pill', 'flask', 'flask', 'flask', 'flask', 'flask'][S.pick[2]] });
-  if (!r) return left_(g); if (st(n)?.i === i) after(run('game', { n, i, stars: r.stars }), g, r.stars); if (S.jobs[n]) running(n); else close(); loop(); setTimeout(next, 100);
+  if (!r) return left_(g); const won = st(n)?.i === i && quiet('game', { n, i, stars: r.stars }); if (won) after(won, g, r.stars); /* the job can end in the same moment */ if (S.jobs[n]) running(n); else close(); loop(); setTimeout(next, 100);
 }
 async function pitch(n, i) {
   close(); track = n; const v = { ...G.investors(S, n)[i], ...G.question(S, n, i) }, d = G.disease(S), T = G.target(S); v.name = G.investors(S, n)[i].name; v.face = G.investors(S, n)[i].face; v.line = fill(G.investors(S, n)[i].line); v.ask = fill(v.ask); v.options = v.options.map(x => fill(x)); log('pitch_opened', { seat: i });

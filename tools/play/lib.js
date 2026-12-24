@@ -82,7 +82,7 @@ async function found(R, o = {}) {
 const POLICY = { careful: { good: 1, extras: 1 }, cheat: { good: 1, cut: 1, extras: 0 }, fool: { good: 0, extras: 0, poor: 1 }, plain: { good: 1, extras: 0 } };
 // Plays until `until(state)` is true. In the page the clock jumps over waiting times. With a server the playtest tool finishes jobs.
 async function play(R, kind, until, o = {}) {
-  const P = POLICY[kind], p = R.p, did = R.did ||= {}, once = k => did[k] ? false : did[k] = true; let last = '', same = 0;
+  const P = POLICY[kind], p = R.p, did = R.did ||= {}, once = k => did[k] ? false : did[k] = true; let last = '', same = 0, dry = 0;
   for (let turn = 0; turn < 4000; turn++) {
     if (Date.now() > (R.o.deadline || Infinity)) return state(R);
     const w = R.at = await where(R), s = await state(R), n = E.focus(s), st = s.st[n]; if (until(s, w)) return s; const key = [w, s.n, s.cash, n, st?.i, turn % 1].join(); same = key === last ? same + 1 : 0; last = key; if (same > 60) { await shot(R, 'STUCK', true); fs.writeFileSync(`${OUT}/stuck_${R.tag}.json`, JSON.stringify({ s, now: await p.evaluate(() => Date.now()) })); throw Error(`stuck on ${w} in stage ${n} step ${st?.i}`); }
@@ -98,7 +98,7 @@ async function play(R, kind, until, o = {}) {
       const i = st.i, name = `decide${n}.${i + 1}`; await look(R, name, 150); if (P.extras && n % 2 === 0 && await click(R, '[data-act=note]')) { await click(R, '[data-act=note]'); await look(R, name + 'asked', 60); }
       if (P.extras && await click(R, '#page .clue.ask')) { await wait(R, 150); continue; }
       const O = E.options(s, n, i), cross = st.cross?.i === i ? st.cross.k : null, ok = O.filter(x => x[0] !== cross && E.quote(s, n, 'you', 0, x[0]).study <= s.cash); let c = P.cut && ok.find(x => x[4] === 'short') || (P.good ? ok.find(x => E.sound(x[4])) : ok.find(x => !E.sound(x[4]) && x[4] !== 'short')) || ok[0], low = did.cheap === n + '.' + i && [...ok].sort((a, b) => E.quote(s, n, 'you', 0, a[0]).study - E.quote(s, n, 'you', 0, b[0]).study)[0]; if (low) c = low;
-      if (!c) { await click(R, '#page .x'); await wait(R, 80); if (!await raise(R)) throw Error('cannot pay any option'); continue; }
+      if (!c) { await click(R, '#page .x'); await wait(R, 80); if (!await raise(R) && !['card', 'finale', 'fund', 'game'].includes(await where(R)) && !E.broke(await state(R)) && ++dry > 5) throw Error('cannot pay any option'); await wait(R, 200); continue; }
       await need(R, `[data-act=choose][data-k=${c[0]}]`); await look(R, name + 'on', 350); await need(R, '#page [data-act=go]'); await wait(R, 60); continue;
     }
     if (w === 'staff') {
