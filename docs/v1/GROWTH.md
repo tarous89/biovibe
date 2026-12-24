@@ -86,3 +86,19 @@ An early look, before the first review, because almost nobody started. Our own v
 | --- | --- |
 | Do both, 24 December 2026 | 1 has been live since 11:35 UTC. In the same test a visit of 20 seconds is now recorded with 18, and one of 4 seconds with 3. 2 was built and shown to the owner |
 | Put the five start pages live, 24 December 2026 | Live from about 13:00 UTC. Before them, 2 of 25 ad visitors started. Compared again after about 100 visitors with the new pages |
+
+### 2. Another look for the game, 24 December 2026
+
+The owner asked for a second version with new graphics, to run beside this one. Five pictures were drawn as clay, cartoon, paper and comic.
+
+| Seen | Conclusion |
+| --- | --- |
+| The owner sees none of the four as an upgrade | The pixel art stays |
+| Recent hits with dry or dark humor and simple rules look very different from each other. [Balatro](https://icon-era.com/statistics/roguelike-sales) is pixel art, [Schedule I](https://mobidictum.com/steam-crime-games-gta-vi-schedule-i/) a rough 3D cartoon, [Mewgenics](https://wnhub.io/news/finance/item-52695) a hand-drawn cartoon | No style explains success. They share an idea that fits in one sentence. This is our reading, not a measurement, and most of them are paid PC games |
+
+**Suggested.** Do not build a second version yet. If one theme is tested, make it an old lab computer screen over the same pixel art, and test it on the start page first. Telling 8% starting from 16% takes about 260 visitors for each look.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Keep today's look over the four concepts, 24 December 2026 | Nothing in the game changed |
+| Test the lab computer screen | Not decided yet |
