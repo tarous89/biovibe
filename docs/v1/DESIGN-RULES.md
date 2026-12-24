@@ -47,3 +47,4 @@ What the owner decided about how the game must feel. They apply to every stage, 
 26. **One update at a time.** After a card the player is back at HQ. The next one waits about three seconds, and a small pill says how many are left.
 27. **Every card says what it is** in a large label with an icon: Task completed, Achievement!, Setback.
 28. **Colors mean one thing.** Hype is orange, risk is red, money coming in is green, costs are black.
+29. **Money is short, and exact where it is close.** Amounts use K and M with three digits: $35K, $1.65M, $16.5M. The books, the end of the runway and every "not enough" message show the full amount, so nobody sees $1.3M next to a $1.3M price and is refused. `Say.usd` is short, `Say.full` is exact.

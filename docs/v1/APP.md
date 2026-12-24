@@ -4,7 +4,7 @@ Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Reso
 
 ## The first five minutes
 
-A link from X opens the garage with **You have $3,000, a garage and a drug that might work.** One button: **Start as a guest**. One line below: "By starting, you agree to the Terms. We record how you play. Privacy Policy." Both are links to `/terms` and `/privacy`. Below that, small: **I already have an account** and **I have a code**. There is no box to tick.
+A link from X opens the garage with **You have $300K, a garage and a drug that might work. It will not be enough.** One button: **Start as a guest**. One line below: "By starting, you agree to the Terms. We record how you play. Privacy Policy." Both are links to `/terms` and `/privacy`. Below that, small: **I already have an account** and **I have a code**. There is no box to tick.
 
 1. **While that screen is up**, the game loads everything needed for stages 1 and 2. A short loading line appears only if the player taps before it is done.
 2. **Found the company.** Five full screens: founder, name, technology, education, city. One scene above them grows with every choice. More than 100 names, such as Placebo Domingo, Series Eh and Mostly Mice. Each step has a free default, so **Next** is enough.
@@ -97,7 +97,7 @@ Sharing is about the moments: the setback, the ridiculous reply, the badge. Ever
 
 **How one game link shows a different picture each time.** X takes the picture from the page behind the link. So each card gets a short code, such as `/c/7Kq2`. That address opens the normal landing page, and the only difference is the picture it tells X to show. Players always land in the game, never on a page with only the image. A single identical address cannot do this, because X would show the same picture every time.
 
-**The picture must be funny without a click.** It contains the company name, the title, the joke, a small stamp such as "Phase II · Year 7 · −$165,000", the character's face, and "BioVibe · satire". It uses at most 40 words and stays readable at phone width. The lower left corner stays empty because X may place text there. Sizes: 1200 × 628 for links and 1080 × 1350 for sending.
+**The picture must be funny without a click.** It contains the company name, the title, the joke, a small stamp such as "Phase II · Year 7 · −$16.5M", the character's face, and "BioVibe · satire". It uses at most 40 words and stays readable at phone width. The lower left corner stays empty because X may place text there. Sizes: 1200 × 628 for links and 1080 × 1350 for sending.
 
 | Layout | Used for |
 | --- | --- |

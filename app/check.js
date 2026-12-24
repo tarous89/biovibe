@@ -23,6 +23,13 @@ if (!isMainThread) {
 
 assert(fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8') === require('../tools/build-data.js').out, 'app/data.js is old. Run node tools/build-data.js');
 assert(fs.readFileSync(path.join(__dirname, '../docs/v1/decisions.json'), 'utf8') === require('../tools/build-data.js').decisions(), 'docs/v1/decisions.json is old. Run node tools/build-data.js');
+// Amounts are short everywhere and exact in the books. Companies from before every amount grew a hundredfold are converted once.
+{ const Say = require('./say.js');
+  for (const [n, t, x = t] of [[0, '$0'], [900, '$900'], [35000, '$35K', '$35,000'], [142500, '$143K', '$142,500'], [300000, '$300K', '$300,000'], [999499, '$999K', '$999,499'], [999500, '$1M', '$999,500'], [1650000, '$1.65M', '$1,650,000'], [16500000, '$16.5M', '$16,500,000'], [306e6, '$306M', '$306,000,000'], [1.25e9, '$1.25B', '$1,250,000,000'], [-250000, '−$250K', '−$250,000']]) { assert.equal(Say.usd(n), t); assert.equal(Say.full(n), x); }
+  const small = E.found({ background: 1, city: 1, asset: 1, name: 'Old Bio', face: 1 }, 1e12, 'old'), good = structuredClone(small), jobs = { 1: { spent: 420, fee: 168, cash: 80, hit: 7 } };
+  delete small.unit; small.cash /= 100; small.books.forEach(b => b[1] /= 100); Object.assign(small, { crew: { priya: { paid: 168, cut: 10 } }, paid: 500, closet: [{ gift: 375 }], jobs, rounds: { 1: { seats: [{ amount: 1500 }, null], total: 1500 } } });
+  const was = structuredClone(small), now = E.load(JSON.stringify(small)); assert.equal(now.cash, good.cash); assert.deepEqual(now.books, good.books); assert.deepEqual([now.crew.priya.paid, now.crew.priya.cut, now.paid, now.closet[0].gift, now.jobs[1].spent, now.jobs[1].fee, now.jobs[1].cash, now.jobs[1].hit, now.rounds[1].seats[0].amount, now.rounds[1].total, now.hype], [16800, 10, 50000, 37500, 42000, 16800, 8000, 7, 150000, 150000, was.hype]);
+  assert.equal(E.digest(E.upgrade(structuredClone(now))), E.digest(now), 'converted only once'); }
 assert(C.stages.length === 10 && C.stages.every(s => s[5] && s[6] && !/\b(min|h|s)$/.test(s[1])), 'the roadmap shows real-life time');
 assert(C.names.length >= 100 && new Set(C.names).size === C.names.length);
 

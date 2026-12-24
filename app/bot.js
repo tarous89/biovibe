@@ -8,7 +8,7 @@ function play(kind, seed, o = {}) {
   const p = PLAYER[kind]; let x = E.hash('bot' + seed) % 4294967296; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }, roll = k => E.chance('server' + seed, k);
   let t = 1e12, log = [], n = 0, slept = 0; const s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || {}) }, t, 'seed' + seed);
   const go = (name, args) => { const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|open|desk|closed|Nobody|starving|Not enough|spare|speed|Late|late/.test(e.message)) throw e; return null; } };
-  if (!o.start) { const a = E.hash('a' + seed) % 7; if (B.start.asset[a][1] <= 1400) s.pick[2] = a; }
+  if (!o.start) { const a = E.hash('a' + seed) % 7; if (B.start.asset[a][1] <= 140000) s.pick[2] = a; }
   while (!s.end && ++n < 900) {
     if (s.limbo) { const l = E.ideas(s), good = l.filter(i => E.sound(i.style)); go('next', { k: ((rnd() < p.fit && good[0]) || l[Math.floor(rnd() * l.length)]).key }); continue; }
     const ready = E.active(s).find(k => s.st[k].ready); if (ready) { go('open', { n: ready }); continue; }

@@ -2,7 +2,7 @@
 
 **Revision 2, 23 December 2026.** This is the build brief for the full launch game. It replaces revision 1 and overrides the prototype, the campaign reader and the workbook wherever they differ.
 
-You name a company, get $3,000 and a garage, and try to take a drug to approval before the money runs out. Progress is fast at first and then slows down, as it does in real life. Good decisions matter, and biology can still say no. When a drug dies the company can start another one, if it has the runway.
+You name a company, get $300,000 and a garage, and try to take a drug to approval before the money runs out. Progress is fast at first and then slows down, as it does in real life. Good decisions matter, and biology can still say no. When a drug dies the company can start another one, if it has the runway.
 
 | Read | For |
 | --- | --- |

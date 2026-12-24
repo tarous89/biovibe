@@ -12,16 +12,16 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 
 | Stage | Waiting, alone | Study cost | Reports | Round | Minimum | Maximum |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
-| 1 Research strategy | 4 min | $900 | $1,450 | Friends and family | $1,500 | $3,000 |
-| 2 Discovery | 20 min | $6,000 | $1,600 | Pre-seed | $11,000 | $22,000 |
-| 3 Candidate development | 1 h | $12,000 | $2,800 | Seed | $21,000 | $37,000 |
-| 4 Preclinical | 2 h | $27,000 | $5,600 | Series A | $61,000 | $107,000 |
-| 5 CMC and supply | 2 h | $27,000 | $3,800 | shares Series A | | |
-| 6 Trial authorization | 3 h | $45,000 | $7,000 | Series A extension | $48,000 | $84,500 |
-| 7 Phase I | 4.5 h | $85,000 | $12,500 | Series B | $92,000 | $162,000 |
-| 8 Phase II | 6 h | $165,000 | $23,000 | Series C | $195,000 | $343,000 |
-| 9 Phase III | 9 h | $330,000 | $42,000 | IPO | $370,000 | $650,000 |
-| 10 Approval | 12 h | $300,000 | $40,000 | Follow-on | $240,000 | $422,000 |
+| 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $150,000 | $300,000 |
+| 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $1,100,000 | $2,200,000 |
+| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $2,100,000 | $3,700,000 |
+| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $6,100,000 | $10,700,000 |
+| 5 CMC and supply | 2 h | $2,700,000 | $380,000 | shares Series A | | |
+| 6 Trial authorization | 3 h | $4,500,000 | $700,000 | Series A extension | $4,800,000 | $8,450,000 |
+| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $9,200,000 | $16,200,000 |
+| 8 Phase II | 6 h | $16,500,000 | $2,300,000 | Series C | $19,500,000 | $34,300,000 |
+| 9 Phase III | 9 h | $33,000,000 | $4,200,000 | IPO | $37,000,000 | $65,000,000 |
+| 10 Approval | 12 h | $30,000,000 | $4,000,000 | Follow-on | $24,000,000 | $42,200,000 |
 
 ## Fundraising
 
@@ -30,7 +30,7 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 3. **Hype adds seats.** A second investor joins at 20 hype, then at 40, 60 and 75. Each one adds a quarter of the gap between minimum and maximum.
 4. **One pitch per seat.** A good pitch gets the full check. A missed one gets half. A networking introduction lets the player redo one missed pitch per round.
 5. **Closing spends attention.** Each extra investor signed costs 5 hype in stage 1 and 9 hype from stage 2 on.
-6. **Early calls.** In stage 1, an angel calls at 35 hype for $500, a seed fund at 45 for $750 and a tier-one fund at 55 for $1,500. They expect fast news in return, which adds 1, 2 and 5 points of risk. In later rounds one investor of the next round calls early at 88 hype and offers a quarter of what the four extra seats bring together, for 3 points of risk.
+6. **Early calls.** In stage 1, an angel calls at 35 hype for $50,000, a seed fund at 45 for $75,000 and a tier-one fund at 55 for $150,000. They expect fast news in return, which adds 1, 2 and 5 points of risk. In later rounds one investor of the next round calls early at 88 hype and offers a quarter of what the four extra seats bring together, for 3 points of risk.
 7. **A second drug raises less.** A milestone the company already raised on pays 50%. A new milestone pays in full.
 
 There is no other repeatable source of cash.
@@ -45,7 +45,7 @@ It fades only while work is running, and faster the higher it is: one point ever
 
 If the next study cost cannot be paid and the round is closed, the company is out of runway. No timer runs. The screen lists three choices in this order:
 
-1. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of a medium round, at least $25,000, and the sale costs 20 hype. Two sales per company. After that this option is gone.
+1. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of a medium round, at least $2,500,000, and the sale costs 20 hype. Two sales per company. After that this option is gone.
 2. **Close the company.** Get the ending card and start a new one.
 3. **Find more runway.** Opens the store.
 
@@ -53,10 +53,10 @@ If the next study cost cannot be paid and the round is closed, the company is ou
 
 | Pack | Price | Gives | At Pre-seed | At Series B | At IPO |
 | --- | ---: | --- | ---: | ---: | ---: |
-| Wedding Envelope | $4.99 | 45% of a medium round | $7,425 | $57,150 | $229,500 |
-| Family Office | $9.99 | One medium round | $16,500 | $127,000 | $510,000 |
-| The Favorite Child | $19.99 | 2.2 medium rounds | locked | $279,400 | $1,122,000 |
-| Early Inheritance | $49.99 | 6 medium rounds | locked | $762,000 | $3,060,000 |
+| Wedding Envelope | $4.99 | 45% of a medium round | $742,500 | $5,715,000 | $22,950,000 |
+| Family Office | $9.99 | One medium round | $1,650,000 | $12,700,000 | $51,000,000 |
+| The Favorite Child | $19.99 | 2.2 medium rounds | locked | $27,940,000 | $112,200,000 |
+| Early Inheritance | $49.99 | 6 medium rounds | locked | $76,200,000 | $306,000,000 |
 
 A medium round is the lead investor plus two more with full checks. The packs unlock after 1.1, stage 1, stage 3 and stage 6. Stage 5 uses Series A. A pack bought before stage 1 is finished uses Friends and family. The amount follows the current milestone, so a pack is never worthless late in the game. The exact dollar and game amounts are fixed before payment.
 

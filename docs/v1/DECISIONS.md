@@ -100,6 +100,16 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Drug names | Every drug gets a code made from the company name, without a question in the onboarding. Placebo & Sons starts with PLS-101. The backup of the same idea is PLS-102, a new idea PLS-201. The code shows on the roadmap, the garage sign, cards, gravestones, the list of drugs and the end. |
 | Several drugs and diseases | The database holds any number of drugs per company (`asset`) and of diseases per drug (`program`) at the same time, each with its own stage, status and results. The rules still let the player develop one drug for one disease at a time. Playing several at once is a later decision about the game. |
 
+## Realistic amounts, 24 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Size | Every game amount is 100 times larger: $300,000 to start, about $1.65M for a Pre-seed, $51M for an IPO. One factor for everything, so ratios and difficulty stay the same. Prices in real money did not change. |
+| Display | K and M with three digits. The books, the end of the runway and "not enough" messages show full amounts. |
+| Opening line | "You have $300K, a garage and a drug that might work. It will not be enough." |
+| Companies from before | Converted once by `upgrade` in `app/engine.js` when they are opened, on the server and in the browser. `unit: 100` in the company marks it as done. Orders are converted by migration 005. |
+| Records | Events from before keep their old amounts. Their version is `full-v4` or older. |
+
 ## Decided on 24 December 2026, accounts, store and records
 
 | Topic | Decision |

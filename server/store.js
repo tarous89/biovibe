@@ -17,7 +17,7 @@ const note = (c, pid, id, name, data) => c.query("insert into play_event (player
 
 /* ---------- what the shop shows ---------- */
 async function shop(pid, country, tools) {
-  const here = buys(country), r = pid && await company({ query: q }, pid), s = r && JSON.parse(r.state), me = pid && (await q('select signed_at, adult_at, kept_rounds::float8 as kept from player where id = $1', [pid])).rows[0], show = await open() && (here || tools);
+  const here = buys(country), r = pid && await company({ query: q }, pid), s = r && G.load(r.state), me = pid && (await q('select signed_at, adult_at, kept_rounds::float8 as kept from player where id = $1', [pid])).rows[0], show = await open() && (here || tools);
   const orders = pid ? (await q("select id, pack, cents, currency, cash, status, created_at from purchase where player_id = $1 and status not in ('new', 'expired') order by created_at desc limit 50", [pid])).rows : [];
   return { open: !!show, here, country: country || null, preview: show && !here || undefined, signed: !!me?.signed_at, adult: !!me?.adult_at, packs: show && s && !s.end ? G.packs(s) : [], kept: me?.kept > 0.001 && s && !s.end ? { rounds: me.kept, cash: Math.round(me.kept * G.mediumRound(G.worthAt(s))) } : null, orders };
 }
@@ -25,7 +25,7 @@ async function order(pid, b, country, tools, home) {
   if (!await open()) no(503, 'The in-laws are not answering right now. Nothing was charged.', 'closed'); if (!buys(country) && !tools) no(403, 'The in-laws do not send money to your country.', 'country');
   const pack = B.packages.find(p => p.sku === b.sku) || no(400, 'Pick one.'), me = (await q('select signed_at, adult_at from player where id = $1', [pid])).rows[0]; if (!me?.signed_at) no(403, 'Save your company first. The money needs somebody to belong to.', 'sign_in');
   if (!me.adult_at && b.adult !== true) no(400, 'You have to be 18 or older to buy.', 'adult');
-  const r = await company({ query: q }, pid, b.company), s = r && JSON.parse(r.state); if (!s || s.end) no(400, 'This company does not need money any more.'); const o = G.packs(s).find(p => p.sku === pack.sku); if (!o.open) no(400, 'They do not know you well enough for that one.'); if (b.cash !== o.cash) no(409, 'The offer has changed. Look at it once more.', 'changed'); if (!me.adult_at) await q('update player set adult_at = now() where id = $1', [pid]);
+  const r = await company({ query: q }, pid, b.company), s = r && G.load(r.state); if (!s || s.end) no(400, 'This company does not need money any more.'); const o = G.packs(s).find(p => p.sku === pack.sku); if (!o.open) no(400, 'They do not know you well enough for that one.'); if (b.cash !== o.cash) no(409, 'The offer has changed. Look at it once more.', 'changed'); if (!me.adult_at) await q('update player set adult_at = now() where id = $1', [pid]);
   const id = (await q("insert into purchase (player_id, company_id, pack, cents, currency, status, cash, rounds, country, expires_at) values ($1, $2, $3, $4, 'usd', 'new', $5, $6, $7, now() + interval '1 hour') returning id", [pid, r.id, o.sku, o.cents, o.cash, o.rounds, country || null])).rows[0].id;
   try {
     const x = await stripe('POST', 'checkout/sessions', { mode: 'payment', client_reference_id: id, metadata: { order: id }, payment_method_types: ['card'], billing_address_collection: 'required', expires_at: Math.floor(Date.now() / 1000) + 3600,
@@ -45,7 +45,7 @@ async function settle(id) {
   if (pay.status === 'requires_capture') { if (!sold(bill) || !sold(card?.country)) return stop('country'); pay = await stripe('POST', `payment_intents/${pay.id}/capture`, {}, 'capture-' + id); if (pay.status !== 'succeeded') return 'pending'; }
   return tx(async c => {
     if (!(await c.query("update purchase set status = 'paid', intent_id = $2, country = $3, paid_at = now(), updated_at = now() where id = $1 and status = 'pending' returning 1", [id, pay.id, bill || null])).rows[0]) return 'paid'; if (!o.player_id) return 'paid';
-    const r = o.company_id && await company(c, o.player_id, o.company_id, true), s = r && JSON.parse(r.state); if (s && !s.end) { G.credit(s, Math.max(s.clock, Date.now()), o.pack, o.cash, +o.rounds); await put(c, r, s); } else await c.query('update player set kept_rounds = kept_rounds + $2 where id = $1', [o.player_id, o.rounds]);
+    const r = o.company_id && await company(c, o.player_id, o.company_id, true), s = r && G.load(r.state); if (s && !s.end) { G.credit(s, Math.max(s.clock, Date.now()), o.pack, o.cash, +o.rounds); await put(c, r, s); } else await c.query('update player set kept_rounds = kept_rounds + $2 where id = $1', [o.player_id, o.rounds]);
     await note(c, o.player_id, r?.id || null, 'paid', { pack: o.pack, cents: o.cents, cash: o.cash }); return 'paid';
   });
 }
@@ -54,13 +54,13 @@ async function takeBack(intent, share, status) {
   return tx(async c => {
     const o = (await c.query("select * from purchase where intent_id = $1 and paid_at is not null for update", [intent])).rows[0]; if (!o) return; const goal = +o.rounds * Math.min(1, Math.max(0, share)); let left = goal - +o.reversed, got = 0; await c.query('update purchase set status = $2, reversed = greatest(reversed, $3), updated_at = now() where id = $1', [o.id, status, goal]); if (left <= 1e-6 || !o.player_id) return;
     const kept = +(await c.query('select kept_rounds from player where id = $1 for update', [o.player_id])).rows[0].kept_rounds, a = Math.min(kept, left); if (a > 0) { await c.query('update player set kept_rounds = greatest(0, kept_rounds - $2) where id = $1', [o.player_id, a]); left -= a; got += a; }
-    const r = left > 1e-6 && await company(c, o.player_id, null, true), s = r && JSON.parse(r.state); if (s?.paid > 0) { const part = Math.min(1, left / s.paidR); got += s.paidR * part; G.debit(s, Math.round(s.paid * part)); await put(c, r, s); }
+    const r = left > 1e-6 && await company(c, o.player_id, null, true), s = r && G.load(r.state); if (s?.paid > 0) { const part = Math.min(1, left / s.paidR); got += s.paidR * part; G.debit(s, Math.round(s.paid * part)); await put(c, r, s); }
     await c.query('update purchase set taken = taken + $2 where id = $1', [o.id, got]); await note(c, o.player_id, r?.id || null, 'refunded', { pack: o.pack, status });
   });
 }
 const giveBack = intent => tx(async c => { const o = (await c.query("select * from purchase where intent_id = $1 and status = 'disputed' for update", [intent])).rows[0]; if (!o) return; await c.query("update purchase set status = 'paid', reversed = 0, taken = 0, updated_at = now() where id = $1", [o.id]); if (o.player_id) await c.query('update player set kept_rounds = kept_rounds + $2 where id = $1', [o.player_id, o.taken]); });
 // What is left from an earlier company, whenever the player wants it
-const take = pid => tx(async c => { const r = await company(c, pid, null, true), s = r && JSON.parse(r.state), kept = +(await c.query('select kept_rounds from player where id = $1 for update', [pid])).rows[0].kept_rounds; if (!s || s.end || kept < 0.001) no(400, 'There is nothing to pick up.'); const cash = Math.round(kept * G.mediumRound(G.worthAt(s))); G.credit(s, Math.max(s.clock, Date.now()), 'kept', cash, kept); await put(c, r, s); await c.query('update player set kept_rounds = 0 where id = $1', [pid]); return { cash }; });
+const take = pid => tx(async c => { const r = await company(c, pid, null, true), s = r && G.load(r.state), kept = +(await c.query('select kept_rounds from player where id = $1 for update', [pid])).rows[0].kept_rounds; if (!s || s.end || kept < 0.001) no(400, 'There is nothing to pick up.'); const cash = Math.round(kept * G.mediumRound(G.worthAt(s))); G.credit(s, Math.max(s.clock, Date.now()), 'kept', cash, kept); await put(c, r, s); await c.query('update player set kept_rounds = 0 where id = $1', [pid]); return { cash }; });
 
 /* ---------- Stripe calls ---------- */
 function signed(raw, head) {

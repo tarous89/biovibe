@@ -21,7 +21,7 @@ const Engine = ((C, B, EV) => {
     need(cost <= B.openingGrant, 'That backstory costs more than you have.'); need(name.length > 1 && !badName(name), 'That name is taken, or should be.'); need([0, 1, 2, 3, 4, 5].includes(o.face), 'Pick a founder.');
     const me = String(o.me || '').trim().replace(/\s+/g, ' ').slice(0, 18); need(!me || !badName(me), 'That name is taken, or should be.');
     const s = {
-      v: 4, seed, name, ...(me ? { me } : {}), face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: B.openingGrant - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
+      v: 4, unit: UNIT, seed, name, ...(me ? { me } : {}), face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: B.openingGrant - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
       drug: { no: 1, name: `${drugCode(name)}-101`, tgt: null, ind: null, from: 1, at: now, month: 0, backup: false, lite: false }, old: [], limbo: null, end: null, st: { 1: fresh() }, jobs: {}, rounds: {}, best: 0, slots: 0, desks: 0, peak: 1,
       causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: { paid: 0 } }, gone: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0
     };
@@ -95,6 +95,13 @@ const Engine = ((C, B, EV) => {
   /* ---------- money ---------- */
   // Bought cash (paid) is part of cash and is spent last. paidR is what is left of it in medium rounds, so it keeps its worth in the next company.
   const dip = (s, left) => { s.paidR = s.paid ? s.paidR * left / s.paid : 0; s.paid = left; };
+  // Until 24 December 2026 every amount was a hundredth of what it is now. Companies from before are converted once, when they are opened.
+  const UNIT = 100, upgrade = s => {
+    if (!s || s.unit === UNIT) return s; const up = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number') o[k] *= UNIT; };
+    up(s, 'cash', 'paid'); s.books.forEach(b => up(b, 1)); s.feed.forEach(f => up(f, 'cash', 'total', 'sum')); (s.closet || []).forEach(c => up(c, 'gift')); Object.values(s.crew || {}).forEach(c => up(c, 'paid'));
+    Object.values(s.jobs || {}).forEach(j => up(j, 'spent', 'fee', 'cash')); Object.values(s.st || {}).forEach(x => (x.choices || []).forEach(c => up(c, 'cash'))); Object.values(s.rounds || {}).forEach(r => { up(r, 'total'); (r.seats || []).forEach(x => up(x, 'amount')); });
+    s.unit = UNIT; return s;
+  }, load = text => upgrade(JSON.parse(text));
   const purse = s => s.cash - (s.keep ? s.paid || 0 : 0);
   const add = (s, label, x) => { s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
   const gain = (s, x) => { s.hype = clamp(s.hype + x, 0, 100); };
@@ -454,6 +461,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

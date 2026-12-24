@@ -1,6 +1,8 @@
 // What every card says. The company only stores a kind and a key. The browser shows the text and the server prints it on share pictures.
 const Say = ((C, G) => {
-  const E = G.event, usd = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'), two = (x, yes) => Array.isArray(x) ? x[+yes] : x && typeof x === 'object' && 'yes' in x ? x[yes ? 'yes' : 'no'] : x;
+  const E = G.event, full = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'),
+    // $900, $35K, $1.65M: three digits are enough everywhere except in the books and where money is short
+    usd = n => { const a = Math.abs(Math.round(n)), [x, u] = a < 1e3 ? [a, ''] : a < 999500 ? [a / 1e3, 'K'] : a < 999.5e6 ? [a / 1e6, 'M'] : [a / 1e9, 'B'], t = u ? x.toFixed(x < 10 ? 2 : x < 100 ? 1 : 0) : String(x); return (n < 0 && a ? '−$' : '$') + (t.includes('.') ? t.replace(/\.?0+$/, '') : t) + u; }, two = (x, yes) => Array.isArray(x) ? x[+yes] : x && typeof x === 'object' && 'yes' in x ? x[yes ? 'yes' : 'no'] : x;
   const KIND = { open: 'Company', badge: 'Achievement', clear: 'Stage cleared', job: 'Step finished', memo: 'Daily life', mishap: 'Delay', pitch: 'Fundraising', round: 'Fundraising', report: 'Research', hire: 'Hiring', left: 'Hiring', network: 'Networking', post: 'Marketing', medium: 'Setback', bad: 'Bad setback', kill: 'End of a drug', bite: 'From the closet', windfall: 'Good news', ending: 'The end of a chapter', clean: 'The closet', drug: 'Next drug', bought: 'Money arrived' };
   const LAYOUT = { badge: 'certificate', clear: 'certificate', medium: 'incident', bad: 'incident', mishap: 'incident', kill: 'obituary', bite: 'closet', ending: 'front' };
   // The company as it was with an earlier drug, so old cards keep their words.
@@ -48,6 +50,6 @@ const Say = ((C, G) => {
   }
   const gag = (s, f) => ({ who: s.face, face: f.face, sum: f.sum || f.cash ? usd(f.sum || f.cash) : undefined, hit: f.fixed ? 8 : 0 });
   const draft = (s, n) => C.drafts[n > 1 ? n + 1 : s.st[1].i < 2 ? 0 : s.st[1].i < 4 ? 1 : 2];
-  return { card, gag, report, clue, view, draft, KIND, usd, name };
+  return { card, gag, report, clue, view, draft, KIND, usd, full, name };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./engine.js')] : [CONTENT, Engine]));
 if (typeof module !== 'undefined') module.exports = Say;

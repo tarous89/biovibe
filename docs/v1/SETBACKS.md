@@ -91,7 +91,7 @@ Windfalls balance the bad luck: a rival fails, a factory slot opens, a lab that 
 | Wound down | Out of cash, the player closes the company. |
 | Theranope | Three shortcuts have surfaced. |
 
-A new company keeps the player's collection of cards and badges. It starts with a fresh $3,000. "Worth a billion on paper" and "Still operating" are special cards, not endings.
+A new company keeps the player's collection of cards and badges. It starts with a fresh $300,000. "Worth a billion on paper" and "Still operating" are special cards, not endings.
 
 ## Rules for writing more
 
