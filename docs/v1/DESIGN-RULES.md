@@ -52,3 +52,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 27. **Every card says what it is** in a large label with an icon: Task completed, Achievement!, Setback.
 28. **Colors mean one thing.** Hype is orange, risk is red, money coming in is green, costs are black.
 29. **Money is short, and exact where it is close.** Amounts use K and M with three digits: $35K, $1.65M, $16.5M. The books, the end of the runway and every "not enough" message show the full amount, so nobody sees $1.3M next to a $1.3M price and is refused. `Say.usd` is short, `Say.full` is exact.
+
+## Before the company exists
+
+31. **Never add a step before the company is founded.** Somebody who opens the game sees one page with one button that starts a company. No question, choice, extra screen or intro in front of it, also not as a test. A test of that page changes its words, its picture or its look. A change that adds a tap before the company is wrong even if it is fun.

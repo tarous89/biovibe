@@ -4,6 +4,7 @@ A funny, educational mobile web game about taking a drug to approval. The owner'
 
 - **Read [docs/v1/DESIGN-RULES.md](docs/v1/DESIGN-RULES.md) before changing any screen, text, picture or rule.** New features and later stages follow it too.
 - [docs/v1/README.md](docs/v1/README.md) is the scope. [docs/v1/DECISIONS.md](docs/v1/DECISIONS.md) logs every decision and what is left to do. Add new decisions there.
+- **Never add a step before the company is founded**, also not as a test: one start page, one button (DESIGN-RULES rule 31).
 - The game is in `app/`. Numbers live in `docs/v1/balance.json` and are repeated in `app/content.js`. Change both.
 - The server is in `server/` ([guide](server/README.md)). It runs the same `app/engine.js`. Never let the browser send an amount or a result. Change tables only with a new numbered file in `server/migrations`.
 - After changing balance, events, content or people run `node tools/build-data.js`.
