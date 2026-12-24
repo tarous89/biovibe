@@ -188,6 +188,16 @@ The owner asked for a check of all content and of the difficulty. One of the fir
 
 **Counting from now on.** The start page test is also read for pages that were seen, next to all arrivals.
 
+### 7. Do still images work as well as videos? 24 December 2026
+
+Only 17% of square video views last three seconds and 3% reach the end, so most people never see the punchline. A still image shows the whole joke at once.
+
+**The test.** Three images (8 percent, CRO reply, Theranope) and a carousel of all three run next to the square videos, with the same audience. Every ad has its own link. Replies are open on the images. Vertical videos are paused. Measured on the price of a click and on games started, because cheap clicks can be accidents. First look at about 50 clicks a side.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Publish the images and pause vertical videos, 24 December 2026 | Live since 18:08 UTC. All four accepted |
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
