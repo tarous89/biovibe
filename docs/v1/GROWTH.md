@@ -134,3 +134,22 @@ This replaces the comparison of the five ad pages with the 2 of 25 before them. 
 | Decision by the owner | Outcome |
 | --- | --- |
 | Test several start pages, Claude decides what and when, 24 December 2026 | Live since 13:41 UTC. The other three pages joined the page of today, which stays in the test |
+
+### 4. Is it believable, and does it get harder? 24 December 2026
+
+The owner asked for a check of all content and of the difficulty. One of the first players had just stayed for about 40 minutes.
+
+| Observation | Conclusion |
+| --- | --- |
+| All ten stages, 92 decisions, 66 reports, 250 cards and all questions read against real drug development | The path is realistic. The mistakes were in the details: thousand-patient trials for rare diseases, pill texts for injections and gene therapies, and two facts that 2026 changed |
+| Waits grow from 15 seconds to 4.5 hours. Working alone, stage 2 starts after about 12 minutes and stage 3 after about 42 | The wall comes after 30 to 60 minutes, as in other building games. No change |
+| Mistakes cost the same in every stage, and money was loosest in stage 3 | The game did not get steadily harder. Changed |
+| Nobody can hurry forever: always booking the fastest team ended most simulated companies | No infinite money. But a player who hurried went broke in stage 2 or 3 with no patient way out. Added: grants, which cost hours instead of cash |
+
+**Goal.** Of the players who reach stage 3, more finish it, and more come back the next day. Look again after 50 players who reached stage 3.
+
+**The start page test is not affected.** It counts visitors who found a company, and that happens before any of this.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Check realism and difficulty, 24 December 2026 | Texts, trial sizes, mistakes, money and grants changed the same day. Details in [DECISIONS.md](DECISIONS.md#realism-and-difficulty-check-24-december-2026) |

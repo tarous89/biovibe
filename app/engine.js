@@ -56,9 +56,11 @@ const Engine = ((C, B, EV) => {
     return false;
   }
   // Texts may differ by technology: {small: …, antibody: …, else: …}
-  const variant = (s, t) => t && typeof t === 'object' && !Array.isArray(t) ? t[tech(s)] ?? (tech(s) === 'novel' ? t.small : undefined) ?? t.else : t;
+  // rare: a small trial for a rare disease, or a living drug made for few people. young: the patients are children.
+  const rare = s => C.rare.includes(disease(s)?.id) || ['cell', 'gene'].includes(tech(s)), young = s => disease(s)?.id === 'dmd';
+  const variant = (s, t) => t && typeof t === 'object' && !Array.isArray(t) ? ('rare' in t && rare(s) ? t.rare : 'young' in t && young(s) ? t.young : undefined) ?? t[tech(s)] ?? (tech(s) === 'novel' ? t.small : undefined) ?? t.else : t;
   function fill(s, t, more = {}) {
-    const d = disease(s), a = asset(s), v = { ind: d?.s || 'the disease', target: target(s)?.n || 'your target', feel: d?.feel || 'what patients feel', marker: d?.marker || 'a lab number', std: d?.std || 'nothing', who: d?.who || 'adults with the disease', name: s.name, tech: a.tech, drug: a.drug, code: drugName(s), short: drugCode(s.name), no: s.drug.no, years: Math.max(1, Math.round(s.month / 12)), drugs: s.drug.no === 1 ? 'one drug' : `${s.drug.no} drugs`, ...more };
+    const d = disease(s), a = asset(s), few = rare(s), v = { many: few ? 'a hundred' : 'a thousand', all: few ? 60 : 200, known: few ? 15 : 60, total: few ? 104 : 804, more: few ? 105 : 805, dose: ['cell', 'gene'].includes(tech(s)) ? 'units' : 'mg', ind: d?.s || 'the disease', target: target(s)?.n || 'your target', feel: d?.feel || 'what patients feel', marker: d?.marker || 'a lab number', std: d?.std || 'nothing', who: d?.who || 'adults with the disease', name: s.name, tech: a.tech, drug: a.drug, code: drugName(s), short: drugCode(s.name), no: s.drug.no, years: Math.max(1, Math.round(s.month / 12)), drugs: s.drug.no === 1 ? 'one drug' : `${s.drug.no} drugs`, ...more };
     return String(variant(s, t)).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '').replace(/^[a-z]/, c => /^\{/.test(String(variant(s, t))) ? c.toUpperCase() : c);
   }
 
@@ -76,7 +78,7 @@ const Engine = ((C, B, EV) => {
   }
   // The order on the screen. It differs from company to company, so no position is the good one.
   const shown = (s, n, i) => shuffle(s, `opt${s.drug.no}.${n}.${i}`, options(s, n, i));
-  const effect = style => B.decisions.effects[style], sound = style => !!effect(style)?.sound;
+  const effect = (style, n = 1) => { const e = B.decisions.effects[style]; return e && !e.sound ? { ...e, risk: B.decisions.weakRisk[n - 1] } : e; }, sound = style => !!effect(style)?.sound;
   const best = (s, n, i) => options(s, n, i).filter(o => sound(o[4])).sort((a, b) => (b[4] === 'smart') - (a[4] === 'smart'))[0]?.[0];
   function why(s, n, i, k) {
     const j = steps(s, n)[i];
@@ -186,7 +188,7 @@ const Engine = ((C, B, EV) => {
     else if (o[4] === 'short') { // looks great, pays now, goes into the closet
       const e = event[J.cut]; bill = Math.round(ST(n).studyCost[i] * B.shortcuts.saves); ok = null;
       add(s, `${id} shortcut`, bill); gain(s, B.shortcuts.hype); s.cuts++; s.closet.push({ id: J.cut, step: id, stage: e.bite.stage, sev: e.bite.severity, gift: bill, label: o[1] }); got = { h: B.shortcuts.hype, r: 0, closet: true, cash: bill };
-    } else { const fx = effect(o[4]), l = later(s, n, i, o); ok = fx.sound; got = move(s, n, [st.rep ? 0 : fx.hype, fx.risk], `${id} You chose “${o[1]}”`, fx.risk > 0 ? { step: id, later: l } : null); }
+    } else { const fx = effect(o[4], n), l = later(s, n, i, o); ok = fx.sound; got = move(s, n, [st.rep ? 0 : fx.hype, fx.risk], `${id} You chose “${o[1]}”`, fx.risk > 0 ? { step: id, later: l } : null); }
     if (!redo) { st.choices[i] = { choice, ok, style: o[4], ...got }; s.hist[id] = { choice, ok, style: o[4] }; if (J.flag?.[choice]) s.drug[J.flag[choice]] = true; }
     const key = `${s.drug.no}.${id}.${st.tries}`, hit = draw(s, 'hit' + key) * 100 < q.risk, ms = q.seconds * 1000, last = isLast(s, n);
     s.jobs[n] = { n, i, choice, ok, who, help: [...help], start: now, due: now + ms, total: q.seconds, spent: cost, fee: own, hit: hit ? now + Math.round(ms * 0.45) : 0, card: now + Math.round(ms * 0.3), key, last, redo, ...got };
@@ -237,9 +239,10 @@ const Engine = ((C, B, EV) => {
   function tick(s, now) {
     const out = []; if (!s.end && now - s.clock > 30 * 24 * H) out.push(badge(s, now, 'zombie'));
     for (;;) {
-      const next = Object.values(s.jobs).flatMap(j => [j.card && [j.card, 'card', j], j.hit && [j.hit, 'hit', j], [j.due, 'due', j]].filter(Boolean)).filter(x => x[0] <= now).sort((a, b) => a[0] - b[0] || a[2].n - b[2].n)[0];
+      const next = Object.values(s.jobs).flatMap(j => [j.card && [j.card, 'card', j], j.hit && [j.hit, 'hit', j], [j.due, 'due', j]].filter(Boolean)).concat(s.grant ? [[s.grant.due, 'grant', s.grant]] : []).filter(x => x[0] <= now).sort((a, b) => a[0] - b[0] || a[2].n - b[2].n)[0];
       if (!next) break; const [t, what, j] = next, n = j.n, at = Math.max(t, s.clock); pass(s, t);
-      if (what === 'card') { j.card = 0; const e = !(n === 1 && j.i === 0) && !j.redo && daily(s, n); if (e) out.push(feed(s, at, 'memo', e.id, { stage: n })); }
+      if (what === 'grant') { delete s.grant; add(s, 'Innovation grant', j.cash); out.push(feed(s, at, 'grant', 'grant', { cash: j.cash, stage: n })); }
+      else if (what === 'card') { j.card = 0; const e = !(n === 1 && j.i === 0) && !j.redo && daily(s, n); if (e) out.push(feed(s, at, 'memo', e.id, { stage: n })); }
       else if (what === 'hit') {
         const m = member(j.who), l = B.leads[m.kind], ai = !l.supervises && j.help.length && draw(s, 'ai' + j.key) < 0.5, kind = ai ? 'agents' : m.kind, extra = Math.round(j.total * B.mishap.delayShare * 1000);
         const e = shuffle(s, 'mis' + j.key, EV.filter(x => x.mishap === kind && x.stages[0] <= n && n <= x.stages[1]))[0]; j.hit = 0; j.due += extra; j.total += extra / 1000; gain(s, -B.mishap.hype);
@@ -323,7 +326,7 @@ const Engine = ((C, B, EV) => {
     s.old.push({ no: s.drug.no, name: drugName(s), end: how, stage: n, tgt: s.drug.tgt, ind: s.drug.ind, year: Math.round(s.month / 12), from: Math.round(s.drug.month / 12), key });
     for (const k of Object.keys(s.badges)) if (/^stage_[2-9]$/.test(k)) s.badges[k].lost = true;
     s.limbo = { how, stage: n, restart: how === 'sold' ? B.sale.restartStage : B.setbacks.kill.restartStage, idea: !!event[key]?.idea };
-    s.jobs = {}; s.st = {}; s.closet = []; s.causes = {}; s.rounds = {};
+    s.jobs = {}; s.st = {}; delete s.grant; s.closet = []; s.causes = {}; s.rounds = {};
   }
   // After a dead or sold drug: three new ideas for the same technology, and the backup if there is one.
   function ideas(s) {
@@ -337,7 +340,7 @@ const Engine = ((C, B, EV) => {
     return list;
   }
   function restart(s, now, key) {
-    const o = ideas(s).find(x => x.key === key); need(o, 'Pick one of the ideas.'); const from = s.limbo.restart, fx = effect(o.style);
+    const o = ideas(s).find(x => x.key === key); need(o, 'Pick one of the ideas.'); const from = s.limbo.restart, fx = effect(o.style, from);
     s.drug = { no: s.drug.no + 1, name: nextName(s, o.backup), tgt: o.tgt, ind: o.ind, from, at: now, month: s.month, backup: false, lite: !!o.backup }; s.limbo = null; s.wind = 0; openStage(s, from);
     const low = [...o.t.r, o.d.r[0]].sort((a, b) => a[0] - b[0])[0], late = o.backup ? 'The backup hit the same target. The target was the problem.' : `The first test already said it: ${low[1].charAt(0).toLowerCase() + low[1].slice(1)}`;
     const got = move(s, from, [fx.hype, fx.risk], `Drug ${s.drug.no}: you chose ${o.backup ? 'the backup' : `${o.t.n} for ${o.d.s}`}`, fx.risk > 0 ? { step: 'the restart', later: late } : null);
@@ -351,6 +354,13 @@ const Engine = ((C, B, EV) => {
   function sell(s, now) {
     need(canSell(s), 'Nobody is buying today.'); const got = price(s), n = Math.max(...active(s)); s.sold++; add(s, `Sold drug ${s.drug.no}`, got); gain(s, -B.sale.hype); bury(s, now, 'sold', n);
     return [feed(s, now, 'ending', 'sold', { cash: got, h: -B.sale.hype })];
+  }
+  // The slow way out: a grant pays the steps left in the open stages. It costs hours and never leaves anything over, so it can't be saved up.
+  const canApply = s => broke(s) && !s.grant && (s.grants || 0) < B.grant.maxPerCompany && Math.max(...active(s)) <= B.grant.hours.length;
+  const grant = s => { const n = Math.max(...active(s)); return { cash: Math.ceil((reserve(s) - purse(s)) / B.grant.roundTo) * B.grant.roundTo, ms: B.grant.hours[n - 1] * H, n }; };
+  function apply(s, now) {
+    need(canApply(s), 'No grant is open for you today.'); const { cash, ms, n } = grant(s);
+    s.grants = (s.grants || 0) + 1; s.grant = { n, cash, start: now, due: now + ms, total: ms / 1000 }; gain(s, -B.grant.hype); return s.grant;
   }
   function fold(s, now) { need(!s.end, 'It is already over.'); s.end = { kind: 'folded', at: now, years: Math.round(s.month / 12), drugs: s.drug.no }; s.jobs = {}; return [feed(s, now, 'ending', 'folded')]; }
   function clean(s, now, id) { // tell them before they find out
@@ -447,7 +457,7 @@ const Engine = ((C, B, EV) => {
     hire: (s, t, a) => ({ out: hire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
     seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
     keep(s, t, a) { s.keep = a.on ? 1 : 0; },
-    sell: (s, t) => ({ out: sell(s, t) }), fold: (s, t) => ({ out: fold(s, t) }), next: (s, t, a) => restart(s, t, a.k), open: (s, t, a, roll) => open(s, t, int(a.n), roll),
+    apply: (s, t) => apply(s, t), sell: (s, t) => ({ out: sell(s, t) }), fold: (s, t) => ({ out: fold(s, t) }), next: (s, t, a) => restart(s, t, a.k), open: (s, t, a, roll) => open(s, t, int(a.n), roll),
     tool(s, t, a, roll, on) { // playtest only, and the company leaves the rankings
       need(on, 'Not in this version.'); s.tool = 1; const j = s.jobs[a.n] || Object.values(s.jobs)[0];
       if (a.k === 'finish' && j) { j.hit = j.card = 0; j.total = Math.max(1, (t - j.start) / 1000); j.due = t; } else if (a.k === 'trouble' && j) j.hit = t; else if (a.k === 'hype') gain(s, 20); else if (a.k === 'cash') add(s, 'Playtest money', mediumRound(focus(s) || 2));
@@ -460,6 +470,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

@@ -13,7 +13,16 @@ Reviewed 23 December 2026. These precedents support specific mechanics. They do 
 | [SimCity BuildIt](https://help.ea.com/en/articles/simcity/simcity-buildit/beginner-guide/) | Achievements and play provide in-game currency alongside store purchases. | Keep an earned route visible wherever an optional real-money purchase is offered. Price experiments belong in the economy model. |
 | [Hay Day account saving](https://support.supercell.com/hay-day/en/articles/saving-your-account-to-supercell-id.html) and [Supercell play without ID](https://support.supercell.com/supercell-id/en/articles/how-to-start-a-new-game.html) | Email codes and accounts for progress protection coexist with play without an ID. | Let people play as guests first. Frame sign-up as saving the company. |
 
-## Technical references
+## Pacing
+
+Read on 24 December 2026 before changing difficulty and money.
+
+| Source | What it says | Use in BioVibe |
+| --- | --- | --- |
+| [Unity's guide to game economies](https://unity.com/en/resources/game-economy-design-guide) | Give early rewards fast, then slow down. Keep power earnable by playing. A tight economy is easier to loosen than a loose one is to tighten | Minutes in stages 1 and 2, pressure from stage 3. Money is tight on purpose |
+| [The fundamentals of game economy design](https://www.gamedeveloper.com/business/the-fundamentals-of-game-economy-design) | Income and spending should nearly cancel out in each part of the game | Each round covers its stage and a few mistakes, never a fortune |
+| [Clash of Clans, what skipping time costs](https://gamedeveloper.com/business/clash-of-clans-time-monetization-formulas-demistifyed) | Waits grow from seconds to days, and a second costs less to skip the longer the wait | Waits grow at every stage. People cost a share of the stage, not of the hour |
+
 
 - [Poki web onboarding](https://developers.poki.com/guide/easy-access) and [Android onboarding guidance](https://developer.android.com/design/ui/mobile/guides/patterns/onboarding) inform first-load and sample design. These are design references, not requirements for this standalone website.
 - [Google sign-in guidance](https://developers.google.com/identity/siwg/best-practices) covers embedded webview limitations. [Email codes](https://supabase.com/docs/guides/auth/auth-email-passwordless), [identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking) and [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) inform the suggested identity provider design.
@@ -57,6 +66,12 @@ Looked up by web search on 23 and 24 December 2026, mostly through abstracts and
 | BCMA: two approved cell therapies | [NCI, 2021](https://www.cancer.gov/news-events/cancer-currents-blog/2021/fda-ide-cel-car-t-multiple-myeloma) and [2022](https://www.cancer.gov/news-events/cancer-currents-blog/2022/fda-carvykti-multiple-myeloma) |
 | IGF-1R: hearing and blood sugar | [US label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3e6c54a1-cefd-4a5b-a855-ab9f268b6cce) |
 | Amyloid beta: brain swelling and bleeding | [FDA safety communication](https://www.fda.gov/drugs/drug-safety-communications/fda-recommend-additional-earlier-mri-monitoring-patients-alzheimers-disease-taking-leqembi-lecanemab) |
+
+### Facts that changed in 2026
+
+- Lowering lipoprotein(a) did not prevent heart attacks. In [Lp(a)HORIZON](https://newsroom.heart.org/news/lp-a-horizon-trial-lp-a-fell-by-78-but-cardiovascular-outcomes-unexpectedly-neutral), reported in November 2026, pelacarsen lowered it by 78% and cardiovascular events stayed the same. LPA is now a tempting target with a problem.
+- Hypothalamic obesity has a treatment. The FDA [approved setmelanotide](https://www.ajmc.com/view/fda-approves-setmelanotide-for-adult-and-pediatric-patients-with-acquired-hypothalamic-obesity) for it in March 2026. Trials in the game now compare with it.
+- Public grants for small companies exist in the US ([NIH small business programs](https://seed.nih.gov/small-business-funding/small-business-program-basics/understanding-sbir-sttr)) and in Europe. The waiting time on the card is a rough figure.
 
 ### What a drug development expert still has to check
 

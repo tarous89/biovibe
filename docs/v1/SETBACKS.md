@@ -33,7 +33,7 @@ Each stage ends with one readout. The result is drawn when the last job is booke
 | 10 | 10% | 12% | 0% |
 
 - **Biology** is the table above. Money, staff and hype never change the bad and dead-drug odds.
-- **The player's own choices** move the medium risk of that stage. A choice the evidence did not support adds 12 points. Good work, such as a checked report or an honest pitch, takes off 1 or 2. It can halve the biology number and never remove it. The total never exceeds 60%. Stage 1 has no setbacks, so everything done there counts in stage 2.
+- **The player's own choices** move the medium risk of that stage. A choice the evidence did not support adds 8 points in stages 1 and 2, 10 in stage 3, 12 in stages 4 and 5, 14 in stage 6, 16 in stages 7 and 8 and 18 in stages 9 and 10. Early mistakes are forgiven more easily than late ones. Good work, such as a checked report or an honest pitch, takes off 1 or 2. It can halve the biology number and never remove it. The total never exceeds 60%. Stage 1 has no setbacks, so everything done there counts in stage 2.
 - **Shortcuts** are checked first. See below.
 - **A repeated stage has half the risk.** The team knows more the second time.
 
@@ -57,8 +57,8 @@ Each of the 34 decisions has a supported option, a reason and a later callback, 
 | --- | --- | ---: | ---: |
 | Smart | Yes | +3 | −1 |
 | Careful | Yes | −1 | −2 |
-| Flashy | No | +4 | +12 |
-| Dull | No | −3 | +12 |
+| Flashy | No | +4 | +8 to +18, by stage |
+| Dull | No | −3 | +8 to +18, by stage |
 
 The first two decisions follow the player's technology: three real targets for each, then three real diseases for each target, all in [content.js](../../app/content.js). The cheap option is right 11 times, the funded one 11 times, and 12 depend on something the player can find out: the bank balance, an earlier choice, or a fact stated in that stage's report. Twelve decisions have a third ordinary option, right in five of twelve cases. Callbacks are text. They never change a number.
 

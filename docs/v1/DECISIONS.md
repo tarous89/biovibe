@@ -175,6 +175,22 @@ Nobody was asked about these. Change any of them.
 | Database | Own schema `biovibe`, so older tables stay untouched. |
 | Server | One plain Node process instead of the larger stack in [BACKEND.md](BACKEND.md). It holds the same rules. |
 
+## Realism and difficulty check, 24 December 2026
+
+The owner asked for two checks: is everything a player does and reads believable, and does the game get harder in the right way. Real play, simulated companies and pacing advice from game makers were compared. See [ECONOMY.md](ECONOMY.md#simulation-results) and [REFERENCES.md](REFERENCES.md#pacing).
+
+| Decision | Reason |
+| --- | --- |
+| The game gets a little harder at every stage, with room for mistakes early | Asked by the owner |
+| Around stage 3 a player needs skill, patience or outside money | Asked by the owner. It must stay impossible to hurry forever |
+| Weak choices cost 8 points of risk early and 18 late, instead of 12 everywhere | Setbacks did not become more likely with later stages |
+| Smaller rounds in stages 3 and 6 | Money was loosest in stage 3 and loosened again in stage 6 |
+| Grants: up to two per company, stages 1 to 6, paid in hours of waiting | A broke player had no patient way out. Approval rates of people who do the work stay the same |
+| Trial sizes follow the disease: about a thousand people, or about a hundred for rare diseases, cell and gene therapies | A Phase III with a thousand people is impossible for a rare disease |
+| Texts about pills, injections, batches and doses follow the technology | A gene therapy is not taken three times a day |
+| LPA is now a weak target, and hypothalamic obesity has an approved treatment | Both changed in 2026 |
+| Company calendar: discovery and candidate take longer, trial authorization shorter. The total stays 12.5 years | The roadmap in the game already said so |
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Revisit before public launch.

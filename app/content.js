@@ -49,7 +49,7 @@ const CONTENT = {
       facts: [[1, 'It can switch down the message of one gene.'], [1, 'One injection can work for months.'], [0, 'It does not reach every organ equally.']],
       targets: [
         { n: 'HAO1', style: 'smart', place: 'in', r: [[3, 'A liver gene. Your drug goes straight to the liver.'], [3, 'People born without the enzyme are healthy.'], [3, 'Lowering it looks well tolerated.']], inds: [['ph1', 3, 'Switching off this liver enzyme lowers oxalate.', 'smart'], ['stones', 1, 'Most oxalate comes from food here, not from this gene.', 'flashy'], ['t2d', 1, 'No link between the two.', 'dull']] },
-        { n: 'LPA', style: 'careful', place: 'in', r: [[3, 'A liver gene. Your drug goes straight there.'], [3, 'People with less of it have fewer heart attacks.'], [2, 'It looks safe so far. People would take it for decades.']], inds: [['lpa', 3, 'Made in the liver, set by one gene.', 'careful'], ['avs', 2, 'Linked in genetics, not yet in a trial.', 'flashy'], ['alz', 1, 'Wrong organ, thin evidence.', 'dull']] },
+        { n: 'LPA', style: 'flashy', place: 'in', r: [[3, 'A liver gene. Your drug goes straight there.'], [1, 'Blood levels fell by three quarters in a large trial. Heart attacks did not.'], [2, 'It looks safe so far. People would take it for decades.']], inds: [['lpa', 3, 'Made in the liver, set by one gene.', 'careful'], ['avs', 2, 'Linked in genetics, not yet in a trial.', 'flashy'], ['alz', 1, 'Wrong organ, thin evidence.', 'dull']] },
         { n: 'huntingtin', style: 'flashy', place: 'far', r: [[1, 'The brain is far from the liver. Yours goes to the liver.'], [3, 'One faulty gene causes the disease.'], [1, 'Lowering it too much may harm. A large trial was stopped.']], inds: [['hd', 3, 'The faulty gene is the cause.', 'careful'], ['als', 1, 'A different set of genes.', 'dull'], ['alz', 1, 'A different protein.', 'flashy']] }] },
     { tech: 'a cell therapy', drug: 'your cell therapy', what: 'A patient’s own immune cells, retrained to hunt cells that show one marker.',
       facts: [[1, 'It can multiply inside the body.'], [1, 'It can cause a dangerous immune storm.'], [0, 'It does not easily get into solid tumors.']],
@@ -64,6 +64,8 @@ const CONTENT = {
         { n: 'dystrophin', style: 'flashy', place: 'far', r: [[1, 'The full gene does not fit in the virus.'], [3, 'Missing dystrophin causes the disease.'], [1, 'Muscle needs huge doses. Patients have died.']], inds: [['dmd', 3, 'The missing gene is the cause.', 'careful'], ['bmd', 1, 'Patients already make a shortened version.', 'dull'], ['als', 1, 'Nerves fail here, not muscle.', 'flashy']] },
         { n: 'factor IX', style: 'careful', place: 'in', r: [[3, 'The liver can make it from a small gene that fits.'], [3, 'One dose has worked for years.'], [2, 'The liver can protest. Doctors know how to calm it.']], inds: [['hemb', 3, 'The missing gene is the cause.', 'smart'], ['hema', 1, 'Right idea, wrong number. That is factor VIII.', 'dull'], ['t2d', 1, 'Hundreds of genes, plus daily life.', 'flashy']] }] }
   ],
+  // Diseases whose last trial has about a hundred people, not a thousand
+  rare: ['caps', 'burkitt', 'hypo', 'ted', 'dsad', 'hd', 'ph1', 'lupus', 'mg', 'meso', 'ird', 'dmd', 'bmd', 'hemb', 'hema', 'ball', 'als'],
   tests: ['Can your drug reach it?', 'Does it matter in people?', 'Is it safe to hit?'],
   // Diseases are real, ratings are simplified. Ratings here: need, measurable, room. The biology rating sits with the target.
   criteria: ['Does the biology fit?', 'Do patients lack something?', 'Can you measure it soon?', 'Is there room for you?'],
@@ -79,7 +81,7 @@ const CONTENT = {
     ipf: ['Lung fibrosis (IPF)', 'lung fibrosis', 'I want to climb the stairs without stopping.', [3, 'Drugs slow it. None stop it.'], [2, 'Lung capacity, followed over months.'], [2, 'Rivals exist, on other targets.']],
     mash: ['Liver fibrosis (MASH)', 'liver fibrosis', 'I would rather not have another biopsy.', [2, 'First drugs exist. Many still get worse.'], [1, 'Scarring often needs biopsies and time.'], [1, 'Crowded with large companies.']],
     keloid: ['Keloid scars', 'keloid scars', 'It came back after surgery. Twice.', [2, 'They often return after surgery.'], [2, 'You can photograph and measure them.'], [3, 'Few companies.']],
-    hypo: ['Hypothalamic obesity, after a brain injury', 'hypothalamic obesity', 'I am always hungry. Nobody believes me.', [3, 'Diets do little against it.'], [3, 'A scale and a hunger diary, within months.'], [2, 'Rare, with very few rivals.']],
+    hypo: ['Hypothalamic obesity, after a brain injury', 'hypothalamic obesity', 'I am always hungry. Nobody believes me.', [3, 'Diets do little against it.'], [3, 'A scale and a hunger diary, within months.'], [2, 'Rare. The first drug for it was approved in 2026.']],
     obesity: ['Obesity', 'obesity', 'I have tried everything with a subscription.', [1, 'Strong injections already exist.'], [3, 'The scale answers within weeks.'], [1, 'Every large company is here.']],
     t2d: ['Type 2 diabetes', 'diabetes', 'I want fewer pills, not more.', [1, 'Many good drugs exist.'], [3, 'Blood sugar changes in weeks.'], [1, 'Very crowded.']],
     asthma: ['Severe asthma', 'severe asthma', 'I plan my day around stairs.', [2, 'Injections help many, not all.'], [3, 'Breathing tests within months.'], [2, 'Busy, but patients differ a lot.']],
@@ -93,7 +95,7 @@ const CONTENT = {
     hnscc: ['Head and neck cancer', 'head and neck cancer', 'I would like to taste food again.', [3, 'Relapses are hard to treat.'], [2, 'Scans within months.'], [2, 'Busy, with room for better.']],
     ph1: ['Primary hyperoxaluria, a rare kidney disease', 'hyperoxaluria', 'I want to stay off dialysis.', [2, 'Very rare. The first RNA drugs exist.'], [3, 'Oxalate shows up in urine.'], [2, 'A small field.']],
     stones: ['Common kidney stones', 'kidney stones', 'Once was enough.', [2, 'They return for about half of patients.'], [1, 'Waiting for the next stone takes years.'], [3, 'Few companies.']],
-    lpa: ['High lipoprotein(a)', 'high lipoprotein(a)', 'My father had his heart attack at 50.', [3, 'Common, inherited and hard to lower.'], [2, 'A blood test shows it. Heart attacks take years to count.'], [1, 'Very large trials came first.']],
+    lpa: ['High lipoprotein(a)', 'high lipoprotein(a)', 'My father had his heart attack at 50.', [3, 'Common, inherited, and no drug is approved for it.'], [2, 'A blood test shows it. Heart attacks take years to count.'], [1, 'A very large trial came first. It missed its goal.']],
     avs: ['Narrowing of the aortic valve', 'valve narrowing', 'The stairs got steeper.', [3, 'No drug slows it. Only a new valve helps.'], [1, 'It narrows over years.'], [2, 'Few companies.']],
     als: ['ALS', 'ALS', 'I want to keep my voice.', [3, 'Patients urgently need more.'], [1, 'Decline differs from person to person.'], [2, 'Active, with few successes.']],
     lupus: ['Severe lupus', 'severe lupus', 'I have tried everything on the list.', [3, 'Some patients have run out of options.'], [2, 'Antibodies and symptoms, within months.'], [2, 'Busy, but early.']],
@@ -232,6 +234,7 @@ const CONTENT = {
     network: 'Many first investors and first hires come through someone you already know.',
     post: 'Regulators watch what companies say in public. Claims about an unapproved drug can become a legal problem.',
     round: 'Rounds close on a date. Money that arrives later usually waits for the next one.',
+    grant: 'Public grants pay for early biotech work and take no shares. From application to money often takes most of a year.',
     early: 'Funds sometimes invest far ahead of their usual stage when a company is talked about. They expect fast progress in return.'
   },
 

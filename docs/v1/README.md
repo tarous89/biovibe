@@ -33,6 +33,7 @@ Data files: [balance.json](balance.json) holds every number, [events.json](event
 | Setback effects | Two only. Hype drops, and work has to be repeated. Repeating work costs money and time. |
 | Money | A free player who decides well and has no bad luck can finish. One bad event is survivable with luck. Two usually are not. |
 | Fundraising | One round per milestone, then it closes. The milestone sets the minimum. Hype adds investors, up to five. |
+| Grants | When the money is gone, up to stage 6: hours of waiting instead of cash, at most twice. |
 | Packs | US$4.99, 9.99, 19.99 and 49.99. The $9.99 pack always equals one medium round at the player's current stage. |
 | Sharing | Every event, setback and achievement can be shared as its own picture. The link always opens the game. |
 | Start | Play as a guest at once. Sign-up is required before stage 3, a purchase or a public ranking. |

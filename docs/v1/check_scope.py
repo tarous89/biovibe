@@ -145,8 +145,11 @@ def check_content():
             assert e['decision'] in jobs and e['stage'] == int(e['decision'].split('.')[0]) < e['bite']['stage'] <= 10 and e['bite']['copy'] and e['bite']['scene']
             assert all(d['shortcut'] == e['id'] for d in decisions if d['id'] == e['decision'])
     styles = bal['decisions']['effects']
-    assert all(e['hype'] and e['risk'] for e in styles.values()), 'every choice moves hype and risk'
-    assert all((e['risk'] < 0) == e['sound'] for e in styles.values()) and all(any(m) for m in bal['moves'].values())
+    weak, wait = bal['decisions']['weakRisk'], bal['grant']['hours']
+    assert len(weak) == len(stages) and weak == sorted(weak) and weak[0] > 0 and weak[-1] > weak[0], 'mistakes cost more in later stages'
+    assert wait == sorted(wait) and len(wait) < 7, 'grants take longer in later stages and end before the first trial in people'
+    assert all(e['hype'] and ('risk' in e) == e['sound'] for e in styles.values()), 'every choice moves hype and risk'
+    assert all(e['risk'] < 0 for e in styles.values() if e['sound']) and all(any(m) for m in bal['moves'].values())
     offered, right = 0, []
     for d in decisions:
         if d.get('perAsset'):
@@ -189,7 +192,7 @@ def check_money():
     c = lambda k, who='careful': e[who, k]
     assert c('nothing goes wrong') >= .97 and c('1 medium') >= .95 and c('2 medium') >= .8
     assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .88
-    assert c('2 bad') <= .12 and c('1 dead drug + 1 bad') <= .28
+    assert c('2 bad') <= .16 and c('1 dead drug + 1 bad') <= .28
     assert c('1 bad', 'average') < .45 and c('1 bad', 'average + $9.99') > .9
     s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
     assert .4 <= s['careful, free']['approved'] <= .57 and .2 <= s['average, free']['approved'] <= .4

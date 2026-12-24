@@ -73,6 +73,7 @@ class Run:
         self.first_hits = []
         self.reached = 1
         self.best_round = 0
+        self.grants = self.at = 0               # grants used, and the step being paid for
         self.sales, self.sold = sales, 0        # how often a broke player sells the asset and restarts
         self.plan = {}
         if isinstance(luck, dict):               # force an exact set of setbacks, placed by their real odds
@@ -92,9 +93,9 @@ class Run:
         self.gain(effect[0] * factor)
         self.risk[max(2, stage)] += effect[1]
 
-    def style(self, name):
+    def style(self, name, stage):
         e = B['decisions']['effects'][name]
-        return e['hype'], e['risk']
+        return e['hype'], e['risk'] if e['sound'] else B['decisions']['weakRisk'][stage - 1]
 
     def tick(self, seconds, lag=True):
         """Advance real time, including noticing lag and nights. Jobs keep running overnight."""
@@ -154,6 +155,13 @@ class Run:
         while self.cash < amount:
             if self.raise_round(stage):
                 continue
+            if self.buyer is None and self.grants < B['grant']['maxPerCompany'] and stage <= len(B['grant']['hours']):
+                self.grants += 1                        # slow way out: hours of waiting for the steps left in this stage
+                left = S[stage]['studyCost'][self.at:] + (S[5]['studyCost'] if stage == 4 else [])
+                self.cash = max(amount, sum(left) * self.city)
+                self.gain(-B['grant']['hype'])
+                self.tick(B['grant']['hours'][stage - 1] * H)
+                continue
             if self.buyer is None or self.buys >= self.max_buys:
                 raise Broke
             pack = next(p for p in B['packages'] if p['sku'] == self.buyer)
@@ -163,7 +171,7 @@ class Run:
         self.cash -= amount
 
     def job(self, stage, i, misfit=False, rerun=False):
-        s = S[stage]
+        s, self.at = S[stage], i
         lead, agents = self.staffing
         if stage == 1 and i == 0 and lead != 'founder':
             lead, agents = 'team', 0
@@ -174,7 +182,7 @@ class Run:
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
             if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:
                 extra = 0                           # cannot afford it, so take the lean option and its risk
-                self.risk[max(2, stage)] += B['decisions']['effects']['dull']['risk']
+                self.risk[max(2, stage)] += B['decisions']['weakRisk'][stage - 1]
         self.pay(base + extra, stage)
         secs = s['seconds'][i] * lead_factor(lead, agents)
         if self.r.random() * 100 < B['leads'][lead]['mishap'] + (0 if B['leads'][lead]['supervises'] else B['agents']['mishapEach'] * agents):
@@ -214,7 +222,7 @@ class Run:
                     self.log['shortcut'] += 1
             if not (repeat or took):                    # both sound and both unsound options come in two styles
                 fits = self.r.random() < self.p['fit']
-                self.move(n, self.style(self.r.choices(('smart', 'careful') if fits else ('flashy', 'dull'), STYLES[fits])[0]))
+                self.move(n, self.style(self.r.choices(('smart', 'careful') if fits else ('flashy', 'dull'), STYLES[fits])[0], n))
                 self.log['misfit'] += not fits
             if self.p.get('confess') and i == len(s['studyCost']) - 1:
                 for c in [c for c in self.closet if c[0] == n]:

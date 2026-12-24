@@ -59,6 +59,10 @@ for (const pos of [C.rounds]) { const c = [0, 0, 0]; Object.values(pos).flat().f
 for (const t of [{}, { x: 'constructor' }]) assert.throws(() => E.run(E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'x'), 1, t.x || 'nothing'));
 if (bad.length) { console.log([...new Set(bad)].slice(0, 60).join('\n')); console.log([...new Set(bad)].length, 'texts to fix'); process.exit(1); }
 
+// Out of money: a grant pays exactly the steps left, takes longer in later stages, comes at most twice and never leaves anything to save.
+{ const s = E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'grant'), at = (n, t) => { s.st = { [n]: { ...structuredClone(s.st[1] || s.st[3]), i: 1 } }; s.rounds = { [n]: { seats: [], closed: true } }; s.books.push(['Spent', 1 - s.cash]); s.cash = 1; assert(E.broke(s)); return t; };
+  let t = at(3, 0); const first = E.grant(s); E.run(s, t, 'apply'); assert(!E.canApply(s) && s.cash === 1); E.tick(s, first.ms - 1); assert.equal(s.cash, 1); E.tick(s, first.ms); assert(!s.grant && s.cash >= E.reserve(s) && s.cash < E.reserve(s) + B.grant.roundTo + 1, 'pays the rest of the stage and no more');
+  t = at(2, first.ms); assert(E.grant(s).ms < first.ms); E.run(s, t, 'apply'); E.tick(s, t + first.ms); at(3, t); assert(!E.canApply(s), 'two per company'); s.grants = 0; at(7, t); assert(!E.canApply(s), 'not for late stages'); }
 // Drug names come from the company name
 for (const [n, c] of [['Placebo & Sons', 'PLS'], ['Burn Rate Bio', 'BUR'], ['Fast Track To Nowhere', 'FTN'], ['Moderately', 'MDR'], ['Łódź Labs', 'LDZ'], ['東京', 'BVX']]) assert.equal(E.drugCode(n), c, n);
 for (const n of ['As Sad', 'Fat Gut', 'Sexton', 'Dick Kane', '1 2 3', '& Co']) assert(/^[A-Z]{3}$/.test(E.drugCode(n)) && !/^(ASS|FAG|SEX|DIK)$/.test(E.drugCode(n)), n + ' ' + E.drugCode(n));
@@ -81,6 +85,8 @@ const N = 400, parts = 4;
 Promise.all([...Array(parts).keys()].map(p => new Promise((ok, no) => new Worker(__filename, { workerData: { from: p * N / parts, to: (p + 1) * N / parts } }).on('message', ok).on('error', no)))).then(all => {
   const ends = {}, seen = {}; for (const r of all) { Object.assign(seen, r.seen); for (const k in r.ends) ends[k] = (ends[k] || 0) + r.ends[k]; }
   const share = k => (ends[k] || 0) / N; assert(share('careful approved') > .42 && share('careful approved') < .64, JSON.stringify(ends)); assert(share('average approved') > .25 && share('average approved') < .46, JSON.stringify(ends)); assert(share('cheat theranope') > .85);
+  // Always buying the fastest team has to be a worse plan than doing the work: speed costs money, and money ends.
+  const rush = k => { let w = 0; for (let i = 0; i < 80; i++) w += require('./bot.js').play(k, i, { rush: 1, act: 29000, lag: 0 }).s.end.kind === 'approved'; return w / 80; }; assert(rush('careful') < share('careful approved') - .12, 'rushing must not be free');
   let again = 0; const bot = require('./bot.js'); for (let k = 0; k < 210; k++) bot.play(['careful', 'average', 'cheat'][k % 3], 'idea' + k, { start: { background: 0, city: 0, asset: k % 7, name: 'Test Bio', face: 1 }, step: s => { const N = [...s.old, ...(s.limbo ? [] : [s.drug])].map(o => o.name); assert(new Set(N).size === N.length && N.every(x => /^[A-Z]{3}-\d0\d$/.test(x)), 'drug names ' + N); if (!s.limbo) return; const I = E.ideas(s).filter(x => !x.backup), good = I.filter(x => E.sound(x.style)).length; again++; assert(I.length === 3 && new Set(I.map(x => x.tgt + '.' + x.ind)).size === 3 && good > 0 && good < 3, 'ideas after ' + JSON.stringify(s.drug)); } }); assert(again > 30);
   const never = EV.filter(e => !seen[e.id] && !seen[e.id.replace(/^(achievement|ending)\./, '')]).map(e => e.id);
   console.log(`Texts: ${companies} drugs with ${choices} decisions checked for every technology, target and disease.`);
