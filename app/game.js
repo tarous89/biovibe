@@ -73,9 +73,18 @@ function fly(n) { const d = document.createElement('b'); d.textContent = '+' + u
 const chip = (n, what) => n ? `<b class="${what}">${ico(what === 'hype' ? 'flame' : 'cloud', 24)}${sign(n)} ${what}</b>` : '';
 function reveal(fx, title = '') { if (!fx || !fx.h && !fx.r && !fx.cash) return; const d = document.createElement('div'); d.className = 'fx'; d.innerHTML = `${title ? `<h2>${title}</h2>` : ''}${fx.cash ? `<b class="got">${ico('coin', 24)}+${usd(fx.cash)}</b>` : ''}${chip(fx.h, 'hype')}${chip(fx.r, 'risk')}`; $('#fxs').append(d); setTimeout(() => d.remove(), 2300); beep(...(fx.h >= 0 ? [523, 784] : [392, 311])); if (fx.r) setTimeout(() => beep(...(fx.r > 0 ? [220, 165] : [660, 880])), 420); }
 
-const landing = () => `<div class="land"><div class="hero"><h1 class="logo">BioVibe</h1>
-  ${[[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('')}</div>
-  <div class="landfoot"><h2>You have $300K, a garage and a drug that might work</h2><p class="mid">It will not be enough.</p>${btn('start', 'Start as a guest', 'go')}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`;
+// Somebody who taps an ad finds its joke again: the same picture and words, then the way into the game. The key is the start of utm_content in the link.
+const JOKES = {
+  pvalue: ['envelope:p = 0.051', 'p = 0.051. What do you tell the board?', 'First you need a board. You have $300K, a garage and a drug that might work.'],
+  '8percent': ['grave:PLS-101', 'About 8% of drugs that enter trials get approved', 'Yours is still in a garage, with $300K. Think it would make it?'],
+  theranope: ['closet:Everything fine', 'This shortcut saves $75,000. Nobody is checking.', 'You have $300K and a garage. It will sound reasonable.'],
+  croreply: ['chat:Our scope~Their drug', 'The CRO finally responded', 'The proposal is for a different company’s drug. You run the company now.'],
+  lablife: ['dish:Hi everyone', 'The antibody arrived. It binds to everything.', 'Now make it a drug. You have $300K and a garage.']
+};
+const joke = () => { const ad = new URLSearchParams(location.search).get('utm_content') || ''; return JOKES[Object.keys(JOKES).find(k => ad.startsWith(k))]; };
+const landing = () => { const j = joke(); return `<div class="land"><div class="hero ${j ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>
+  ${j ? Stage.scene(j[0]) : [[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('')}</div>
+  <div class="landfoot"><h2>${j ? j[1] : 'You have $300K, a garage and a drug that might work'}</h2><p class="mid">${j ? j[2] : 'It will not be enough.'}</p>${j ? btn('start', 'Start your biotech', 'go') + '<p class="s legal">Free. No download, no account to start.</p>' : btn('start', 'Start as a guest', 'go')}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`; };
 const left = () => B.openingGrant - B.start.background[F.background][1] - B.start.city[F.city][1] - B.start.asset[F.asset][1];
 const STEPS = ['Who is behind this?', 'Name your company', 'What do you have?', 'Where did you learn this?', 'Where is the garage?'];
 const preview = (t = 0) => ({ who: F.face, city: F.city, tech: F.asset, school: F.background, step: F.step, label: (F.step ? F.name : F.me).trim() || '…', n: t });
