@@ -59,3 +59,25 @@ Watched in every review: hours played, stages finished, crashes and which ad eac
 | Compare square with vertical | Running |
 
 **Next.** Iteration 1. The first review comes after $10.
+
+### 1 · First visitors leave the start page, 24 December 2026
+
+An early look, before the first review, because almost nobody started. Our own visits are left out.
+
+| Seen | People | Conclusion |
+| --- | --- | --- |
+| 22 ad clicks, 16 visits | 22 clicks | 73%, close to the goal of 80%. Some short visits are missing, see below |
+| 1 of 16 visitors started. That player founded a company and reached step 1.2 | 16 visitors | Far below the goal of 40%, even for so few people. The true share is probably between 1% and 28% |
+| 3 left before or just as the page finished loading. The game was usually ready 1.2 to 2 seconds after the tap, twice after 5 to 6 seconds | 16 visitors | Loading costs some visitors, but not most |
+| 5 stayed between 1 and 15 seconds (rounded) and did not tap Start | 16 visitors | They saw the page and it did not win them |
+| 7 show no time at all | 16 visitors | **A recording gap, not proof that they left at once.** See the test |
+| No crash reports. In tests at the visitors' phone sizes the page and the Start button were visible | | No sign of a broken page. Phones held sideways see only half the button |
+
+**Test.** On a copy of the game, a visitor who stayed 20 seconds and then lost the page was recorded with 0 seconds. One who stayed 3 seconds was not recorded at all. The arrival is first sent after up to six seconds, and time on the start page only when the visitor moves on or the browser announces that it closes. The browser inside X probably often does not.
+
+**Not known.** Why people do not tap Start. The first screen does not mention the joke they tapped on, which is our best guess.
+
+**Suggested, waiting for the owner**
+
+1. Record the arrival at once, and the time on the start page every few seconds.
+2. Let the start page continue the joke of the ad that brought the visitor.
