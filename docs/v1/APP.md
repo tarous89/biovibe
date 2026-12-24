@@ -22,7 +22,7 @@ Stage 2 slows to 2 to 6 minutes per job. Stage 3 is an hour. After that, waits r
 | Days 2–4 | Clinic, first real disaster, choice between waiting and paying |
 | Week 1–2 | Approval, a sold drug or Theranope |
 
-- The books show the balance, the last four entries and then all four packs. A pack that is not open yet is grey and says after which stage it opens. The full list of entries opens on request.
+- The books show the balance, the last four entries and then all four packs. Every pack can be bought from the start. Up to stage 3 a line says that the same pack brings more in later stages. The full list of entries opens on request.
 
 ## The garage
 
@@ -121,8 +121,8 @@ Agency cards never copy a real letterhead. Company names are checked for slurs a
 The shop is **Rich In-Laws**. "They passed on the science. They liked the wedding photos." Packs and amounts are in [ECONOMY.md](ECONOMY.md#packs).
 
 - Each pack shows the real price, the game cash and what it covers now: "One full Series B".
-- **The packs stand in the books, right under the balance.** One tap on the money, one on a pack, then pay on the same page. There is no separate store page. Packs that are still locked are named in one line.
-- Father-in-law stands at HQ once the first pack is open, and the coin in the header carries a small plus. Both open the books. So do a job the player cannot afford and the out-of-runway screen, where the free ways out come first. The packs never appear on a setback card and never use a countdown.
+- **The packs stand in the books, right under the balance.** One tap on the money, one on a pack, then pay on the same page. There is no separate store page.
+- Father-in-law stands at HQ from the start, and the coin in the header carries a small plus. Both open the books. So do a job the player cannot afford and the out-of-runway screen, where the free ways out come first. The packs never appear on a setback card and never use a countdown.
 - A guest who signs in on the way to paying comes back to the same pack.
 - Purchased cash can pay for anything earned cash can. It cannot change the biology, reveal an answer or make anything instant.
 - Earned cash is spent first. Unspent purchased cash moves to the next company at the same value in rounds. Half a Series B becomes half a Friends and family round. The game shows the new amount before the player closes a company.

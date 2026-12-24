@@ -55,10 +55,10 @@ If the next study cost cannot be paid and the round is closed, the company is ou
 | --- | ---: | --- | ---: | ---: | ---: |
 | Wedding Envelope | $4.99 | 45% of a medium round | $742,500 | $5,715,000 | $22,950,000 |
 | Family Office | $9.99 | One medium round | $1,650,000 | $12,700,000 | $51,000,000 |
-| The Favorite Child | $19.99 | 2.2 medium rounds | locked | $27,940,000 | $112,200,000 |
-| Early Inheritance | $49.99 | 6 medium rounds | locked | $76,200,000 | $306,000,000 |
+| The Favorite Child | $19.99 | 2.2 medium rounds | $3,630,000 | $27,940,000 | $112,200,000 |
+| Early Inheritance | $49.99 | 6 medium rounds | $9,900,000 | $76,200,000 | $306,000,000 |
 
-A medium round is the lead investor plus two more with full checks. The packs unlock after 1.1, stage 1, stage 3 and stage 6. Stage 5 uses Series A. A pack bought before stage 1 is finished uses Friends and family. The amount follows the current milestone, so a pack is never worthless late in the game. The exact dollar and game amounts are fixed before payment.
+A medium round is the lead investor plus two more with full checks. All four packs are for sale from the start. Stage 5 uses Series A. A pack bought before stage 1 is finished uses Friends and family. The amount follows the current milestone, so a pack is never worthless late in the game. Before Series A the store says that the same pack brings more later. The exact dollar and game amounts are fixed before payment.
 
 ## Simulation results
 
@@ -75,8 +75,8 @@ A medium round is the lead investor plus two more with full checks. The packs un
 | Average, free, sells and restarts up to twice | 47% | 48 h | 5.0 | $0 |
 | Average, may buy one $9.99 pack when broke | 66% | 49 h | 5.0 | $6 |
 | Average, may buy three $9.99 packs when broke | 87% | 54 h | 5.3 | $10 |
-| Average, expert and 3 agents on every job | 90% | 18 h | 3.1 | $100 |
-| Average, AGI and 5 agents whenever allowed | 90% | 16 h | 3.1 | $145 |
+| Average, expert and 3 agents on every job | 90% | 18 h | 3.1 | $109 |
+| Average, AGI and 5 agents whenever allowed | 90% | 16 h | 3.0 | $182 |
 
 Days assume someone who checks the game all day, except in the row that says otherwise. Checking less often takes longer and costs nothing else.
 

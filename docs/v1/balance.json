@@ -62,10 +62,10 @@
     {"id": 10, "name": "Approval", "seconds": [12600, 14400, 16200], "months": [4, 5, 6], "studyCost": [9000000, 10000000, 11000000], "labor": 10000000, "reports": [[2000000, 3], [2000000, 3]], "completionHype": 8, "odds": {"medium": 10, "bad": 12, "kill": 0}, "round": {"name": "Follow-on", "min": 24000000, "max": 42200000}}
   ],
   "packages": [
-    {"sku": "envelope", "name": "Wedding Envelope", "priceMinor": 499, "mediumRounds": 0.45, "after": "1.1"},
-    {"sku": "office", "name": "Family Office", "priceMinor": 999, "mediumRounds": 1.0, "after": "1.5"},
-    {"sku": "favorite", "name": "The Favorite Child", "priceMinor": 1999, "mediumRounds": 2.2, "after": "3.3"},
-    {"sku": "inheritance", "name": "Early Inheritance", "priceMinor": 4999, "mediumRounds": 6.0, "after": "6.3"}
+    {"sku": "envelope", "name": "Wedding Envelope", "priceMinor": 499, "mediumRounds": 0.45},
+    {"sku": "office", "name": "Family Office", "priceMinor": 999, "mediumRounds": 1.0},
+    {"sku": "favorite", "name": "The Favorite Child", "priceMinor": 1999, "mediumRounds": 2.2},
+    {"sku": "inheritance", "name": "Early Inheritance", "priceMinor": 4999, "mediumRounds": 6.0}
   ],
   "boardTracks": ["bootstrapped", "open"],
   "maxBoardRows": 100

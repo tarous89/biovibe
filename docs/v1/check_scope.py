@@ -79,7 +79,7 @@ def check_schema():
     reject('card marked ready without a picture', 'share_card', code='x', company_id='coa', source_key='k', event_key='e', template_version=2, state='ready', created_ms=1)
 
     pk = bal['packages'][1]
-    add('store_pack', sku=pk['sku'], label=pk['name'], stripe_price='p', currency='usd', price_minor=pk['priceMinor'], medium_round_bps=int(pk['mediumRounds']*10000), requires_award=pk['after'])
+    add('store_pack', sku=pk['sku'], label=pk['name'], stripe_price='p', currency='usd', price_minor=pk['priceMinor'], medium_round_bps=int(pk['mediumRounds']*10000))
     add('purchase', id='p', player_id='a', origin_company='coa', request_id='r', round_key='seed', country='US', sku=pk['sku'], stripe_price='p',
         currency='usd', price_minor=999, game_cash=15, mode='test', status='paid', created_ms=1)
     credit = dict(player_id='a', balance_id='wa', kind='purchase_credit', purchase_id='p', delta=15, at_ms=2)

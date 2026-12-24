@@ -58,17 +58,18 @@ const Office = T => {
   };
   const covers = p => ({ envelope: `Almost half a ${p.round} round`, office: `One full ${p.round} round`, favorite: `Two ${p.round} rounds and change`, inheritance: `Six ${p.round} rounds. People will ask` }[p.sku]);
   /* The packs stand in the books, right under the balance. The amounts are known here, the server only adds what is left from an earlier company. */
-  const packs = () => sells() ? G.packs(T.S).filter(p => p.open) : [], chosen = () => packs().find(x => x.sku === pick), HOLD = 'biovibe.till';
+  const packs = () => sells() ? G.packs(T.S) : [], chosen = () => packs().find(x => x.sku === pick), HOLD = 'biovibe.till';
   const stash = () => { try { sessionStorage.setItem(HOLD, JSON.stringify({ pick, adult, agree })); } catch (e) {} }, unstash = () => { try { const v = JSON.parse(sessionStorage.getItem(HOLD)); sessionStorage.removeItem(HOLD); return v; } catch (e) { return null; } };
   async function till(keep, down) {
     if (!keep) { pick = null; adult = agree = false; } T.books(keep && T.view === 'books'); if (!sells()) return; if (down || keep) $(pick ? '.pack.sel' : 'div.inlaw')?.scrollIntoView({ block: down ? 'start' : 'nearest' });
     let d; try { await Net.flush(); d = await Net.api('GET', '/v1/store'); } catch (e) { return; } const was = JSON.stringify([shop?.open, shop?.adult, shop?.kept, shop?.preview]); shop = d; if (T.view === 'books' && was !== JSON.stringify([d.open, d.adult, d.kept, d.preview])) T.books(true);
   }
   function shelf() {
-    if (!sells() || shop && !shop.open) return ''; const all = G.packs(T.S), p = chosen();
+    if (!sells() || shop && !shop.open) return ''; const all = packs(), p = chosen();
     return `<div class="inlaw">${Stage.face(7, 46)}<span><b>Rich In-Laws</b><small>${C.inlaws.line}</small></span></div>${shop?.preview ? '<p class="clue">Not sold in your country. You see it because playtest tools are on. A payment would be cancelled again.</p>' : ''}
       ${shop?.kept ? `<button class="item" data-act="takekept">${ico('letter', 46)}<span><b>They kept something for you</b><small>What was left from your last company</small></span><b class="in">+${usd(shop.kept.cash)}</b></button>` : ''}
-      <div class="stack">${all.map(x => `<button class="item pack ${pick === x.sku ? 'sel' : ''}" data-act="pack" data-k="${x.sku}" aria-pressed="${pick === x.sku}" ${x.open ? '' : 'disabled'}><span><b>${x.name}</b><strong>+${usd(x.cash)}</strong><small>${x.open ? covers(x) : `Opens after stage ${x.after}`}</small>${pick === x.sku ? `<em>${C.inlaws.packs[x.sku]}</em>` : ''}</span><b class="tagp">${price(x.cents)}</b></button>`).join('')}</div>
+      ${G.worthAt(T.S) < 4 ? '<p class="s">The same pack brings more in later stages, when the rounds are bigger.</p>' : ''}
+      <div class="stack">${all.map(x => `<button class="item pack ${pick === x.sku ? 'sel' : ''}" data-act="pack" data-k="${x.sku}" aria-pressed="${pick === x.sku}"><span><b>${x.name}</b><strong>+${usd(x.cash)}</strong><small>${covers(x)}</small>${pick === x.sku ? `<em>${C.inlaws.packs[x.sku]}</em>` : ''}</span><b class="tagp">${price(x.cents)}</b></button>`).join('')}</div>
       ${p ? `<p class="s">${T.S.paidUsed ? '' : 'Your own money is always spent first. Once theirs is touched, the company moves from the Bootstrapped board to the Open one. '}It buys time and people. It cannot change what the biology does, and it cannot tell you the answers. Game cash has no value outside the game.</p>` : ''}`;
   }
   const counter = () => { const p = chosen(); return !p || shop && !shop.open ? '' : `${shop?.adult ? '' : `<label class="check">I am 18 or older <input type="checkbox" id="adult" ${adult ? 'checked' : ''}></label>`}<label class="check fine">${C.inlaws.agree} <input type="checkbox" id="agree" ${agree ? 'checked' : ''}></label><p class="err" id="serr" role="alert"></p>${btn('pay', `Pay ${price(p.cents)}`, 'go')}<p class="s mid">One Stripe payment. No subscription.</p>`; };
@@ -90,7 +91,7 @@ const Office = T => {
     const S = T.S; if (Net.local || !S.paid || S.paidUsed || S.keep || T.opts.dip === Net.company || cost <= S.cash - S.paid) return false; again = f;
     show('dip', 'This is their money', `<p class="lead">You have ${usd(S.cash - S.paid)} of your own. The rest comes from the in-laws.</p><p>If you spend it, the company leaves the Bootstrapped board and competes on the Open one. Nothing else changes, except dinner.</p>`, { art: Stage.scene('cashrain', { who: S.face, face: 7 }), back: 'dipno', foot: btn('dipyes', 'Spend it', 'go') + btn('dipno', 'Not yet') }); return true;
   }
-  const sells = () => !Net.local && !!Net.flags.store && !!T.S && !T.S.end && G.packs(T.S).some(p => p.open); // not before the first step is done
+  const sells = () => !Net.local && !!Net.flags.store && !!T.S && !T.S.end;
   const visit = () => sells() ? `<button class="rich" data-act="store" data-from="hq" aria-label="Rich In-Laws, more money">${Stage.face(7, 52)}<b>+</b><span class="tag">In-Laws</span></button>` : '';
   const door = () => sells() ? `<button class="item inlaw" data-act="store">${Stage.face(7, 46)}<span><b>Rich In-Laws</b><small>${C.inlaws.line}</small></span><i class="chev"></i></button>` : '';
   const account = () => { if (Net.local || !ways().length) return ''; const m = me(), more = ways().filter(w => !m?.ways?.some(x => x.way === w)); return `<h2>Account</h2>${m?.signed ? `<div class="book">${m.ways.map(w => `<div><span>${w.way === 'x' ? 'X' : 'Email'}</span><b class="wrapb">${esc(w.label)}</b></div>`).join('')}</div>${more.length ? btn('signin', more[0] === 'x' ? 'Add X' : 'Add an email address', '', 'data-k="settings"') : ''}${btn('purchases', 'Purchases')}${btn('signout', 'Sign out')}` : btn('signin', 'Save your company', 'go', 'data-k="settings"')}`; };

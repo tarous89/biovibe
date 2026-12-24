@@ -156,8 +156,7 @@ class Run:
                 continue
             if self.buyer is None or self.buys >= self.max_buys:
                 raise Broke
-            want = next(i for i, p in enumerate(B['packages']) if p['sku'] == self.buyer)
-            pack = [p for p in B['packages'][:want + 1] if p['after'] == '1.1' or int(p['after'].split('.')[0]) < self.reached][-1]
+            pack = next(p for p in B['packages'] if p['sku'] == self.buyer)
             self.cash += pack['mediumRounds'] * medium_round(round_name_stage(stage))
             self.spent_usd += pack['priceMinor'] / 100
             self.buys += 1

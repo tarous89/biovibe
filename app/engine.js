@@ -434,8 +434,7 @@ const Engine = ((C, B, EV) => {
   const worthAt = s => Math.max(0, ...active(s)) || s.limbo?.restart || 1;
   // From this stage on a company needs an account: asked once, before the first decision of a stage.
   const gated = (s, n, from) => from > 0 && n >= from && !!s.st[n] && s.st[n].i === 0 && !s.st[n].tries && !s.jobs[n];
-  const past = (s, step) => { const [n, i] = step.split('.').map(Number); return s.peak > n || !!s.st[n] && s.st[n].i >= i; };
-  const packs = s => B.packages.map(p => ({ sku: p.sku, name: p.name, cents: p.priceMinor, rounds: p.mediumRounds, cash: Math.round(p.mediumRounds * mediumRound(worthAt(s))), round: ST(roundAt(worthAt(s))).round.name, open: past(s, p.after), after: +p.after[0] }));
+  const packs = s => B.packages.map(p => ({ sku: p.sku, name: p.name, cents: p.priceMinor, rounds: p.mediumRounds, cash: Math.round(p.mediumRounds * mediumRound(worthAt(s))), round: ST(roundAt(worthAt(s))).round.name }));
   const credit = (s, now, key, cash, rounds) => { add(s, 'Rich In-Laws', cash); s.paid = (s.paid || 0) + cash; s.paidR = (s.paidR || 0) + rounds; return feed(s, now, 'bought', key, { cash }); };
   const debit = (s, cash) => { const x = Math.min(s.paid || 0, Math.max(0, Math.round(cash))); if (x) { dip(s, s.paid - x); add(s, 'Back to the in-laws', -x); } return x; };
 

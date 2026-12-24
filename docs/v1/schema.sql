@@ -175,7 +175,7 @@ CREATE TABLE share_card (
 CREATE TABLE store_pack (
  sku TEXT PRIMARY KEY, label TEXT NOT NULL, stripe_price TEXT UNIQUE NOT NULL, currency TEXT NOT NULL,
  price_minor BIGINT NOT NULL CHECK(price_minor>0), medium_round_bps INTEGER NOT NULL CHECK(medium_round_bps>0),
- requires_award TEXT NOT NULL, active BOOLEAN NOT NULL DEFAULT FALSE
+ active BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE TABLE purchase (
  id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES player, origin_company TEXT NOT NULL,
