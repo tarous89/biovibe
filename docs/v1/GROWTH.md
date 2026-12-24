@@ -85,4 +85,4 @@ An early look, before the first review, because almost nobody started. Our own v
 | Decision by the owner | Outcome |
 | --- | --- |
 | Do both, 24 December 2026 | 1 has been live since 11:35 UTC. In the same test a visit of 20 seconds is now recorded with 18, and one of 4 seconds with 3. 2 was built and shown to the owner |
-| Put the five start pages live, 24 December 2026 | Live from about 13:00 UTC. Before them, 2 of 20 ad visitors started. Compared again after about 100 visitors with the new pages |
+| Put the five start pages live, 24 December 2026 | Live from about 13:00 UTC. Before them, 2 of 25 ad visitors started. Compared again after about 100 visitors with the new pages |
