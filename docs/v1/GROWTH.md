@@ -167,6 +167,23 @@ The owner asked for a check of all content and of the difficulty. One of the fir
 
 **Next.** Compare arrivals in view with arrivals in the background. If most are in the background, count only pages that were seen. If most are in view and leave within a second, the problem is loading or the page itself.
 
+### 6. First ads review, 24 December 2026
+
+143 ad clicks, 98 ad visits, 5 players (3 from ads), 17:17 UTC.
+
+| Seen | People | Conclusion |
+| --- | --- | --- |
+| For almost the same money, square videos brought 116 clicks and vertical ones 27 | 143 clicks | Solid. Square is about four times cheaper per click |
+| The 8 percent joke brought 68 clicks. P-value and lab life brought 10 each, for about half the money each | 88 clicks | Solid. CRO reply (30) and Theranope (25) are too close to the leader to rank. Our guess: a plain number and a challenge need no expert knowledge |
+| 98 visits from 143 clicks, 69% | 143 clicks | Below the goal of 80% for iteration 1 |
+| Of 35 arrivals since `seen` is recorded, 14 loaded in the background and 11 of those never came into view | 35 visits | Many arrivals are not people looking at the page. Part of the missing starts is not the page's fault |
+| Of the 21 who saw the page on arrival, 18 stayed a second, 16 stayed three seconds and 3 pressed Start | 21 visits | The page works on real phones. The next problem is the step from looking to starting. Small numbers |
+| Start page test: 69 counted visitors, 1 company founded | 69 visitors | Too early |
+
+**Suggested.** Move part of the daily budget from vertical to square, with the same total. This does not disturb the start page test, because every visitor gets a page by chance whichever ad they came from.
+
+**Counting from now on.** The start page test is also read for pages that were seen, next to all arrivals.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
