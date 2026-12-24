@@ -167,8 +167,6 @@ Nobody was asked about these. Change any of them.
 
 | Action | Needed for |
 | --- | --- |
-| Set `RESEND_API_KEY` in Render | Sign-in by email |
-| Set `ANALYTICS_PIN` in Render, at least 8 characters | The dashboard |
 | Move the database to a paid plan before 23 January 2027, when the free one expires | Keeping every save |
 | Close the database to outside addresses in Render | Safety |
 | Load credits at X | Sign-in with X |
