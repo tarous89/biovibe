@@ -1,12 +1,11 @@
-# The settings the game needs on Render. Nothing is created from this file until someone starts a Blueprint with it in Render.
-# Plans: "free" costs nothing, but the free web service sleeps when nobody plays and Render deletes free databases after a while.
-# For real players both need a paid plan. The owner decides that.
+# Keep the game online between visits. PostgreSQL remains on the time-limited free plan.
+# STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are managed in Render only.
 services:
   - type: web
     name: biovibe
     runtime: node
     branch: main
-    plan: free
+    plan: 0.5c-512mb
     buildCommand: npm ci --omit=dev && npm run build
     startCommand: npm start
     healthCheckPath: /healthz
