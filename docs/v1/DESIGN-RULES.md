@@ -21,7 +21,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 9. **Screens are full screens.** Decisions, staffing, running tasks, lists, settings and games fill the phone.
 10. **Pop-ups are only for events, achievements and updates.** They cover most of the screen.
 11. **On a card the picture leads.** The text covers the bottom 30 to 40%, and never much more than half on the smallest phones.
-12. **Tabs are static and quiet.** One color, no motion. The header shows cash, risk, hype and settings. Notifications are in the footer, with the number of new ones.
+12. **Tabs are static and quiet.** One color, no motion. The header shows the founder, cash, risk, hype and settings. The founder’s face opens the profile: the company, the account and the achievements. The gear opens the settings of the game. Notifications are in the footer, with the number of new ones.
 13. **The roadmap is the board from the owner's prototype.** Green board, dashed route, numbered tiles. No trees or houses. Times are what real companies need, never the waiting time in the game.
 14. **A running task has its own full screen**, where the player can add people, agents and wildcards at any time.
 
@@ -56,3 +56,4 @@ What the owner decided about how the game must feel. They apply to every stage, 
 ## Before the company exists
 
 31. **Never add a step before the company is founded.** Somebody who opens the game sees one page with one button that starts a company. No question, choice, extra screen or intro in front of it, also not as a test. A test of that page changes its words, its picture or its look. A change that adds a tap before the company is wrong even if it is fun.
+32. **A style changes the look and nothing else.** Rules, texts, saved companies and the records of play are the same in every style and in light and dark. The player chooses in settings. Before the company exists, the same gear opens a small menu that shows itself once on each of the first two screens, never covers the start button and never asks for a tap. A link can set the starting style (`?style=…&theme=dark`). The player’s own choice wins over the link.

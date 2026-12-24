@@ -31,7 +31,7 @@ const Office = T => {
   // X often comes back in another window. The window that was left behind asks who is playing as soon as somebody looks at it again.
   async function seen() {
     if (!guest()) return; const c = Net.company; await T.refresh(); if (guest()) return; if (Net.company !== c) return reload();
-    const v = T.view; if (v === 'signin' || v === 'code') { close(); toast('Saved', 'The company has an owner now. It is you.'); const f = then; then = null; if (f) push(f); } else if (v === 'settings') T.settings();
+    const v = T.view; if (v === 'signin' || v === 'code') { close(); toast('Saved', 'The company has an owner now. It is you.'); const f = then; then = null; if (f) push(f); } else if (v === 'profile') T.profile();
   }
   async function merge(err = '') {
     show('merge', 'You have two companies', '<p>Looking them up…</p>'); let d; try { d = await Net.api('POST', '/v1/auth/choice', { ticket }); } catch (e) { return signin('settings', e.message); } if (T.view !== 'merge') return;

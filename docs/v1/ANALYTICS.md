@@ -28,7 +28,9 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 **The start page** is recorded more closely, because browsers inside other apps often close without telling the page. The arrival is sent as soon as the page is ready, and the first 30 seconds in steps of three. Before 24 December 2026 a short visit could show no time or be missing.
 
-**The start page test.** `landing_opened` and `guest_started` carry the page a visitor from an ad was given: the message (`joke`, `garage`, `viagra`, `startup`), then the look (`game`, `lab`), such as `viagra-lab`. [insights.sql](insights.sql) counts them under `start_pages`. A link with `&try=viagra-lab` shows one page and is not counted. Names that begin with `tell` or `ask` are from the test that ended on 24 December 2026.
+**The start page test.** `landing_opened` and `guest_started` carry the words a visitor from an ad was given: `joke`, `garage`, `viagra` or `startup`. [insights.sql](insights.sql) counts them under `start_pages`. A link with `&try=viagra` shows one page and is not counted. Names with `-game` or `-lab` are from before the player could choose the look, and names that begin with `tell` or `ask` from the test that ended on 24 December 2026.
+
+**Styles.** `landing_opened`, `returned` and `guest_started` carry `look`, such as `pixel-dark`. `style_changed` is recorded when the player switches, with the new look and where it happened (`start`, `founding`, `settings`). Nothing else in the records depends on the style.
 
 ## The dashboard
 

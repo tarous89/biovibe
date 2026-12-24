@@ -1,6 +1,6 @@
 # Screens and play
 
-Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Resources**, **Action**. The header shows the founder, cash, risk, hype and settings. The footer also opens **Updates**, the notifications, with the number of new cards. The look follows the owner's Garage prototype: bright pixel world, thick outlines, animated characters. All screens follow the [design rules](DESIGN-RULES.md).
+Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Resources**, **Action**. The header shows the founder (profile and achievements), cash, risk, hype and settings (style, light or dark, sound). The footer also opens **Updates**, the notifications, with the number of new cards. The look follows the owner's Garage prototype: bright pixel world, thick outlines, animated characters. All screens follow the [design rules](DESIGN-RULES.md).
 
 ## The first five minutes
 

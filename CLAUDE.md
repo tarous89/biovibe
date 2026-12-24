@@ -8,6 +8,7 @@ A funny, educational mobile web game about taking a drug to approval. The owner'
 - The game is in `app/`. Numbers live in `docs/v1/balance.json` and are repeated in `app/content.js`. Change both.
 - The server is in `server/` ([guide](server/README.md)). It runs the same `app/engine.js`. Never let the browser send an amount or a result. Change tables only with a new numbered file in `server/migrations`.
 - After changing balance, events, content or people run `node tools/build-data.js`.
+- After changing `app/style.css` run `python3 tools/build-themes.py`. A style or theme changes the look only, never rules, texts or records (DESIGN-RULES rule 32). `LOOK='theme=dark'` in front of a browser test runs it in the dark theme.
 - `game/`, `campaigns/` and the workbook in `docs/` are older material.
 
 Run all six before committing:

@@ -8,7 +8,7 @@ const KEY = 'biovibe.v4', ICON = { torch: 'glass', dates: 'star', listen: 'cup',
 let S = null, tab = 'hq', queue = [], draft = null, shownCash = null, page = 'land', fb = {}, ret = null, track = 0;
 const TITLES = ['Dr. Almost', 'Prof. Maybe', 'Dr. Pending', 'Dr. Unfunded', 'Prof. Outlier', 'Dr. Footnote', 'Dr. Reviewer 2', 'Prof. Leftover', 'Dr. No Tenure', 'Dr. Control Group'];
 let F = { step: 0, me: mix(TITLES)[0], name: mix(C.names)[0], face: 4, background: 0, city: 0, asset: 0 };
-let opts = { sound: true, calm: false };
+let opts = { sound: true, calm: false, style: 'pixel', dark: false };
 const now = () => Math.round(Net.now());
 
 /* ---------- records and saving ---------- */
@@ -50,6 +50,20 @@ const btn = (act, label, cls = '', more = '') => `<button class="btn ${cls}" dat
 const line = d => `<svg class="mono" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TABS = [['hq', 'HQ', line('<path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6"/>')], ['roadmap', 'Roadmap', line('<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>')], ['resources', 'Resources', line('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.700 3.500 2.700 3.500 5.500"/>')], ['action', 'Action', line('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>')]];
 const BELL = line('<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/>'), GEAR = line('<circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.5 2.700 1.800.75 2.300-1.550 2.400 2.400-1.550 2.300.75 1.800 2.700.5v3.400l-2.700.5-.75 1.800 1.550 2.300-2.400 2.400-2.300-1.550-1.800.75-.5 2.700h-3.400l-.5-2.700-1.800-.75-2.300 1.550-2.400-2.400 1.550-2.300-.75-1.800-2.700-.5v-3.400l2.700-.5.75-1.800L3.300 6.800l2.400-2.400L8 5.950l1.800-.75z"/>');
+const GEARB = (act, label) => `<button class="gear" data-act="${act}" aria-label="${label}">${GEAR}</button>`;
+/* ---------- styles: the same game in another look. Nothing here touches rules, texts, saved companies or the records of play ---------- */
+const STYLES = [['pixel', 'Pixel']], lookName = () => `${opts.style}-${opts.dark ? 'dark' : 'light'}`, looks = $('#looks');
+const SUN = line('<circle cx="12" cy="12" r="4"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M5 19l1.800-1.800M17.200 6.800 19 5"/>'), MOON = line('<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>');
+function applyLook() { const c = document.body.classList; for (const [k] of STYLES) c.toggle('st-' + k, opts.style === k); c.toggle('night', !!opts.dark); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--chrome').trim() || '#dcf4f4'; }
+const lookPicker = () => `${STYLES.length > 1 ? `<div class="styles">${STYLES.map(([k, t]) => `<button data-act="look" data-k="${k}" aria-pressed="${opts.style === k}"><i class="th th-${k}"></i>${t}</button>`).join('')}</div>` : ''}<div class="seg" role="group" aria-label="Light or dark"><button data-act="theme" data-k="light" aria-pressed="${!opts.dark}">${SUN}Light</button><button data-act="theme" data-k="dark" aria-pressed="${!!opts.dark}">${MOON}Dark</button></div>`;
+function setLook(style, dark) { if (style === opts.style && dark === !!opts.dark) return; opts.style = style; opts.dark = dark; opts.chose = 1; applyLook(); beep('paper'); log('style_changed', { look: lookName(), where: S ? 'settings' : page === 'found' ? 'founding' : 'start' }); document.querySelectorAll('.lookpick').forEach(e => e.innerHTML = lookPicker()); }
+// Before the company exists the gear opens a small menu over the picture. It never covers the start button, and a tap anywhere else closes it and still counts.
+let demo = [];
+function openLooks(show) { const g = $('#root .gear'); if (!g || S) return; const r = g.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); looks.style.top = r.bottom - a.top + 8 + 'px'; looks.className = 'lookpick' + (show ? ' demo' : ''); looks.innerHTML = lookPicker(); looks.hidden = false; g.classList.add('on'); }
+function closeLooks() { demo.forEach(clearTimeout); demo = []; looks.hidden = true; $('#root .gear')?.classList.remove('on'); }
+// On the first two screens the menu opens once by itself and closes again, so the player knows it is there. Any tap ends the show.
+function showLooks() { const n = page === 'found' ? 2 : 1; if (S || (F.demo || 0) >= n || !pg.hidden) return; F.demo = n; demo = [setTimeout(() => openLooks(true), n === 1 ? 1100 : 600), setTimeout(closeLooks, n === 1 ? 3900 : 2800)]; }
+addEventListener('pointerdown', e => { demo.forEach(clearTimeout); demo = []; looks.classList.remove('demo'); if (!looks.hidden && !e.target.closest('#looks,.gear')) closeLooks(); }, true);
 const cashB = () => `<button class="stat" data-act="books" aria-label="Cash ${full$(S.cash)}, open the books">${ico('coin', 24)}<b>${usd(S.cash)}</b></button>`;
 const risk = (n = focus()) => G.risk(S, n);
 const meters = (n = focus()) => `<button class="stat m-risk ${risk(n) > 24 ? 'high' : ''}" data-act="risk" aria-label="Risk ${risk(n)} percent">${ico('cloud', 24)}<b>${risk(n)}%</b></button><button class="stat m-hype" data-act="hype" aria-label="Hype ${Math.round(S.hype)}">${ico('flame', 24)}<b>${Math.round(S.hype)}</b></button>`;
@@ -58,7 +72,7 @@ function render() {
   document.body.classList.toggle('calm', opts.calm);
   if (!S) { const y = $('.pane')?.scrollTop || 0, same = root.dataset.tab === page + F.step; root.innerHTML = page === 'found' ? founding() : landing(); root.dataset.tab = page + F.step; if (same && $('.pane')) $('.pane').scrollTop = y; Stage.flush(); return; }
   const keep = $('.pane')?.scrollTop || 0, same = root.dataset.tab === tab, n = unread(); root.dataset.tab = tab;
-  root.innerHTML = `<header><button class="me" data-act="settings" aria-label="Company and settings">${face(-1, 40)}<span><b>${esc(S.name)}</b><small>Year ${Math.floor(S.month / 12) + 1}</small></span></button>${cashB()}${meters()}<button class="gear" data-act="settings" aria-label="Settings">${GEAR}</button></header>
+  root.innerHTML = `<header><button class="me" data-act="profile" aria-label="Company and profile">${face(-1, 40)}<span><b>${esc(S.name)}</b><small>Year ${Math.floor(S.month / 12) + 1}</small></span></button>${cashB()}${meters()}${GEARB('settings', 'Settings')}</header>
     <div class="pane ${tab}">${{ hq, roadmap, resources, action }[tab]()}</div>
     <nav aria-label="Main">${TABS.map(([k, t, i]) => `<button data-act="tab" data-k="${k}" ${tab === k ? 'aria-current="page"' : ''}>${i}<span>${t}</span></button>`).join('')}<button class="news" data-act="feed" aria-label="Notifications, ${n} new">${BELL}<span>Updates</span>${n ? `<u>${n > 99 ? '99' : n}</u>` : ''}</button></nav>`;
   if (shownCash !== null && S.cash > shownCash) fly(S.cash - shownCash); shownCash = S.cash;
@@ -85,16 +99,17 @@ const MESSAGES = {
 };
 const adOf = () => { const ad = new URLSearchParams(location.search).get('utm_content') || ''; return Object.keys(JOKES).find(k => ad.startsWith(k)); };
 // One start page with one button. A test changes its words or its look. It never adds a question, a choice or a screen before the company (DESIGN-RULES rule 31).
-// A visitor from an ad keeps the page they got. Somebody who was here before the test sees the page they know and is not counted. “try=viagra-lab” in the link shows one page without counting it.
-const PAGES = ['joke', 'garage', 'viagra', 'startup'].flatMap(m => [m + '-game', m + '-lab']); let known = false;
-const tried = () => PAGES.find(k => k === new URLSearchParams(location.search).get('try'));
-const arm = () => { if (F.arm && !PAGES.includes(F.arm)) { F.arm = undefined; known = true; } return tried() || (known && !F.arm ? PAGES[0] : F.arm ||= PAGES[Math.floor(Math.random() * PAGES.length)]); };
+// A visitor from an ad keeps the words they got. Somebody who was here before the test sees the page they know and is not counted. “try=viagra” in the link shows one page without counting it.
+// The look is no longer part of the test: the player chooses it (see “styles” below).
+const PAGES = ['joke', 'garage', 'viagra', 'startup']; let known = false;
+const tried = () => PAGES.find(k => k === (new URLSearchParams(location.search).get('try') || '').split('-')[0]);
+const arm = () => { if (F.arm) F.arm = F.arm.split('-')[0]; if (F.arm && !PAGES.includes(F.arm)) { F.arm = undefined; known = true; } return tried() || (known && !F.arm ? PAGES[0] : F.arm ||= PAGES[Math.floor(Math.random() * PAGES.length)]); };
 const counted = () => adOf() && !tried() && F.arm || undefined;
 function landing() {
-  const ad = adOf(), [message, look] = (ad ? arm() : 'garage-game').split('-'), m = message === 'joke' ? JOKES[ad] : MESSAGES[message];
+  const ad = adOf(), message = ad ? arm() : 'garage', m = message === 'joke' ? JOKES[ad] : MESSAGES[message];
   const hero = m.scene ? Stage.scene(m.scene) : [[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('');
   const text = `<h2>${m.head}</h2><p class="mid">${m.line}</p>${btn('start', ad ? 'Start your biotech' : 'Start as a guest', 'go')}${ad ? '<p class="s legal">Free. No download, no account to start.</p>' : ''}`;
-  return `<div class="land ${look}"><div class="hero ${m.scene ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>
+  return `<div class="land"><div class="hero ${m.scene ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>${GEARB('looks', 'Style')}
   ${hero}</div>
   <div class="landfoot">${text}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`;
 }
@@ -107,7 +122,7 @@ function founding() {
     : s === 1 ? `<div class="field"><label for="f_name">Company name</label><input id="f_name" type="text" maxlength="28" autocomplete="off" value="${esc(F.name)}"></div>${btn('roll', 'Generate randomly')}<p class="s">Type your own or keep this one. Investors have heard worse.</p>`
     : `<div class="tiles3 ${k === 'asset' ? 'four' : ''}">${B.start[k].map((o, i) => `<button class="pick" data-act="picked" data-k="${k}" data-i="${i}" aria-pressed="${F[k] === i}">${Stage.pic({ asset: 'tech', background: 'school', city: 'city' }[k] + i, 58)}<b>${o[0]}</b>${pay(o[1])}</button>`).join('')}</div>
       <div class="blurb">${k === 'asset' ? `${C.assets[F.asset].what}<div class="cans">${C.assets[F.asset].facts.map(f => `<span class="${f[0] ? 'can' : 'cannot'}">${f[1]}</span>`).join('')}</div>` : C.blurbs[k][F[k]]}${x[2] ? ` <b class="hot">+${x[2]} hype</b>` : ''}${k === 'city' && x[3] > 1 ? ` <span class="s">Studies cost ${Math.round((x[3] - 1) * 1000) / 10}% more.</span>` : ''}</div>`;
-  return `<div class="pbar"><button class="x" data-act="fback" aria-label="Back">‹</button><h1>${STEPS[s]}</h1><span class="dots" aria-label="Step ${s + 1} of 5">${STEPS.map((_, i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</span></div>
+  return `<div class="pbar"><button class="x" data-act="fback" aria-label="Back">‹</button><h1>${STEPS[s]}</h1><span class="dots" aria-label="Step ${s + 1} of 5">${STEPS.map((_, i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</span>${GEARB('looks', 'Style')}</div>
     <div class="pane arty"><div class="art">${Stage.scene('creator', preview())}</div><div class="pbody">${tiles}</div></div>
     <div class="foot"><div class="purse"><span>Left to run the company</span><b class="${left() < 0 ? 'late' : ''}">${usd(left())}</b></div><p class="err" id="ferr" role="alert">${left() < 0 ? 'That backstory costs more than you have.' : ''}</p>${s < 4 ? btn('fnext', 'Next', 'go', left() < 0 ? 'disabled' : '') : btn('found', 'Open the garage', 'go', left() < 0 ? 'disabled' : '')}</div>`;
 }
@@ -337,15 +352,18 @@ const feedItem = (f, cls = '') => { const c = Say.card(S, f); return `<button cl
 let feedN = 40;
 function feedPage(keep) { show('feed', 'Notifications', `${unread() > 1 ? btn('allseen', 'Mark all as read') : ''}<div class="stack">${S.feed.slice(0, feedN).map(f => feedItem(f)).join('')}</div>${S.feed.length > feedN ? btn('morefeed', 'Older ones') : ''}`, { keep }); }
 const SHELF = [...EVENTS.filter(e => e.kind === 'achievement').map(e => [e.id.slice(12), e]), ...['paper', 'zombie'].map(k => [k, G.event['ending.' + k]])];
-function settings() {
+function profile() {
   const got = SHELF.filter(([k]) => S.badges[k] && !S.badges[k].lost).length;
-  show('settings', esc(S.name), `<p class="s">${B.start.city[S.pick[1]][0]} · ${B.start.asset[S.pick[2]][0]} · founded ${new Date(S.born).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</p>
+  show('profile', esc(S.name), `<p class="s">${B.start.city[S.pick[1]][0]} · ${B.start.asset[S.pick[2]][0]} · founded ${new Date(S.born).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</p>
     ${office.account()}
-    <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>${office.thrift()}
     <h2 id="won">Achievements <small>${got} of ${SHELF.length}</small></h2><div class="shelf">${SHELF.map(([k, e]) => { const b = S.badges[k], f = S.feed.find(x => x.kind === 'badge' && x.key === k); return `<button class="${b?.lost ? 'lost' : ''}" ${b && f ? `data-act="story" data-id="${f.id}"` : 'disabled'} aria-label="${b ? fill(e.title) : 'Not earned yet'}" title="${b ? fill(e.title) : 'Not earned yet'}">${ico(b ? e.icon || 'star' : 'lock', 40)}</button>`; }).join('')}</div>
-    ${Net.local ? '<p class="s">This company is saved in this browser only.</p>' : `${btn('move', 'Move to another device')}${btn('standings', 'Fastest approvals')}`}
+    ${Net.local ? '<p class="s">This company is saved in this browser only.</p>' : `${btn('standings', 'Fastest approvals')}${btn('move', 'Move to another device')}<a class="btn" href="/v1/me/export" download="biovibe.json">Download my data</a>`}${btn('restart', S.end ? 'Start another company' : 'Close this company and start again')}${Net.local ? '' : btn('forget', 'Delete everything about me')}`);
+}
+function settings() {
+  show('settings', 'Settings', `<h2>Style</h2><div class="lookpick">${lookPicker()}</div>
+    <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>${office.thrift()}
     ${Net.flags.tools || Net.local && /[?&]tools/.test(location.search) ? `<h2>Playtest tools</h2><p class="s">A company that uses them is left out of the rankings.</p>${btn('tool', 'Finish the running job now', '', `data-k="finish" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Cause trouble in the running job', '', `data-k="trouble" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Add 20 hype', '', 'data-k="hype"')}${btn('tool', 'Add money', '', 'data-k="cash"')}` : ''}
-    ${btn('terms', 'Terms and privacy')}${Net.local ? '' : `<a class="btn" href="/v1/me/export" download="biovibe.json">Download my data</a>`}${btn('restart', S.end ? 'Start another company' : 'Close this company and start again')}${Net.local ? '' : btn('forget', 'Delete everything about me')}`);
+    ${btn('terms', 'Terms and privacy')}`);
 }
 function terms() { show('terms', 'Terms and privacy', `<p>We record your moves to save your company, and how you play to improve the game. That is part of playing. Names, addresses and posts are not in those records.</p>
   <a class="btn" href="/terms">Terms of Service</a><a class="btn" href="/privacy">Privacy Policy</a>
@@ -491,10 +509,10 @@ function pop() {
 }
 const badName = () => { const n = F.name.trim(); return n.length < 2 ? 'Give it at least two letters.' : G.badName(n) ? 'That name is taken, or should be. Try another.' : ''; };
 let founding_ = false;
-const office = Office({ $, esc, usd, ico, btn, show, close, push, toast, log, beep, save, books, settings, present, refresh, get S() { return S; }, get F() { return F; }, get view() { return view; }, get opts() { return opts; }, reset() { try { localStorage.setItem(KEY, JSON.stringify({ opts, F: { ...F, step: 0 }, page: 'land' })); } catch (e) {} KEEP = false; } });
+const office = Office({ $, esc, usd, ico, btn, show, close, push, toast, log, beep, save, books, settings, profile, present, refresh, get S() { return S; }, get F() { return F; }, get view() { return view; }, get opts() { return opts; }, reset() { try { localStorage.setItem(KEY, JSON.stringify({ opts, F: { ...F, step: 0 }, page: 'land' })); } catch (e) {} KEEP = false; } });
 const act = {
   ...office.act,
-  start() { agreed(); page = 'found'; F.step = 0; log('guest_started', { terms: TERMS, page: counted() }); Net.sendEvents(); if (pg.hidden) render(); else close(); },
+  start() { agreed(); page = 'found'; F.step = 0; log('guest_started', { terms: TERMS, page: counted(), look: lookName() }); Net.sendEvents(); if (pg.hidden) render(); else close(); showLooks(); },
   terms() { log('terms_opened'); terms(); }, agree() { agreed(); Net.quiet = false; log('terms_agreed', { version: TERMS }); view = null; close(); welcome(); },
   face(d) { F.face = +d.i; beep(440 + d.i * 50); render(); },
   roll() { F.name = mix(C.names.filter(n => n !== F.name))[0]; log('name_rolled'); beep(520, 620); render(); },
@@ -547,7 +565,7 @@ const act = {
   async sendpic() { log('share_send', { key: shot.f.key, code: shot.link?.code }); try { const b = await (await fetch(shot.src)).blob(), file = new File([b], shot.name, { type: 'image/png' }); if (!navigator.canShare?.({ files: [file] })) throw 0; await navigator.share({ files: [file], text: shot.link ? `${shot.text} ${shot.link.url}` : shot.text }); } catch (e) { if (e?.name !== 'AbortError') $('#shareNote').textContent = 'This browser can’t send pictures. Save it and add it to your message.'; } },
   savepic() { log('share_save', { key: shot.f.key }); },
   garage() { log('garage_opened', { jobs: jobs().length }); garage(); }, side(d) { track = +d.n; act[d.k](d); }, ledger() { ledger = true; books(true); },
-  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, won() { settings(); $('#won').scrollIntoView(); }, close() { close(); back(); },
+  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, look(d) { setLook(d.k, !!opts.dark); }, theme(d) { setLook(opts.style, d.k === 'dark'); }, close() { close(); back(); },
   rate(d) { fb[d.k] = d.v; fb.text = $('#fbtext')?.value; finale(1, true); },
   feedback() { fb.text = $('#fbtext').value.trim(); log('feedback', { laugh: fb.laugh, send: fb.send, more: fb.more, text: fb.text }); fb.sent = true; save(); finale(1, true); },
   restart(d, b) { if (!b.dataset.sure && S && !S.end) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to close it for good'; return; } log('company_closed'); if (S?.end) F.past = [...(S.past || []), { name: S.name, kind: S.end.kind, years: S.end.years }].slice(-20); Net.sendEvents(); Net.retire(); S = null; draft = null; queue = []; ret = null; fb = {}; page = 'found'; shownCash = null; track = 0; F.step = 0; F.name = mix(C.names)[0]; log('new_company'); close(); },
@@ -595,12 +613,13 @@ let welcome = () => {};
 async function boot() {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (d && d.S && d.S.v !== 4) d = null; if (d?.S) G.upgrade(d.S);
   known = !!d; if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; }
+  { const q = new URLSearchParams(location.search), st = q.get('style'), th = q.get('theme'); if (!opts.chose) { if (STYLES.some(x => x[0] === st)) opts.style = st; if (th === 'dark' || th === 'light') opts.dark = th === 'dark'; } if (!STYLES.some(x => x[0] === opts.style)) opts.style = 'pixel'; applyLook(); }
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();
   const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
-  log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), seen: !document.hidden, code, page: S || b?.company ? undefined : counted(), ...office.origin() }); Net.sendEvents();
+  log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), seen: !document.hidden, code, look: lookName(), page: S || b?.company ? undefined : counted(), ...office.origin() }); Net.sendEvents();
   if (b) { if (b.company) { if (!S || was !== b.company.id || !Net.waiting) S = b.company.state; } else if (S && was) { S = null; page = 'land'; } }
   else if (b === null && was && S && !Net.local) S = null;
-  lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } setInterval(loop, 250); document.body.dataset.ready = 1;
+  lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } showLooks(); setInterval(loop, 250); document.body.dataset.ready = 1;
 }
 // After a reload the cards nobody has read yet are in the bell. Only the ones that block the way open again.
 function resume() { const f = S.feed[0]; if (S.end) { if (!f.seen) push(ending); } else if (S.limbo && !busy()) push(() => { draft = null; nextDrug(); }); }

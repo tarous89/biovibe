@@ -264,6 +264,14 @@ One more company came without a label. That makes 7 in all.
 
 **Suggested.** Change nothing yet. If images still lead clearly at the next review, move money from the square videos to them, with the same total.
 
+### 12. The player chooses the look, 24 December 2026
+
+| Decision by the owner | What it changes |
+| --- | --- |
+| The look is the player’s choice, from a gear on every screen, and a link can set it for an ad | The start page test no longer gives a dark page by chance. It compares the four messages only, under the names `joke`, `garage`, `viagra` and `startup`. Results are counted from this change on, because the menu that shows itself once could change how many people start |
+
+Each visit records its look. Looks are compared by the companies their ads bring. What players switch to shows taste only, because only curious people switch.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

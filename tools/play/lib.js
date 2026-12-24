@@ -18,6 +18,7 @@ const spy = () => { // remembers which game runs and what is true in it
   addEventListener('DOMContentLoaded', wrap); };
 
 async function open(url, o = {}) {
+  if (process.env.LOOK) url += (url.includes('?') ? '&' : '?') + process.env.LOOK; // LOOK='theme=dark' runs a whole suite in another look
   const b = o.browser || await chromium.launch(), ctx = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 800 }, hasTouch: true, ...(o.context || {}) }), p = await ctx.newPage(), problems = []; p.setDefaultTimeout(8000);
   p.on('pageerror', e => problems.push('ERROR ' + e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('console', m => m.type() === 'error' && !/404|Failed to load/.test(m.text()) && problems.push('CONSOLE ' + m.text()));
   await p.addInitScript(warp, [o.rate || 1, !!o.realDate]); await p.addInitScript(spy); if (o.save) await p.addInitScript(d => { if (!sessionStorage.put) { sessionStorage.put = 1; localStorage['biovibe.v4'] = d; } }, JSON.stringify({ S: o.save, at: Date.now(), page: 'hq', net: { local: true } })); await p.goto(url); await p.waitForSelector('body[data-ready]');
@@ -128,7 +129,7 @@ async function raise(R) { const s = await state(R), n = E.focus(s); if (!n || !E
 async function tour(R, n) {
   for (const t of ['action', 'resources', 'roadmap']) { await click(R, `nav [data-k=${t}]`); await look(R, t + n, 250); }
   await click(R, `.spot[data-n="${n}"]`); await look(R, 'stage' + n, 120); await click(R, '#page .x'); await wait(R, 60);
-  for (const a of ['risk', 'hype', 'books', 'feed', 'settings']) if (n % 3 === 1 || a === 'risk') { await click(R, `${a === 'feed' ? 'nav' : 'header'} [data-act=${a}]`); await look(R, a + n, 120); await click(R, '#page .x'); await wait(R, 60); }
+  for (const a of ['risk', 'hype', 'books', 'feed', 'settings', 'profile']) if (n % 3 === 1 || a === 'risk') { await click(R, `${a === 'feed' ? 'nav' : 'header'} [data-act=${a}]`); await look(R, a + n, 120); await click(R, '#page .x'); await wait(R, 60); }
   await click(R, 'nav [data-k=action]'); await wait(R, 40); await click(R, '.tile2[data-act=research]'); await look(R, 'research' + n, 80); await click(R, '#page .x'); await wait(R, 60); await click(R, 'nav [data-k=hq]'); await wait(R, 60);
 }
 // A company that has just arrived in stage n, played there by the bot without a screen
