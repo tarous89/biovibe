@@ -69,7 +69,7 @@ body.s3d{background:#8fcdb0}body.s3d.night{background:#0b1220}
 .s3d.night.st-eyes #root .art.f5{background-image:url(assets/3d-who5-n.webp),url(assets/3d-eyes-hq-n.webp)}
 .s3d.night.st-above #root .art.f5{background-image:url(assets/3d-who5-n.webp),url(assets/3d-above-hq-n.webp)}
 .th.th-pixel,.night .th.th-pixel{background-image:url(assets/garage.webp);background-position:center 20%;image-rendering:pixelated}
-.s3d .scene .mover[data-id=you] .pawn{box-sizing:border-box;padding:100% 0 0;background-size:cover;background-color:#cdeee4;height:auto}
+.s3d .scene .mover[data-id=you] .pawn{object-fit:none;object-position:-999px 0;background-size:cover;background-color:#cdeee4}
 .s3d .scene.f0 .mover[data-id=you] .pawn{background-image:url(assets/3d-who0.webp)}
 .s3d.night .scene.f0 .mover[data-id=you] .pawn{background-image:url(assets/3d-who0-n.webp)}
 .s3d .scene.f1 .mover[data-id=you] .pawn{background-image:url(assets/3d-who1.webp)}

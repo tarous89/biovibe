@@ -279,6 +279,13 @@ Each visit records its look. Looks are compared by the companies their ads bring
 - **Metric.** Per `look`: visitors who start a company, and players who finish stage 1. Also how many players switch (`style_changed`) and to what.
 - **Goal.** A verdict at about 10 companies per look. Until an ad sends people to a 3D link, almost everyone starts in Pixel, so the first numbers will mostly show who switches by hand.
 
+### 14. A five second tour of the tabs, 24 December 2026
+
+- **What changed.** Right after the first card, the four tabs show themselves once, 1.3 seconds each, with one line. Any tap ends it. Unopened tabs keep a dot.
+- **Why.** New players did not find the roadmap, the team and the actions. Sources: Apple, “Onboarding for Games” (teach in short pieces, let players skip), and Chameleon’s product tour benchmarks (three and four step tours are finished by about three in four people, seven steps by one in six).
+- **Metric.** Share of new companies that finish stage 1, before and after. Also `tour` ended `done` against `skipped`, and how many players open each tab in the first session.
+- **Goal.** No drop in stage 1 completion, and more first sessions that open Roadmap and Resources. Remove the tour if stage 1 completion falls.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

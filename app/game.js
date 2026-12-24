@@ -64,6 +64,27 @@ function closeLooks() { demo.forEach(clearTimeout); demo = []; looks.hidden = tr
 // On the first two screens the menu opens once by itself and closes again, so the player knows it is there. Any tap ends the show.
 function showLooks() { const n = page === 'found' ? 2 : 1; if (S || (F.demo || 0) >= n || !pg.hidden) return; F.demo = n; demo = [setTimeout(() => openLooks(true), n === 1 ? 1100 : 600), setTimeout(closeLooks, n === 1 ? 3900 : 2800)]; }
 addEventListener('pointerdown', e => { demo.forEach(clearTimeout); demo = []; looks.classList.remove('demo'); if (!looks.hidden && !e.target.closest('#looks,.gear')) closeLooks(); }, true);
+/* ---------- the tour: once, after the first card, the four tabs show themselves in about five seconds. No tap is needed and any tap ends it.
+   It only shows pages. It changes nothing in the company, and its page views are not recorded as taps on a tab. ---------- */
+const TOUR = [['roadmap', 'Ten stages to approval'], ['resources', 'Your team works here'], ['action', 'Money and hype come from here'], ['hq', 'Start with your first step']];
+let tour = null;
+function tourStep(i) {
+  if (i >= TOUR.length) return tourEnd('done'); if (!card.hidden || !pg.hidden) return tourEnd('skipped');
+  tour.i = i; tab = TOUR[i][0]; root.dataset.tab = ''; render();
+  const t = $('#tour'), a = $('#app').getBoundingClientRect(), r = $(`nav [data-k=${tab}]`).getBoundingClientRect(), x = r.left + r.width / 2 - a.left; t.textContent = TOUR[i][1]; t.hidden = false;
+  const w = t.offsetWidth, l = Math.max(8, Math.min(a.width - w - 8, x - w / 2)); t.style.left = l + 'px'; t.style.bottom = a.bottom - r.top + 10 + 'px'; t.style.setProperty('--ax', x - l + 'px');
+  tour.t = setTimeout(() => tourStep(i + 1), 1300);
+}
+function tourEnd(how, stay) {
+  if (!tour) return; clearTimeout(tour.t); const step = tour.i + 1; tour = null; $('#tour').hidden = true; opts.tour = 1; log('tour', { end: how, step });
+  if (!stay && S && tab !== 'hq') { tab = 'hq'; root.dataset.tab = ''; render(); } if (how === 'done') { document.body.classList.add('nudge'); setTimeout(() => document.body.classList.remove('nudge'), 4000); } save();
+}
+function maybeTour() {
+  if (tour || opts.tour || !S || S.end || queue.length || !card.hidden || !pg.hidden || Games.busy() || tab !== 'hq' || st(1).i || st(1).done || S.jobs[1]) return;
+  if (opts.calm || matchMedia('(prefers-reduced-motion:reduce)').matches) { opts.tour = 1; opts.tabs = {}; return render(); } // no moving tour, the dots on the tabs are enough
+  opts.tabs = {}; tour = { i: 0 }; tourStep(0);
+}
+for (const ev of ['pointerdown', 'click', 'keydown']) addEventListener(ev, e => { if (tour) tourEnd('skipped', !!e.target.closest?.('button,a,input')); }, true);
 const cashB = () => `<button class="stat" data-act="books" aria-label="Cash ${full$(S.cash)}, open the books">${ico('coin', 24)}<b>${usd(S.cash)}</b></button>`;
 const risk = (n = focus()) => G.risk(S, n);
 const meters = (n = focus()) => `<button class="stat m-risk ${risk(n) > 24 ? 'high' : ''}" data-act="risk" aria-label="Risk ${risk(n)} percent">${ico('cloud', 24)}<b>${risk(n)}%</b></button><button class="stat m-hype" data-act="hype" aria-label="Hype ${Math.round(S.hype)}">${ico('flame', 24)}<b>${Math.round(S.hype)}</b></button>`;
@@ -74,7 +95,7 @@ function render() {
   const keep = $('.pane')?.scrollTop || 0, same = root.dataset.tab === tab, n = unread(); root.dataset.tab = tab;
   root.innerHTML = `<header><button class="me f${S.face}" data-act="profile" aria-label="Company and profile">${face(-1, 40)}<span><b>${esc(S.name)}</b><small>Year ${Math.floor(S.month / 12) + 1}</small></span></button>${cashB()}${meters()}${GEARB('settings', 'Settings')}</header>
     <div class="pane ${tab}">${{ hq, roadmap, resources, action }[tab]()}</div>
-    <nav aria-label="Main">${TABS.map(([k, t, i]) => `<button data-act="tab" data-k="${k}" ${tab === k ? 'aria-current="page"' : ''}>${i}<span>${t}</span></button>`).join('')}<button class="news" data-act="feed" aria-label="Notifications, ${n} new">${BELL}<span>Updates</span>${n ? `<u>${n > 99 ? '99' : n}</u>` : ''}</button></nav>`;
+    <nav aria-label="Main">${TABS.map(([k, t, i]) => `<button data-act="tab" data-k="${k}" ${tab === k ? 'aria-current="page"' : ''}>${i}<span>${t}</span>${opts.tabs && k !== 'hq' && !opts.tabs[k] ? '<i class="dot"></i>' : ''}</button>`).join('')}<button class="news" data-act="feed" aria-label="Notifications, ${n} new">${BELL}<span>Updates</span>${n ? `<u>${n > 99 ? '99' : n}</u>` : ''}</button></nav>`;
   if (shownCash !== null && S.cash > shownCash) fly(S.cash - shownCash); shownCash = S.cash;
   if (same) $('.pane').scrollTop = keep; clock(); Stage.flush();
 }
@@ -425,7 +446,7 @@ function full(f, fresh) {
   if (fresh) beep(Sound.card(f));
   Stage.flush(); card.querySelector('.row .btn:last-child')?.focus({ preventScroll: true });
 }
-function uncard() { card.hidden = true; card.innerHTML = ''; pg.inert = false; root.inert = !pg.hidden; rest(REST); if (view === 'run' && queue[0]?.card) { tab = 'hq'; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; render(); } else if (view === 'run') running(runN, true); else if (view === 'feed') feedPage(true); else if (pg.hidden) render(); setTimeout(next, 160); }
+function uncard() { card.hidden = true; card.innerHTML = ''; pg.inert = false; root.inert = !pg.hidden; rest(REST); if (view === 'run' && queue[0]?.card) { tab = 'hq'; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; render(); } else if (view === 'run') running(runN, true); else if (view === 'feed') feedPage(true); else if (pg.hidden) render(); setTimeout(next, 160); setTimeout(maybeTour, 700); }
 // Cards wait their turn. Some of them open a screen afterwards.
 function present(out) {
   for (const f of out) { push(() => { whacks = 0; log('card_shown', { card: f.kind, key: f.key }); full(f, true); }, true);
@@ -524,7 +545,7 @@ const act = {
     try { S = Net.local ? G.found(o, now(), Math.random().toString(36).slice(2), o.past) : await Net.found(o); } catch (e) { founding_ = false; b.disabled = false; b.textContent = 'Open the garage'; $('#ferr').textContent = e.status ? e.message : 'No connection. Check it and try again.'; return; }
     founding_ = false; draft = null; queue = []; tab = 'hq'; shownCash = null; track = 0; fb = {}; log('company_founded', { background: F.background, city: F.city, asset: F.asset, face: F.face, ownName: !C.names.includes(o.name) }); render(); present([S.feed[0]]);
   },
-  tab(d) { tab = d.k; log('tab', { tab }); root.dataset.tab = ''; render(); }, track(d) { track = +d.n; beep(480); if (view === 'research') research(); else if (view === 'risk') riskPage(); else render(); },
+  tab(d) { tab = d.k; if (opts.tabs) opts.tabs[tab] = 1; log('tab', { tab }); root.dataset.tab = ''; render(); }, track(d) { track = +d.n; beep(480); if (view === 'research') research(); else if (view === 'risk') riskPage(); else render(); },
   decide(d) { const n = +d.n || focus(); draft = null; decide(n); }, envelope(d) { log('envelope_opened', { stage: +d.n }); envelope(+d.n || focus()); }, open(d, b) { openResult(+d.n, b); },
   choose(d) { draft.choice = d.k; draft.q = d.q === undefined ? undefined : +d.q; log('option', { job: G.steps(S, draft.n)[draft.i].id, option: d.k }); beep(480); choose(true); },
   note(d) { run('note', { n: draft.n, k: d.k }); log('asked', { job: G.steps(S, draft.n)[draft.i].id, option: d.k }); beep('paper'); choose(true); },

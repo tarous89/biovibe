@@ -255,3 +255,9 @@ div.inlaw{display:flex;align-items:center;gap:12px}div.inlaw b{display:block;fon
 @media(max-height:680px),(max-width:350px){.scene .sign{top:5px;font-size:21px;padding:3px 12px 4px}.sign small{margin-top:0;font-size:12px}.scene .bub{font-size:12px;max-width:190px;padding:2px 8px}.rich{left:5px;top:7px}.rich .face{--z:42px!important}.scene:has(.rich) .sign{max-width:calc(100% - 118px);padding-inline:9px}}
 /* a phone held sideways */
 @media(max-height:480px){.hero{flex-basis:130px}.hero.ad{padding-top:12px}.hero.ad .logo{display:none}.landfoot{gap:7px;padding-top:10px}.landfoot h2{font-size:25px}}
+/* the tour of the four tabs: one line above the tab that is showing, and a dot on tabs nobody has opened yet */
+#tour{position:absolute;z-index:6;max-width:calc(100% - 16px);background:var(--sun);color:#172e47;border:2.5px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);padding:7px 12px;font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap;pointer-events:none;animation:tourin .25s ease-out}
+#tour:after{content:"";position:absolute;left:var(--ax);bottom:-8px;width:12px;height:12px;margin-left:-6px;background:var(--sun);border:solid var(--ink);border-width:0 2.5px 2.5px 0;rotate:45deg}
+@keyframes tourin{from{opacity:0;translate:0 6px}}
+nav button{position:relative}nav .dot{position:absolute;top:1px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--chrome)}
+.nudge .pane.hq .task .btn.go{animation:lookat 1.3s 3}.calm #tour{animation:none}

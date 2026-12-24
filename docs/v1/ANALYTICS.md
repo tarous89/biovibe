@@ -32,6 +32,8 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 **Styles.** `landing_opened`, `returned` and `guest_started` carry `look`: `pixel`, `eyes` or `above`, then `-light` or `-dark`, such as `pixel-dark`. `style_changed` is recorded when the player switches, with the new look and where it happened (`start`, `founding`, `settings`). Nothing else in the records depends on the style.
 
+**Tour of the tabs.** `tour` is recorded once per browser when the tour of the four tabs ends, with `end` (`done` or `skipped`) and `step` (1 to 4, where it ended). The pages the tour shows are not recorded as `tab`, so `tab` still means a tap by the player.
+
 ## The dashboard
 
 `/analytics` opens with the PIN from `ANALYTICS_PIN`. Five wrong tries lock an address out for 15 minutes. Without a PIN of at least 8 characters the page stays closed.
