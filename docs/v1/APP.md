@@ -1,6 +1,6 @@
 # Screens and play
 
-Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Resources**, **Action**. The header shows the founder, cash, risk, hype and a bell with the number of new cards. The look follows the owner's Garage prototype: bright pixel world, thick outlines, animated characters. All screens follow the [design rules](DESIGN-RULES.md).
+Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Resources**, **Action**. The header shows the founder, cash, risk, hype and settings. The footer also opens **Updates**, the notifications, with the number of new cards. The look follows the owner's Garage prototype: bright pixel world, thick outlines, animated characters. All screens follow the [design rules](DESIGN-RULES.md).
 
 ## The first five minutes
 
@@ -122,7 +122,7 @@ The shop is **Rich In-Laws**. "They passed on the science. They liked the weddin
 
 - Each pack shows the real price, the game cash and what it covers now: "One full Series B".
 - **The packs stand in the books, right under the balance.** One tap on the money, one on a pack, then pay on the same page. There is no separate store page.
-- Father-in-law stands at HQ from the start, and the coin in the header carries a small plus. Both open the books. So do a job the player cannot afford and the out-of-runway screen, where the free ways out come first. The packs never appear on a setback card and never use a countdown.
+- Father-in-law stands at HQ from the start, and the cash in the header can be tapped. Both open the books. So do a job the player cannot afford and the out-of-runway screen, where the free ways out come first. The packs never appear on a setback card and never use a countdown.
 - A guest who signs in on the way to paying comes back to the same pack.
 - Purchased cash can pay for anything earned cash can. It cannot change the biology, reveal an answer or make anything instant.
 - Earned cash is spent first. Unspent purchased cash moves to the next company at the same value in rounds. Half a Series B becomes half a Friends and family round. The game shows the new amount before the player closes a company.

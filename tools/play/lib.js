@@ -128,7 +128,7 @@ async function raise(R) { const s = await state(R), n = E.focus(s); if (!n || !E
 async function tour(R, n) {
   for (const t of ['action', 'resources', 'roadmap']) { await click(R, `nav [data-k=${t}]`); await look(R, t + n, 250); }
   await click(R, `.spot[data-n="${n}"]`); await look(R, 'stage' + n, 120); await click(R, '#page .x'); await wait(R, 60);
-  for (const a of ['risk', 'hype', 'books', 'feed', 'settings']) if (n % 3 === 1 || a === 'risk') { await click(R, `header [data-act=${a}]`); await look(R, a + n, 120); await click(R, '#page .x'); await wait(R, 60); }
+  for (const a of ['risk', 'hype', 'books', 'feed', 'settings']) if (n % 3 === 1 || a === 'risk') { await click(R, `${a === 'feed' ? 'nav' : 'header'} [data-act=${a}]`); await look(R, a + n, 120); await click(R, '#page .x'); await wait(R, 60); }
   await click(R, 'nav [data-k=action]'); await wait(R, 40); await click(R, '.tile2[data-act=research]'); await look(R, 'research' + n, 80); await click(R, '#page .x'); await wait(R, 60); await click(R, 'nav [data-k=hq]'); await wait(R, 60);
 }
 // A company that has just arrived in stage n, played there by the bot without a screen

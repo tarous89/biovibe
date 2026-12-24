@@ -21,7 +21,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 9. **Screens are full screens.** Decisions, staffing, running tasks, lists, settings and games fill the phone.
 10. **Pop-ups are only for events, achievements and updates.** They cover most of the screen.
 11. **On a card the picture leads.** The text covers the bottom 30 to 40%, and never much more than half on the smallest phones.
-12. **Tabs are static and quiet.** One color, no motion. The header shows cash, risk, hype and the bell.
+12. **Tabs are static and quiet.** One color, no motion. The header shows cash, risk, hype and settings. Notifications are in the footer, with the number of new ones.
 13. **The roadmap is the board from the owner's prototype.** Green board, dashed route, numbered tiles. No trees or houses. Times are what real companies need, never the waiting time in the game.
 14. **A running task has its own full screen**, where the player can add people, agents and wildcards at any time.
 

@@ -49,7 +49,8 @@ const up = t => t ? t[0].toUpperCase() + t.slice(1) : t, nameUp = o => o && Obje
 const btn = (act, label, cls = '', more = '') => `<button class="btn ${cls}" data-act="${act}" ${more}>${label}</button>`;
 const line = d => `<svg class="mono" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TABS = [['hq', 'HQ', line('<path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6"/>')], ['roadmap', 'Roadmap', line('<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>')], ['resources', 'Resources', line('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.700 3.500 2.700 3.500 5.500"/>')], ['action', 'Action', line('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>')]];
-const cashB = () => `<button class="stat" data-act="books" aria-label="Cash ${full$(S.cash)}, open the books">${ico('coin', 24)}${office.sells() ? '<i class="more">+</i>' : ''}<b>${usd(S.cash)}</b></button>`;
+const BELL = line('<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/>'), GEAR = line('<circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.5 2.700 1.800.75 2.300-1.550 2.400 2.400-1.550 2.300.75 1.800 2.700.5v3.400l-2.700.5-.75 1.800 1.550 2.300-2.400 2.400-2.300-1.550-1.800.75-.5 2.700h-3.400l-.5-2.700-1.800-.75-2.300 1.550-2.400-2.400 1.550-2.300-.75-1.800-2.700-.5v-3.400l2.700-.5.75-1.800L3.300 6.800l2.400-2.400L8 5.950l1.800-.75z"/>');
+const cashB = () => `<button class="stat" data-act="books" aria-label="Cash ${full$(S.cash)}, open the books">${ico('coin', 24)}<b>${usd(S.cash)}</b></button>`;
 const risk = (n = focus()) => G.risk(S, n);
 const meters = (n = focus()) => `<button class="stat m-risk ${risk(n) > 24 ? 'high' : ''}" data-act="risk" aria-label="Risk ${risk(n)} percent">${ico('cloud', 24)}<b>${risk(n)}%</b></button><button class="stat m-hype" data-act="hype" aria-label="Hype ${Math.round(S.hype)}">${ico('flame', 24)}<b>${Math.round(S.hype)}</b></button>`;
 const unread = () => S.feed.filter(f => !f.seen).length;
@@ -57,9 +58,9 @@ function render() {
   document.body.classList.toggle('calm', opts.calm);
   if (!S) { const y = $('.pane')?.scrollTop || 0, same = root.dataset.tab === page + F.step; root.innerHTML = page === 'found' ? founding() : landing(); root.dataset.tab = page + F.step; if (same && $('.pane')) $('.pane').scrollTop = y; Stage.flush(); return; }
   const keep = $('.pane')?.scrollTop || 0, same = root.dataset.tab === tab, n = unread(); root.dataset.tab = tab;
-  root.innerHTML = `<header><button class="me" data-act="settings" aria-label="Company and settings">${face(-1, 40)}<span><b>${esc(S.name)}</b><small>Year ${Math.floor(S.month / 12) + 1}</small></span></button>${cashB()}${meters()}<button class="bell" data-act="feed" aria-label="Notifications, ${n} new">${ico('bell', 26, n ? '' : 'rest')}${n ? `<u>${n > 99 ? '99' : n}</u>` : ''}</button></header>
+  root.innerHTML = `<header><button class="me" data-act="settings" aria-label="Company and settings">${face(-1, 40)}<span><b>${esc(S.name)}</b><small>Year ${Math.floor(S.month / 12) + 1}</small></span></button>${cashB()}${meters()}<button class="gear" data-act="settings" aria-label="Settings">${GEAR}</button></header>
     <div class="pane ${tab}">${{ hq, roadmap, resources, action }[tab]()}</div>
-    <nav aria-label="Main">${TABS.map(([k, t, i]) => `<button data-act="tab" data-k="${k}" ${tab === k ? 'aria-current="page"' : ''}>${i}<span>${t}</span></button>`).join('')}</nav>`;
+    <nav aria-label="Main">${TABS.map(([k, t, i]) => `<button data-act="tab" data-k="${k}" ${tab === k ? 'aria-current="page"' : ''}>${i}<span>${t}</span></button>`).join('')}<button class="news" data-act="feed" aria-label="Notifications, ${n} new">${BELL}<span>Updates</span>${n ? `<u>${n > 99 ? '99' : n}</u>` : ''}</button></nav>`;
   if (shownCash !== null && S.cash > shownCash) fly(S.cash - shownCash); shownCash = S.cash;
   if (same) $('.pane').scrollTop = keep; clock(); Stage.flush();
 }
@@ -150,8 +151,8 @@ function roadmap() {
     <div class="world"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M17 10H83V26.500H31V35H69V26.500M50 35V51.500H17V60H83V85H39"/></svg><span class="both">4 + 5 together</span>
       ${C.stages.map((s, i) => { const q = stageState(i + 1); return `<button class="spot ${q}" style="left:${TILE[i][0]}%;top:${TILE[i][1]}%" data-act="stage" data-n="${i + 1}" aria-label="${i + 1}. ${s[0]}. In real life: ${s[1]}"><i>${q === 'ok' ? '✓' : i === 9 ? '★' : String(i + 1).padStart(2, '0')}</i><b>${s[6]}</b><small>${s[1]}</small></button>`; }).join('')}</div>
     <p class="real"><b>In real life</b> all of this takes 10 to 15 years. The times on the map are what real companies need.</p>
-    ${won ? `<div class="row sec"><h2>Achievements</h2><button class="fix link" data-act="settings">All ${n}</button></div>${feedItem(won, 'badge')}` : ''}
-    ${Net.local ? '' : `<button class="item" data-act="standings">${ico('trophy', 44)}<span><b>Fastest approvals</b><small>From the garage to the pharmacy, nights included</small></span><i class="chev"></i></button>`}</div>`;
+    ${won ? `<div class="row sec"><h2>Achievements</h2><button class="fix link" data-act="settings">All ${n}</button></div><div class="stack">${feedItem(won, 'badge')}` : '<div class="stack">'}
+    ${Net.local ? '' : `<button class="item" data-act="standings">${ico('trophy', 44)}<span><b>Fastest approvals</b><small>From the garage to the pharmacy, nights included</small></span><i class="chev"></i></button>`}</div></div>`;
 }
 function stagePage(n) {
   const s = C.stages[n - 1], cur = S.st[n], odds = G.sum(['bad', 'kill'].map(k => B.stages[n - 1].odds[k] || 0)), steps = G.steps(S, n);
