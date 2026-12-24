@@ -33,7 +33,7 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 6. **Early calls.** In stage 1, an angel calls at 35 hype for $50,000, a seed fund at 45 for $75,000 and a tier-one fund at 55 for $150,000. They expect fast news in return, which adds 1, 2 and 5 points of risk. In later rounds one investor of the next round calls early at 88 hype and offers a quarter of what the four extra seats bring together, for 3 points of risk.
 7. **A second drug raises less.** A milestone the company already raised on pays 50%. A new milestone pays in full.
 
-There is no other repeatable source of cash. Grants pay only what is missing, and at most twice. See [Running out](#running-out).
+There is no other repeatable source of cash. Grants would pay only what is missing, but they are switched off for now. See [Running out](#running-out).
 
 ## Hype
 
@@ -43,12 +43,13 @@ It fades only while work is running, and faster the higher it is: one point ever
 
 ## Running out
 
-If the next study cost cannot be paid and the round is closed, the company is out of runway. No timer runs. The screen lists four choices in this order:
+If the next study cost cannot be paid and the round is closed, the company is out of runway. No timer runs. The screen lists three choices in this order:
 
-1. **Apply for a grant and wait.** It pays the study costs left in this stage, rounded up to $10,000, and nothing more. The wait is 15 minutes in stage 1, 30 minutes in stage 2, 1 hour in stage 3, 2 hours in stages 4 and 5 and 3 hours in stage 6. It costs 4 hype. Two grants per company and none from Phase I on, when public grants no longer cover a trial. This is the patient way out. It was added on 24 December 2026, because players who hurried in stages 2 and 3 had no way back except selling, closing or paying.
-2. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of a medium round, at least $2,500,000, and the sale costs 20 hype. Two sales per company. After that this option is gone.
-3. **Close the company.** Get the ending card and start a new one.
-4. **Find more runway.** Opens the store.
+1. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of a medium round, at least $2,500,000, and the sale costs 20 hype. Two sales per company. After that this option is gone.
+2. **Close the company.** Get the ending card and start a new one.
+3. **Find more runway.** Opens the store.
+
+**Grants, switched off.** Built and live for half an hour on 24 December 2026, then kept for later by the owner. A grant pays the study costs left in this stage, rounded up to $10,000, and nothing more. The wait is 15 minutes in stage 1, 30 minutes in stage 2, 1 hour in stage 3, 2 hours in stages 4 and 5 and 3 hours in stage 6. It costs 4 hype. Two per company and none from Phase I on. `grant.maxPerCompany` in `balance.json` switches them on (2) or off (0). A grant already applied for is still paid.
 
 ## Packs
 
@@ -67,17 +68,17 @@ A medium round is the lead investor plus two more with full checks. All four pac
 
 | Player | Approved | Waiting | Days | Average spend |
 | --- | ---: | ---: | ---: | ---: |
-| Careful, free | 49% | 43 h | 2.6 | $0 |
-| Average, free | 31% | 45 h | 4.5 | $0 |
-| Reckless, free | 10% | 53 h | 5.3 | $0 |
-| Careful, free, checks a few times a day | 49% | 43 h | 8.2 | $0 |
+| Careful, free | 46% | 43 h | 2.6 | $0 |
+| Average, free | 29% | 45 h | 4.5 | $0 |
+| Reckless, free | 11% | 53 h | 5.3 | $0 |
+| Careful, free, checks a few times a day | 46% | 43 h | 8.0 | $0 |
 | Careful, free, takes every shortcut and confesses in time | 29% | 53 h | 3.4 | $0 |
-| Careful, free, sells and restarts up to twice | 67% | 44 h | 3.0 | $0 |
+| Careful, free, sells and restarts up to twice | 65% | 44 h | 3.0 | $0 |
 | Average, free, sells and restarts up to twice | 43% | 48 h | 5.0 | $0 |
-| Average, may buy one $9.99 pack when broke | 61% | 49 h | 5.0 | $7 |
+| Average, may buy one $9.99 pack when broke | 62% | 50 h | 5.0 | $7 |
 | Average, may buy three $9.99 packs when broke | 86% | 54 h | 5.3 | $11 |
 | Average, expert and 3 agents on every job | 90% | 18 h | 3.1 | $111 |
-| Average, AGI and 5 agents whenever allowed | 90% | 17 h | 3.1 | $185 |
+| Average, AGI and 5 agents whenever allowed | 91% | 17 h | 3.1 | $186 |
 
 Days assume someone who checks the game all day, except in the row that says otherwise. Checking less often takes longer and costs nothing else.
 
@@ -87,21 +88,21 @@ What one bad event does, with the number of setbacks fixed in advance (5,000 run
 | --- | ---: | ---: | ---: |
 | Nothing | 100% | 100% | 100% |
 | 1 medium | 100% | 97% | 100% |
-| 2 medium | 98% | 86% | 100% |
-| 3 medium | 92% | 63% | 99% |
-| 1 bad | 57% | 43% | 100% |
-| 1 bad and 1 medium | 47% | 34% | 98% |
-| 2 bad | 14% | 13% | 66% |
+| 2 medium | 98% | 85% | 100% |
+| 3 medium | 92% | 60% | 100% |
+| 1 bad | 56% | 34% | 100% |
+| 1 bad and 1 medium | 42% | 20% | 98% |
+| 2 bad | 3% | 1% | 67% |
 | 1 dead drug | 57% | 26% | 98% |
-| 1 dead drug and 1 bad | 10% | 6% | 59% |
+| 1 dead drug and 1 bad | 7% | 2% | 60% |
 
 Every skill counts for a careful player. Choosing well only 60% of the time lowers approval from about 49% to 32%, and poor pitching lowers it to 39%. Reports pay for themselves through better choices, which the model does not link: without them it stays at 49%, but only if the player still picks as well. Taking every shortcut without confessing lowers it to 4%.
 
-**It is tight on purpose, so small changes matter.** Rounds 10% smaller drop a careful player from about 49% to 38%. Rounds 10% larger lift them to 68%. Setback odds a quarter higher give 38%, a quarter lower give 62%. Treat these as starting values and tune them with real data.
+**It is tight on purpose, so small changes matter.** Rounds 10% smaller drop a careful player from about 49% to 38%. Rounds 10% larger lift them to 68%. Setback odds a quarter higher give 38%, a quarter lower give 62%. Treat these as starting values and tune them with real data. The figures in this paragraph and the one above were measured with grants switched on. Without them they are up to about three points lower.
 
 **It gets harder on purpose, a little at every stage.** A choice the evidence does not support costs 8 points of risk in stages 1 and 2 and 18 in stages 9 and 10. Waits grow from 15 seconds to 4.5 hours. Money covers less of each stage: the rounds of stages 3 and 6 were a little smaller from 24 December 2026, so the squeeze starts around stage 3 and no longer lets go in stage 6.
 
-**Hurrying is a choice, not a cheat code.** `node app/bot.js` can also play somebody who always books the fastest team they can pay for. With 300 companies each, before grants a careful player who always hurries reached approval 14% of the time, against 55% for one who does the work. One in four of them was broke before the end of stage 3. With grants it is about 23%, and the first 40 minutes no longer end the company. Speed therefore costs either money or patience at some point, and it can't go on forever. `app/check.js` fails if hurrying becomes as good as working.
+**Hurrying is a choice, not a cheat code.** `node app/bot.js` can also play somebody who always books the fastest team they can pay for. With 300 companies each, before grants a careful player who always hurries reached approval 14% of the time, against 55% for one who does the work. One in four of them was broke before the end of stage 3. That is the game of today. With grants, which are switched off for now, it was about 23%. Speed costs money at some point, and it can't go on forever. `app/check.js` fails if hurrying becomes as good as working.
 
 | Alone | Starts after | Wait per step |
 | --- | ---: | ---: |

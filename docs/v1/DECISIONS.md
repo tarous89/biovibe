@@ -185,7 +185,7 @@ The owner asked for two checks: is everything a player does and reads believable
 | Around stage 3 a player needs skill, patience or outside money | Asked by the owner. It must stay impossible to hurry forever |
 | Weak choices cost 8 points of risk early and 18 late, instead of 12 everywhere | Setbacks did not become more likely with later stages |
 | Smaller rounds in stages 3 and 6 | Money was loosest in stage 3 and loosened again in stage 6 |
-| Grants: up to two per company, stages 1 to 6, paid in hours of waiting | A broke player had no patient way out. Approval rates of people who do the work stay the same |
+| Grants are built but switched off since 24 December 2026: up to two per company, stages 1 to 6, paid in hours of waiting | A broke player has no patient way out. The owner likes the idea and keeps it for later optimization |
 | Trial sizes follow the disease: about a thousand people, or about a hundred for rare diseases, cell and gene therapies | A Phase III with a thousand people is impossible for a rare disease |
 | Texts about pills, injections, batches and doses follow the technology | A gene therapy is not taken three times a day |
 | LPA is now a weak target, and hypothalamic obesity has an approved treatment | Both changed in 2026 |

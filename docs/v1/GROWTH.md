@@ -153,6 +153,7 @@ The owner asked for a check of all content and of the difficulty. One of the fir
 | Decision by the owner | Outcome |
 | --- | --- |
 | Check realism and difficulty, 24 December 2026 | Texts, trial sizes, mistakes, money and grants changed the same day. Details in [DECISIONS.md](DECISIONS.md#realism-and-difficulty-check-24-december-2026) |
+| Free grant: good idea, leave it for later optimization, 24 December 2026 | Switched off the same day, after less than an hour. Everything else from the check stays |
 
 ### 5. Do visitors see the start page at all? 24 December 2026
 
@@ -165,3 +166,9 @@ The owner asked for a check of all content and of the difficulty. One of the fir
 **Change.** The arrival now records whether the page was in view (`seen` in `landing_opened`), and time on the start page is first sent after one second instead of three. Players see no difference, and the four pages stay as they are. Visits before this change have no `seen`.
 
 **Next.** Compare arrivals in view with arrivals in the background. If most are in the background, count only pages that were seen. If most are in view and leave within a second, the problem is loading or the page itself.
+
+## Ideas for later
+
+| Idea | Why | When to try it |
+| --- | --- | --- |
+| A free grant for players who run out of money: wait 15 minutes to 3 hours, at most twice per company | Gives patient players a way out and a reason to come back. It could also replace some early purchases | When enough players run out of money to compare returning and buying with and without it. It is built and tested. `grant.maxPerCompany` in `balance.json` switches it on |
