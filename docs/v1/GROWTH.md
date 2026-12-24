@@ -251,6 +251,19 @@ Only 17% of square video views last three seconds and 3% reach the end, so most 
 
 **Decided before the start.** Main measure: companies founded per visitor. A side is called better after about 10 companies on each side. A message with no company while the others together have 10 is dropped. Visitors who came before this test see the joke and are not counted.
 
+### 11. Which ads bring companies, 24 December 2026
+
+| Ads | Clicks | Companies | Conclusion |
+| --- | --- | --- | --- |
+| Images, live for three hours | 84 | 3, two of them from the carousel | Ahead for the money spent. Too few companies to call |
+| Square videos | 209 | 2 | |
+| Vertical videos, paused | 30 | 1 | |
+| Biotech audience, live for two hours | 13 | 0 | Too early |
+
+One more company came without a label. That makes 7 in all.
+
+**Suggested.** Change nothing yet. If images still lead clearly at the next review, move money from the square videos to them, with the same total.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
