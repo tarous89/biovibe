@@ -11,7 +11,7 @@ const VERSION = '2026-09-30.endive';
 const flat = (o, pre = '', out = new URLSearchParams()) => { for (const [k, v] of Object.entries(o)) { const n = pre ? `${pre}[${k}]` : k; if (v && typeof v === 'object') flat(v, n, out); else if (v !== undefined) out.append(n, String(v)); } return out; };
 async function stripe(method, path, o, key) {
   const r = await fetch(API + '/v1/' + path + (method === 'GET' && o ? '?' + flat(o) : ''), { method, signal: AbortSignal.timeout(15000), headers: { authorization: `Bearer ${E.STRIPE_SECRET_KEY}`, 'stripe-version': VERSION, ...(method === 'POST' ? { 'content-type': 'application/x-www-form-urlencoded' } : {}), ...(key ? { 'idempotency-key': key } : {}) }, body: method === 'POST' ? flat(o || {}).toString() : undefined }), d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(Error(`stripe ${r.status} ${d.error?.type || ''} ${d.error?.code || ''} ${d.error?.param || ''}`), { stripe: r.status, code: d.error?.code }); return d;
+  if (!r.ok) throw Object.assign(Error(`stripe ${r.status} ${d.error?.type || ''} ${d.error?.code || ''} ${d.error?.param || ''} ${String(d.error?.message || '').replace(/\b(sk|rk|pk|whsec)_\S+/g, '[key]').slice(0, 300)}`), { stripe: r.status, code: d.error?.code }); return d;
 }
 const company = async (c, pid, id, lock) => (await c.query(`select id, player_id, state from company where player_id = $1 and closed_at is null ${id ? 'and id = $2' : ''} order by created_at desc limit 1 ${lock ? 'for update' : ''}`, id ? [pid, id] : [pid])).rows[0];
 async function put(c, row, s) { await c.query('update company set state = $2, paid = $3, updated_at = now() where id = $1', [row.id, JSON.stringify(s), !!s.paidUsed]); }
