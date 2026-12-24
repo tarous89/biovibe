@@ -28,7 +28,7 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 **The start page** is recorded more closely, because browsers inside other apps often close without telling the page. The arrival is sent as soon as the page is ready, and the first 30 seconds in steps of three. Before 24 December 2026 a short visit could show no time or be missing.
 
-**The start page test.** `landing_opened`, `start_answer` and `guest_started` carry the page a visitor from an ad was given, such as `ask-lab`. [insights.sql](insights.sql) counts them under `start_pages`. A link with `&try=ask-lab` shows one page and is not counted. The other names are `tell-game`, `ask-game` and `tell-lab`.
+**The start page test.** `landing_opened` and `guest_started` carry the page a visitor from an ad was given: the message (`joke`, `garage`, `viagra`, `startup`), then the look (`game`, `lab`), such as `viagra-lab`. [insights.sql](insights.sql) counts them under `start_pages`. A link with `&try=viagra-lab` shows one page and is not counted. Names that begin with `tell` or `ask` are from the test that ended on 24 December 2026.
 
 ## The dashboard
 

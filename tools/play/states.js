@@ -41,7 +41,7 @@ const L = require('./lib.js'), { E } = L, [w = 390, h = 800] = process.argv.slic
     },
     // The start page after an ad: every joke on each page, one button, and straight into the game
     async starts() {
-      for (const ad of ['pvalue', '8percent', 'theranope', 'croreply', 'lablife']) for (const k of ['tell-game', 'tell-lab']) {
+      for (const ad of ['pvalue', '8percent', 'theranope', 'croreply', 'lablife']) for (const k of ['joke', 'garage', 'viagra', 'startup'].flatMap(m => [m + '-game', m + '-lab'])) { if (ad !== 'pvalue' && !k.startsWith('joke')) continue;
         const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true }), p = await c.newPage(); p.on('pageerror', e => { bad++; said.push(`start page ${ad} ${k}: ${e.message}`); }); await p.goto(`${srv.url}?utm_content=${ad}-square&try=${k}`); await p.waitForSelector('body[data-ready]');
         const whole = () => p.evaluate(() => { const l = document.querySelector('.land'); return l.scrollHeight <= l.clientHeight + 1 && [...document.querySelectorAll('.landfoot .btn')].every(b => b.getBoundingClientRect().bottom <= innerHeight); });
         ok(await p.evaluate(x => document.querySelector('.land').classList.contains(x), k.split('-')[1]) && await whole(), `start page ${ad} ${k} fits`);

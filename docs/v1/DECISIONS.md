@@ -118,7 +118,9 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Icon | The Fusion pill from `docs/brand/fusion` everywhere, on yellow for phone home screens. |
 | Campaigns | The campaign and ad in a link are recorded per visit. Our records measure our own campaigns. They never go to ad networks. The privacy policy says so in its third version, and names AI tools for analysis. Older companies are asked to accept once. |
 | Start page after an ad | Somebody who taps one of the five ads sees its joke again on the start page: same picture, same words, then “Start your biotech”. Everybody else sees the normal page. The words are in `JOKES` in `app/game.js`. |
-| Start page test | The owner asked for several start pages to be tested and left the choice of what and when to Claude. Visitors from the five ads get one of four pages by chance: it tells the joke or asks for a decision, in the look of the game or of an old lab computer. The plan and the results are in the [growth log](GROWTH.md). |
+| Start page test | One page, one button. By chance, a visitor from an ad reads the ad’s joke, “You have $300K, a garage and a drug that might work”, or one of two true stories, in the look of the game or of an old lab computer. The plan and the results are in the [growth log](GROWTH.md), entry 10. |
+| No step before the company, 24 December 2026 | The owner ended the start pages that asked a question first: an extra step before the company costs players, and no test may add one. This is [rule 31](DESIGN-RULES.md). |
+| True stories on the start page, 24 December 2026 | The owner asked for examples from real companies. They must be true and have a source. The company is not named (rule 24). A drug may be. |
 | Another look | The owner compared clay, cartoon, paper and comic with the pixel art and prefers the pixel art. See the [growth log](GROWTH.md). |
 | Growth log | Conclusions, decisions and outcomes from ads and players are kept in [GROWTH.md](GROWTH.md). Ads are reviewed every $10, the game every 50 players. |
 

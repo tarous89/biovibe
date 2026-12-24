@@ -222,6 +222,35 @@ Only 17% of square video views last three seconds and 3% reach the end, so most 
 
 **Correction.** One of the 5 players counted so far was a test by the owner. There were 4 real players, and 3 of them finished stage 1.
 
+### 10. One page, one button, 24 December 2026
+
+**What was wrong.** Two of the four start pages asked a question first. That put a step between the visitor and the company. The owner ended them. The pages were a mistake of design, not a finding of the test: a test may compare words, pictures and looks, never add a step. This is now [rule 31](DESIGN-RULES.md).
+
+**Where the old test stood**, 21:09 UTC. Too few people to call any difference.
+
+| Page | Visitors | Started | Companies |
+| --- | --- | --- | --- |
+| Asked a question first, both looks | 115 | 5 | 3 |
+| Told the joke, both looks | 90 | 1 | 1 |
+| Look of the game, both kinds | 102 | 5 | 3 |
+| Old lab computer, both kinds | 103 | 2 | 1 |
+
+**The new test.** Every page has the same button, “Start your biotech”, and nothing in front of it. The message and the look are each given by chance, so every visitor counts for both.
+
+| Message | Words | True because |
+| --- | --- | --- |
+| `joke` | The joke of the ad the visitor tapped. It covers the CRO and the drug that failed | About 8% of drugs that enter trials are approved: [BIO, 2011 to 2020](https://www.bio.org/clinical-development-success-rates-and-contributing-factors-2011-2020) |
+| `garage` | You have $300K, a garage and a drug that might work | |
+| `viagra` | Viagra was meant to be a heart drug. It disappointed. Then volunteers reported a side effect | Studied for angina, looked less promising by 1993, volunteers reported erections: [Nature Reviews Drug Discovery](https://www.nature.com/articles/nrd2030) |
+| `startup` | A startup bought a drug for $5M and grew to $2.6B. Then the trial failed | $5 million up front, a company worth more than $2.6 billion, a failed phase 3 trial in 2017: [STAT](https://www.statnews.com/2017/09/26/axovant-intepirdine-trial/) |
+
+| Look | |
+| --- | --- |
+| `game` | Today’s pixel art |
+| `lab` | The same art on a dark, glowing screen |
+
+**Decided before the start.** Main measure: companies founded per visitor. A side is called better after about 10 companies on each side. A message with no company while the others together have 10 is dropped. Visitors who came before this test see the joke and are not counted.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

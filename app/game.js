@@ -76,19 +76,24 @@ const JOKES = {
   croreply: { scene: 'chat:Our scope~Their drug', head: 'The CRO finally responded', line: 'The proposal is for a different company’s drug. You run the company now.' },
   lablife: { scene: 'dish:Hi everyone', head: 'The antibody arrived. It binds to everything.', line: 'Now make it a drug. You have $300K and a garage.' }
 };
+// The other messages of the test. The two true stories have their sources in docs/v1/GROWTH.md, entry 10.
+const MESSAGES = {
+  garage: { head: 'You have $300K, a garage and a drug that might work', line: 'It will not be enough.' },
+  viagra: { scene: 'crate:Heart drug~Not that', head: 'Viagra was meant to be a heart drug', line: 'It disappointed. Then volunteers reported a side effect. What will your molecule turn into?' },
+  startup: { scene: 'press:Worth $2.6B~Trial failed', head: 'A startup bought a drug for $5M and grew to $2.6B', line: 'Then the trial failed. You have $300K and a garage. Do it better.' }
+};
 const adOf = () => { const ad = new URLSearchParams(location.search).get('utm_content') || ''; return Object.keys(JOKES).find(k => ad.startsWith(k)); };
 // One start page with one button. A test changes its words or its look. It never adds a question, a choice or a screen before the company (DESIGN-RULES rule 31).
-// A visitor from an ad keeps the page they got. Somebody who was here before the test sees the page they know and is not counted. “try=tell-lab” in the link shows one page without counting it.
-const PAGES = ['tell-game', 'tell-lab']; let known = false;
+// A visitor from an ad keeps the page they got. Somebody who was here before the test sees the page they know and is not counted. “try=viagra-lab” in the link shows one page without counting it.
+const PAGES = ['joke', 'garage', 'viagra', 'startup'].flatMap(m => [m + '-game', m + '-lab']); let known = false;
 const tried = () => PAGES.find(k => k === new URLSearchParams(location.search).get('try'));
 const arm = () => { if (F.arm && !PAGES.includes(F.arm)) { F.arm = undefined; known = true; } return tried() || (known && !F.arm ? PAGES[0] : F.arm ||= PAGES[Math.floor(Math.random() * PAGES.length)]); };
 const counted = () => adOf() && !tried() && F.arm || undefined;
 function landing() {
-  const j = JOKES[adOf()], look = (j ? arm() : PAGES[0]).split('-')[1];
-  const hero = j ? Stage.scene(j.scene) : [[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('');
-  const text = j ? `<h2>${j.head}</h2><p class="mid">${j.line}</p>${btn('start', 'Start your biotech', 'go')}<p class="s legal">Free. No download, no account to start.</p>`
-    : `<h2>You have $300K, a garage and a drug that might work</h2><p class="mid">It will not be enough.</p>${btn('start', 'Start as a guest', 'go')}`;
-  return `<div class="land ${look}"><div class="hero ${j ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>
+  const ad = adOf(), [message, look] = (ad ? arm() : 'garage-game').split('-'), m = message === 'joke' ? JOKES[ad] : MESSAGES[message];
+  const hero = m.scene ? Stage.scene(m.scene) : [[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('');
+  const text = `<h2>${m.head}</h2><p class="mid">${m.line}</p>${btn('start', ad ? 'Start your biotech' : 'Start as a guest', 'go')}${ad ? '<p class="s legal">Free. No download, no account to start.</p>' : ''}`;
+  return `<div class="land ${look}"><div class="hero ${m.scene ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>
   ${hero}</div>
   <div class="landfoot">${text}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`;
 }
