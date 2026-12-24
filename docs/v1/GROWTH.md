@@ -182,6 +182,10 @@ The owner asked for a check of all content and of the difficulty. One of the fir
 
 **Suggested.** Move part of the daily budget from vertical to square, with the same total. This does not disturb the start page test, because every visitor gets a page by chance whichever ad they came from.
 
+| Decision by the owner | Outcome |
+| --- | --- |
+| Move budget from vertical to square, same total, 24 December 2026 | Live since 17:22 UTC. Square now gets four fifths. Next review: does the price per click stay low with more money? |
+
 **Counting from now on.** The start page test is also read for pages that were seen, next to all arrivals.
 
 ## Ideas for later
