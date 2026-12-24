@@ -6,9 +6,11 @@ const E = process.env, TEST = !E.RENDER && E.NODE_ENV !== 'production', API = (T
 // Open everywhere. STORE_COUNTRIES can limit it to a list of country codes, for the visitor, the card and the billing address. "none" closes it.
 const LIST = (E.STORE_COUNTRIES || '').trim().toUpperCase(), countries = LIST && !['*', 'ALL'].includes(LIST) ? new Set(LIST.split(/[^A-Z]+/).filter(c => c.length === 2)) : null;
 const no = (status, message, code) => { throw new P.Refused(status, message, code); }, open = async () => on && countries?.size !== 0 && (await P.setting('store')) !== false, sold = c => !countries || countries.has(String(c || '').toUpperCase()), buys = c => !trial && sold(c), usd = n => '$' + Math.round(n).toLocaleString('en-US');
+// The fields below are written for this version of Stripe's API. Read its changelog before raising it.
+const VERSION = '2026-09-30.endive';
 const flat = (o, pre = '', out = new URLSearchParams()) => { for (const [k, v] of Object.entries(o)) { const n = pre ? `${pre}[${k}]` : k; if (v && typeof v === 'object') flat(v, n, out); else if (v !== undefined) out.append(n, String(v)); } return out; };
 async function stripe(method, path, o, key) {
-  const r = await fetch(API + '/v1/' + path + (method === 'GET' && o ? '?' + flat(o) : ''), { method, signal: AbortSignal.timeout(15000), headers: { authorization: `Bearer ${E.STRIPE_SECRET_KEY}`, ...(method === 'POST' ? { 'content-type': 'application/x-www-form-urlencoded' } : {}), ...(key ? { 'idempotency-key': key } : {}) }, body: method === 'POST' ? flat(o || {}).toString() : undefined }), d = await r.json().catch(() => ({}));
+  const r = await fetch(API + '/v1/' + path + (method === 'GET' && o ? '?' + flat(o) : ''), { method, signal: AbortSignal.timeout(15000), headers: { authorization: `Bearer ${E.STRIPE_SECRET_KEY}`, 'stripe-version': VERSION, ...(method === 'POST' ? { 'content-type': 'application/x-www-form-urlencoded' } : {}), ...(key ? { 'idempotency-key': key } : {}) }, body: method === 'POST' ? flat(o || {}).toString() : undefined }), d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(Error(`stripe ${r.status} ${d.error?.type || ''} ${d.error?.code || ''} ${d.error?.param || ''}`), { stripe: r.status, code: d.error?.code }); return d;
 }
 const company = async (c, pid, id, lock) => (await c.query(`select id, player_id, state from company where player_id = $1 and closed_at is null ${id ? 'and id = $2' : ''} order by created_at desc limit 1 ${lock ? 'for update' : ''}`, id ? [pid, id] : [pid])).rows[0];
@@ -21,6 +23,8 @@ async function shop(pid, country, tools) {
   const orders = pid ? (await q("select id, pack, cents, currency, cash, status, created_at from purchase where player_id = $1 and status not in ('new', 'expired') order by created_at desc limit 50", [pid])).rows : [];
   return { open: !!show, here, country: country || null, preview: show && !here || undefined, signed: !!me?.signed_at, adult: !!me?.adult_at, packs: show && s && !s.end ? G.packs(s) : [], kept: me?.kept > 0.001 && s && !s.end ? { rounds: me.kept, cash: Math.round(me.kept * G.mediumRound(G.worthAt(s))) } : null, orders };
 }
+const page = (id, o, home) => ({ mode: 'payment', client_reference_id: id, metadata: { order: id }, allowed_payment_method_types: ['card'], billing_address_collection: 'required', expires_at: Math.floor(Date.now() / 1000) + 3600,
+  line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: o.cents, product_data: { name: `BioVibe: ${o.name}`, description: `${usd(o.cash)} of game cash. It can only be used in the game and has no value outside it.` } } }], payment_intent_data: { capture_method: 'manual', metadata: { order: id }, description: `BioVibe ${o.name}` }, success_url: `${home}/?order=${id}`, cancel_url: `${home}/?order=${id}&back=1` });
 async function order(pid, b, country, tools, home) {
   if (!await open()) no(503, 'The in-laws are not answering right now. Nothing was charged.', 'closed'); if (!buys(country) && !tools) no(403, 'The in-laws do not send money to your country.', 'country');
   const pack = B.packages.find(p => p.sku === b.sku) || no(400, 'Pick one.'), me = (await q('select signed_at, adult_at from player where id = $1', [pid])).rows[0]; if (!me?.signed_at) no(403, 'Save your company first. The money needs somebody to belong to.', 'sign_in');
@@ -28,8 +32,7 @@ async function order(pid, b, country, tools, home) {
   const r = await company({ query: q }, pid, b.company), s = r && G.load(r.state); if (!s || s.end) no(400, 'This company does not need money any more.'); const o = G.packs(s).find(p => p.sku === pack.sku); if (!o.open) no(400, 'They do not know you well enough for that one.'); if (b.cash !== o.cash) no(409, 'The offer has changed. Look at it once more.', 'changed'); if (!me.adult_at) await q('update player set adult_at = now() where id = $1', [pid]);
   const id = (await q("insert into purchase (player_id, company_id, pack, cents, currency, status, cash, rounds, country, agreed, agreed_at, expires_at) values ($1, $2, $3, $4, 'usd', 'new', $5, $6, $7, $8, now(), now() + interval '1 hour') returning id", [pid, r.id, o.sku, o.cents, o.cash, o.rounds, country || null, C.inlaws.agree])).rows[0].id;
   try {
-    const x = await stripe('POST', 'checkout/sessions', { mode: 'payment', client_reference_id: id, metadata: { order: id }, payment_method_types: ['card'], billing_address_collection: 'required', expires_at: Math.floor(Date.now() / 1000) + 3600,
-      line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: o.cents, product_data: { name: `BioVibe: ${o.name}`, description: `${usd(o.cash)} of game cash. It can only be used in the game and has no value outside it.` } } }], payment_intent_data: { capture_method: 'manual', metadata: { order: id }, description: `BioVibe ${o.name}` }, success_url: `${home}/?order=${id}`, cancel_url: `${home}/?order=${id}&back=1` }, 'order-' + id);
+    const x = await stripe('POST', 'checkout/sessions', page(id, o, home), 'order-' + id);
     await q("update purchase set status = 'pending', provider_id = $2, session_url = $3, updated_at = now() where id = $1", [id, x.id, x.url]); await note({ query: q }, pid, r.id, 'checkout', { pack: o.sku, cents: o.cents }); return { id, url: x.url };
   } catch (e) { console.error('checkout', e.message); await q("update purchase set status = 'failed', why = 'checkout', updated_at = now() where id = $1", [id]); return no(503, 'The payment page did not open. Nothing was charged.', 'stripe'); }
 }
@@ -102,8 +105,13 @@ async function handle(k, x) {
 }
 // Said once at the start, because a wrong key or a missing webhook shows nowhere else. No key and no id is written down.
 const EVENTS = ['checkout.session.completed', 'checkout.session.expired', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed'];
+// Until Stripe has opened a payment page for a real order, one is opened at the start and closed again at once. Nobody can pay on it.
+async function trialPage(home) {
+  if ((await q('select 1 from purchase where provider_id is not null limit 1')).rows[0]) return '';
+  try { const x = await stripe('POST', 'checkout/sessions', page('trial', { name: 'Test of the payment page', cents: 499, cash: 1 }, home)); await stripe('POST', `checkout/sessions/${x.id}/expire`, {}); return ' · payment page opens'; } catch (e) { return ` · PAYMENT PAGE DOES NOT OPEN: ${e.message}`; }
+}
 async function checkup(home) {
   if (!on) return ''; const what = trial ? 'test key, store open with playtest tools only' : 'live key';
-  try { const d = await stripe('GET', 'webhook_endpoints', { limit: 100 }), w = d.data.find(x => x.url === home + '/v1/webhooks/stripe' && x.status === 'enabled'), miss = w && !w.enabled_events.includes('*') ? EVENTS.filter(e => !w.enabled_events.includes(e)) : []; return `stripe: ${what} · webhook ${!w ? 'NOT FOUND for ' + home + '/v1/webhooks/stripe' : miss.length ? 'misses ' + miss.join(', ') : 'complete'}`; } catch (e) { return `stripe: ${what} · could not be checked (${e.status || e.message})`; }
+  try { const d = await stripe('GET', 'webhook_endpoints', { limit: 100 }), w = d.data.find(x => x.url === home + '/v1/webhooks/stripe' && x.status === 'enabled'), miss = w && !w.enabled_events.includes('*') ? EVENTS.filter(e => !w.enabled_events.includes(e)) : []; return `stripe: ${what} · webhook ${!w ? 'NOT FOUND for ' + home + '/v1/webhooks/stripe' : miss.length ? 'misses ' + miss.join(', ') : 'complete'}${await trialPage(home)}`; } catch (e) { return `stripe: ${what} · could not be checked (${e.status || e.message})`; }
 }
 module.exports = { receipt, checkup, here: q => buys(q.headers['cf-ipcountry']), get enabled() { return open(); }, get where() { return countries ? [...countries].join(' ') : 'all countries'; }, routes, handle, webhook, tidy };

@@ -28,6 +28,11 @@ const Office = T => {
     log('signed_in', { way, fresh: !!d.fresh }); if (d.ticket) { ticket = d.ticket; return merge(); } if (!d.fresh || !T.S) { Net.sendEvents(true); return reload(); }
     await T.refresh(); beep(523, 659, 784, 1046); close(); toast('Saved', 'The company has an owner now. It is you.'); const f = then; then = null; if (f) push(f);
   }
+  // X often comes back in another window. The window that was left behind asks who is playing as soon as somebody looks at it again.
+  async function seen() {
+    if (!guest()) return; const c = Net.company; await T.refresh(); if (guest()) return; if (Net.company !== c) return reload();
+    const v = T.view; if (v === 'signin' || v === 'code') { close(); toast('Saved', 'The company has an owner now. It is you.'); const f = then; then = null; if (f) push(f); } else if (v === 'settings') T.settings();
+  }
   async function merge(err = '') {
     show('merge', 'You have two companies', '<p>Looking them up…</p>'); let d; try { d = await Net.api('POST', '/v1/auth/choice', { ticket }); } catch (e) { return signin('settings', e.message); } if (T.view !== 'merge') return;
     const one = (k, c, t) => `<button class="item" data-act="keepone" data-k="${k}">${ico(k === 'here' ? 'home' : 'folder', 46)}<span><small>${t}</small><b>${esc(c?.name || 'No company')}</b><small>${c ? `In ${C.stages[c.stage - 1][0]}` : ''}</small></span><i class="chev"></i></button>`;
@@ -42,27 +47,35 @@ const Office = T => {
     async keepone(d, b) { if (!b.dataset.sure) { document.querySelectorAll('[data-act=keepone]').forEach(x => { delete x.dataset.sure; x.classList.remove('sel'); }); b.dataset.sure = 1; b.classList.add('sel'); b.querySelector('small:last-of-type').textContent = 'Tap again to keep this one'; return; } b.disabled = true; try { await Net.flush(); await Net.api('POST', '/v1/auth/choose', { ticket, keep: d.k }, 20000); reload(); } catch (e) { merge(e.message); } },
     async signout(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sure? You can come back with the same sign-in'; return; } b.disabled = true; await Net.flush(); log('signed_out'); await Net.sendEvents(); try { await Net.api('POST', '/v1/auth/logout', {}); reload(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
     /* ---------- the store ---------- */
-    store(d) { log('store_opened', { from: d?.from || T.view || 'root' }); store(); }, purchases() { purchases(); }, pack(d) { pick = d.k; beep(480); store(true); },
+    store(d) { log('store_opened', { from: d?.from || T.view || 'root' }); till(); }, purchases() { purchases(); }, pack(d) { pick = pick === d.k ? null : d.k; if (pick) log('pack_picked', { pack: pick }); beep(480); T.books(true); $('.pack.sel')?.scrollIntoView({ block: 'nearest' }); },
     async pay(d, b) {
-      const p = shop?.packs.find(x => x.sku === pick); if (!p) return; if (guest()) return signin('store', '', () => store()); if (!shop.adult && !adult) { $('#serr').textContent = 'Please confirm your age first.'; return; } if (!agree) { $('#serr').textContent = 'Please agree to the delivery first.'; return; }
-      b.disabled = true; b.textContent = 'Opening the payment page…'; try { await Net.flush(); const o = await Net.api('POST', '/v1/store/orders', { sku: p.sku, company: Net.company, cash: p.cash, adult: shop.adult || adult, agree }, 25000); Net.sendEvents(true); T.save(); location.href = o.url; } catch (e) { if (e.code === 'sign_in') return signin('store', '', () => store()); if (T.view === 'store') { await store(); if ($('#serr')) $('#serr').textContent = e.message; } }
+      const p = packs().find(x => x.sku === pick), say = t => { const e = $('#serr'); if (e) e.textContent = t; }; if (!p) return; if (!shop?.adult && !adult) return say('Please confirm your age first.'); if (!agree) return say('Please agree to the delivery first.');
+      const sign = () => { stash(); signin('store', '', () => till(true)); }; if (guest()) return sign();
+      b.disabled = true; b.textContent = 'Opening the payment page…'; try { await Net.flush(); const o = await Net.api('POST', '/v1/store/orders', { sku: p.sku, company: Net.company, cash: p.cash, adult: shop?.adult || adult, agree }, 25000); Net.sendEvents(true); T.save(); location.href = o.url; } catch (e) { if (e.code === 'sign_in') return sign(); if (T.view === 'books') { await till(true); say(e.message); } }
     },
     async takekept(d, b) { b.disabled = true; try { await Net.flush(); await Net.api('POST', '/v1/store/take', {}); await arrived(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
     dipyes() { const f = again; again = null; T.opts.dip = Net.company; close(); f?.(); }, dipno() { again = null; close(); }
   };
   const covers = p => ({ envelope: `Almost half a ${p.round} round`, office: `One full ${p.round} round`, favorite: `Two ${p.round} rounds and change`, inheritance: `Six ${p.round} rounds. People will ask` }[p.sku]);
-  async function store(keep) {
-    if (!keep) { pick = null; adult = agree = false; show('store', 'Rich In-Laws', '<p>Asking around…</p>'); try { await Net.flush(); shop = await Net.api('GET', '/v1/store'); } catch (e) { shop = null; } if (T.view !== 'store') return; if (!shop?.open || !shop.packs.length) return show('store', 'Rich In-Laws', '<p>They are not answering the phone right now.</p>'); }
-    const p = shop.packs.find(x => x.sku === pick), fresh = !T.S.paidUsed;
-    show('store', 'Rich In-Laws', `<p class="lead">${C.inlaws.line}</p>${shop.preview ? '<p class="clue">Not sold in your country. You see it because playtest tools are on. A payment would be cancelled again.</p>' : ''}
-      ${shop.kept ? `<button class="item" data-act="takekept">${ico('letter', 46)}<span><b>They kept something for you</b><small>What was left from your last company</small></span><b class="in">+${usd(shop.kept.cash)}</b></button>` : ''}
-      <div class="stack">${shop.packs.map(x => `<button class="item pack ${pick === x.sku ? 'sel' : ''}" data-act="pack" data-k="${x.sku}" aria-pressed="${pick === x.sku}" ${x.open ? '' : 'disabled'}><span><b>${x.name}</b><strong>+${usd(x.cash)}</strong><small>${x.open ? covers(x) : `They will know you well enough after ${x.after > 1 || x.sku !== 'envelope' ? `stage ${x.after}` : 'your first step'}`}</small>${pick === x.sku ? `<em>${C.inlaws.packs[x.sku]}</em>` : ''}</span><b class="tagp">${price(x.cents)}</b></button>`).join('')}</div>
-      <p class="s">${fresh ? 'Your own money is always spent first. Once theirs is touched, the company moves from the Bootstrapped board to the Open one. ' : ''}It buys time and people. It cannot change what the biology does, and it cannot tell you the answers. Game cash has no value outside the game.</p>`,
-      { keep, art: keep ? undefined : Stage.scene('cashrain', { who: T.S.face, face: 7 }), foot: `${p && !shop.adult ? `<label class="check">I am 18 or older <input type="checkbox" id="adult" ${adult ? 'checked' : ''}></label>` : ''}${p ? `<label class="check fine">${C.inlaws.agree} <input type="checkbox" id="agree" ${agree ? 'checked' : ''}></label>` : ''}<p class="err" id="serr" role="alert"></p>${btn('pay', p ? `Pay ${price(p.cents)}` : 'Pick one', 'go', p ? '' : 'disabled')}${p ? '<p class="s mid">One Stripe payment. No subscription.</p>' : ''}` });
+  /* The packs stand in the books, right under the balance. The amounts are known here, the server only adds what is left from an earlier company. */
+  const packs = () => sells() ? G.packs(T.S).filter(p => p.open) : [], chosen = () => packs().find(x => x.sku === pick), HOLD = 'biovibe.till';
+  const stash = () => { try { sessionStorage.setItem(HOLD, JSON.stringify({ pick, adult, agree })); } catch (e) {} }, unstash = () => { try { const v = JSON.parse(sessionStorage.getItem(HOLD)); sessionStorage.removeItem(HOLD); return v; } catch (e) { return null; } };
+  async function till(keep) {
+    if (!keep) { pick = null; adult = agree = false; } T.books(keep && T.view === 'books'); if (!sells()) return;
+    let d; try { await Net.flush(); d = await Net.api('GET', '/v1/store'); } catch (e) { return; } const was = JSON.stringify([shop?.open, shop?.adult, shop?.kept, shop?.preview]); shop = d; if (T.view === 'books' && was !== JSON.stringify([d.open, d.adult, d.kept, d.preview])) T.books(true);
   }
+  function shelf() {
+    const all = packs(), p = chosen(), later = sells() ? G.packs(T.S).filter(x => !x.open).map(x => x.after) : []; if (!all.length || shop && !shop.open) return '';
+    return `<div class="inlaw">${Stage.face(7, 46)}<span><b>Rich In-Laws</b><small>${C.inlaws.line}</small></span></div>${shop?.preview ? '<p class="clue">Not sold in your country. You see it because playtest tools are on. A payment would be cancelled again.</p>' : ''}
+      ${shop?.kept ? `<button class="item" data-act="takekept">${ico('letter', 46)}<span><b>They kept something for you</b><small>What was left from your last company</small></span><b class="in">+${usd(shop.kept.cash)}</b></button>` : ''}
+      <div class="stack">${all.map(x => `<button class="item pack ${pick === x.sku ? 'sel' : ''}" data-act="pack" data-k="${x.sku}" aria-pressed="${pick === x.sku}"><span><b>${x.name}</b><strong>+${usd(x.cash)}</strong><small>${covers(x)}</small>${pick === x.sku ? `<em>${C.inlaws.packs[x.sku]}</em>` : ''}</span><b class="tagp">${price(x.cents)}</b></button>`).join('')}</div>
+      ${later.length ? `<p class="s">They give more once they know you better: after stage ${later.length > 1 ? `${later.slice(0, -1).join(', ')} and ${later.at(-1)}` : later[0]}.</p>` : ''}
+      ${p ? `<p class="s">${T.S.paidUsed ? '' : 'Your own money is always spent first. Once theirs is touched, the company moves from the Bootstrapped board to the Open one. '}It buys time and people. It cannot change what the biology does, and it cannot tell you the answers. Game cash has no value outside the game.</p>` : ''}`;
+  }
+  const counter = () => { const p = chosen(); return !p || shop && !shop.open ? '' : `${shop?.adult ? '' : `<label class="check">I am 18 or older <input type="checkbox" id="adult" ${adult ? 'checked' : ''}></label>`}<label class="check fine">${C.inlaws.agree} <input type="checkbox" id="agree" ${agree ? 'checked' : ''}></label><p class="err" id="serr" role="alert"></p>${btn('pay', `Pay ${price(p.cents)}`, 'go')}<p class="s mid">One Stripe payment. No subscription.</p>`; };
   const SAID = { paid: 'Paid', pending: 'Waiting for the bank', cancelled: 'Cancelled, nothing was taken', failed: 'Did not go through', refunded: 'Refunded', disputed: 'Disputed' };
   async function purchases() { show('purchases', 'Purchases', '<p>Looking for the receipts…</p>'); let d; try { d = await Net.api('GET', '/v1/store'); } catch (e) {} if (T.view !== 'purchases') return; show('purchases', 'Purchases', d?.orders.length ? `<div class="book">${d.orders.map(o => `<div><span>${esc(B.packages.find(p => p.sku === o.pack)?.name || o.pack)}, ${usd(o.cash)}<br><small>${new Date(o.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. ${SAID[o.status] || o.status}</small></span><b>${price(o.cents)}</b></div>`).join('')}</div><p class="s">Stripe sends the receipt to the address you typed on the payment page.</p>` : '<p>You have not bought anything. The in-laws respect that, in their way.</p>'); }
-  async function arrived() { const had = new Set(T.S?.feed.map(f => f.id)); await T.refresh(); close(); const f = T.S?.feed.find(x => x.kind === 'bought' && !had.has(x.id)) || T.S?.feed.find(x => x.kind === 'bought' && !x.seen); if (f) { log('money_arrived'); T.present([f]); } else toast('It is waiting for you', 'Open the in-laws in your books.'); }
+  async function arrived() { const had = new Set(T.S?.feed.map(f => f.id)); await T.refresh(); close(); const f = T.S?.feed.find(x => x.kind === 'bought' && !had.has(x.id)) || T.S?.feed.find(x => x.kind === 'bought' && !x.seen); if (f) { log('money_arrived'); T.present([f]); } else toast('It is waiting for you', 'Open your books.'); }
   // Back from the payment page. The address proves nothing, so the server is asked.
   async function order(id, backed) {
     show('order', 'One moment', '<p>The bank is counting it. The bank counts everything twice.</p>', { art: Stage.scene('cashrain', { who: T.S?.face || 0, face: 7 }) });
@@ -80,7 +93,7 @@ const Office = T => {
   }
   const sells = () => !Net.local && !!Net.flags.store && !!T.S && !T.S.end && G.packs(T.S).some(p => p.open); // not before the first step is done
   const visit = () => sells() ? `<button class="rich" data-act="store" data-from="hq" aria-label="Rich In-Laws, more money">${Stage.face(7, 52)}<b>+</b><span class="tag">In-Laws</span></button>` : '';
-  const door = () => !Net.local && Net.flags.store && !T.S.end ? `<button class="item inlaw" data-act="store">${Stage.face(7, 46)}<span><b>Rich In-Laws</b><small>${C.inlaws.line}</small></span><i class="chev"></i></button>` : '';
+  const door = () => sells() ? `<button class="item inlaw" data-act="store">${Stage.face(7, 46)}<span><b>Rich In-Laws</b><small>${C.inlaws.line}</small></span><i class="chev"></i></button>` : '';
   const account = () => { if (Net.local || !ways().length) return ''; const m = me(), more = ways().filter(w => !m?.ways?.some(x => x.way === w)); return `<h2>Account</h2>${m?.signed ? `<div class="book">${m.ways.map(w => `<div><span>${w.way === 'x' ? 'X' : 'Email'}</span><b class="wrapb">${esc(w.label)}</b></div>`).join('')}</div>${more.length ? btn('signin', more[0] === 'x' ? 'Add X' : 'Add an email address', '', 'data-k="settings"') : ''}${btn('purchases', 'Purchases')}${btn('signout', 'Sign out')}` : btn('signin', 'Save your company', 'go', 'data-k="settings"')}`; };
   const thrift = () => T.S.paid > 0 ? `<label class="check">Spend only my own money <input type="checkbox" id="o_keep" ${T.S.keep ? 'checked' : ''}></label>` : '';
   // A quiet offer: once after stage 1, once before a long wait.
@@ -88,7 +101,7 @@ const Office = T => {
   // What the address says after X or the payment page
   function arrivals() {
     const u = new URLSearchParams(location.search), keys = ['signed', 'new', 'choose', 'signin', 'order', 'back']; if (!keys.some(k => u.has(k))) return; const v = Object.fromEntries(keys.map(k => [k, u.get(k)])); keys.forEach(k => u.delete(k)); history.replaceState(null, '', location.pathname + (u.size ? '?' + u : ''));
-    if (v.choose) { ticket = v.choose; push(() => merge()); } else if (v.signed) { log('signed_in', { way: 'x', fresh: !!v.new }); toast(v.new ? 'Saved' : 'Welcome back', v.new ? 'The company has an owner now. It is you.' : 'Your company is where you left it.'); }
+    if (v.choose) { ticket = v.choose; push(() => merge()); } else if (v.signed) { log('signed_in', { way: 'x', fresh: !!v.new }); toast(v.new ? 'Saved' : 'Welcome back', v.new ? 'The company has an owner now. It is you.' : 'Your company is where you left it.'); const h = unstash(); if (h?.pick) push(() => { ({ pick, adult } = h); agree = !!v.new && h.agree; till(true); }); }
     else if (v.signin) push(() => signin(T.S ? 'settings' : 'have', { cancelled: 'You turned round at the door. That is fine.', expired: 'That took too long. Try once more.', taken: 'That X profile already belongs to another account.' }[v.signin] || 'X did not answer. Try again or use your email.')); else if (/^[0-9a-f-]{36}$/.test(v.order || '')) push(() => order(v.order, !!v.back));
   }
 
@@ -97,5 +110,5 @@ const Office = T => {
   const out = () => { if (on && ms > 300) Net.event('screen', { s: on, ms: Math.round(ms) }); ms = 0; };
   function clock(name) { const t = Date.now(), gap = t - last; last = t; if (name !== on) { out(); on = name; } if (!document.hidden && gap < 2000 && t - touched < 90000) ms += gap; if (ms > 60000) out(); }
   const origin = () => { let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {} if (ref === location.hostname || ref === 'checkout.stripe.com') ref = ''; const s = Math.min(screen.width, screen.height), touch = matchMedia('(pointer: coarse)').matches; return { first: 1, device: !touch ? 'computer' : s < 600 ? 'phone' : 'tablet', ref: ref.slice(0, 60) || undefined, ...Object.fromEntries([['utm', 'utm_source'], ['campaign', 'utm_campaign'], ['ad', 'utm_content']].map(([k, u]) => [k, new URLSearchParams(location.search).get(u)?.slice(0, 40) || undefined])) }; };
-  return { act, signin, needs, guest, offer, store, dips, door, sells, visit, account, thrift, arrivals, clock, out, origin, adult: v => { adult = v; $('#serr').textContent = ''; }, agree: v => { agree = v; $('#serr').textContent = ''; } };
+  return { act, seen, signin, needs, guest, offer, till, shelf, counter, dips, door, sells, visit, account, thrift, arrivals, clock, out, origin, adult: v => { adult = v; $('#serr').textContent = ''; }, agree: v => { agree = v; $('#serr').textContent = ''; } };
 };

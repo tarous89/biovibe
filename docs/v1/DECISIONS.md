@@ -128,6 +128,7 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Sign-in | By email code or with X. From X we store the account number and the username, nothing else. Google is not planned for now. |
 | When sign-up is asked | Offered after stage 1 and before the first long wait, required before stage 3, for the rankings and for buying. The `signin_from` setting moves or removes that limit. |
 | Store | The four packs are sold for real money through Stripe Checkout. |
+| Way to the packs | In the books, right under the balance. This replaces the separate store page. |
 | What is sold | A fictional game token with no value outside the game. It is not money or a currency, and it cannot be paid out, transferred or exchanged. The game keeps showing it in dollars. The terms say all of this. |
 | Refunds | None. Every purchase is final, and the terms say so. The buyer ticks a box before each payment, the words and the time are kept with the order, and an email confirms them. By the owner’s decision of 24 December 2026. |
 | Founding | The first screen asks for the founder's name only. The second suggests one company name, which can be edited or replaced with "Generate randomly". No list of names. |
