@@ -137,8 +137,8 @@ Nobody was asked about these. Change any of them.
 
 | Topic | Choice |
 | --- | --- |
-| Countries | The store opens in the United States only. `STORE_COUNTRIES` adds others. EU and EEA countries are removed from that list by the server, whatever it says. |
-| Foreign cards | The payment is only reserved first. If the card or the billing address belongs to another country, it is released and nothing is charged. |
+| Countries | The store is open in every country, by the owner’s decision of 24 December 2026. It replaces the rule of United States only and never the EU. `STORE_COUNTRIES` can limit it to a list again. |
+| Payment check | The payment is only reserved first. If the amount does not match the order, or a country limit is set and does not fit, it is released and nothing is charged. |
 | Rankings | Two boards. A company that spends bought cash moves from Bootstrapped to Open. |
 | Leftover bought cash | Stays with the account and is worth the same number of rounds in the next company. |
 | Refunds and disputes | Take back unspent bought cash only. The company never goes below zero. |
@@ -167,6 +167,7 @@ Nobody was asked about these. Change any of them.
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Revisit before public launch.
+- **Selling everywhere.** Prices are in US dollars and no tax is calculated or shown. EU buyers can withdraw within 14 days, today by email only. The EU has asked online shops for a withdrawal button since 19 June 2026 (Directive 2023/2673), and the game has none yet. A lawyer and a tax adviser have not checked any of this.
 - **Name.** There is a live US filing for BIOVIBE in cosmetics and a biotech company called Vibe Bio. Revisit before spending on the brand.
 
 ## Remaining actions
@@ -180,7 +181,7 @@ Nobody was asked about these. Change any of them.
 | Load credits at X | Sign-in with X |
 | Confirm that Stripe accepts the sale of game cash, and make one real purchase and refund | Selling |
 | Lawyer: terms, privacy, age rules, name | Public launch |
-| Name more countries for the store, and settle sales tax for each | Selling outside the US |
+| Settle sales tax and VAT for sales worldwide, and the EU rules for online sales, including the withdrawal button | Selling, now open everywhere |
 | Find a drug development expert for the fact check | 3C |
 | Find 10 to 20 first players | After 1B |
 

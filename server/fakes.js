@@ -2,7 +2,7 @@
 const http = require('http'), crypto = require('crypto'), SECRET = 'whsec_test';
 const text = q => new Promise(ok => { let s = ''; q.on('data', d => s += d); q.on('end', () => ok(s)); });
 async function start() {
-  const f = { mails: [], x: { id: '4242', username: 'founder_x' }, codes: new Map(), sessions: new Map(), calls: [], card: 'US', bill: 'US', mailDown: false, stripeDown: false };
+  const f = { mails: [], x: { id: '4242', username: 'founder_x' }, codes: new Map(), sessions: new Map(), calls: [], card: 'US', bill: 'US', skew: 0, mailDown: false, stripeDown: false };
   const srv = http.createServer(async (q, r) => {
     const u = new URL(q.url, 'http://x'), b = await text(q), out = (s, o) => { r.writeHead(s, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); }, form = new URLSearchParams(b); f.calls.push(`${q.method} ${u.pathname}`);
     if (u.pathname === '/emails') { if (f.mailDown) return out(429, { name: 'daily_quota_exceeded' }); if (q.headers.authorization !== 'Bearer re_test') return out(401, {}); f.mails.push(JSON.parse(b)); return out(200, { id: 'm' }); }
@@ -17,11 +17,11 @@ async function start() {
     if ((m = /^\/pay\/(\w+)$/.exec(u.pathname))) { const s = f.sessions.get(m[1]), back = u.searchParams.has('back'); if (!back) f.pay(s); r.writeHead(302, { location: s.form[back ? 'cancel_url' : 'success_url'] }); return r.end(); }
     out(404, {});
   });
-  f.pay = (s = f.last) => { s.status = 'complete'; s.customer_details = { address: { country: f.bill } }; s.payment_intent = { id: 'pi_' + s.id.slice(3), status: 'requires_capture', amount: s.amount_total, latest_charge: { payment_method_details: { card: { country: f.card } } } }; return s; };
+  f.pay = (s = f.last) => { s.status = 'complete'; s.customer_details = { address: { country: f.bill } }; s.payment_intent = { id: 'pi_' + s.id.slice(3), status: 'requires_capture', amount: s.amount_total + f.skew, latest_charge: { payment_method_details: { card: { country: f.card } } } }; return s; };
   f.hook = (url, type, object, o = {}) => { const body = JSON.stringify({ id: o.id || 'evt_' + crypto.randomBytes(6).toString('hex'), type, data: { object } }), t = Math.floor(Date.now() / 1000) - (o.age || 0), sig = crypto.createHmac('sha256', o.secret || SECRET).update(`${t}.${body}`).digest('hex'); return fetch(url + '/v1/webhooks/stripe', { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': `t=${t},v1=${sig}` }, body }); };
   f.code = to => /\b(\d{6})\b/.exec([...f.mails].reverse().find(m => m.to[0] === to)?.text || '')?.[1];
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); f.url = `http://127.0.0.1:${srv.address().port}`; f.stop = () => { srv.closeAllConnections(); srv.close(); };
-  f.env = { RESEND_API_KEY: 're_test', RESEND_BASE: f.url, X_CLIENT_ID: 'xid', X_CLIENT_SECRET: 'xsecret', X_BASE: f.url, X_GO: f.url + '/i/oauth2/authorize', STRIPE_SECRET_KEY: 'sk_test', STRIPE_WEBHOOK_SECRET: SECRET, STRIPE_BASE: f.url, STORE_COUNTRIES: 'US,CA,DE', ANALYTICS_PIN: 'pin-for-tests' };
+  f.env = { RESEND_API_KEY: 're_test', RESEND_BASE: f.url, X_CLIENT_ID: 'xid', X_CLIENT_SECRET: 'xsecret', X_BASE: f.url, X_GO: f.url + '/i/oauth2/authorize', STRIPE_SECRET_KEY: 'sk_test', STRIPE_WEBHOOK_SECRET: SECRET, STRIPE_BASE: f.url, ANALYTICS_PIN: 'pin-for-tests' };
   return f;
 }
 module.exports = { start };

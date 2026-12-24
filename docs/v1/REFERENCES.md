@@ -84,7 +84,7 @@ Searches in December 2026 found no game called BioVibe. They found an active US 
 
 The owner has decided to track everyone under the terms for now. See [DECISIONS.md](DECISIONS.md#accepted-risks).
 
-EU and UK rules on consent and device storage apply to visitors there whether or not anything is sold to them. A box that accepts the terms is not valid consent for optional tracking. This is a reading of public guidance, not legal advice. [Stripe Radar rules](https://docs.stripe.com/radar/rules/reference) can refuse cards by country, which supports the sales limit in [APP.md](APP.md#store).
+EU and UK rules on consent and device storage apply to visitors there whether or not anything is sold to them. A box that accepts the terms is not valid consent for optional tracking. This is a reading of public guidance, not legal advice. [Stripe Radar rules](https://docs.stripe.com/radar/rules/reference) can refuse cards by country, which would support a sales limit if one is ever set.
 
 ## What none of this proves
 

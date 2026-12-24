@@ -35,7 +35,7 @@ Run `python3 docs/v1/build_review.py` for an interactive sheet with these steps,
 | Checkpoint | You get | Look at | Accepted when |
 | --- | --- | --- | --- |
 | 4A · Accounts | Google sign-in, recovery, export, deletion, two devices | Nothing gets lost | One account keeps one company on every device. |
-| 4B · Store | Stripe with four packs and the country limit | Clear prices | Delayed, repeated, refunded and disputed payments all settle correctly. EU cards are refused. |
+| 4B · Store | Stripe with four packs, open in every country | Clear prices | Delayed, repeated, refunded and disputed payments all settle correctly. EU cards work. |
 | 4C · Rankings and experiments | Two boards, publishing tools, dashboards, weekly report | Control without code | You change a price, a wait and a joke yourself and roll them back. |
 | 4D · Launch review | Closed test on real phones | Everything | Restore from backup works, alerts work, the legal checks are done, and a full free run finishes. |
 

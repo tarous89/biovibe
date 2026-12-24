@@ -1,11 +1,11 @@
 // The Rich In-Laws: game cash for real money, with Stripe Checkout. Four packs, one-time payments, no card data here.
-// The card is only authorised at first. Money is taken after the billing country and the card's country have been checked.
+// The card is only authorised at first. Money is taken after the order, the amount and any country limit have been checked.
 // Cash arrives in the game when Stripe confirms the payment to this server. The page the player comes back to proves nothing.
 const { q, tx } = require('./db.js'), crypto = require('crypto'), P = require('./play.js'), G = require('../app/engine.js'), C = require('../app/content.js'), { BALANCE: B } = require('../app/data.js');
 const E = process.env, TEST = !E.RENDER && E.NODE_ENV !== 'production', API = (TEST && E.STRIPE_BASE) || 'https://api.stripe.com', on = !!(E.STRIPE_SECRET_KEY && E.STRIPE_WEBHOOK_SECRET), trial = /_test_/.test(E.STRIPE_SECRET_KEY || ''); // with a test key anybody could pay with Stripe's public test card, so only playtest tools open the store
-// No sales inside the EU and the EEA, whatever the setting says
-const NEVER = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO'.split(' ')), countries = new Set((E.STORE_COUNTRIES || 'US').toUpperCase().split(/[^A-Z]+/).filter(c => c.length === 2 && !NEVER.has(c)));
-const no = (status, message, code) => { throw new P.Refused(status, message, code); }, open = async () => on && countries.size > 0 && (await P.setting('store')) !== false, sold = c => countries.has(String(c || '').toUpperCase()), buys = c => !trial && sold(c), usd = n => '$' + Math.round(n).toLocaleString('en-US');
+// Open everywhere. STORE_COUNTRIES can limit it to a list of country codes, for the visitor, the card and the billing address. "none" closes it.
+const LIST = (E.STORE_COUNTRIES || '').trim().toUpperCase(), countries = LIST && !['*', 'ALL'].includes(LIST) ? new Set(LIST.split(/[^A-Z]+/).filter(c => c.length === 2)) : null;
+const no = (status, message, code) => { throw new P.Refused(status, message, code); }, open = async () => on && countries?.size !== 0 && (await P.setting('store')) !== false, sold = c => !countries || countries.has(String(c || '').toUpperCase()), buys = c => !trial && sold(c), usd = n => '$' + Math.round(n).toLocaleString('en-US');
 const flat = (o, pre = '', out = new URLSearchParams()) => { for (const [k, v] of Object.entries(o)) { const n = pre ? `${pre}[${k}]` : k; if (v && typeof v === 'object') flat(v, n, out); else if (v !== undefined) out.append(n, String(v)); } return out; };
 async function stripe(method, path, o, key) {
   const r = await fetch(API + '/v1/' + path + (method === 'GET' && o ? '?' + flat(o) : ''), { method, signal: AbortSignal.timeout(15000), headers: { authorization: `Bearer ${E.STRIPE_SECRET_KEY}`, ...(method === 'POST' ? { 'content-type': 'application/x-www-form-urlencoded' } : {}), ...(key ? { 'idempotency-key': key } : {}) }, body: method === 'POST' ? flat(o || {}).toString() : undefined }), d = await r.json().catch(() => ({}));
@@ -92,4 +92,4 @@ async function checkup(home) {
   if (!on) return ''; const what = trial ? 'test key, store open with playtest tools only' : 'live key';
   try { const d = await stripe('GET', 'webhook_endpoints', { limit: 100 }), w = d.data.find(x => x.url === home + '/v1/webhooks/stripe' && x.status === 'enabled'), miss = w && !w.enabled_events.includes('*') ? EVENTS.filter(e => !w.enabled_events.includes(e)) : []; return `stripe: ${what} · webhook ${!w ? 'NOT FOUND for ' + home + '/v1/webhooks/stripe' : miss.length ? 'misses ' + miss.join(', ') : 'complete'}`; } catch (e) { return `stripe: ${what} · could not be checked (${e.status || e.message})`; }
 }
-module.exports = { checkup, here: q => buys(q.headers['cf-ipcountry']), get enabled() { return open(); }, countries, routes, handle, webhook, tidy };
+module.exports = { checkup, here: q => buys(q.headers['cf-ipcountry']), get enabled() { return open(); }, get where() { return countries ? [...countries].join(' ') : 'all countries'; }, routes, handle, webhook, tidy };

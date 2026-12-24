@@ -19,7 +19,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `MAIL_FROM` | Optional sender. `BioVibe <hello@biovibe.fun>` otherwise |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | Sign-in with X. The callback is `https://biovibe.fun/v1/auth/x/callback` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | The store. It stays closed unless both are there |
-| `STORE_COUNTRIES` | Country codes with commas. `US` otherwise. EU and EEA codes are ignored, `none` closes the store |
+| `STORE_COUNTRIES` | Not set: the store sells everywhere. Country codes with commas limit it, `none` closes it |
 | `ANALYTICS_PIN` | Opens `/analytics`. At least 8 characters, or the page stays closed |
 | `DB_SCHEMA`, `DB_POOL` | Optional. Schema name and number of connections |
 
@@ -45,7 +45,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 ## Payments
 
 1. The server picks the pack, the price and the amount. The browser only names the pack.
-2. Stripe reserves the money. The server reads the country of the card and the billing address, then takes the money or lets it go.
+2. Stripe reserves the money. The server compares the order with the payment, and the countries if a limit is set, then takes the money or lets it go.
 3. The company is credited once, no matter how often Stripe calls or the player reloads. Every 15 minutes the server looks for payments whose call got lost.
 
 In Stripe, the webhook `https://biovibe.fun/v1/webhooks/stripe` needs these events: `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`.

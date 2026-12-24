@@ -115,11 +115,11 @@ Agency cards never copy a real letterhead. Company names are checked for slurs a
 The shop is **Rich In-Laws**. "They passed on the science. They liked the wedding photos." Packs and amounts are in [ECONOMY.md](ECONOMY.md#packs).
 
 - Each pack shows the real price, the game cash and what it covers now: "One full Series B".
-- Father-in-law stands at HQ once the first pack is open, and the coin in the header carries a small plus. Both only where the store sells. The store also opens from Books, from a job the player cannot afford and from the out-of-runway screen, where the free ways out come first. It never appears on a setback card and never uses a countdown.
+- Father-in-law stands at HQ once the first pack is open, and the coin in the header carries a small plus. Both only while the store is open. The store also opens from Books, from a job the player cannot afford and from the out-of-runway screen, where the free ways out come first. It never appears on a setback card and never uses a countdown.
 - Purchased cash can pay for anything earned cash can. It cannot change the biology, reveal an answer or make anything instant.
 - Earned cash is spent first. Unspent purchased cash moves to the next company at the same value in rounds. Half a Series B becomes half a Friends and family round. The game shows the new amount before the player closes a company.
 - Buying requires an account and an age confirmation of 18 or over.
-- **Sales are limited to an approved country list, with no EU or EEA country on it.** The game checks location before showing prices, the billing country at checkout, and the card's country. A mismatch cancels the payment. Players elsewhere see the free game without a store.
+- **Sales are open in every country**, since the owner’s decision of 24 December 2026. `STORE_COUNTRIES` can limit them to a list. The game then checks the visitor’s location, the billing country and the card’s country, and a mismatch cancels the payment.
 
 ## Settings
 

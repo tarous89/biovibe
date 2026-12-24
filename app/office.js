@@ -68,7 +68,7 @@ const Office = T => {
     show('order', 'One moment', '<p>The bank is counting it. The bank counts everything twice.</p>', { art: Stage.scene('cashrain', { who: T.S?.face || 0, face: 7 }) });
     for (let i = 0; i < 20 && T.view === 'order'; i++) {
       let d; try { d = await Net.api('GET', '/v1/store/orders/' + id); } catch (e) { d = null; } if (T.view !== 'order') return;
-      if (d?.status === 'paid') return arrived(); if (d && d.status !== 'pending') return show('order', 'No money moved', `<p>${d.status === 'cancelled' ? 'The payment was cancelled, because the card or the address belongs to a country the in-laws do not send money to. Nothing was taken.' : 'The payment did not go through. Nothing was taken.'}</p>`, { foot: btn('close', 'Back to work', 'go') });
+      if (d?.status === 'paid') return arrived(); if (d && d.status !== 'pending') return show('order', 'No money moved', `<p>${d.status === 'cancelled' ? 'The payment was cancelled. Nothing was taken.' : 'The payment did not go through. Nothing was taken.'}</p>`, { foot: btn('close', 'Back to work', 'go') });
       if (backed) { close(); return toast('Nothing was bought', 'The in-laws pretend they did not notice.'); } await new Promise(ok => setTimeout(ok, 1500));
     }
     if (T.view === 'order') show('order', 'The bank takes its time', '<p>The payment is not confirmed yet. You can go on playing. The money arrives by itself when it is.</p>', { foot: btn('close', 'Back to work', 'go') });
