@@ -77,7 +77,11 @@ An early look, before the first review, because almost nobody started. Our own v
 
 **Not known.** Why people do not tap Start. The first screen does not mention the joke they tapped on, which is our best guess.
 
-**Suggested, waiting for the owner**
+**Suggested**
 
 1. Record the arrival at once, and the time on the start page every few seconds.
 2. Let the start page continue the joke of the ad that brought the visitor.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Do both, 24 December 2026 | 1 has been live since 11:35 UTC. In the same test a visit of 20 seconds is now recorded with 18, and one of 4 seconds with 3. 2 is built and waits for the owner's approval |
