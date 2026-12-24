@@ -26,6 +26,8 @@ The table below is the target. Scroll depth, buttons looked at, slow frames and 
 
 Every event carries company, drug, stage, cash, hype, release and experiment arm. No names, email, post content, payment details or typed text. Player identities stay out of the reporting tables.
 
+**The start page** is recorded more closely, because browsers inside other apps often close without telling the page. The arrival is sent as soon as the page is ready, and the first 30 seconds in steps of three. Before 24 December 2026 a short visit could show no time or be missing.
+
 ## The dashboard
 
 `/analytics` opens with the PIN from `ANALYTICS_PIN`. Five wrong tries lock an address out for 15 minutes. Without a PIN of at least 8 characters the page stays closed.

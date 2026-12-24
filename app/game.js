@@ -16,6 +16,7 @@ const log = (name, more = {}) => { Net.event(name, { ...(S ? { cash: S.cash, hyp
 let KEEP = true;
 function save() { if (KEEP) try { localStorage.setItem(KEY, JSON.stringify({ S, opts, F, page, fb, at: Date.now(), net: Net.pack() })); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (document.hidden) office.out(); log(document.hidden ? 'left' : 'returned'); if (document.hidden) Net.sendEvents(true); else { Net.send(); loop(); office.seen(); } });
+addEventListener('pagehide', () => { office.out(); Net.sendEvents(true); });
 // Every action goes through here: first the shared rules on a copy, then the queue to the server.
 function run(name, args = {}) {
   const t = now(), copy = structuredClone(S), r = G.run(copy, t, name, args, undefined, Net.local); S = copy; Net.push(name, args, t, G.digest(S)); save();
@@ -570,7 +571,7 @@ async function boot() {
   if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; }
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();
   const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
-  log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), code, ...office.origin() });
+  log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), code, ...office.origin() }); Net.sendEvents();
   if (b) { if (b.company) { if (!S || was !== b.company.id || !Net.waiting) S = b.company.state; } else if (S && was) { S = null; page = 'land'; } }
   else if (b === null && was && S && !Net.local) S = null;
   lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } setInterval(loop, 250); document.body.dataset.ready = 1;

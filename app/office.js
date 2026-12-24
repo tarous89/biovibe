@@ -105,9 +105,10 @@ const Office = T => {
   }
 
   /* ---------- time on each screen: counted only while somebody is there ---------- */
-  let on = '', ms = 0, last = Date.now(), touched = Date.now(); for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
+  // Browsers inside other apps often close without a word. So the first half minute on the start page is sent in steps of three seconds.
+  let steps = 0, on = '', ms = 0, last = Date.now(), touched = Date.now(); for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
   const out = () => { if (on && ms > 300) Net.event('screen', { s: on, ms: Math.round(ms) }); ms = 0; };
-  function clock(name) { const t = Date.now(), gap = t - last; last = t; if (name !== on) { out(); on = name; } if (!document.hidden && gap < 2000 && t - touched < 90000) ms += gap; if (ms > 60000) out(); }
+  function clock(name) { const t = Date.now(), gap = t - last; last = t; if (name !== on) { out(); on = name; } if (!document.hidden && gap < 2000 && t - touched < 90000) ms += gap; if (ms > 60000) out(); else if (name === 'land' && ms >= 3000 && steps < 10) { steps++; out(); Net.sendEvents(); } }
   const origin = () => { let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {} if (ref === location.hostname || ref === 'checkout.stripe.com') ref = ''; const s = Math.min(screen.width, screen.height), touch = matchMedia('(pointer: coarse)').matches; return { first: 1, device: !touch ? 'computer' : s < 600 ? 'phone' : 'tablet', ref: ref.slice(0, 60) || undefined, ...Object.fromEntries([['utm', 'utm_source'], ['campaign', 'utm_campaign'], ['ad', 'utm_content']].map(([k, u]) => [k, new URLSearchParams(location.search).get(u)?.slice(0, 40) || undefined])) }; };
   return { act, seen, signin, needs, guest, offer, till, shelf, counter, dips, door, sells, visit, account, thrift, arrivals, clock, out, origin, adult: v => { adult = v; $('#serr').textContent = ''; }, agree: v => { agree = v; $('#serr').textContent = ''; } };
 };
