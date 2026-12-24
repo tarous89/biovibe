@@ -130,3 +130,7 @@ Everybody counts for both questions: asking against telling, and one look agains
 - Next in line: the way from the start page to the first task, with fewer founding screens before it, and then the first sentence.
 
 This replaces the comparison of the five ad pages with the 2 of 25 before them. That number stays as a rough reference.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Test several start pages, Claude decides what and when, 24 December 2026 | Live since 13:41 UTC. The other three pages joined the page of today, which stays in the test |
