@@ -236,14 +236,19 @@ const Stage = (() => {
   function add(make, peaks, pics) { if (pics) Object.assign(P, pics({ R, B, O, L, at, T, bob, icon, INK, sin, fl, ctx: () => g })); Object.assign(S, make({ ctx: () => g, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
   const starts = {}; // a scene that is drawn again keeps its place in the joke
   function tick(ms) { requestAnimationFrame(tick); if (ms - cur < 66 || document.hidden) return; paint(ms); }
+  // In the soft styles every picture is drawn as before on a hidden canvas, then its pixel steps are rounded off (Scale2x, twice) and shown four times finer.
+  // Only the look changes: the same drawing code, the same frames.
+  const offs = {}, x2 = Art.x2;
+  const hidden = el => { const w = el._w ||= el.width, h = el._h ||= el.height, k = w + 'x' + h; let c = offs[k]; if (!c) { c = offs[k] = document.createElement('canvas'); c.width = w; c.height = h; c.g = c.getContext('2d', { willReadFrequently: true }); } return el._px ||= { dataset: el.dataset, getContext: () => c.g, closest: q => el.closest(q), c, w, h }; };
+  const smooth = (el, o) => { if (el.width !== o.w * 4) { el.width = o.w * 4; el.height = o.h * 4; } const d = o.c.g.getImageData(0, 0, o.w, o.h), a = x2(x2(new Uint32Array(d.data.buffer), o.w, o.h), o.w * 2, o.h * 2); el.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a.buffer), o.w * 4, o.h * 4), 0, 0); };
   function paint(ms) {
-    cur = ms; const t = ms / 1000, still = calm();
-    for (const el of document.querySelectorAll('canvas[data-f],canvas[data-s],canvas[data-p],canvas[data-pic]')) {
-      if (!el.isConnected || !el.offsetWidth) continue; if (el._bad || still && el.dataset.done === (el.dataset.s || 'x') + (el.dataset.o || '')) continue; const D = el.dataset; try {
+    cur = ms; const t = ms / 1000, still = calm(), soft = document.body.classList.contains('s3d');
+    for (let el of document.querySelectorAll('canvas[data-f],canvas[data-s],canvas[data-p],canvas[data-pic]')) {
+      if (!el.isConnected || !el.offsetWidth) continue; if (!!el._soft !== soft) { if (!soft) { el.width = el._w; el.height = el._h; } el._soft = soft; delete el.dataset.done; } if (el._bad || still && el.dataset.done === (el.dataset.s || 'x') + (el.dataset.o || '')) continue; const D = el.dataset, shown = el; try { if (soft) el = hidden(shown);
       if (D.s) { let o = {}; if (el._o !== D.o) { el._o = D.o; el._v = JSON.parse(D.o || '{}'); } o = el._v; if (el._s !== D.s) { const b = starts[D.s]; el._s = D.s; el._t = b && t - b.last < .4 ? b.t : t; } starts[D.s] = { t: el._t, last: t }; draw(el.getContext('2d'), D.s, still ? peak(D.s) : t - el._t, o); }
       else if (D.f) faceAt(el, still ? .5 : t, !still && !!el.closest(':hover,.sel,[aria-pressed=true],.picked,.live') && !el.closest(':disabled')); else if (D.p) pawnAt(el, still ? 0 : t);
       else { g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 40, 40); const live = !still && el.closest(':hover,.sel,[aria-pressed=true],.picked,.live'); at(20, 20, live ? sin(t * 8) * .12 : 0, () => P[D.pic](live ? t : 0), live ? 1.1 : 1); }
-      if (still && sheet.complete) D.done = (D.s || 'x') + (D.o || ''); } catch (e) { el._bad = 1; setTimeout(() => { throw e; }); } // report once, keep the rest moving
+      if (soft) smooth(shown, el); if (still && sheet.complete) D.done = (D.s || 'x') + (D.o || ''); } catch (e) { shown._bad = 1; setTimeout(() => { throw e; }); } // report once, keep the rest moving
     }
   }
   requestAnimationFrame(tick);

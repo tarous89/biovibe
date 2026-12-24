@@ -694,6 +694,13 @@ oywwyyyyyyyyyyYo
     const h = rows.length, w = Math.max(...rows.map(r => r.length)), c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
     const g = c.getContext('2d'); rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x * scale, y * scale, scale, scale); } })); return c;
   }
+  // Scale2x: rounds the steps of a pixel picture while doubling it. The soft styles use it twice, on icons here and on every picture in stage.js.
+  const x2 = (a, w, h) => { const o = new Uint32Array(w * h * 4), W2 = w * 2; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { const P = a[i], A = y ? a[i - w] : P, D = y < h - 1 ? a[i + w] : P, C = x ? a[i - 1] : P, B = x < w - 1 ? a[i + 1] : P, k = y * 2 * W2 + x * 2, d = C !== B && A !== D; o[k] = d && C === A ? A : P; o[k + 1] = d && A === B ? B : P; o[k + W2] = d && D === C ? C : P; o[k + W2 + 1] = d && B === D ? D : P; } return o; };
+  function softUrl(k) { // the same strip, each frame rounded on its own so that frames do not bleed into each other
+    if (k.soft) return k.soft; const c = document.createElement('canvas'), g = c.getContext('2d'), sg = k.canvas.getContext('2d'); c.width = k.w * 4 * k.n; c.height = k.h * 4;
+    for (let f = 0; f < k.n; f++) { const d = sg.getImageData(f * k.w, 0, k.w, k.h), a = x2(x2(new Uint32Array(d.data.buffer), k.w, k.h), k.w * 2, k.h * 2); g.putImageData(new ImageData(new Uint8ClampedArray(a.buffer), k.w * 4, k.h * 4), f * k.w * 4, 0); }
+    return k.soft = c.toDataURL();
+  }
   // A strip of frames as a background image. The CSS plays it with steps().
   function strip(frames, key) {
     if (cache[key]) return cache[key];
@@ -703,8 +710,8 @@ oywwyyyyyyyyyyYo
   function icon(name, size = 32, cls = '') {
     const s = strip(raw[name].map(t => grid(t.trim().split('\n').map(r => r.padEnd(16, '.')), P)), name), seq = name === 'coin' ? 4 : s.n;
     if (name === 'coin' && !cache.coin4) { const f = raw.coin.map(t => grid(t.trim().split('\n'), P)); cache.coin4 = strip([f[0], f[0], f[1], f[2], f[1]], 'coin5'); }
-    const k = name === 'coin' ? cache.coin4 : s, n = k.n;
-    return `<i class="ico ${n > 1 ? 'f' + n : ''} ${cls}" style="--z:${size}px;background-image:url(${k.url});background-size:${n * 100}% 100%" aria-hidden="true"></i>`;
+    const k = name === 'coin' ? cache.coin4 : s, n = k.n, soft = document.body.classList.contains('s3d');
+    return `<i class="ico ${n > 1 ? 'f' + n : ''} ${cls}" style="--z:${size}px;background-image:url(${soft ? softUrl(k) : k.url});background-size:${n * 100}% 100%" aria-hidden="true"></i>`;
   }
 
   /* little people, 12 x 18 */
@@ -724,5 +731,5 @@ oywwyyyyyyyyyyYo
   const walker = (o, h = 54, still) => { const s = sprite(o); return `<i class="walker ${still ? '' : 'w' + s.n}" style="--h:${h}px;background-image:url(${s.url});background-size:${s.n * 100}% 100%"></i>`; };
   const looks = [{ s: 0, h: 0, t: 0 }, { s: 2, h: 0, t: 0, long: 1 }, { s: 4, h: 3, t: 7, long: 1 }, { s: 0, h: 1, t: 6 }, { s: 1, h: 5, t: 0, long: 1 }, { s: 0, h: 0, t: 6 }, { s: 0, h: 4, t: 0 }, { s: 0, h: 4, t: 1, bald: 1 }, { s: 0, h: 0, t: 5, long: 1 }, { s: 0, h: 4, t: 6 }, { s: 1, h: 1, t: 6 }, { s: 0, h: 0, t: 3, long: 1 }, { s: 0, h: 2, t: 4 }, { s: 0, h: 3, t: 6, long: 1 }, { s: 0, h: 4, t: 5 }, { s: 1, h: 0, t: 1 }, { s: 1, h: 1, t: 7, long: 1 }, { s: 0, h: 3, t: 0, long: 1 }, { bot: 1 }, { s: 0, h: 4, t: 0 }];
 
-  return { icon, walker, looks, sprite, grid, raw, P, skins, hairs, tops, strip };
+  return { icon, walker, looks, sprite, grid, raw, P, skins, hairs, tops, strip, x2 };
 })();
