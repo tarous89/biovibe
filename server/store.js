@@ -23,7 +23,8 @@ async function shop(pid, country, tools) {
   const orders = pid ? (await q("select id, pack, cents, currency, cash, status, created_at from purchase where player_id = $1 and status not in ('new', 'expired') order by created_at desc limit 50", [pid])).rows : [];
   return { open: !!show, here, country: country || null, preview: show && !here || undefined, signed: !!me?.signed_at, adult: !!me?.adult_at, packs: show && s && !s.end ? G.packs(s) : [], kept: me?.kept > 0.001 && s && !s.end ? { rounds: me.kept, cash: Math.round(me.kept * G.mediumRound(G.worthAt(s))) } : null, orders };
 }
-const page = (id, o, home) => ({ mode: 'payment', client_reference_id: id, metadata: { order: id }, allowed_payment_method_types: ['card'], billing_address_collection: 'required', expires_at: Math.floor(Date.now() / 1000) + 3600,
+// Managed Payments is off: we are the seller, as the terms say, and not Stripe. It is on by default in the account and does not allow the fields below.
+const page = (id, o, home) => ({ mode: 'payment', client_reference_id: id, metadata: { order: id }, managed_payments: { enabled: false }, allowed_payment_method_types: ['card'], billing_address_collection: 'required', expires_at: Math.floor(Date.now() / 1000) + 3600,
   line_items: [{ quantity: 1, price_data: { currency: 'usd', unit_amount: o.cents, product_data: { name: `BioVibe: ${o.name}`, description: `${usd(o.cash)} of game cash. It can only be used in the game and has no value outside it.` } } }], payment_intent_data: { capture_method: 'manual', metadata: { order: id }, description: `BioVibe ${o.name}` }, success_url: `${home}/?order=${id}`, cancel_url: `${home}/?order=${id}&back=1` });
 async function order(pid, b, country, tools, home) {
   if (!await open()) no(503, 'The in-laws are not answering right now. Nothing was charged.', 'closed'); if (!buys(country) && !tools) no(403, 'The in-laws do not send money to your country.', 'country');
