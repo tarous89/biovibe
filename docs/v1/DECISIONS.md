@@ -162,7 +162,8 @@ Nobody was asked about these. Change any of them.
 | Move the database to a paid plan before 23 January 2027, when the free one expires | Keeping every save |
 | Close the database to outside addresses in Render | Safety |
 | Load credits at X | Sign-in with X |
-| Add the webhook in Stripe and confirm that Stripe accepts the sale of game cash ([list](../../server/README.md#payments)) | Selling |
+| Add the event `charge.refunded` to the webhook in Stripe. The other six are there ([list](../../server/README.md#payments)) | Taking back game cash after a refund |
+| Confirm that Stripe accepts the sale of game cash, and make one real purchase and refund | Selling |
 | Lawyer: terms, privacy, age rules, name | Public launch |
 | Name more countries for the store, and settle sales tax for each | Selling outside the US |
 | Find a drug development expert for the fact check | 3C |
