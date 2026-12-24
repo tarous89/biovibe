@@ -29,7 +29,7 @@ Net.on({
   reload() { save(); toast('New version', 'Loading it now.'); setTimeout(() => location.reload(), 1200); }, refused(m) { toast('Not saved', m); refresh(); },
   lost() { if (view !== 'lost' && view !== 'merge') { queue = []; show('lost', 'This company lives elsewhere', '<p>This browser is no longer connected to it. If you moved it to another device, it is safe there.</p>', { art: Stage.scene('bus:Moved out', { who: S?.face || 0 }), foot: btn('restart', 'Start a new company', 'go', 'data-sure="1"') }); } }
 });
-async function refresh() { try { const d = await Net.reboot(); if (d.company) { S = d.company.state; save(); if (pg.hidden) render(); } } catch (e) {} }
+async function refresh() { try { const d = await Net.reboot(); if (d.company) { S = d.company.state; shownCash = null; save(); if (pg.hidden) render(); } } catch (e) {} }
 
 /* ---------- sound ---------- */
 let audio;
@@ -75,7 +75,7 @@ function reveal(fx, title = '') { if (!fx || !fx.h && !fx.r && !fx.cash) return;
 
 const landing = () => `<div class="land"><div class="hero"><h1 class="logo">BioVibe</h1>
   ${[[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('')}</div>
-  <div class="landfoot"><h2>You have $3,000, a garage and a drug that might work</h2>${btn('start', 'Start as a guest', 'go')}<p class="s legal">By playing you agree to the <button class="link" data-act="terms">terms</button>, including gameplay tracking.</p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> · ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`;
+  <div class="landfoot"><h2>You have $3,000, a garage and a drug that might work</h2>${btn('start', 'Start as a guest', 'go')}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`;
 const left = () => B.openingGrant - B.start.background[F.background][1] - B.start.city[F.city][1] - B.start.asset[F.asset][1];
 const STEPS = ['Who is behind this?', 'Name your company', 'What do you have?', 'Where did you learn this?', 'Where is the garage?'];
 const preview = (t = 0) => ({ who: F.face, city: F.city, tech: F.asset, school: F.background, step: F.step, label: (F.step ? F.name : F.me).trim() || '…', n: t });
@@ -169,7 +169,7 @@ function show(name, title, html, o = {}) {
   pg.innerHTML = `<div class="pbar"><button class="x" data-act="${o.back || 'close'}" aria-label="Back">‹</button><h1 id="pageTitle">${title}</h1>${o.meters ? meters() : ''}</div><div class="pmain ${o.art ? 'arty' : ''}">${o.art ? `<div class="art">${o.art}</div>` : ''}<div class="pbody">${html}</div></div>${o.foot ? `<div class="foot">${o.foot}</div>` : ''}`;
   $('.pmain').scrollTop = y; if (!o.keep) pg.focus({ preventScroll: true }); clock(); Stage.flush();
 }
-function close() { if (pg.hidden) return; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; if (queue[0]?.card) rest(1500); render(); setTimeout(next, 200); }
+function close() { if (pg.hidden || view === 'renew') return; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; if (queue[0]?.card) rest(1500); render(); setTimeout(next, 200); }
 const busy = () => !pg.hidden && view !== 'run' || !card.hidden || Games.busy();
 // Updates come one at a time. After each card the player is back at HQ for a moment before the next one opens.
 const REST = 2800; let restUntil = 0, restTimer = 0;
@@ -293,21 +293,19 @@ const SHELF = [...EVENTS.filter(e => e.kind === 'achievement').map(e => [e.id.sl
 function settings() {
   const got = SHELF.filter(([k]) => S.badges[k] && !S.badges[k].lost).length;
   show('settings', esc(S.name), `<p class="s">${B.start.city[S.pick[1]][0]} · ${B.start.asset[S.pick[2]][0]} · founded ${new Date(S.born).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</p>
-    <h2>Achievements <small>${got} of ${SHELF.length}</small></h2><div class="shelf">${SHELF.map(([k, e]) => { const b = S.badges[k], f = S.feed.find(x => x.kind === 'badge' && x.key === k); return `<button class="${b?.lost ? 'lost' : ''}" ${b && f ? `data-act="story" data-id="${f.id}"` : 'disabled'} aria-label="${b ? fill(e.title) : 'Not earned yet'}" title="${b ? fill(e.title) : 'Not earned yet'}">${ico(b ? e.icon || 'star' : 'lock', 40)}</button>`; }).join('')}</div>
     ${office.account()}
+    <h2>Achievements <small>${got} of ${SHELF.length}</small></h2><div class="shelf">${SHELF.map(([k, e]) => { const b = S.badges[k], f = S.feed.find(x => x.kind === 'badge' && x.key === k); return `<button class="${b?.lost ? 'lost' : ''}" ${b && f ? `data-act="story" data-id="${f.id}"` : 'disabled'} aria-label="${b ? fill(e.title) : 'Not earned yet'}" title="${b ? fill(e.title) : 'Not earned yet'}">${ico(b ? e.icon || 'star' : 'lock', 40)}</button>`; }).join('')}</div>
     <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>${office.thrift()}
     ${Net.local ? '<p class="s">This company is saved in this browser only.</p>' : `${btn('move', 'Move to another device')}${btn('standings', 'Fastest approvals')}`}
     ${Net.flags.tools || Net.local && /[?&]tools/.test(location.search) ? `<h2>Playtest tools</h2><p class="s">A company that uses them is left out of the rankings.</p>${btn('tool', 'Finish the running job now', '', `data-k="finish" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Cause trouble in the running job', '', `data-k="trouble" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Add 20 hype', '', 'data-k="hype"')}${btn('tool', 'Add money', '', 'data-k="cash"')}` : ''}
     ${btn('terms', 'Terms and privacy')}${Net.local ? '' : `<a class="btn" href="/v1/me/export" download="biovibe.json">Download my data</a>`}${btn('restart', S.end ? 'Start another company' : 'Close this company and start again')}${Net.local ? '' : btn('forget', 'Delete everything about me')}`);
 }
-function terms() { show('terms', 'Terms and privacy', `<p><b>The game.</b> BioVibe is satire. The companies and people in it are invented. The diseases are real, but the ratings are simplified. Nothing here is medical or investment advice.</p>
-  <p><b>What we record.</b> Playing means you agree that we record how you play, from the first screen: what you open, choose, answer, share and skip, how long you stay on a screen, how you do in the games, when, your kind of device and screen size, and the page that sent you here. We use it to run and improve the game, under a player number.</p>
-  <p><b>What we leave out.</b> Your name, your company’s name, your email address and the text of your posts are not part of those records. Internet addresses are not stored. What you write in the feedback box is stored.</p>
-  <p><b>Where it is kept.</b> Your company is saved on our server and tied to this browser by a cookie. If you clear your cookies, the company is gone, unless you signed up or moved it to another device first. Records of play are deleted after 13 months.</p>
-  <p><b>Your account.</b> If you sign up by email, we store the address. If you sign up with X, we store your X number and your username, and nothing else from X. We never post for you and never read your posts, followers or messages. Resend delivers our mails with the code. We send no advertising and sell no data.</p>
-  <p><b>Sharing.</b> When you share a card, its picture gets a public link with your company’s name on it. Nothing is shared unless you press the button.</p>
-  <p><b>Your data.</b> Settings has a button to download it and a button to delete it.</p>
-  <p><b>Money.</b> The game is free. In some countries, players of 18 and older with an account can buy game cash from the Rich In-Laws. It is a one-time payment through Stripe, which handles your card. We see the price, the country and whether it worked, never the card number. Game cash is a licence to use it in this game. It has no value outside it, can’t be paid out or passed on, and changes no scientific result. It is there at once, and what you have not spent moves to your next company. If something goes wrong with a payment, use the contact in your Stripe receipt. A refund takes back bought cash you have not spent.</p>`, { foot: btn('close', 'Fair enough', 'go') }); }
+function terms() { show('terms', 'Terms and privacy', `<p>We record your moves to save your company, and how you play to improve the game. That is part of playing. Names, addresses and posts are not in those records.</p>
+  <a class="btn" href="/terms">Terms of Service</a><a class="btn" href="/privacy">Privacy Policy</a>
+  <p>Questions? <a href="mailto:contact@biovibe.fun">contact@biovibe.fun</a></p>`, { foot: btn('close', 'Back', 'go') }); }
+// The terms this browser has agreed to. Companies from before a change see the page below once, and nothing is recorded until they agree.
+const TERMS = '2026-12-24b', TKEY = 'biovibe.terms', agreed = () => { try { localStorage.setItem(TKEY, TERMS); } catch {} }, outdated = () => { try { return !Net.local && localStorage.getItem(TKEY) !== TERMS; } catch { return false; } };
+function renew() { show('renew', 'The terms changed', `<p class="lead">We now record how you play, and playing without that is no longer possible.</p><p>That means what you open, choose and skip, and how long you take. Your name, your company’s name and your address are not in those records.</p><p class="legal">Read the <a href="/terms">Terms</a> and the <a href="/privacy">Privacy Policy</a>.</p>${btn('forget', 'No. Delete everything about me')}`, { foot: btn('agree', 'Agree and play', 'go') }); }
 function finale(n, keep) {
   const x = st(n); if (!x) return; const CH = x.choices, good = CH.filter(c => c.ok).length, f = S.feed.find(q => q.key === 'stage_' + n), a = active().filter(m => m !== n), next_ = a.length > 1 ? 'Two stages at once' : a[0] ? `${stName(a[0])} is next` : 'What now';
   const rate = (k, q, v) => `<div class="field"><b>${q}</b><div class="rate" role="group" aria-label="${q}">${v.map(y => `<button data-act="rate" data-k="${k}" data-v="${y}" aria-pressed="${fb[k] === y}">${y}</button>`).join('')}</div></div>`;
@@ -449,8 +447,8 @@ let founding_ = false;
 const office = Office({ $, esc, usd, ico, btn, show, close, push, toast, log, beep, save, present, refresh, get S() { return S; }, get F() { return F; }, get view() { return view; }, get opts() { return opts; }, reset() { try { localStorage.setItem(KEY, JSON.stringify({ opts, F: { ...F, step: 0 }, page: 'land' })); } catch (e) {} KEEP = false; } });
 const act = {
   ...office.act,
-  start() { page = 'found'; F.step = 0; log('guest_started'); if (pg.hidden) render(); else close(); },
-  terms() { log('terms_opened'); terms(); },
+  start() { agreed(); page = 'found'; F.step = 0; log('guest_started', { terms: TERMS }); if (pg.hidden) render(); else close(); },
+  terms() { log('terms_opened'); terms(); }, agree() { agreed(); Net.quiet = false; log('terms_agreed', { version: TERMS }); view = null; close(); welcome(); },
   face(d) { F.face = +d.i; beep(440 + d.i * 50); render(); },
   roll() { F.name = mix(C.names.filter(n => n !== F.name))[0]; log('name_rolled'); beep(520, 620); render(); },
   picked(d) { F[d.k] = +d.i; beep(480 + d.i * 40); log('backstory', { [d.k]: +d.i }); render(); },
@@ -490,7 +488,7 @@ const act = {
   async claimgo(d, b) { const code = $('#hand').value.trim(); if (!code) return; b.disabled = true; try { await Net.api('POST', '/v1/handoff/claim', { code }); localStorage.removeItem(KEY); location.reload(); } catch (e) { claim(e.message); } },
   boardk(d) { boardK = d.k; standings(); },
   async publish(d, b) { if (office.guest()) return office.signin('board', '', standings); b.disabled = true; try { await Net.flush(); await Net.api('POST', '/v1/standings', { company: Net.company, alias: $('#alias').value.trim() }); log('published'); standings(); } catch (e) { b.disabled = false; $('#aerr').textContent = e.message; } }, async unpublish() { try { await Net.api('DELETE', '/v1/standings'); } catch (e) { toast('Not possible', e.message); } standings(); },
-  async forget(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to delete it all'; return; } b.disabled = true; try { await Net.api('DELETE', '/v1/me'); Net.drop(); S = null; page = 'land'; F.step = 0; fb = {}; localStorage.removeItem(KEY); location.reload(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
+  async forget(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to delete it all'; return; } b.disabled = true; try { await Net.api('DELETE', '/v1/me'); Net.drop(); S = null; page = 'land'; F.step = 0; fb = {}; localStorage.removeItem(KEY); localStorage.removeItem(TKEY); location.reload(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
   feed() { log('feed_opened'); feedN = 40; feedPage(); }, morefeed() { feedN += 60; feedPage(true); }, allseen() { run('seen', { all: true }); feedPage(true); },
   story(d) { const f = S.feed.find(x => x.id === +d.id); if (!f) return; log('card_opened', { card: f.kind, key: f.key }); whacks = 0; full(f); },
   uncard() { uncard(); }, soon() { restUntil = 0; next(); },
@@ -545,15 +543,16 @@ function loop() {
 }
 
 /* ---------- start ---------- */
+let welcome = () => {};
 async function boot() {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (d && d.S && d.S.v !== 4) d = null;
   if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; }
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();
-  const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1];
+  const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
   log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), code, ...office.origin() });
   if (b) { if (b.company) { if (!S || was !== b.company.id || !Net.waiting) S = b.company.state; } else if (S && was) { S = null; page = 'land'; } }
   else if (b === null && was && S && !Net.local) S = null;
-  lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); if (S && gone < 12e4) resume(); office.arrivals(); setInterval(loop, 250); document.body.dataset.ready = 1;
+  lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } setInterval(loop, 250); document.body.dataset.ready = 1;
 }
 // After a reload the cards nobody has read yet are in the bell. Only the ones that block the way open again.
 function resume() { const f = S.feed[0]; if (S.end) { if (!f.seen) push(ending); } else if (S.limbo && !busy()) push(() => { draft = null; nextDrug(); }); }

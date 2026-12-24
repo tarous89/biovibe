@@ -6,7 +6,9 @@ Aim: see exactly where players laugh, stop, fail and pay, change one thing, and 
 
 **From the first screen, for everyone.** The server needs these records to run the game: company created, job booked, answer given, round closed, setback drawn, card opened, purchase made. They cover almost everything we need.
 
-**Extra screen detail** such as time on a card, scroll depth, buttons looked at and not tapped, and animation skips. On for everyone in every country, as part of the terms. This is the owner's decision of 23 December 2026. See the [accepted risks](DECISIONS.md#accepted-risks).
+**Screen detail:** every screen opened and how long it was in use, choices, skips, scores, device and source. On for everyone in every country, as part of the terms. There is no question and no switch. This is the owner's decision of 23 and 24 December 2026. See the [accepted risks](DECISIONS.md#accepted-risks).
+
+The table below is the target. Scroll depth, buttons looked at, slow frames and experiment arms are not recorded yet.
 
 | Area | Events |
 | --- | --- |
@@ -23,6 +25,22 @@ Aim: see exactly where players laugh, stop, fail and pay, change one thing, and 
 | Quality | failed request, retry, save conflict, crash, slow frame |
 
 Every event carries company, drug, stage, cash, hype, release and experiment arm. No names, email, post content, payment details or typed text. Player identities stay out of the reporting tables.
+
+## The dashboard
+
+`/analytics` opens with the PIN from `ANALYTICS_PIN`. Five wrong tries lock an address out for 15 minutes. Without a PIN of at least 8 characters the page stays closed.
+
+| Tab | Shows |
+| --- | --- |
+| Overview | Visitors, companies, sign-ups, time played, who came back, approvals, sales, sources and devices, per day |
+| Drop-out | Every founding screen and all 34 steps: who got there, who finished, who is there now and who left |
+| Choices | Every option with how often it was taken and what it led to, plus the opening choices and endings |
+| Activities | Mini-games, time per screen, shares, feedback and everything else players did |
+| Players | One line per player, and on tap the full log |
+
+**It does not slow the game.** The browser collects events and sends them every six seconds in the background. The dashboard reads through its own single connection, keeps each answer for a minute, and a query that takes too long is stopped.
+
+**What it leaves out.** Players are numbers, companies are drug codes. No names, addresses, X profiles, IP addresses or post texts.
 
 ## Questions the first dashboard answers
 

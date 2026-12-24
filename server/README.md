@@ -15,6 +15,12 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `PORT` | Set by the host. 3000 otherwise |
 | `PUBLIC_URL` | Address used in share links. `https://biovibe.fun` in production |
 | `PLAYTEST_KEY` | Optional. Opening `/?tools=KEY` once shows the playtest tools in that browser for 30 days. Companies that use them stay out of the rankings |
+| `RESEND_API_KEY` | Sends the sign-in codes. Without it there is no email button |
+| `MAIL_FROM` | Optional sender. `BioVibe <hello@biovibe.fun>` otherwise |
+| `X_CLIENT_ID`, `X_CLIENT_SECRET` | Sign-in with X. The callback is `https://biovibe.fun/v1/auth/x/callback` |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | The store. It stays closed unless both are there |
+| `STORE_COUNTRIES` | Country codes with commas. `US` otherwise. EU and EEA codes are ignored, `none` closes the store |
+| `ANALYTICS_PIN` | Opens `/analytics`. At least 8 characters, or the page stays closed |
 | `DB_SCHEMA`, `DB_POOL` | Optional. Schema name and number of connections |
 
 | File | Holds |
@@ -23,8 +29,10 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `play.js` | Companies, actions, results, rankings, records, export, deletion |
 | `db.js`, `migrations/` | Connection and tables. Add a new numbered file, never change an old one |
 | `cards.js`, `fonts/` | Draws share pictures with the same code as the browser |
-| `auth.js`, `store.js` | Empty places for sign-in and payments. They answer "not enabled" and the game shows no buttons for them |
-| `check.js`, `testdb.js` | The tests. They start their own database and remove it |
+| `auth.js` | Sign-in by email code and X, two companies that meet, signing out |
+| `store.js` | Orders, Stripe Checkout, webhook, refunds and disputes |
+| `stats.js`, `analytics/` | The dashboard and its PIN |
+| `check.js`, `check2.js`, `testdb.js`, `fakes.js` | The tests. They start their own database and stand-ins for Resend, X and Stripe, and remove them |
 
 ## How it stays fair
 
@@ -33,6 +41,16 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 - An action has an id. Sent twice, it counts once. Actions of one company run one after the other.
 - The browser's clock can lag by at most ten minutes and never run ahead.
 - Only a hash of the player's key is stored. The key sits in a cookie that scripts cannot read.
+
+## Payments
+
+1. The server picks the pack, the price and the amount. The browser only names the pack.
+2. Stripe reserves the money. The server reads the country of the card and the billing address, then takes the money or lets it go.
+3. The company is credited once, no matter how often Stripe calls or the player reloads. Every 15 minutes the server looks for payments whose call got lost.
+
+In Stripe, the webhook `https://biovibe.fun/v1/webhooks/stripe` needs these events: `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`.
+
+To stop selling at once: `insert into biovibe.setting (key, value) values ('store', 'false') on conflict (key) do update set value = excluded.value;` Open orders still settle. The key `signin_from` holds the stage from which an account is needed, and `0` removes that limit.
 
 ## Health
 

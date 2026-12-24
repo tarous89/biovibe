@@ -9,16 +9,17 @@ A funny, educational mobile web game about taking a drug to approval. The owner'
 - After changing balance, events, content or people run `node tools/build-data.js`.
 - `game/`, `campaigns/` and the workbook in `docs/` are older material.
 
-Run all five before committing:
+Run all six before committing:
 
 ```sh
 node app/check.js                # rules, content and 4,000 random companies
 node app/scenes.js               # draws every scene through its whole length
 node server/check.js             # the server with its own throwaway database
+node server/check2.js            # accounts, the store and the dashboard, against stand-ins
 python3 docs/v1/check_scope.py   # scope, schema and money targets
 python3 tools/check_campaign.py  # first campaign
 ```
 
-Browser tests: `sh tools/play/run.sh 390 800` and `sh tools/play/run.sh 320 568`. They open every screen and card, play with the real server and play single stages. `FULL=1` in front also plays a win, a dead drug, going broke and Theranope from start to end, about 7 minutes.
+Browser tests: `sh tools/play/run.sh 390 800` and `sh tools/play/run.sh 320 568`. They open every screen and card, play with the real server, sign in, buy, open the dashboard and play single stages. `FULL=1` in front also plays a win, a dead drug, going broke and Theranope from start to end, about 7 minutes.
 
 Then open the app at 390 × 800 and 320 × 568 and look at what changed.

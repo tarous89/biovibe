@@ -100,6 +100,33 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Drug names | Every drug gets a code made from the company name, without a question in the onboarding. Placebo & Sons starts with PLS-101. The backup of the same idea is PLS-102, a new idea PLS-201. The code shows on the roadmap, the garage sign, cards, gravestones, the list of drugs and the end. |
 | Several drugs and diseases | The database holds any number of drugs per company (`asset`) and of diseases per drug (`program`) at the same time, each with its own stage, status and results. The rules still let the player develop one drug for one disease at a time. Playing several at once is a later decision about the game. |
 
+## Decided on 24 December 2026, accounts, store and records
+
+| Topic | Decision |
+| --- | --- |
+| Analytics | On for everyone from the first screen, with no question and no switch in the game. It is part of the terms and nobody plays without it. This replaces the opt-in box that was live for a few hours. Companies from that time are shown the new terms once and are not recorded until they agree. |
+| Dashboard | At `/analytics`, behind a PIN set in Render. Players are numbers. It must never slow the game down. |
+| Sign-in | By email code or with X. From X we store the account number and the username, nothing else. Google is not planned for now. |
+| When sign-up is asked | Offered after stage 1 and before the first long wait, required before stage 3, for the rankings and for buying. The `signin_from` setting moves or removes that limit. |
+| Store | The four packs are sold for real money through Stripe Checkout. |
+| Founding | The first screen asks for the founder's name only. The second suggests one company name, which can be edited or replaced with "Generate randomly". No list of names. |
+| Updates | Cards never follow each other without a break. The player goes back to HQ and the next one comes after about three seconds. |
+| Card labels | Every card says in large type what it is: Task completed, Achievement!, Setback, and so on. |
+
+## Made while building accounts and the store, 24 December 2026
+
+Nobody was asked about these. Change any of them.
+
+| Topic | Choice |
+| --- | --- |
+| Countries | The store opens in the United States only. `STORE_COUNTRIES` adds others. EU and EEA countries are removed from that list by the server, whatever it says. |
+| Foreign cards | The payment is only reserved first. If the card or the billing address belongs to another country, it is released and nothing is charged. |
+| Rankings | Two boards. A company that spends bought cash moves from Bootstrapped to Open. |
+| Leftover bought cash | Stays with the account and is worth the same number of rounds in the next company. |
+| Refunds and disputes | Take back unspent bought cash only. The company never goes below zero. |
+| Left the game | Somebody who has not been back for three days. Waiting for a job does not count. |
+| Our own games | The browser that opens the dashboard, and companies that used playtest tools, are left out of the numbers. |
+
 ## Made while building the full game, 23 and 24 December 2026
 
 Nobody was asked about these. Change any of them.
@@ -115,14 +142,13 @@ Nobody was asked about these. Change any of them.
 | People | More recruits with their own faces and robots for the AI agents. |
 | Games | Every step has its own game. Reports and activities have theirs too. |
 | Fonts | Served by us, not by an outside service. |
-| Sign-up before stage 3 | Not enforced, because sign-in comes later. Guests can play to the end. A code moves a company to another device. |
-| Rankings | One board, because nothing can be bought yet. The second board starts together with the store. Companies that used playtest tools are left out. |
+| Rankings | Companies that used playtest tools are left out. |
 | Database | Own schema `biovibe`, so older tables stay untouched. |
 | Server | One plain Node process instead of the larger stack in [BACKEND.md](BACKEND.md). It holds the same rules. |
 
 ## Accepted risks
 
-- **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. Revisit before public launch. A consent question or a country block can be switched on with the `extra_analytics` setting.
+- **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Revisit before public launch.
 - **Name.** There is a live US filing for BIOVIBE in cosmetics and a biotech company called Vibe Bio. Revisit before spending on the brand.
 
 ## Remaining actions
@@ -131,12 +157,14 @@ Nobody was asked about these. Change any of them.
 
 | Action | Needed for |
 | --- | --- |
-| Connect Render to Claude. The live site is a static page today, and the game needs a web service with a database ([settings](../../render.yaml)) | Going live |
-| Decide on a paid web service and database, or accept that the free ones sleep and that the free database is deleted after a while | Real players |
-| Open X and Google developer accounts | 1A sign-in |
-| Apply to Stripe for selling game cash | 4B |
+| Set `RESEND_API_KEY` in Render | Sign-in by email |
+| Set `ANALYTICS_PIN` in Render, at least 8 characters | The dashboard |
+| Move the database to a paid plan before 23 January 2027, when the free one expires | Keeping every save |
+| Close the database to outside addresses in Render | Safety |
+| Load credits at X | Sign-in with X |
+| Add the webhook in Stripe and confirm that Stripe accepts the sale of game cash ([list](../../server/README.md#payments)) | Selling |
 | Lawyer: terms, privacy, age rules, name | Public launch |
-| Name the countries for the store | 4B |
+| Name more countries for the store, and settle sales tax for each | Selling outside the US |
 | Find a drug development expert for the fact check | 3C |
 | Find 10 to 20 first players | After 1B |
 

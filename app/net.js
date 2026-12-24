@@ -38,7 +38,8 @@ const Net = (() => {
   async function flush() { for (let i = 0; i < 6 && (queue.length || busy); i++) { if (busy) await new Promise(r => setTimeout(r, 150)); else if (await send() === false) await new Promise(r => setTimeout(r, 600)); } return !queue.length; }
   async function ask(name, args) { if (!await flush()) throw Error('No connection right now. Nothing is lost. Try again in a moment.'); const id = `${sid}.${++seq}.w`; const d = await api('POST', '/v1/commands', { company, version: CONTENT.version, commands: [{ id, name, args, at: Math.round(now()) }], digest: 'w' }, 20000); const r = d.results[0]; if (r.error) { on.state?.(d.state, [], ''); throw Error(r.error); } return { state: d.state, got: r.got }; }
   async function found(o) { const d = await api('POST', '/v1/companies', o, 20000); company = d.company.id; queue = []; lost = false; return d.company.state; }
-  function event(name, data) { events.push({ n: ++seq, t: Math.round(now()), name, data }); if (events.length > 400) events.splice(0, 100); }
+  let quiet = false; // true until a company from before the terms of today has agreed to them
+  function event(name, data) { if (quiet && name !== 'feedback') return; events.push({ n: ++seq, t: Math.round(now()), name, data }); if (events.length > 400) events.splice(0, 100); }
   async function sendEvents(leaving) {
     if (!events.length || mode !== 'server') return; const batch = events.splice(0, 100), body = JSON.stringify({ sid, company, version: CONTENT.version, events: batch });
     if (leaving && navigator.sendBeacon) { navigator.sendBeacon('/v1/events', new Blob([body], { type: 'application/json' })); return; }
@@ -46,7 +47,7 @@ const Net = (() => {
   }
   setInterval(sendEvents, 6000); addEventListener('online', () => { fails = 0; send(); });
   return {
-    boot, push, ask, flush, found, event, sendEvents, api, now, on: h => Object.assign(on, h), send,
+    boot, set quiet(v) { quiet = v; if (v) events = []; }, push, ask, flush, found, event, sendEvents, api, now, on: h => Object.assign(on, h), send,
     get local() { return local(); }, get flags() { return flags; }, get me() { return me; }, async reboot() { await this.flush(); const d = await api('GET', '/v1/bootstrap'); flags = d.flags || flags; me = d.me || null; if (d.company) { company = d.company.id; queue = []; since = 0; } return d; }, get company() { return company; }, get corrected() { return fixed; }, get lost() { return lost; }, get slow() { return mode === 'server' && since > 0 && Date.now() - since > 3000; }, get waiting() { return queue.length; },
     pack: () => ({ company, queue, tail, local: local() }), retire() { const id = company; this.drop(); if (mode === 'server' && id) api('DELETE', '/v1/companies/' + id).catch(() => {}); }, drop() { company = null; queue = []; since = 0; tail = null; }, goLocal() { mode = 'local'; }
   };

@@ -2,7 +2,7 @@
 
 A mobile web game about taking a drug to approval before the money runs out. Good decisions help. Biology can still say no.
 
-The full game is in [app](app/README.md) and its server in [server](server/README.md). It has all ten stages, saved guest companies, rankings and share links. Sign-in and payments are not built. This repository also holds the scope, an older prototype and the first written campaign.
+The full game is in [app](app/README.md) and its server in [server](server/README.md). It has all ten stages, saved companies, sign-in by email or X, rankings, share links, a store and a [dashboard](docs/v1/ANALYTICS.md#the-dashboard). This repository also holds the scope, an older prototype and the first written campaign.
 
 ## The launch scope
 

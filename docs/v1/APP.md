@@ -4,7 +4,7 @@ Portrait phone first, 320 to 430 px wide. Four tabs: **HQ**, **Roadmap**, **Reso
 
 ## The first five minutes
 
-A link from X opens the garage with **You have $3,000, a garage and a drug that might work.** Two buttons: **Start as a guest** and **Sign up**. One line below: "By playing you agree to the terms and privacy notice, including gameplay analytics." Both words are links.
+A link from X opens the garage with **You have $3,000, a garage and a drug that might work.** One button: **Start as a guest**. One line below: "By starting, you agree to the Terms. We record how you play. Privacy Policy." Both are links to `/terms` and `/privacy`. Below that, small: **I already have an account** and **I have a code**. There is no box to tick.
 
 1. **While that screen is up**, the game loads everything needed for stages 1 and 2. A short loading line appears only if the player taps before it is done.
 2. **Found the company.** Five full screens: founder, name, technology, education, city. One scene above them grows with every choice. More than 100 names, such as Placebo Domingo, Series Eh and Mostly Mice. Each step has a free default, so **Next** is enough.
@@ -34,7 +34,7 @@ On return, show one summary: what finished, what went wrong, what needs a decisi
 | After 1.5 | Friendly offer: "Save Placebo Domingo before your browser forgets it" |
 | Before 3.1, a purchase or a public ranking | Required |
 
-Offer **X**, **Google** and **email code**. Inside X's browser, show X and email first, and Google only where it works. Signing up keeps the company, its cash and its cards. If the account already has a company, the player chooses which one stays active. The moment sign-up is required can be changed without a release.
+Offer **email code** and **X**. A button without a key on the server is not shown. Signing up keeps the company, its cash and its cards. If the account already has a company, the player chooses which one stays active. The moment sign-up is required can be changed without a release.
 
 ## Decisions
 

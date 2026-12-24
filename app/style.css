@@ -43,7 +43,7 @@ button:disabled{cursor:default}:focus-visible{outline:3px solid #2f67c4;outline-
 .pick:hover .picc,.pick:hover .face{scale:1.05}.pick[aria-pressed=true]{background:#ffe08a;box-shadow:0 0 0 3px var(--sun),0 0 0 5.5px var(--ink);animation:chosen .4s cubic-bezier(.2,1.7,.4,1)}@keyframes chosen{0%{scale:.88}60%{scale:1.06;rotate:-2deg}}
 .cans{display:grid;gap:3px;margin-top:6px;font-size:14px}.cans span{display:block;padding-left:20px;position:relative}.cans span:before{position:absolute;left:0;font-weight:800}.cans .can:before{content:"✓"}.cans .cannot:before{content:"✕"}.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink)}.dots .on{background:var(--sun)}
 .field{display:grid;gap:5px}.field label{font-weight:800}
-input[type=text]{width:100%;min-height:50px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:8px 12px;font-weight:700}
+input:is([type=text],[type=email]){width:100%;min-height:50px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:8px 12px;font-weight:700}
 .foot{flex:none;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:2.5px solid var(--ink);background:var(--chrome);display:grid;gap:8px}
 .purse{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}.purse b{font:400 31px var(--px)}
 .blurb{background:var(--sky);border-radius:12px;padding:11px 14px;font-weight:600;font-size:15px}
@@ -237,3 +237,5 @@ textarea{width:100%;min-height:80px;border:2.5px solid var(--ink);border-radius:
 .field label{display:block;font-weight:800;margin-bottom:6px}
 .lead{font-weight:700;font-size:18px;line-height:1.35}.xb{background:var(--ink);color:#fff}.btn.xb{display:flex;align-items:center;justify-content:center;gap:10px}.xl{width:20px;height:20px;fill:currentColor}.six{font:400 38px/1 var(--px)!important;letter-spacing:.22em;text-align:center}.wrapb{overflow-wrap:anywhere;text-align:right}
 .pack{align-items:center}.pack strong{display:block;font:400 30px/1.05 var(--px);color:var(--green)}.pack em{font-style:normal}.tagp{background:var(--sun);border:2.5px solid var(--ink);border-radius:10px;padding:5px 10px;font:400 25px/1 var(--px);white-space:nowrap;box-shadow:0 3px 0 var(--ink)}.pack:disabled .tagp{background:var(--card)}
+.legal a{color:inherit;text-decoration:underline;font-weight:800}
+.legal .link+.link{margin-left:14px}

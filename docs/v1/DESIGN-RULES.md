@@ -41,7 +41,9 @@ What the owner decided about how the game must feel. They apply to every stage, 
 
 21. **Funny because it is true.** Dry, realistic, a little mean. No silly answers among the options.
 22. **Every decision and card has an "In real life" line.** One or two plain sentences, accurate.
-23. **Company names must be funny.** Offer many. The player can always type their own.
+23. **Company names must be funny.** Suggest one, let the player edit it, and offer another with "Generate randomly". Never a list.
 24. **Private companies get invented names.** Universities and public agencies may be named, without logos.
 25. **Investors are shown as a map** of everyone, grouped by stage and hype. Enough hype lets an early company reach a later investor.
-26. **Colors mean one thing.** Hype is orange, risk is red, money coming in is green, costs are black.
+26. **One update at a time.** After a card the player is back at HQ. The next one waits about three seconds, and a small pill says how many are left.
+27. **Every card says what it is** in a large label with an icon: Task completed, Achievement!, Setback.
+28. **Colors mean one thing.** Hype is orange, risk is red, money coming in is green, costs are black.

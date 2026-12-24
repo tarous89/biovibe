@@ -5,7 +5,7 @@
 # Pictures go to $OUT (/tmp/biovibe-shots). Many at once: python3 tools/play/sheet.py '/tmp/biovibe-shots/*.png' /tmp/all.png 8 195 400
 cd "$(dirname "$0")" && w="${1:-390}" h="${2:-800}" bad=0
 wait_all() { for p in $pids; do wait "$p" || bad=1; done; pids=""; }
-node states.js "$w" "$h" & pids="$!"; node online.js "$w" "$h" & pids="$pids $!"; wait_all
+node states.js "$w" "$h" & pids="$!"; node online.js "$w" "$h" & pids="$pids $!"; node office.js "$w" "$h" & pids="$pids $!"; wait_all
 for n in 2 4 6 8; do FROM=$n PICS=0 SECS=100 node play.js win "$w" "$h" & pids="$pids $!"; done; wait_all
 if [ -n "$FULL" ]; then for k in win dead broke theranope; do PICS=0 SECS=900 node play.js $k "$w" "$h" & pids="$pids $!"; done; wait_all; fi
 [ $bad = 0 ] && echo "Browser tests passed at ${w}x${h}" || echo "Browser tests FAILED at ${w}x${h}"; exit $bad

@@ -13,7 +13,10 @@ The first server is smaller than the plan below and keeps its rules. The [server
 | Share cards | Built. Page, preview tags and picture per card, wide and tall |
 | Rankings | Built, one board |
 | Records, export, deletion | Built. Records are removed after 13 months |
-| Sign-in, store, publishing tools, experiments, alerts, staging | Not built |
+| Sign-in by email code and X, two companies that meet | Built, in `server/auth.js` |
+| Store with Stripe Checkout, refunds, disputes | Built, in `server/store.js` |
+| Dashboard | Built, in `server/stats.js` |
+| Publishing tools, experiments, alerts, staging | Not built |
 
 The rest of this page is the target for later.
 

@@ -1,12 +1,11 @@
-# The settings the game needs on Render. Nothing is created from this file until someone starts a Blueprint with it in Render.
-# Plans: "free" costs nothing, but the free web service sleeps when nobody plays and Render deletes free databases after a while.
-# For real players both need a paid plan. The owner decides that.
+# Keep the game online between visits. PostgreSQL remains on the time-limited free plan.
+# Keys marked "sync: false" are entered in Render only and never stored here.
 services:
   - type: web
     name: biovibe
     runtime: node
     branch: main
-    plan: free
+    plan: 0.5c-512mb
     buildCommand: npm ci --omit=dev && npm run build
     startCommand: npm start
     healthCheckPath: /healthz
@@ -16,6 +15,12 @@ services:
       - { key: NODE_VERSION, value: 22.24.0 }
       - { key: PUBLIC_URL, value: https://biovibe.fun }
       - { key: PLAYTEST_KEY, generateValue: true }
+      - { key: X_CLIENT_ID, sync: false }
+      - { key: X_CLIENT_SECRET, sync: false }
+      - { key: STRIPE_SECRET_KEY, sync: false }
+      - { key: STRIPE_WEBHOOK_SECRET, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: ANALYTICS_PIN, sync: false }
       - key: DATABASE_URL
         fromDatabase: { name: biovibe-db, property: connectionString }
 databases:
