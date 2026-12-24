@@ -257,6 +257,7 @@ const Stage = (() => {
   return {
     face: (i, z = 52, cls = '') => `<canvas class="face ${cls}" data-f="${i}" width="76" height="76" style="--z:${z}px;background-color:${tint[i]}"></canvas>`,
     pawn: (i, busy, z = 58) => `<canvas class="pawn" data-p="${i}" ${busy ? 'data-busy="1"' : ''} width="76" height="92" style="width:${z}px"></canvas>`,
+    room: n => `assets/${document.body.classList.contains('s3d') ? '3d-' : ''}${n}.webp`, // the room behind a small game, in the picture style of the look
     scene: (n, o = {}) => `<canvas class="scenec" data-s="${esc(n)}" data-o="${attr(o)}" width="128" height="160"></canvas>`,
     pic: (n, z = 64) => `<canvas class="picc" data-pic="${n}" width="40" height="40" style="--z:${z}px"></canvas>`,
     set(el, n, o) { if (!el) return; el.dataset.o = JSON.stringify(o); el.dataset.s = n; },

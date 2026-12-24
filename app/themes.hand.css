@@ -85,3 +85,4 @@ body.s3d{background:#8fcdb0}body.s3d.night{background:#0b1220}
 /* the pictures are drawn four times finer with rounded steps in these styles, so the browser may smooth them */
 .s3d canvas.face,.s3d canvas.pawn,.s3d canvas.scenec,.s3d canvas.picc{image-rendering:auto}
 .s3d .ico{image-rendering:auto}
+.s3d .room,.s3d .bench{image-rendering:auto}
