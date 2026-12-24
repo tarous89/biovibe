@@ -11,7 +11,7 @@ const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const add = (url, body, ext) => { const text = /html|css|js|txt|svg/.test(ext); files.set(url, { type: TYPE[ext], tag: `"${hash(body)}"`, body, br: text && zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }), gz: text && zlib.gzipSync(body), long: !text }); };
 {
   const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8'), names = [...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css|woff2))"/g)].map(m => m[1]), v = hash(names.map(n => fs.readFileSync(path.join(APP, n))).reduce((a, b) => Buffer.concat([a, b])));
-  for (const n of names) add('/' + n, fs.readFileSync(path.join(APP, n)), path.extname(n)); for (const d of ['assets', 'fonts']) for (const f of fs.readdirSync(path.join(APP, d))) if (TYPE[path.extname(f)]) add(`/${d}/${f}`, fs.readFileSync(path.join(APP, d, f)), path.extname(f));
+  for (const n of names) { add('/' + n, fs.readFileSync(path.join(APP, n)), path.extname(n)); if (/\.(js|css)$/.test(n)) files.get('/' + n).v = v; } for (const d of ['assets', 'fonts']) for (const f of fs.readdirSync(path.join(APP, d))) if (TYPE[path.extname(f)]) add(`/${d}/${f}`, fs.readFileSync(path.join(APP, d, f)), path.extname(f));
   const meta = `<meta name="description" content="You have $300K, a garage and a drug that might work. A game about biotech, unfortunately accurate.">${ICONS}<meta property="og:title" content="BioVibe"><meta property="og:description" content="You have $300K, a garage and a drug that might work."><meta property="og:type" content="website"><meta property="og:url" content="${HOME}/"><meta property="og:image" content="${HOME}/share.png"><meta name="twitter:card" content="summary_large_image"></head>`;
   for (const page of ['terms', 'privacy']) {
     add('/' + page, Buffer.from(fs.readFileSync(path.join(APP, page + '.html'), 'utf8').replace('</head>', ICONS + '</head>')), '.html');
@@ -22,7 +22,10 @@ const add = (url, body, ext) => { const text = /html|css|js|txt|svg/.test(ext); 
   add('/', Buffer.from(html.replace(/(src|href)="([\w./-]+\.(?:js|css))"/g, `$1="/$2?v=${v}"`).replace('</head>', () => meta)), '.html'); add('/robots.txt', Buffer.from('User-agent: *\nDisallow: /v1/\nDisallow: /analytics\n'), '.txt');
   for (const [n, f] of [['/analytics', 'index.html'], ['/analytics.js', 'analytics.js'], ['/analytics.css', 'analytics.css']]) add(n, fs.readFileSync(path.join(__dirname, 'analytics', f)), path.extname(f));
 }
+// While a new version goes live, two servers answer. A page from one can ask the other for its files. Such a file is never kept, and the page loads again until everything fits, for half a minute at most.
+const AGAIN = Buffer.from("(()=>{try{if(window.again_)return;const k='biovibe.again',n=Date.now(),t=+sessionStorage.getItem(k)||0,s=n-t>6e5?n:t;sessionStorage.setItem(k,s);if(n-s<3e4)window.again_=setTimeout(()=>location.reload(),1500)}catch(e){}})();\n");
 function file(q, r, f, url) {
+  if (f.v && url.searchParams.has('v') && url.searchParams.get('v') !== f.v) return send(r, 200, { 'content-type': f.type, 'cache-control': 'no-store' }, f.type.includes('javascript') ? Buffer.concat([AGAIN, f.body]) : f.body, q);
   const h = { 'content-type': f.type, etag: f.tag, 'cache-control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : f.long ? 'public, max-age=86400' : 'no-cache', vary: 'accept-encoding' }; if (q.headers['if-none-match'] === f.tag) return send(r, 304, h); const a = q.headers['accept-encoding'] || '';
   if (f.br && /\bbr\b/.test(a)) send(r, 200, { ...h, 'content-encoding': 'br' }, f.br, q); else if (f.gz && /gzip/.test(a)) send(r, 200, { ...h, 'content-encoding': 'gzip' }, f.gz, q); else send(r, 200, h, f.body, q);
 }
