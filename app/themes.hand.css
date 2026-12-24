@@ -17,10 +17,10 @@ body.s3d{background:#8fcdb0}body.s3d.night{background:#0b1220}
 .s3d h1,.s3d h2,.s3d h3{letter-spacing:-.01em;line-height:1.08}
 .s3d .btn,.s3d .task,.s3d .pick,.s3d .blurb,.s3d .gear,.s3d .th,.s3d #looks,.s3d .sign,.s3d .field input{border-radius:20px}.s3d .face{border-radius:50%}
 .s3d .hero,.s3d .scene{image-rendering:auto;background-position:center;background-size:cover}
-.st-eyes .hero:not(.ad){background-image:url(assets/3d/eyes-start.webp)}.st-eyes .hero.ad,.st-eyes .scene{background-image:url(assets/3d/eyes-hq.webp)}
-.st-above .hero:not(.ad){background-image:url(assets/3d/above-start.webp)}.st-above .hero.ad,.st-above .scene{background-image:url(assets/3d/above-hq.webp)}
-.st-eyes.night .hero:not(.ad){background-image:url(assets/3d/eyes-start-n.webp)}.st-eyes.night .hero.ad,.st-eyes.night .scene{background-image:url(assets/3d/eyes-hq-n.webp)}
-.st-above.night .hero:not(.ad){background-image:url(assets/3d/above-start-n.webp)}.st-above.night .hero.ad,.st-above.night .scene{background-image:url(assets/3d/above-hq-n.webp)}
+.st-eyes .hero:not(.ad){background-image:url(assets/3d-eyes-start.webp)}.st-eyes .hero.ad,.st-eyes .scene{background-image:url(assets/3d-eyes-hq.webp)}
+.st-above .hero:not(.ad){background-image:url(assets/3d-above-start.webp)}.st-above .hero.ad,.st-above .scene{background-image:url(assets/3d-above-hq.webp)}
+.st-eyes.night .hero:not(.ad){background-image:url(assets/3d-eyes-start-n.webp)}.st-eyes.night .hero.ad,.st-eyes.night .scene{background-image:url(assets/3d-eyes-hq-n.webp)}
+.st-above.night .hero:not(.ad){background-image:url(assets/3d-above-start-n.webp)}.st-above.night .hero.ad,.st-above.night .scene{background-image:url(assets/3d-above-hq-n.webp)}
 .s3d .hero .mover{display:none}
 /* the crew stand in the room as round pieces */
 .s3d .scene .pawn{aspect-ratio:1;object-fit:cover;object-position:50% 0;border-radius:50%;border:3px solid #fff;background:#f6e7cf;box-shadow:0 4px 0 #0000002e}
@@ -31,54 +31,54 @@ body.s3d{background:#8fcdb0}body.s3d.night{background:#0b1220}
 .s3d .pick[data-act=face][aria-pressed=true]{background-color:#ffe08a}
 .s3d #root .art[class*=" f"]{background-size:auto 96%,cover;background-position:center bottom,center;background-repeat:no-repeat}.s3d #root .art[class*=" f"] .scenec{opacity:0}
 .s3d .me .face{background-size:cover!important;background-color:#cdeee4!important;box-sizing:border-box;padding:var(--z) 0 0}
-.th-eyes{background-image:url(assets/3d/eyes-start.webp)}.th-above{background-image:url(assets/3d/above-start.webp)}.night .th-eyes{background-image:url(assets/3d/eyes-start-n.webp)}.night .th-above{background-image:url(assets/3d/above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="0"]{background-image:url(assets/3d/who0.webp)}.s3d .me.f0 .face{background-image:url(assets/3d/who0.webp)!important}
-.s3d.st-eyes #root .art.f0{background-image:url(assets/3d/who0.webp),url(assets/3d/eyes-hq.webp)}
-.s3d.st-above #root .art.f0{background-image:url(assets/3d/who0.webp),url(assets/3d/above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="0"]{background-image:url(assets/3d/who0-n.webp)}.s3d.night .me.f0 .face{background-image:url(assets/3d/who0-n.webp)!important}
-.s3d.night.st-eyes #root .art.f0{background-image:url(assets/3d/who0-n.webp),url(assets/3d/eyes-hq-n.webp)}
-.s3d.night.st-above #root .art.f0{background-image:url(assets/3d/who0-n.webp),url(assets/3d/above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="1"]{background-image:url(assets/3d/who1.webp)}.s3d .me.f1 .face{background-image:url(assets/3d/who1.webp)!important}
-.s3d.st-eyes #root .art.f1{background-image:url(assets/3d/who1.webp),url(assets/3d/eyes-hq.webp)}
-.s3d.st-above #root .art.f1{background-image:url(assets/3d/who1.webp),url(assets/3d/above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="1"]{background-image:url(assets/3d/who1-n.webp)}.s3d.night .me.f1 .face{background-image:url(assets/3d/who1-n.webp)!important}
-.s3d.night.st-eyes #root .art.f1{background-image:url(assets/3d/who1-n.webp),url(assets/3d/eyes-hq-n.webp)}
-.s3d.night.st-above #root .art.f1{background-image:url(assets/3d/who1-n.webp),url(assets/3d/above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="2"]{background-image:url(assets/3d/who2.webp)}.s3d .me.f2 .face{background-image:url(assets/3d/who2.webp)!important}
-.s3d.st-eyes #root .art.f2{background-image:url(assets/3d/who2.webp),url(assets/3d/eyes-hq.webp)}
-.s3d.st-above #root .art.f2{background-image:url(assets/3d/who2.webp),url(assets/3d/above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="2"]{background-image:url(assets/3d/who2-n.webp)}.s3d.night .me.f2 .face{background-image:url(assets/3d/who2-n.webp)!important}
-.s3d.night.st-eyes #root .art.f2{background-image:url(assets/3d/who2-n.webp),url(assets/3d/eyes-hq-n.webp)}
-.s3d.night.st-above #root .art.f2{background-image:url(assets/3d/who2-n.webp),url(assets/3d/above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="3"]{background-image:url(assets/3d/who3.webp)}.s3d .me.f3 .face{background-image:url(assets/3d/who3.webp)!important}
-.s3d.st-eyes #root .art.f3{background-image:url(assets/3d/who3.webp),url(assets/3d/eyes-hq.webp)}
-.s3d.st-above #root .art.f3{background-image:url(assets/3d/who3.webp),url(assets/3d/above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="3"]{background-image:url(assets/3d/who3-n.webp)}.s3d.night .me.f3 .face{background-image:url(assets/3d/who3-n.webp)!important}
-.s3d.night.st-eyes #root .art.f3{background-image:url(assets/3d/who3-n.webp),url(assets/3d/eyes-hq-n.webp)}
-.s3d.night.st-above #root .art.f3{background-image:url(assets/3d/who3-n.webp),url(assets/3d/above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="4"]{background-image:url(assets/3d/who4.webp)}.s3d .me.f4 .face{background-image:url(assets/3d/who4.webp)!important}
-.s3d.st-eyes #root .art.f4{background-image:url(assets/3d/who4.webp),url(assets/3d/eyes-hq.webp)}
-.s3d.st-above #root .art.f4{background-image:url(assets/3d/who4.webp),url(assets/3d/above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="4"]{background-image:url(assets/3d/who4-n.webp)}.s3d.night .me.f4 .face{background-image:url(assets/3d/who4-n.webp)!important}
-.s3d.night.st-eyes #root .art.f4{background-image:url(assets/3d/who4-n.webp),url(assets/3d/eyes-hq-n.webp)}
-.s3d.night.st-above #root .art.f4{background-image:url(assets/3d/who4-n.webp),url(assets/3d/above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="5"]{background-image:url(assets/3d/who5.webp)}.s3d .me.f5 .face{background-image:url(assets/3d/who5.webp)!important}
-.s3d.st-eyes #root .art.f5{background-image:url(assets/3d/who5.webp),url(assets/3d/eyes-hq.webp)}
-.s3d.st-above #root .art.f5{background-image:url(assets/3d/who5.webp),url(assets/3d/above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="5"]{background-image:url(assets/3d/who5-n.webp)}.s3d.night .me.f5 .face{background-image:url(assets/3d/who5-n.webp)!important}
-.s3d.night.st-eyes #root .art.f5{background-image:url(assets/3d/who5-n.webp),url(assets/3d/eyes-hq-n.webp)}
-.s3d.night.st-above #root .art.f5{background-image:url(assets/3d/who5-n.webp),url(assets/3d/above-hq-n.webp)}
+.th-eyes{background-image:url(assets/3d-eyes-start.webp)}.th-above{background-image:url(assets/3d-above-start.webp)}.night .th-eyes{background-image:url(assets/3d-eyes-start-n.webp)}.night .th-above{background-image:url(assets/3d-above-hq-n.webp)}
+.s3d .pick[data-act=face][data-i="0"]{background-image:url(assets/3d-who0.webp)}.s3d .me.f0 .face{background-image:url(assets/3d-who0.webp)!important}
+.s3d.st-eyes #root .art.f0{background-image:url(assets/3d-who0.webp),url(assets/3d-eyes-hq.webp)}
+.s3d.st-above #root .art.f0{background-image:url(assets/3d-who0.webp),url(assets/3d-above-hq.webp)}
+.s3d.night .pick[data-act=face][data-i="0"]{background-image:url(assets/3d-who0-n.webp)}.s3d.night .me.f0 .face{background-image:url(assets/3d-who0-n.webp)!important}
+.s3d.night.st-eyes #root .art.f0{background-image:url(assets/3d-who0-n.webp),url(assets/3d-eyes-hq-n.webp)}
+.s3d.night.st-above #root .art.f0{background-image:url(assets/3d-who0-n.webp),url(assets/3d-above-hq-n.webp)}
+.s3d .pick[data-act=face][data-i="1"]{background-image:url(assets/3d-who1.webp)}.s3d .me.f1 .face{background-image:url(assets/3d-who1.webp)!important}
+.s3d.st-eyes #root .art.f1{background-image:url(assets/3d-who1.webp),url(assets/3d-eyes-hq.webp)}
+.s3d.st-above #root .art.f1{background-image:url(assets/3d-who1.webp),url(assets/3d-above-hq.webp)}
+.s3d.night .pick[data-act=face][data-i="1"]{background-image:url(assets/3d-who1-n.webp)}.s3d.night .me.f1 .face{background-image:url(assets/3d-who1-n.webp)!important}
+.s3d.night.st-eyes #root .art.f1{background-image:url(assets/3d-who1-n.webp),url(assets/3d-eyes-hq-n.webp)}
+.s3d.night.st-above #root .art.f1{background-image:url(assets/3d-who1-n.webp),url(assets/3d-above-hq-n.webp)}
+.s3d .pick[data-act=face][data-i="2"]{background-image:url(assets/3d-who2.webp)}.s3d .me.f2 .face{background-image:url(assets/3d-who2.webp)!important}
+.s3d.st-eyes #root .art.f2{background-image:url(assets/3d-who2.webp),url(assets/3d-eyes-hq.webp)}
+.s3d.st-above #root .art.f2{background-image:url(assets/3d-who2.webp),url(assets/3d-above-hq.webp)}
+.s3d.night .pick[data-act=face][data-i="2"]{background-image:url(assets/3d-who2-n.webp)}.s3d.night .me.f2 .face{background-image:url(assets/3d-who2-n.webp)!important}
+.s3d.night.st-eyes #root .art.f2{background-image:url(assets/3d-who2-n.webp),url(assets/3d-eyes-hq-n.webp)}
+.s3d.night.st-above #root .art.f2{background-image:url(assets/3d-who2-n.webp),url(assets/3d-above-hq-n.webp)}
+.s3d .pick[data-act=face][data-i="3"]{background-image:url(assets/3d-who3.webp)}.s3d .me.f3 .face{background-image:url(assets/3d-who3.webp)!important}
+.s3d.st-eyes #root .art.f3{background-image:url(assets/3d-who3.webp),url(assets/3d-eyes-hq.webp)}
+.s3d.st-above #root .art.f3{background-image:url(assets/3d-who3.webp),url(assets/3d-above-hq.webp)}
+.s3d.night .pick[data-act=face][data-i="3"]{background-image:url(assets/3d-who3-n.webp)}.s3d.night .me.f3 .face{background-image:url(assets/3d-who3-n.webp)!important}
+.s3d.night.st-eyes #root .art.f3{background-image:url(assets/3d-who3-n.webp),url(assets/3d-eyes-hq-n.webp)}
+.s3d.night.st-above #root .art.f3{background-image:url(assets/3d-who3-n.webp),url(assets/3d-above-hq-n.webp)}
+.s3d .pick[data-act=face][data-i="4"]{background-image:url(assets/3d-who4.webp)}.s3d .me.f4 .face{background-image:url(assets/3d-who4.webp)!important}
+.s3d.st-eyes #root .art.f4{background-image:url(assets/3d-who4.webp),url(assets/3d-eyes-hq.webp)}
+.s3d.st-above #root .art.f4{background-image:url(assets/3d-who4.webp),url(assets/3d-above-hq.webp)}
+.s3d.night .pick[data-act=face][data-i="4"]{background-image:url(assets/3d-who4-n.webp)}.s3d.night .me.f4 .face{background-image:url(assets/3d-who4-n.webp)!important}
+.s3d.night.st-eyes #root .art.f4{background-image:url(assets/3d-who4-n.webp),url(assets/3d-eyes-hq-n.webp)}
+.s3d.night.st-above #root .art.f4{background-image:url(assets/3d-who4-n.webp),url(assets/3d-above-hq-n.webp)}
+.s3d .pick[data-act=face][data-i="5"]{background-image:url(assets/3d-who5.webp)}.s3d .me.f5 .face{background-image:url(assets/3d-who5.webp)!important}
+.s3d.st-eyes #root .art.f5{background-image:url(assets/3d-who5.webp),url(assets/3d-eyes-hq.webp)}
+.s3d.st-above #root .art.f5{background-image:url(assets/3d-who5.webp),url(assets/3d-above-hq.webp)}
+.s3d.night .pick[data-act=face][data-i="5"]{background-image:url(assets/3d-who5-n.webp)}.s3d.night .me.f5 .face{background-image:url(assets/3d-who5-n.webp)!important}
+.s3d.night.st-eyes #root .art.f5{background-image:url(assets/3d-who5-n.webp),url(assets/3d-eyes-hq-n.webp)}
+.s3d.night.st-above #root .art.f5{background-image:url(assets/3d-who5-n.webp),url(assets/3d-above-hq-n.webp)}
 .th.th-pixel,.night .th.th-pixel{background-image:url(assets/garage.webp);background-position:center 20%;image-rendering:pixelated}
 .s3d .scene .mover[data-id=you] .pawn{box-sizing:border-box;padding:100% 0 0;background-size:cover;background-color:#cdeee4;height:auto}
-.s3d .scene.f0 .mover[data-id=you] .pawn{background-image:url(assets/3d/who0.webp)}
-.s3d.night .scene.f0 .mover[data-id=you] .pawn{background-image:url(assets/3d/who0-n.webp)}
-.s3d .scene.f1 .mover[data-id=you] .pawn{background-image:url(assets/3d/who1.webp)}
-.s3d.night .scene.f1 .mover[data-id=you] .pawn{background-image:url(assets/3d/who1-n.webp)}
-.s3d .scene.f2 .mover[data-id=you] .pawn{background-image:url(assets/3d/who2.webp)}
-.s3d.night .scene.f2 .mover[data-id=you] .pawn{background-image:url(assets/3d/who2-n.webp)}
-.s3d .scene.f3 .mover[data-id=you] .pawn{background-image:url(assets/3d/who3.webp)}
-.s3d.night .scene.f3 .mover[data-id=you] .pawn{background-image:url(assets/3d/who3-n.webp)}
-.s3d .scene.f4 .mover[data-id=you] .pawn{background-image:url(assets/3d/who4.webp)}
-.s3d.night .scene.f4 .mover[data-id=you] .pawn{background-image:url(assets/3d/who4-n.webp)}
-.s3d .scene.f5 .mover[data-id=you] .pawn{background-image:url(assets/3d/who5.webp)}
-.s3d.night .scene.f5 .mover[data-id=you] .pawn{background-image:url(assets/3d/who5-n.webp)}
+.s3d .scene.f0 .mover[data-id=you] .pawn{background-image:url(assets/3d-who0.webp)}
+.s3d.night .scene.f0 .mover[data-id=you] .pawn{background-image:url(assets/3d-who0-n.webp)}
+.s3d .scene.f1 .mover[data-id=you] .pawn{background-image:url(assets/3d-who1.webp)}
+.s3d.night .scene.f1 .mover[data-id=you] .pawn{background-image:url(assets/3d-who1-n.webp)}
+.s3d .scene.f2 .mover[data-id=you] .pawn{background-image:url(assets/3d-who2.webp)}
+.s3d.night .scene.f2 .mover[data-id=you] .pawn{background-image:url(assets/3d-who2-n.webp)}
+.s3d .scene.f3 .mover[data-id=you] .pawn{background-image:url(assets/3d-who3.webp)}
+.s3d.night .scene.f3 .mover[data-id=you] .pawn{background-image:url(assets/3d-who3-n.webp)}
+.s3d .scene.f4 .mover[data-id=you] .pawn{background-image:url(assets/3d-who4.webp)}
+.s3d.night .scene.f4 .mover[data-id=you] .pawn{background-image:url(assets/3d-who4-n.webp)}
+.s3d .scene.f5 .mover[data-id=you] .pawn{background-image:url(assets/3d-who5.webp)}
+.s3d.night .scene.f5 .mover[data-id=you] .pawn{background-image:url(assets/3d-who5-n.webp)}
