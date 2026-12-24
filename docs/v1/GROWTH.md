@@ -198,6 +198,17 @@ Only 17% of square video views last three seconds and 3% reach the end, so most 
 | --- | --- |
 | Publish the images and pause vertical videos, 24 December 2026 | Live since 18:08 UTC. All four accepted |
 
+### 8. Wrong visitors or wrong first page? 24 December 2026
+
+| Seen | People | Conclusion |
+| --- | --- | --- |
+| Ad visits: 82 had the page on screen, 48 stayed 3 seconds, 17 stayed 10, 5 pressed Start, 3 founded a company | 161 | Most people are lost before they read the page |
+| 3 of all 5 players finished stage 1 | 5 | Those who start seem to like it. Very few people |
+| Poland brought the most clicks, the United States almost none. More than half of the clicks are from people aged 18 to 24 | 220 clicks | The ads buy the cheapest clicks, not the biotech community. The keyword "bio" and automatic audience widening probably add to it |
+| Start pages: 2 starts on the pages that ask, 0 on those that tell | 131 | Too early |
+
+**Suggested.** One ad group for the United States and the United Kingdom, for people like the followers of biotech news accounts, without "bio" and without automatic widening. Judged on starts, not on the price of a click. Optimizing the ads for starts comes later: there are too few of them, and it needs X's tracking on the site and a change of the privacy policy.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
