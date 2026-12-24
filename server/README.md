@@ -50,7 +50,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 
 In Stripe, the webhook `https://biovibe.fun/v1/webhooks/stripe` needs these events: `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`.
 
-To stop selling at once: `insert into biovibe.setting (key, value) values ('store', 'false') on conflict (key) do update set value = excluded.value;` Open orders still settle. The key `signin_from` holds the stage from which an account is needed, and `0` removes that limit.
+To stop selling at once: `insert into biovibe.setting (key, value) values ('store', 'false') on conflict (key) do update set value = excluded.value;` Open orders still settle. The key `signin_from` holds the stage from which an account is needed, and `0` removes that limit. The limit only applies while email sign-in works, so nobody without X gets stuck.
 
 ## Health
 

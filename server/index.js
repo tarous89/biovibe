@@ -35,7 +35,7 @@ const seen = new Map(); setInterval(() => { const t = Date.now(); for (const [k,
 const limit = (q, what, max, secs) => { const k = what + ip(q), t = Date.now(); let v = seen.get(k); if (!v || v.until < t) seen.set(k, v = { n: 0, until: t + secs * 1000 }); if (++v.n > max * RATE) throw new P.Refused(429, 'That was a lot at once. Try again in a few minutes.', 'slow_down'); };
 // Stripe signs the exact bytes, so they are kept as they came
 const raw = q => new Promise((ok, no) => { let n = 0; const parts = []; q.on('data', b => { n += b.length; if (n > 524288) { no(new P.Refused(413, 'Too large.')); q.destroy(); } else parts.push(b); }); q.on('end', () => ok(Buffer.concat(parts))); q.on('error', no); });
-const gate = async () => auth.ways.length ? +(await P.setting('signin_from')) || 0 : 0;
+const gate = async () => auth.ways.includes('email') ? +(await P.setting('signin_from')) || 0 : 0;
 const body = q => new Promise((ok, no) => { if (!/^application\/json/.test(q.headers['content-type'] || '')) return no(new P.Refused(415, 'Only JSON.')); const o = q.headers.origin; if (o) { let h; try { h = new URL(o).host; } catch (e) {} if (h !== q.headers.host) return no(new P.Refused(403, 'Not from here.')); } let n = 0; const parts = []; q.on('data', b => { n += b.length; if (n > 262144) { no(new P.Refused(413, 'Too large.')); q.destroy(); } else parts.push(b); }); q.on('end', () => { try { const v = JSON.parse(Buffer.concat(parts)); if (!v || typeof v !== 'object') throw 0; ok(v); } catch (e) { no(new P.Refused(400, 'Broken JSON.')); } }); q.on('error', no); });
 
 /* ---------- the page behind a share link ---------- */
