@@ -1,5 +1,22 @@
 # Backend
 
+## As built, 24 December 2026
+
+The first server is smaller than the plan below and keeps its rules. The [server guide](../../server/README.md) describes it.
+
+| Planned | Built |
+| --- | --- |
+| TypeScript client, API, worker, Supabase Auth, CDN | One Node process in plain JavaScript with PostgreSQL. No worker: a company catches up when it is opened |
+| 40 tables | 14 tables and 8 report views in `server/migrations`. A company is one document plus logs of its actions, results and events. Its drugs (`asset`) and their diseases (`program`) have tables of their own, any number of each |
+| Guests | Built. Random key in a secure cookie, only its hash stored, limits per address |
+| Commands with idempotency, server time and secret chance | Built. The browser also sends a short fingerprint of its state, and the server replies with its own state when they differ |
+| Share cards | Built. Page, preview tags and picture per card, wide and tall |
+| Rankings | Built, one board |
+| Records, export, deletion | Built. Records are removed after 13 months |
+| Sign-in, store, publishing tools, experiments, alerts, staging | Not built |
+
+The rest of this page is the target for later.
+
 ## Stack
 
 TypeScript web client, one API on the same domain, one background worker from the same code, managed PostgreSQL. Supabase Auth handles X, Google and email codes. Stripe-hosted Checkout handles payments. Static files and card pictures sit behind a CDN. A Postgres outbox runs background effects. Add other services only when measured load requires it.

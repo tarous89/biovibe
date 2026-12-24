@@ -52,6 +52,9 @@ for (const pos of [C.rounds]) { const c = [0, 0, 0]; Object.values(pos).flat().f
 for (const t of [{}, { x: 'constructor' }]) assert.throws(() => E.run(E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'x'), 1, t.x || 'nothing'));
 if (bad.length) { console.log([...new Set(bad)].slice(0, 60).join('\n')); console.log([...new Set(bad)].length, 'texts to fix'); process.exit(1); }
 
+// Drug names come from the company name
+for (const [n, c] of [['Placebo & Sons', 'PLS'], ['Burn Rate Bio', 'BUR'], ['Fast Track To Nowhere', 'FTN'], ['Moderately', 'MDR'], ['Łódź Labs', 'LDZ'], ['東京', 'BVX']]) assert.equal(E.drugCode(n), c, n);
+for (const n of ['As Sad', 'Fat Gut', 'Sexton', 'Dick Kane', '1 2 3', '& Co']) assert(/^[A-Z]{3}$/.test(E.drugCode(n)) && !/^(ASS|FAG|SEX|DIK)$/.test(E.drugCode(n)), n + ' ' + E.drugCode(n));
 // Stage 1 with random taps: nobody goes broke or gets stuck before the first readout.
 const pick = a => a[Math.floor(Math.random() * a.length)], secs = []; let sure = 0;
 for (let r = 0; r < 4000; r++) {
@@ -71,7 +74,7 @@ const N = 400, parts = 4;
 Promise.all([...Array(parts).keys()].map(p => new Promise((ok, no) => new Worker(__filename, { workerData: { from: p * N / parts, to: (p + 1) * N / parts } }).on('message', ok).on('error', no)))).then(all => {
   const ends = {}, seen = {}; for (const r of all) { Object.assign(seen, r.seen); for (const k in r.ends) ends[k] = (ends[k] || 0) + r.ends[k]; }
   const share = k => (ends[k] || 0) / N; assert(share('careful approved') > .42 && share('careful approved') < .64, JSON.stringify(ends)); assert(share('average approved') > .25 && share('average approved') < .46, JSON.stringify(ends)); assert(share('cheat theranope') > .85);
-  let again = 0; const bot = require('./bot.js'); for (let k = 0; k < 210; k++) bot.play(['careful', 'average', 'cheat'][k % 3], 'idea' + k, { start: { background: 0, city: 0, asset: k % 7, name: 'Test Bio', face: 1 }, step: s => { if (!s.limbo) return; const I = E.ideas(s).filter(x => !x.backup), good = I.filter(x => E.sound(x.style)).length; again++; assert(I.length === 3 && new Set(I.map(x => x.tgt + '.' + x.ind)).size === 3 && good > 0 && good < 3, 'ideas after ' + JSON.stringify(s.drug)); } }); assert(again > 30);
+  let again = 0; const bot = require('./bot.js'); for (let k = 0; k < 210; k++) bot.play(['careful', 'average', 'cheat'][k % 3], 'idea' + k, { start: { background: 0, city: 0, asset: k % 7, name: 'Test Bio', face: 1 }, step: s => { const N = [...s.old, ...(s.limbo ? [] : [s.drug])].map(o => o.name); assert(new Set(N).size === N.length && N.every(x => /^[A-Z]{3}-\d0\d$/.test(x)), 'drug names ' + N); if (!s.limbo) return; const I = E.ideas(s).filter(x => !x.backup), good = I.filter(x => E.sound(x.style)).length; again++; assert(I.length === 3 && new Set(I.map(x => x.tgt + '.' + x.ind)).size === 3 && good > 0 && good < 3, 'ideas after ' + JSON.stringify(s.drug)); } }); assert(again > 30);
   const never = EV.filter(e => !seen[e.id] && !seen[e.id.replace(/^(achievement|ending)\./, '')]).map(e => e.id);
   console.log(`Texts: ${companies} drugs with ${choices} decisions checked for every technology, target and disease.`);
   console.log(`Stage 1: ${sure} random companies finished. Median running time ${secs[2000]} s.`);

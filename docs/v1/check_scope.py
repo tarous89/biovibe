@@ -39,7 +39,10 @@ def check_schema():
         add('balance', id='w'+p, player_id=p, asset='paid_cash')
         add('asset', company_id='co'+p, asset_no=1, scenario_set='lumen', modality='small', facts='{}', status='active', start_stage=1, started_ms=1)
     reject('second live company', 'company', id='z', player_id='a', release_id='v1', name='Again', status='active', founder='{}', last_tick_ms=0, created_ms=1)
-    reject('second live drug', 'asset', company_id='coa', asset_no=2, scenario_set='x', modality='small', facts='{}', status='active', start_stage=3, started_ms=2)
+    add('asset', company_id='coa', asset_no=9, scenario_set='x', modality='small', facts='{}', status='active', start_stage=3, started_ms=2)  # several live drugs
+    for no, disease in ((1, 'arthritis'), (2, 'gout')):  # and several diseases per drug
+        add('program', company_id='coa', asset_no=9, program_no=no, indication=disease, status='active', started_ms=2)
+    reject('same disease twice for one drug', 'program', company_id='coa', asset_no=9, program_no=3, indication='gout', status='active', started_ms=2)
     reject('negative cash', 'balance', id='n', player_id='a', company_id='coa', asset='earned_cash', units=-1)
 
     for w in ('you', 'lab'):
@@ -95,7 +98,7 @@ def check_schema():
     add('ledger_entry', id='l4', player_id='a', balance_id='wa', sequence_no=2, source_key='s', kind='game_spend', company_id='coa', delta=-5, after_units=10, at_ms=3)
     assert ranks('bootstrapped') == [('b', 1)] and len(ranks('open')) == 2
     assert not db.execute('PRAGMA foreign_key_check').fetchall()
-    print('Schema: guests, one live drug, repeat attempts, single rolls, closed rounds, payments and rankings hold on SQLite.')
+    print('Schema: guests, several drugs with several programs, repeat attempts, single rolls, closed rounds, payments and rankings hold on SQLite.')
 
 
 def check_balance():

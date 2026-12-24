@@ -21,7 +21,7 @@ const Engine = ((C, B, EV) => {
     need(cost <= B.openingGrant, 'That backstory costs more than you have.'); need(name.length > 1 && !badName(name), 'That name is taken, or should be.'); need([0, 1, 2, 3, 4, 5].includes(o.face), 'Pick a founder.');
     const s = {
       v: 4, seed, name, face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: B.openingGrant - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
-      drug: { no: 1, tgt: null, ind: null, from: 1, at: now, month: 0, backup: false, lite: false }, old: [], limbo: null, end: null, st: { 1: fresh() }, jobs: {}, rounds: {}, best: 0, slots: 0, desks: 0, peak: 1,
+      drug: { no: 1, name: `${drugCode(name)}-101`, tgt: null, ind: null, from: 1, at: now, month: 0, backup: false, lite: false }, old: [], limbo: null, end: null, st: { 1: fresh() }, jobs: {}, rounds: {}, best: 0, slots: 0, desks: 0, peak: 1,
       causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: { paid: 0 } }, gone: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0
     };
     s.books.push(['Your savings', B.openingGrant]); if (cost) s.books.push(['Your backstory', -cost]);
@@ -31,6 +31,15 @@ const Engine = ((C, B, EV) => {
   const blocked = /\b(pfizer|novartis|roche|moderna|bayer|merck|sanofi|astrazeneca|theranos|genentech|eli lilly|novo nordisk|biontech|gilead|amgen|abbvie|johnson & johnson|nazis?|rape|rapist|hitler|fags?|faggots?|cunts?|isis|kkk)\b|fuck|shit|nigg/i, badName = n => blocked.test(n) || /[<>{}]/.test(n);
 
   /* ---------- the player's own drug ---------- */
+  // Every drug gets a code from the company name: Placebo & Sons makes PLS-101. A backup is PLS-102, a new idea PLS-201.
+  const FILLER = /^(the|a|an|of|and|for|to|in|bio|biotech|labs?|inc|ltd|llc|gmbh|therapeutics|pharma|sciences|company|co)$/i, RUDE = /^(ass|cum|die|fag|fat|fuc|fuk|gay|god|gun|hiv|jew|jiz|kkk|nig|ngr|naz|ped|pis|poo|rap|sex|sht|slt|tit|vag|wtf|cnt|dik|dck|hoe|std)$/i;
+  function drugCode(name) {
+    const words = String(name).replace(/[łŁ]/g, 'l').replace(/[øØ]/g, 'o').replace(/ß/g, 'ss').replace(/[æÆ]/g, 'ae').normalize('NFD').replace(/[^A-Za-z0-9 &.\-]/g, '').split(/[^A-Za-z]+/).filter(Boolean), main = words.filter(w => !FILLER.test(w)), w = main.length ? main : words;
+    const all = [w.length > 2 ? w[0][0] + w[1][0] + w[2][0] : '', w.length > 1 ? w[0].slice(0, 2) + w[1][0] : '', w[0] ? w[0][0] + w[0].slice(1).replace(/[aeiou]/gi, '').slice(0, 2) : '', (w[0] || '').slice(0, 3)];
+    return (all.find(c => c.length === 3 && !RUDE.test(c)) || 'BVX').toUpperCase();
+  }
+  const drugName = (s, no = s.drug.no) => (no === s.drug.no ? s.drug.name : s.old.find(o => o.no === no)?.name) || `${drugCode(s.name)}-${no}01`;
+  const nextName = (s, backup) => backup ? drugName(s).replace(/\d+$/, d => +d + 1) : `${drugCode(s.name)}-${Math.floor(+/\d+$/.exec(drugName(s))[0] / 100) + 1}01`;
   const asset = s => C.assets[s.pick[2]], tech = s => C.tech[s.pick[2]], story = s => (s.drug.no - 1) % 3;
   const target = s => s.drug.tgt === null ? null : asset(s).targets[s.drug.tgt];
   const illness = ([id, score, text, style]) => { const d = C.diseases[id], m = C.measures[id]; return { id, n: d[0], s: d[1], need: d[2], r: [[score, text], d[3], d[4], d[5]], style, feel: m[0], marker: m[1], std: m[2], cancer: m[3] === 'c', who: m[4] }; };
@@ -48,7 +57,7 @@ const Engine = ((C, B, EV) => {
   // Texts may differ by technology: {small: …, antibody: …, else: …}
   const variant = (s, t) => t && typeof t === 'object' && !Array.isArray(t) ? t[tech(s)] ?? (tech(s) === 'novel' ? t.small : undefined) ?? t.else : t;
   function fill(s, t, more = {}) {
-    const d = disease(s), a = asset(s), v = { ind: d?.s || 'the disease', target: target(s)?.n || 'your target', feel: d?.feel || 'what patients feel', marker: d?.marker || 'a lab number', std: d?.std || 'nothing', who: d?.who || 'adults with the disease', name: s.name, tech: a.tech, drug: a.drug, no: s.drug.no, years: Math.max(1, Math.round(s.month / 12)), drugs: s.drug.no === 1 ? 'one drug' : `${s.drug.no} drugs`, ...more };
+    const d = disease(s), a = asset(s), v = { ind: d?.s || 'the disease', target: target(s)?.n || 'your target', feel: d?.feel || 'what patients feel', marker: d?.marker || 'a lab number', std: d?.std || 'nothing', who: d?.who || 'adults with the disease', name: s.name, tech: a.tech, drug: a.drug, code: drugName(s), short: drugCode(s.name), no: s.drug.no, years: Math.max(1, Math.round(s.month / 12)), drugs: s.drug.no === 1 ? 'one drug' : `${s.drug.no} drugs`, ...more };
     return String(variant(s, t)).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '').replace(/^[a-z]/, c => /^\{/.test(String(variant(s, t))) ? c.toUpperCase() : c);
   }
 
@@ -300,7 +309,7 @@ const Engine = ((C, B, EV) => {
   }
   // A drug ends: its closet closes with it, running work goes too, the team stays.
   function bury(s, now, how, n, key) {
-    s.old.push({ no: s.drug.no, end: how, stage: n, tgt: s.drug.tgt, ind: s.drug.ind, year: Math.round(s.month / 12), from: Math.round(s.drug.month / 12), key });
+    s.old.push({ no: s.drug.no, name: drugName(s), end: how, stage: n, tgt: s.drug.tgt, ind: s.drug.ind, year: Math.round(s.month / 12), from: Math.round(s.drug.month / 12), key });
     for (const k of Object.keys(s.badges)) if (/^stage_[2-9]$/.test(k)) s.badges[k].lost = true;
     s.limbo = { how, stage: n, restart: how === 'sold' ? B.sale.restartStage : B.setbacks.kill.restartStage, idea: !!event[key]?.idea };
     s.jobs = {}; s.st = {}; s.closet = []; s.causes = {}; s.rounds = {};
@@ -318,7 +327,7 @@ const Engine = ((C, B, EV) => {
   }
   function restart(s, now, key) {
     const o = ideas(s).find(x => x.key === key); need(o, 'Pick one of the ideas.'); const from = s.limbo.restart, fx = effect(o.style);
-    s.drug = { no: s.drug.no + 1, tgt: o.tgt, ind: o.ind, from, at: now, month: s.month, backup: false, lite: !!o.backup }; s.limbo = null; s.wind = 0; openStage(s, from);
+    s.drug = { no: s.drug.no + 1, name: nextName(s, o.backup), tgt: o.tgt, ind: o.ind, from, at: now, month: s.month, backup: false, lite: !!o.backup }; s.limbo = null; s.wind = 0; openStage(s, from);
     const low = [...o.t.r, o.d.r[0]].sort((a, b) => a[0] - b[0])[0], late = o.backup ? 'The backup hit the same target. The target was the problem.' : `The first test already said it: ${low[1].charAt(0).toLowerCase() + low[1].slice(1)}`;
     const got = move(s, from, [fx.hype, fx.risk], `Drug ${s.drug.no}: you chose ${o.backup ? 'the backup' : `${o.t.n} for ${o.d.s}`}`, fx.risk > 0 ? { step: 'the restart', later: late } : null);
     return { ...got, out: [feed(s, now, 'drug', 'new_drug', { no: s.drug.no, ...got, backup: o.backup })] };
@@ -431,6 +440,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { found, badName, asset, tech, target, disease, diseases, illness, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST, mediumRound };
+  return { drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST, mediumRound };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

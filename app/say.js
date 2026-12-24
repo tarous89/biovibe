@@ -4,7 +4,7 @@ const Say = ((C, G) => {
   const KIND = { open: 'Company', badge: 'Achievement', clear: 'Stage cleared', job: 'Step finished', memo: 'Daily life', mishap: 'Delay', pitch: 'Fundraising', round: 'Fundraising', report: 'Research', hire: 'Hiring', left: 'Hiring', network: 'Networking', post: 'Marketing', medium: 'Setback', bad: 'Bad setback', kill: 'End of a drug', bite: 'From the closet', windfall: 'Good news', ending: 'The end of a chapter', clean: 'The closet', drug: 'Next drug' };
   const LAYOUT = { badge: 'certificate', clear: 'certificate', medium: 'incident', bad: 'incident', mishap: 'incident', kill: 'obituary', bite: 'closet', ending: 'front' };
   // The company as it was with an earlier drug, so old cards keep their words.
-  const view = (s, no) => { const o = no && no !== s.drug.no && s.old.find(x => x.no === no); return o ? { ...s, drug: { ...s.drug, no, tgt: o.tgt, ind: o.ind } } : s; };
+  const view = (s, no) => { const o = no && no !== s.drug.no && s.old.find(x => x.no === no); return o ? { ...s, drug: { ...s.drug, no, name: G.drugName(s, no), tgt: o.tgt, ind: o.ind } } : s; };
   const name = (s, id) => id && G.member(id).name;
   // One report with every text settled for this company
   function report(s, n, i, no) {
@@ -31,7 +31,7 @@ const Say = ((C, G) => {
       case 'post': { const [k, i] = f.key.split('.'); return { title: 'You posted', copy: k === 'boast' ? C.boast[i] : C.posts[i], scene: 'horn', fact: C.facts.post }; }
       case 'bite': return { title: fill(e.bite.title), copy: fill(e.bite.copy), scene: fill(e.bite.scene), fact: fill(e.fact), blame: `In step ${f.step} you chose “${f.label}”. This is the bill.` };
       case 'clean': return { title: 'You told them first', copy: 'They were quiet for a while. Then they asked for the invoice, the data and a coffee.', scene: 'chat:We must tell you~Thank you', fact: 'Reporting a problem yourself usually ends better than waiting until somebody else finds it.' };
-      case 'drug': return { title: `Drug number ${f.no}`, copy: f.backup ? 'The backup has been waiting in a freezer for this moment. It is not smug. It is frozen.' : 'Same garage, same team, new molecule. Someone has crossed out the old name on the folder.', scene: f.backup ? 'freezer:Backup' : 'plant:Drug ' + f.no, fact: 'Most companies that reach approval had an earlier program that did not.' };
+      case 'drug': return { title: `Say hello to ${G.drugName(s, f.no)}`, copy: f.backup ? 'The backup has been waiting in a freezer for this moment. It is not smug. It is frozen.' : 'Same garage, same team, new molecule. Someone has crossed out the old name on the folder.', scene: f.backup ? 'freezer:Backup' : 'plant:Drug ' + f.no, fact: 'Most companies that reach approval had an earlier program that did not.' };
       case 'memo': case 'mishap': return { ...of(e), fix: e.fix };
       case 'medium': case 'bad': case 'kill': return { ...of(e), blame: f.cause === 'biology' ? (f.kind === 'kill' ? 'Cause: biology. You did not do this.' : 'Cause: biology. Nobody’s fault.') : `Cause: ${f.cause.replace(/^(\S+) You/, 'in step $1 you')}. ${f.later || ''}`.trim() };
       default: return of(e);
@@ -42,7 +42,7 @@ const Say = ((C, G) => {
   function card(s, f) {
     const t = text(s, f), layout = f.kind === 'badge' && ['ipo', 'paper'].includes(f.key) ? 'front' : f.kind === 'ending' && f.key === 'sold' ? 'obituary' : LAYOUT[f.kind] || 'memo', m = f.cash ?? (f.kind === 'round' ? f.total : undefined);
     const quote = f.kind === 'post' && f.words ? words(C.drafts[f.d || 0].map(x => Array.isArray(x) ? x.map(w => G.fill(view(s, f.no), w)) : G.fill(view(s, f.no), x)), f.words) : '';
-    const dead = layout === 'obituary' && (() => { const v = view(s, f.no), T = G.target(v), D = G.disease(v), b = s.feed.find(x => x.kind === 'drug' && x.no === f.no); return { who: `${C.assets?.[s.pick[2]]?.tech?.replace(/^an? /, '') || 'drug'}${T ? ' against ' + T.n : ''}${D ? ' for ' + D.s : ''}`, years: `Year ${Math.floor((b?.month || 0) / 12) + 1} to year ${Math.floor(f.month / 12) + 1}`, cause: f.key === 'sold' ? 'Cause: a strategic transaction' : f.cause === 'biology' ? 'Cause: biology' : `Cause: ${f.cause.replace(/^(\S+) You/, 'in step $1 you')}` }; })();
+    const dead = layout === 'obituary' && (() => { const v = view(s, f.no), T = G.target(v), D = G.disease(v), b = s.feed.find(x => x.kind === 'drug' && x.no === f.no); return { who: `${G.drugName(s, f.no)}, ${C.assets?.[s.pick[2]]?.tech?.replace(/^an? /, '') || 'drug'}${T ? ' against ' + T.n : ''}${D ? ' for ' + D.s : ''}`, years: `Year ${Math.floor((b?.month || 0) / 12) + 1} to year ${Math.floor(f.month / 12) + 1}`, cause: f.key === 'sold' ? 'Cause: a strategic transaction' : f.cause === 'biology' ? 'Cause: biology' : `Cause: ${f.cause.replace(/^(\S+) You/, 'in step $1 you')}` }; })();
     return { ...t, ...(dead ? { dead } : {}), quote, kind: KIND[f.kind], layout, stamp: [f.stage ? C.stages[f.stage - 1][6] : 'Garage', `Year ${Math.floor(f.month / 12) + 1}`, m ? (m > 0 ? '+' : '') + usd(m) : f.h ? `${f.h > 0 ? '+' : '−'}${Math.abs(f.h)} hype` : ''].filter(Boolean).join(' · ') };
   }
   const gag = (s, f) => ({ who: s.face, face: f.face, sum: f.sum || f.cash ? usd(f.sum || f.cash) : undefined, hit: f.fixed ? 8 : 0 });

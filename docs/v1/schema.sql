@@ -46,15 +46,21 @@ CREATE TABLE company (
  UNIQUE(player_id,id)
 );
 CREATE UNIQUE INDEX one_live_company ON company(player_id) WHERE status='active';
--- A company can outlive its drug. Every job, round and badge belongs to one asset.
+-- A company can outlive its drug. The name is made from the company name. Every job, round and badge belongs to one asset.
 CREATE TABLE asset (
- company_id TEXT NOT NULL REFERENCES company, asset_no INTEGER NOT NULL CHECK(asset_no>0), scenario_set TEXT NOT NULL,
+ company_id TEXT NOT NULL REFERENCES company, asset_no INTEGER NOT NULL CHECK(asset_no>0), name TEXT, scenario_set TEXT NOT NULL,
  modality TEXT NOT NULL CHECK(modality IN ('small','antibody','adc','rna','cell','gene')), facts JSONB NOT NULL,
  status TEXT NOT NULL CHECK(status IN ('active','dead','sold','approved')), start_stage INTEGER NOT NULL,
  calendar_months INTEGER NOT NULL DEFAULT 0, cause_event TEXT, started_ms BIGINT NOT NULL, ended_ms BIGINT,
  PRIMARY KEY(company_id,asset_no)
 );
-CREATE UNIQUE INDEX one_live_asset ON asset(company_id) WHERE status='active';
+-- A company can develop several drugs at once, and one drug for several diseases.
+CREATE TABLE program (
+ company_id TEXT NOT NULL, asset_no INTEGER NOT NULL, program_no INTEGER NOT NULL CHECK(program_no>0), indication TEXT,
+ status TEXT NOT NULL CHECK(status IN ('active','dead','sold','approved')), stage INTEGER NOT NULL DEFAULT 1 CHECK(stage BETWEEN 1 AND 10),
+ started_ms BIGINT NOT NULL, ended_ms BIGINT, PRIMARY KEY(company_id,asset_no,program_no), UNIQUE(company_id,asset_no,indication),
+ FOREIGN KEY(company_id,asset_no) REFERENCES asset(company_id,asset_no)
+);
 CREATE TABLE command_log (
  player_id TEXT NOT NULL REFERENCES player, request_id TEXT NOT NULL, company_id TEXT,
  verb TEXT NOT NULL, input_digest TEXT NOT NULL, expected_revision BIGINT, response JSONB NOT NULL,

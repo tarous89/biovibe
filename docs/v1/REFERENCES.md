@@ -27,9 +27,50 @@ Reviewed 23 December 2026. These precedents support specific mechanics. They do 
 
 ## Drug development
 
-[BIO's study of 2011 to 2020](https://www.bio.org/clinical-development-success-rates-and-contributing-factors-2011-2020) puts the chance of approval from Phase I at 7.9%. BioVibe is much kinder on purpose and says so in the game. The causes of failure in [events.json](events.json) are based on general industry knowledge. An expert must check each explanation before launch.
+[BIO's study of 2011 to 2020](https://www.bio.org/clinical-development-success-rates-and-contributing-factors-2011-2020) puts the chance of approval from Phase I at 7.9%. BioVibe is much kinder on purpose and says so in the game. The causes of failure in [events.json](events.json) are mostly based on general industry knowledge. The [checklist below](#what-a-drug-development-expert-still-has-to-check) says what an expert must look at.
 
 The real-life times on the roadmap are rounded. Sources: [FDA on clinical research](https://www.fda.gov/patients/drug-development-process/step-3-clinical-research) for the size and length of Phases I to III, [EMA on trial evaluation times](https://ema.europa.eu/documents/other/clinical-trial-information-system-ctis-evaluation-timelines_en.pdf) for the EU review, [a review of antibody timelines](https://pmc.ncbi.nlm.nih.gov/articles/PMC8986202) for CMC, and [Paul and others, 2010](https://www.nature.com/articles/nrd3078), through a [summary](https://umbrex.com/benchmarks/pharmaceutical-industry/development-timelines/), for stages 2 to 4. The times for stages 1 and 10 are general industry knowledge and still need a source.
+
+### Facts checked for the full build
+
+Looked up by web search on 23 and 24 December 2026, mostly through abstracts and official summaries. It is a source for each claim, not an expert review.
+
+| Claim in the game | Source |
+| --- | --- |
+| About 8 to 10% of drugs reach approval from Phase I. Fewer than a third pass Phase II | [BIO, 2011 to 2020](https://www.bio.org/clinical-development-success-rates-and-contributing-factors-2011-2020): 7.9% and 28.9%. The older edition said 9.6% |
+| About half pass Phase I, a bit more than half pass Phase III | [Umbrex summary of the BIO data](https://umbrex.com/benchmarks/pharmaceutical-industry/probability-of-success/): 52% and 58%. Second-hand |
+| 53 landmark studies, six confirmed | [Begley and Ellis, 2012](https://www.doi.org/10.1038/483531A) |
+| The FDA has 30 days to object | [FDA on clinical holds](https://www.fda.gov/drugs/investigational-new-drug-ind-application/ind-application-procedures-clinical-hold) |
+| Manufacturing gaps are among the most common reasons for a hold | [FDA analysis of quality holds](https://www.fda.gov/science-research/fda-stem-outreach-education-and-engagement/analysis-pharmaceutical-quality-deficiencies-responsible-clinical-holds-investigational-new-drug) and a [review of 2013 applications](https://www.pubmed.gov/26911627/). The game first said safety data. That was wrong and is corrected |
+| Up to 106 days in the EU | [EMA evaluation timelines](https://ema.europa.eu/documents/other/clinical-trial-information-system-ctis-evaluation-timelines_en.pdf), [BfArM](https://www.bfarm.de/EN/Medicinal-products/Clinical-trials/CTIS-Clinical-Trials-Information-System/_node.html). A proposal to shorten this is under discussion, so check it again |
+| First dose from the highest safe animal dose, divided by ten or more | [FDA guidance, 2005](https://fda.gov/media/72309/download) |
+| Two species, and only relevant ones for antibodies | [ICH S6(R1)](https://www.ema.europa.eu/en/documents/scientific-guideline/ich-s6r1-preclinical-safety-evaluation-biotechnology-derived-pharmaceuticals-step-5_en.pdf) |
+| Some sites enroll nobody | [Tufts, 2013](https://www.fiercebiotech.com/biotech/new-research-from-tufts-center-for-study-of-drug-development-characterizes-effectiveness): 11% |
+| About half do not take long-term medicine as prescribed | [WHO, 2003](https://www.who.int/news/item/01-07-2003-failure-to-take-prescribed-medicine-for-chronic-diseases-is-a-massive-world-wide-problem). Old but still the usual figure |
+| Early stops overstate the effect | [Bassler and others, 2010](https://jamanetwork.com/journals/jama/fullarticle/186204). Its method was criticized in letters |
+| 20 years of patent, up to five more | [FDA](https://www.fda.gov/drugs/cder-small-business-industry-assistance-sbia/small-business-assistance-frequently-asked-questions-patent-term-restoration-program), [EPO](https://epo.org/en/searching-for-patents/helpful-resources/patent-knowledge-news/protection-beyond-20-years-data-spcs) |
+| FDA review about a year, EU 210 days without answer time | [FDA](https://www.fda.gov/patients/fast-track-breakthrough-therapy-accelerated-approval-and-priority-review/priority-review), [EMA](https://www.ema.europa.eu/en/human-regulatory/marketing-authorisation/evaluation-medicines-step-step) |
+| A founder went to prison over a blood test | [US Department of Justice](https://www.justice.gov/usao-ndca/pr/elizabeth-holmes-sentenced-more-11-years-defrauding-theranos-investors-hundreds). The game names nobody |
+| CD44v6: an earlier ADC was stopped for skin toxicity | [Phase I report](https://www.pubmed.gov/17062682/) |
+| Dystrophin: patients have died after gene therapy | [FDA, 2025](https://www.fda.gov/news-events/press-announcements/fda-approves-new-safety-warning-and-revised-indication-limits-use-elevidys-following-reports-fatal) |
+| Huntingtin: a large trial was stopped | [Roche, 2021](https://www.roche.com/media/releases/med-cor-2021-03-22b.htm) |
+| BCMA: two approved cell therapies | [NCI, 2021](https://www.cancer.gov/news-events/cancer-currents-blog/2021/fda-ide-cel-car-t-multiple-myeloma) and [2022](https://www.cancer.gov/news-events/cancer-currents-blog/2022/fda-carvykti-multiple-myeloma) |
+| IGF-1R: hearing and blood sugar | [US label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3e6c54a1-cefd-4a5b-a855-ab9f268b6cce) |
+| Amyloid beta: brain swelling and bleeding | [FDA safety communication](https://www.fda.gov/drugs/drug-safety-communications/fda-recommend-additional-earlier-mri-monitoring-patients-alzheimers-disease-taking-leqembi-lecanemab) |
+
+### What a drug development expert still has to check
+
+Everything else in the game rests on general industry knowledge without a source. Please check in this order:
+
+1. **The 21 targets and 63 target and disease pairs** in `app/content.js`: the three ratings and sentences of each target, and the rating of each disease. FRα and the eyes, HAO1, LPA, factor IX, the retina gene and lupus with CD19 have no source here yet.
+2. **Which option counts as supported by evidence** in the 92 decisions of the three drug stories, and the reason given afterwards. Several are judgment calls that a good team could make differently.
+3. **The cause and the "In real life" line of every setback** in [events.json](events.json), above all liver signals, Phase II failure, clinical holds and placebo response.
+4. **Trial conduct**: dose steps, sentinel dosing, blinding, consent, stopping rules, who may join.
+5. **Manufacturing**: stability, impurities, batch release, comparability, transfer.
+6. **Approval, label and price**: inspections, committee questions, differences between the US and the EU.
+7. **Times on the roadmap** for stages 1 and 10, and statements with "most", "usually" or "often".
+
+The odds in the game are deliberately kinder than reality. That is a design choice, not a fact to correct.
 
 ## Sharing on X
 

@@ -18,7 +18,7 @@ You name a company, get $3,000 and a garage, and try to take a drug to approval 
 | [DECISIONS.md](DECISIONS.md) | Every decision, accepted risks and remaining actions |
 | [REFERENCES.md](REFERENCES.md) | Sources and what they do not prove |
 
-Data files: [balance.json](balance.json) holds every number, [events.json](events.json) holds 150 written event cards, [decisions.json](decisions.json) gives each of the 34 decisions a consequence, and [schema.sql](schema.sql) defines the database.
+Data files: [balance.json](balance.json) holds every number, [events.json](events.json) holds the 250 written event cards, [decisions.json](decisions.json) gives each of the 34 decisions a consequence, and [schema.sql](schema.sql) is the planned database. The one in use is in [server/migrations](../../server/migrations).
 
 ## Decisions
 
@@ -42,19 +42,17 @@ Data files: [balance.json](balance.json) holds every number, [events.json](event
 
 Not in v1: native apps, multiplayer, automatic posting, prizes, trading, a daily challenge.
 
-## What exists and what is still to be made
+## What exists
 
-| Content | Have | Launch needs |
-| --- | ---: | ---: |
-| Decisions, first drug | 34 | 34 |
-| Decisions, second and third drug (stages 2–10) | 0 | 58 |
-| Reports that state the fact a decision depends on | 0 | 10 per drug |
-| Research reports | 24 with two answers | 66 with three answers |
-| Pitch, hiring and networking questions | 88, mostly two answers | 88 with three answers |
-| Event, setback, shortcut, ending and achievement cards | 150 | 250 |
-| Shareable card layouts | 0 | 6 |
+| Content | Written |
+| --- | ---: |
+| Decisions for the first, second and third drug | 92, filled in for 7 technologies, 21 targets and 63 pairs of target and disease |
+| Reports, pitch, hiring and networking questions with three answers | All stages |
+| Event, setback, shortcut, ending and achievement cards | 250 |
+| Games | 42 |
+| Share card layouts | 6, each wide and tall |
 
-The second and third drug need their own stories. Without them, a player who loses a drug would answer the same questions again.
+Later drugs start with stage 2 or later, so their stories have 29 decisions each. An expert has not checked the science yet. The [checklist](REFERENCES.md#what-a-drug-development-expert-still-has-to-check) says what to look at.
 
 ## Decisions and open actions
 
@@ -63,9 +61,11 @@ The scope is approved. [DECISIONS.md](DECISIONS.md) records every choice, the ac
 ## Checks
 
 ```sh
+npm run check                      # rules, content, scenes, whole companies and the server
+sh tools/play/run.sh 390 800       # the browser tests
 python3 docs/v1/check_scope.py     # rules, content links and money targets
 python3 docs/v1/simulate.py        # full simulation tables
 python3 docs/v1/build_review.py    # writes the interactive review sheet
 ```
 
-The schema was also loaded on PostgreSQL 16. These checks do not test locking under load, live payments, sign-in providers or whether real players enjoy it. The last question is what the first playable build is for.
+These checks do not test load, real phones, X's own browser, or whether real players enjoy it.

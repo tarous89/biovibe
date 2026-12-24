@@ -5,17 +5,20 @@ A funny, educational mobile web game about taking a drug to approval. The owner'
 - **Read [docs/v1/DESIGN-RULES.md](docs/v1/DESIGN-RULES.md) before changing any screen, text, picture or rule.** New features and later stages follow it too.
 - [docs/v1/README.md](docs/v1/README.md) is the scope. [docs/v1/DECISIONS.md](docs/v1/DECISIONS.md) logs every decision and what is left to do. Add new decisions there.
 - The game is in `app/`. Numbers live in `docs/v1/balance.json` and are repeated in `app/content.js`. Change both.
+- The server is in `server/` ([guide](server/README.md)). It runs the same `app/engine.js`. Never let the browser send an amount or a result. Change tables only with a new numbered file in `server/migrations`.
+- After changing balance, events, content or people run `node tools/build-data.js`.
 - `game/`, `campaigns/` and the workbook in `docs/` are older material.
 
-Run all four before committing:
+Run all five before committing:
 
 ```sh
 node app/check.js                # rules, content and 4,000 random companies
 node app/scenes.js               # draws every scene through its whole length
+node server/check.js             # the server with its own throwaway database
 python3 docs/v1/check_scope.py   # scope, schema and money targets
 python3 tools/check_campaign.py  # first campaign
 ```
 
-Browser tests: `sh tools/play/run.sh 390 800` and `sh tools/play/run.sh 320 568`. They play stage 1, open every card and test leaving, sharing and restoring.
+Browser tests: `sh tools/play/run.sh 390 800` and `sh tools/play/run.sh 320 568`. They open every screen and card, play with the real server and play single stages. `FULL=1` in front also plays a win, a dead drug, going broke and Theranope from start to end, about 7 minutes.
 
 Then open the app at 390 × 800 and 320 × 568 and look at what changed.

@@ -93,6 +93,33 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Later | X, Google and email sign-in, and Stripe. Build so they can be added without changing saves. |
 | Deployment | Push to `main`. Render deploys automatically and replaces the earlier app. |
 
+## Asked by the owner, 24 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Drug names | Every drug gets a code made from the company name, without a question in the onboarding. Placebo & Sons starts with PLS-101. The backup of the same idea is PLS-102, a new idea PLS-201. The code shows on the roadmap, the garage sign, cards, gravestones, the list of drugs and the end. |
+| Several drugs and diseases | The database holds any number of drugs per company (`asset`) and of diseases per drug (`program`) at the same time, each with its own stage, status and results. The rules still let the player develop one drug for one disease at a time. Playing several at once is a later decision about the game. |
+
+## Made while building the full game, 23 and 24 December 2026
+
+Nobody was asked about these. Change any of them.
+
+| Topic | Choice |
+| --- | --- |
+| Step cards | Show the task ("Search for a drug"), not the joke title, because the joke gave the answer away. |
+| Options | Shown in a different order for each company. |
+| Next drug | Always three different ideas, and at least one the evidence supports. If no idea without a weakness is left, the best one on a target the technology can reach counts as supported. |
+| Hype and rounds | Closing a round costs 9 hype per extra investor from stage 2 on, 5 in stage 1 (`seatCost`, `laterSeatCost`). |
+| Balance check | Whole games in `app/check.js`: a careful player should be approved in 42 to 64% of companies, an average one in 25 to 46%. Today it is 57% and 40%. |
+| Investors | Every round has its own invented investors. Stages 4 and 5 share one round, as in [ECONOMY.md](ECONOMY.md). |
+| People | More recruits with their own faces and robots for the AI agents. |
+| Games | Every step has its own game. Reports and activities have theirs too. |
+| Fonts | Served by us, not by an outside service. |
+| Sign-up before stage 3 | Not enforced, because sign-in comes later. Guests can play to the end. A code moves a company to another device. |
+| Rankings | One board, because nothing can be bought yet. The second board starts together with the store. Companies that used playtest tools are left out. |
+| Database | Own schema `biovibe`, so older tables stay untouched. |
+| Server | One plain Node process instead of the larger stack in [BACKEND.md](BACKEND.md). It holds the same rules. |
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. Revisit before public launch. A consent question or a country block can be switched on with the `extra_analytics` setting.
@@ -104,10 +131,9 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 
 | Action | Needed for |
 | --- | --- |
-| Connect Render to Claude, or share the service's build, start and database settings | Full build |
-| Buy the domain | 1A, links on X |
+| Connect Render to Claude. The live site is a static page today, and the game needs a web service with a database ([settings](../../render.yaml)) | Going live |
+| Decide on a paid web service and database, or accept that the free ones sleep and that the free database is deleted after a while | Real players |
 | Open X and Google developer accounts | 1A sign-in |
-| Choose hosting and open a Supabase project | 1A, real server |
 | Apply to Stripe for selling game cash | 4B |
 | Lawyer: terms, privacy, age rules, name | Public launch |
 | Name the countries for the store | 4B |
@@ -116,14 +142,9 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 
 ### Build work, in order
 
-1. **Server for stage 1.** Guest accounts, saves, commands and results calculated on the server. The [first version](../../app/README.md) calculates them in the browser.
-2. **X test (1A).** Real card links with their own picture. Test opening, saving, sign-in and sharing inside X on iPhone and Android.
-3. **Reporting.** Move playtest data into the database and build the first dashboard.
-4. **Stages 2 and 3 (1C).** Setbacks, shortcuts, sign-up, running out of money.
-5. **Look and feel, whole game, launch.** As listed in [REVIEW.md](REVIEW.md).
-
-### Content still to write
-
-The decisions of stages 2 to 10 were written for one invented disease. They must be rewritten as proposed in [STAGES.md](STAGES.md) to follow the technology, target and disease the player chose, and every option needs one of the four [styles](SETBACKS.md#decisions). This comes before building stage 2.
-
-Also: 58 decisions for the second and third drug, 104 event cards, new three-answer versions of the remaining reports and questions, and six share layouts, of which three exist.
+1. **Go live** on biovibe.fun, then play it there and test a share link on X, on iPhone and Android.
+2. **Expert check** of the science ([checklist](REFERENCES.md#what-a-drug-development-expert-still-has-to-check)).
+3. **Watch real players** with the reports in the database, then adjust.
+4. **Sign-in** with X, Google and email in `server/auth.js`.
+5. **Store** with Stripe in `server/store.js`, and the second board.
+6. **Tools to change texts and numbers without a release**, experiments and alerts.

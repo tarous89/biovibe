@@ -56,7 +56,7 @@
       o: [['The all-rounder. File, then talk', 'It passed every test. Nobody hears about it until the patent is in.', 'smart', 'stamp:Filed~Now talk', 'In most of the world, one public slide before filing can cost you the patent.', ''],
         ['The strongest. Talk, then file', 'There is a conference in June. The lawyer is free in July.', 'flashy', 'press:Look at it~Not filed', 'Somebody in the third row was photographing every slide.', 'You showed it to a full room before you filed.'],
         ['Name it before the board meets', 'One study is still running. The board isn’t.', 'short', 'clock:Board', 'The last study ends nine days after the meeting.']],
-      r: 'You wanted to call it Hope. The system has assigned it BV-0047.', s: 'sign:Hope~BV-0047', w: 'File first, talk second. And name the one without a weak spot, not the one with the best number.',
+      r: 'You wanted to call it Hope. It stays {code}. Hope is not a naming system.', s: 'sign:Hope~{code}', w: 'File first, talk second. And name the one without a weak spot, not the one with the best number.',
       f: 'In Europe, showing an invention in public before filing usually destroys the right to a patent. The US allows one year.' }],
     cases: [
       { n: 'The side-by-side panel', h: '3.1', dep: 'spill', p: 'Forty proteins your drug should ignore. See whether it does.', l: ['Protein 4: no contact', 'Protein 11: no contact', ['Half of the dose is gone after 40 minutes', 'Protein 23: grabbed as tightly as the target'], 'Protein 30: no contact', 'Protein 38: out of stock'],

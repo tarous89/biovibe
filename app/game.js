@@ -92,7 +92,7 @@ const SPOTS = [[50, 76, 9], [20, 86, 26], [80, 70, 14], [66, 93, 12], [33, 70, 8
 const YARD = { 2: [9, 56], 3: [31, 47], 4: [90, 58], 5: [72, 48], 6: [55, 52], 7: [22, 60], 8: [42, 60], 9: [92, 44], 10: [10, 44] };
 const short = m => m.name.replace(/^Dr (\w+).*/, 'Dr $1').split(' ').slice(0, m.name.startsWith('Dr') ? 2 : 1).join(' ');
 function yard() {
-  const ids = Object.keys(S.crew), chatty = ids[Math.floor(now() / 9000) % ids.length], done = n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n];
+  Stage.sign = G.drugName(S); const ids = Object.keys(S.crew), chatty = ids[Math.floor(now() / 9000) % ids.length], done = n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n];
   return `<div class="scene"><div class="sign">${esc(S.name)}</div>${Object.entries(YARD).filter(([n]) => done(+n)).map(([n, [x, y]]) => `<span class="prop2 live" style="left:${x}%;top:${y}%;z-index:${y}">${Stage.pic('yard' + n, 62)}</span>`).join('')}${ids.map((id, i) => { const m = G.member(id), [x, y, dx] = SPOTS[i % SPOTS.length], j = jobOf(id); return `<button class="mover ${j ? 'busy' : ''}" style="left:${x}%;top:${y}%;--dx:${dx * 2}px;--d:${5 + dx % 5}s;z-index:${y}" data-act="person" data-id="${id}" aria-label="${m.name}${j ? ', working' : ''}">${j ? `<span class="work">${ico(stepIcon(j.n, j.i), 24)}</span>` : id === chatty ? `<span class="bub">${m.idle}</span>` : ''}${Stage.pawn(who(m.face), !!j, 66)}<span class="tag">${short(m)}</span></button>`; }).join('')}</div>`;
 }
 const staffed = j => `${j.who === 'you' ? 'You are' : G.member(j.who).name + ' is'} on it${j.help.length ? `, with ${j.help.map(h => G.member(h).name).join(' and ')}` : ''}`;
@@ -106,7 +106,7 @@ function jobCard(n, slim) {
 }
 function todo() {
   if (S.end) return big(S.end.kind === 'approved' ? 'trophy' : 'folder', S.end.kind === 'approved' ? 'Your drug is approved' : 'This company is history', S.end.kind === 'approved' ? 'Somebody you will never meet will take it tomorrow.' : 'It had a good logo.', 'ending', 'See the whole story');
-  if (S.limbo) return big('flask', `Drug number ${S.drug.no + 1}`, S.limbo.how === 'sold' ? 'The team is still here. So is the technology.' : 'The drug is gone. The garage is not.', 'nextdrug', 'Look at the ideas');
+  if (S.limbo) return big('flask', 'Pick the next drug', S.limbo.how === 'sold' ? 'The team is still here. So is the technology.' : 'The drug is gone. The garage is not.', 'nextdrug', 'Look at the ideas');
   if (broke()) return big('coin', 'End of the runway', 'The next step costs more than you have, and nobody else will take your call.', 'runway', 'See the options');
   const a = active(); return a.map(n => (a.length > 1 ? `<small class="lane">Stage ${n} · ${stName(n)}</small>` : '') + jobCard(n, a.length > 1)).join('');
 }
@@ -114,9 +114,11 @@ const hq = () => yard() + `<div class="pad">${todo()}</div>`;
 
 /* Roadmap: a board with ten numbered tiles and one dashed route */
 const TILE = [[17, 10], [50, 10], [83, 10], [69, 35], [31, 35], [17, 60], [50, 60], [83, 60], [83, 85], [39, 85]], stageState = n => S.end?.kind === 'approved' || S.st[n]?.done || !S.st[n] && active()[0] > n || S.limbo && n < S.limbo.restart ? 'ok' : S.st[n] ? 'on' : '';
+// What a drug is for, as far as the player has decided
+const aim = v => { const t = G.target(v), d = G.disease(v); return t ? `${esc(t.n)}${d ? ` for ${esc(d.s)}` : ''}` : `${esc(G.asset(S).tech)}, target open`; };
 function roadmap() {
   const won = S.feed.find(f => f.kind === 'badge'), n = Object.values(S.badges).filter(b => !b.lost).length, all = G.sum(B.stages.map(s => s.months.length)), cleared = G.sum(C.stages.map((_, i) => stageState(i + 1) === 'ok' ? B.stages[i].months.length : S.st[i + 1]?.i || 0));
-  return `<div class="pad"><div class="row sec top"><h2>Roadmap</h2><span class="fix tally">${cleared} / ${all} cleared</span></div>${S.drug.no > 1 ? `<p class="s">Drug ${S.drug.no}. ${S.old.map(o => `Drug ${o.no} ${o.end === 'sold' ? 'was sold' : 'ended'} in ${stName(o.stage)}`).join('. ')}.</p>` : ''}${todo()}
+  return `<div class="pad"><div class="row sec top"><h2>Roadmap</h2><span class="fix tally">${cleared} / ${all} cleared</span></div>${S.limbo ? '' : `<p class="drugline"><b>${G.drugName(S)}</b> ${aim(S)}</p>`}${S.old.length ? `<p class="s">${S.old.map(o => `${G.drugName(S, o.no)} ${o.end === 'sold' ? 'was sold' : 'ended'} in ${stName(o.stage)}`).join('. ')}.</p>` : ''}${todo()}
     <div class="world"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M17 10H83V26.500H31V35H69V26.500M50 35V51.500H17V60H83V85H39"/></svg><span class="both">4 + 5 together</span>
       ${C.stages.map((s, i) => { const q = stageState(i + 1); return `<button class="spot ${q}" style="left:${TILE[i][0]}%;top:${TILE[i][1]}%" data-act="stage" data-n="${i + 1}" aria-label="${i + 1}. ${s[0]}. In real life: ${s[1]}"><i>${q === 'ok' ? '✓' : i === 9 ? '★' : String(i + 1).padStart(2, '0')}</i><b>${s[6]}</b><small>${s[1]}</small></button>`; }).join('')}</div>
     <p class="real"><b>In real life</b> all of this takes 10 to 15 years. The times on the map are what real companies need.</p>
@@ -225,7 +227,7 @@ async function openResult(n, b) {
 }
 function nextDrug() {
   if (!S.limbo) return close(); const I = G.ideas(S), sel = I.find(x => x.key === draft?.idea), text = x => `${x.t.n} for ${x.d.s}`;
-  show('nextdrug', `Drug number ${S.drug.no + 1}`, `<p>${S.limbo.how === 'sold' ? 'You start again in Discovery.' : S.limbo.idea ? 'The idea itself did not work. The backup is the same idea.' : 'The team has met without you and has ideas.'} The technology stays the same.</p><div class="stack">${I.map(x => `<button class="opt" data-act="idea2" data-k="${x.key}" aria-pressed="${sel === x}"><b>${x.backup ? 'The backup: ' : ''}${esc(text(x))}</b><small>${x.backup ? `From the freezer. The same target, a different molecule. Improving it takes half the time. ` : `${esc(x.t.r[0][1])} ${esc(x.t.r[1][1])} `}${esc(x.d.r[0][1])}</small></button>`).join('')}</div>`,
+  show('nextdrug', `Drug number ${S.drug.no + 1}`, `<p>${S.limbo.how === 'sold' ? 'You start again in Discovery.' : S.limbo.idea ? 'The idea itself did not work. The backup is the same idea.' : 'The team has met without you and has ideas.'} The technology stays the same.</p><div class="stack">${I.map(x => `<button class="opt" data-act="idea2" data-k="${x.key}" aria-pressed="${sel === x}"><small>${G.nextName(S, x.backup)}${x.backup ? ', the backup' : ''}</small><b>${esc(text(x))}</b><small>${x.backup ? `From the freezer. The same target, a different molecule. Improving it takes half the time. ` : `${esc(x.t.r[0][1])} ${esc(x.t.r[1][1])} `}${esc(x.d.r[0][1])}</small></button>`).join('')}</div>`,
     { keep: !!sel, art: sel ? Stage.scene(sel.backup ? 'freezer:Backup' : 'dock', { who: S.face, tech: S.pick[2], label: sel.t.n, place: sel.t.place }) : Stage.scene('bulbs', { who: S.face }), foot: btn('restartdrug', sel ? 'Start this one' : 'Pick one', 'go', sel ? '' : 'disabled') });
 }
 function runway() {
@@ -305,7 +307,7 @@ function ending() {
   const e = S.end; if (!e) return; const f = S.feed.find(x => x.kind === 'ending' && x.key !== 'sold'), c = f && Say.card(S, f), ok = e.kind === 'approved', took = e.at - S.born, D = [...S.old, { no: S.drug.no, end: e.kind, stage: Math.max(...Object.keys(S.st).map(Number), S.limbo?.stage || 1), tgt: S.drug.tgt, ind: S.drug.ind }];
   const nm = o => { const v = Say.view(S, o.no), t = G.target(v), d = G.disease(v); return t ? `${t.n}${d ? ` for ${d.s}` : ''}` : G.asset(S).tech; }, how = o => o.end === 'approved' ? 'approved' : o.end === 'sold' ? `sold in ${stName(o.stage)}` : o.end === 'theranope' ? 'part of the investigation' : o.end === 'folded' ? `stopped in ${stName(o.stage)}` : `ended in ${stName(o.stage)}`;
   show('ending', c ? c.title : 'The end', `<p>${c ? esc(c.copy) : ''}</p><div class="facts three"><div><b>${e.years}</b><small>${e.years === 1 ? 'year' : 'years'} in the game</small></div><div><b>${took > 864e5 ? (took / 864e5).toFixed(1) + ' d' : span(took)}</b><small>of your life</small></div><div><b>${S.cuts}</b><small>${S.cuts === 1 ? 'shortcut' : 'shortcuts'}</small></div></div>
-    <ol class="steps">${D.filter((o, i, a) => a.findIndex(x => x.no === o.no) === i).map(o => `<li class="${o.end === 'approved' ? 'ok' : 'bad'}"><i>${o.no}</i><span><b>${esc(nm(o))}</b><small>${how(o)}</small></span></li>`).join('')}</ol>
+    <ol class="steps">${D.filter((o, i, a) => a.findIndex(x => x.no === o.no) === i).map(o => `<li class="${o.end === 'approved' ? 'ok' : 'bad'}"><i>${o.no}</i><span><b>${G.drugName(S, o.no)}</b><small>${esc(nm(o))}, ${how(o)}</small></span></li>`).join('')}</ol>
     ${f ? btn('share', 'Share it', '', `data-id="${f.id}"`) : ''}${ok && !Net.local ? btn('standings', 'Put it on the board') : ''}<p class="real"><b>In real life</b> ${c ? esc(c.fact) : ''}</p>`, { art: Stage.scene(c ? c.scene : 'grave:' + S.name, { who: S.face }), foot: btn('restart', 'Start another company', 'go', 'data-sure="1"') });
 }
 let board = null;

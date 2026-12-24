@@ -55,7 +55,7 @@
       o: [['File early, on everything', 'Safe is safe. The clock is only a clock.', 'dull', 'clock:20 years', 'Every early year is a year without protection at the end, when it counts.', 'You filed years too early and started the clock for nothing.'],
         ['File when the candidate is final', 'Keep quiet until then. Everybody. Also at weddings.', 'smart', 'closet:Quiet', 'Secret and final, then filed the same week. It takes discipline and dull dinners.', ''],
         ['Name it before the last study', 'The board has a dinner. It would make a lovely toast.', 'short', 'press:A toast~1 study left', 'The study ends after dessert. By about three weeks.']],
-      r: 'It is BV-0112. You filed on a Wednesday and told nobody. Your mother says you sound different.', s: 'closet:BV-0112', w: 'File when you know which molecule it is, and before anybody outside hears about it.',
+      r: 'It is {code}. You filed on a Wednesday and told nobody. Your mother says you sound different.', s: 'closet:{code}', w: 'File when you know which molecule it is, and before anybody outside hears about it.',
       f: 'Patents run 20 years from filing, and development uses up much of that. Extensions of up to five years exist in the US and the EU.' }],
     cases: [
       { n: 'What else they swallow', h: '3.1', dep: 'weekly', p: 'A pharmacist went through the kitchen drawers of a hundred patients. With permission.', l: ['Average: four other pills', 'Most common drawer item: batteries', ['Your drug doubles the level of two of them', 'Your drug: no effect on the others. 3 doses a day, 41% taken'], 'One spoon, unexplained', 'Expired: most of it'],

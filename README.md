@@ -2,7 +2,7 @@
 
 A mobile web game about taking a drug to approval before the money runs out. Good decisions help. Biology can still say no.
 
-This repository holds the full launch scope, a playable garage prototype and the first written campaign. There is no production server, account system or live payment here yet.
+The full game is in [app](app/README.md) and its server in [server](server/README.md). It has all ten stages, saved guest companies, rankings and share links. Sign-in and payments are not built. This repository also holds the scope, an older prototype and the first written campaign.
 
 ## The launch scope
 
@@ -16,7 +16,7 @@ python3 docs/v1/build_review.py    # writes BioVibe-Review.html, an interactive 
 
 ## The prototype
 
-The first playable version, stage 1, is in [app](app/README.md). Decisions and remaining actions are in the [decision log](docs/v1/DECISIONS.md).
+Decisions and remaining actions are in the [decision log](docs/v1/DECISIONS.md).
 
 The [garage prototype](game/README.md) still uses its old working title, Lab Life, and the old rules. It shows the look and the first jobs. Run `python3 game/server.py` and open [the local game](http://127.0.0.1:8000/). The [database guide](game/DATABASE.md) covers its content editing.
 

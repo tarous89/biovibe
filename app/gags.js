@@ -196,7 +196,7 @@ Stage.add(k => {
   const { R, B, O, L, at, T, bob, icon, INK, sin, fl } = k, roof = (x, y, w, h, c) => { const g = k.ctx(); g.fillStyle = INK; g.beginPath(); g.moveTo(x - 3, y + 1); g.lineTo(x + w / 2, y - h - 2); g.lineTo(x + w + 3, y + 1); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w / 2, y - h + 1); g.lineTo(x + w, y); g.fill(); };
   return {
     yard2(t) { B(-13, -4, 26, 21, '#fff'); roof(-15, -4, 30, 12, '#4cc38a'); B(-4, 4, 8, 13, '#2f8f63'); R(-11, 1, 5, 5, '#8fd8ff'); O(9 + sin(t * 3) * 2, -14 - t * 6 % 6, 2, '#dff7ff'); },
-    yard3(t) { B(-14, -12, 28, 17, '#ffcf47'); T('BV-47', 0, -3, INK, 11); R(-9, 7, 3, 11, INK); R(6, 7, 3, 11, INK); if (sin(t * 5) > .3) R(-12, -10, 4, 2, '#fff'); },
+    yard3(t) { B(-14, -12, 28, 17, '#ffcf47'); T(Stage.sign || 'BVX-101', 0, -3, INK, 7); R(-9, 7, 3, 11, INK); R(6, 7, 3, 11, INK); if (sin(t * 5) > .3) R(-12, -10, 4, 2, '#fff'); },
     yard4(t) { B(-15, 0, 30, 17, '#c98a52'); roof(-17, 0, 34, 13, '#8062d6'); O(0, 9, 7, INK); const y = sin(t * 2) > 0 ? 0 : 4; O(0, 10 + y, 5, '#fff'); R(-3, 8 + y, 2, 2, INK); R(2, 8 + y, 2, 2, INK); O(0, 12 + y, 1, '#ff9ec2'); },
     yard5(t) { B(-16, 0, 32, 17, '#8c99be'); B(5, -15, 6, 16, '#f4573f'); for (let i = 0; i < 3; i++) R(-13 + i * 8, 5, 5, 5, '#ffe9b0'); for (let i = 0; i < 3; i++) { const q = (t * .7 + i / 3) % 1; O(8 + q * 5, -17 - q * 3, 2 + q * 2, '#ffffffcc'); } },
     yard6(t) { B(-2, 0, 5, 18, '#a8713f'); B(-11, -11, 22, 12, '#5aa9f0'); R(-8, -7, 9, 2, INK); at(11, -9, sin(t * 4) * .2 - .2, () => R(0, -8, 3, 9, '#f4573f')); at(-3, -13, -.2, () => B(-6, -5, 12, 8, '#fff')); },

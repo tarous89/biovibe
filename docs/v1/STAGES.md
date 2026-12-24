@@ -1,6 +1,6 @@
 # Stages 2 to 10: what each one decides
 
-**Approved on 23 December 2026.** It replaces the older decisions written for one invented disease. The number of decisions per stage stays the same, so timers, costs and the simulation keep working.
+**Approved on 23 December 2026 and built the same week.** It replaces the older decisions written for one invented disease. The number of decisions per stage stays the same, so timers, costs and the simulation keep working.
 
 Every question is about the player's own technology, target and disease. Every option gets a [style](SETBACKS.md#decisions), an animated scene, a cause for the risk list and an "In real life" line. Every step gets its own game.
 

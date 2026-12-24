@@ -54,3 +54,4 @@ X and Google developer accounts, Stripe approval for selling game cash, the doma
 | Scope, revision 2 | This folder | All | | | Approved 23 December 2026 |
 | 1B, first version | [app](../../app/README.md) | | | | Ready to play. Results are still calculated in the browser. |
 | 1A | Pending | | | | Needs domain, hosting and developer accounts |
+| Full game | [server guide](../../server/README.md) | | | | Built and tested on a test server. Waits for Render access to go live |
