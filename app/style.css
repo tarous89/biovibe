@@ -36,6 +36,7 @@ button:disabled{cursor:default}:focus-visible{outline:3px solid #2f67c4;outline-
 .hero{flex:1 0 330px;position:relative;overflow:hidden;background:url(assets/garage.webp) center top/cover;image-rendering:pixelated;border-bottom:3px solid var(--ink)}
 .logo{position:absolute;left:0;right:0;text-align:center;top:calc(16px + env(safe-area-inset-top,0px));transform:rotate(-3deg);font-size:74px;color:var(--sun);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 6px 0 var(--ink));animation:sway 4s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(2deg) scale(1.03)}}
+.landfoot p{text-wrap:balance}.hero.ad{display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:calc(70px + env(safe-area-inset-top,0px)) 16px 12px}.hero.ad .logo{font-size:52px;-webkit-text-stroke-width:7px;top:calc(8px + env(safe-area-inset-top,0px))}.hero.ad .scenec{height:100%;max-width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 60%;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 5px 0 var(--ink)}
 .landfoot{padding:18px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}.landfoot h2{font-size:33px;text-align:center}.legal{text-align:center}
 .pane{flex:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.pane.stack{padding:18px 16px}
 .tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.tiles3.four{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -243,3 +244,5 @@ div.inlaw{display:flex;align-items:center;gap:12px}div.inlaw b{display:block;fon
 .legal a{color:inherit;text-decoration:underline;font-weight:800}
 .legal .link+.link{margin-left:14px}
 @media(max-height:680px),(max-width:350px){.scene .sign{top:5px;font-size:21px;padding:3px 12px 4px}.sign small{margin-top:0;font-size:12px}.scene .bub{font-size:12px;max-width:190px;padding:2px 8px}.rich{left:5px;top:7px}.rich .face{--z:42px!important}.scene:has(.rich) .sign{max-width:calc(100% - 118px);padding-inline:9px}}
+/* a phone held sideways */
+@media(max-height:480px){.hero{flex-basis:130px}.hero.ad{padding-top:12px}.hero.ad .logo{display:none}.landfoot{gap:7px;padding-top:10px}.landfoot h2{font-size:25px}}

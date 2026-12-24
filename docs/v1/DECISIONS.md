@@ -117,6 +117,7 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Store | Reached from HQ and from the money button. Shown after the first step is done and only where we sell. |
 | Icon | The Fusion pill from `docs/brand/fusion` everywhere, on yellow for phone home screens. |
 | Campaigns | The campaign and ad in a link are recorded per visit. Our records measure our own campaigns. They never go to ad networks. The privacy policy says so in its third version, and names AI tools for analysis. Older companies are asked to accept once. |
+| Start page after an ad | Somebody who taps one of the five ads sees its joke again on the start page: same picture, same words, then “Start your biotech”. Everybody else sees the normal page. The words are in `JOKES` in `app/game.js`. |
 | Growth log | Conclusions, decisions and outcomes from ads and players are kept in [GROWTH.md](GROWTH.md). Ads are reviewed every $10, the game every 50 players. |
 
 ## Decided on 24 December 2026, accounts, store and records
