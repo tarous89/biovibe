@@ -153,3 +153,15 @@ The owner asked for a check of all content and of the difficulty. One of the fir
 | Decision by the owner | Outcome |
 | --- | --- |
 | Check realism and difficulty, 24 December 2026 | Texts, trial sizes, mistakes, money and grants changed the same day. Details in [DECISIONS.md](DECISIONS.md#realism-and-difficulty-check-24-december-2026) |
+
+### 5. Do visitors see the start page at all? 24 December 2026
+
+| Observation | Conclusion |
+| --- | --- |
+| Of the first 27 visitors in the start page test, 2 stayed three seconds or more and none started a game | Too few to compare the pages, but low enough to look for a fault |
+| At least 3 of those pages had loaded in the background and came into view later | Some arrivals may not be people looking at the page. The records could not tell |
+| All four pages work in a simulated iPhone, in Chromium. Apple's own browser is not tested | A fault that only iPhones have is still possible |
+
+**Change.** The arrival now records whether the page was in view (`seen` in `landing_opened`), and time on the start page is first sent after one second instead of three. Players see no difference, and the four pages stay as they are. Visits before this change have no `seen`.
+
+**Next.** Compare arrivals in view with arrivals in the background. If most are in the background, count only pages that were seen. If most are in view and leave within a second, the problem is loading or the page itself.
