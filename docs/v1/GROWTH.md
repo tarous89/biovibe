@@ -209,6 +209,10 @@ Only 17% of square video views last three seconds and 3% reach the end, so most 
 
 **Suggested.** One ad group for the United States and the United Kingdom, for people like the followers of biotech news accounts, without "bio" and without automatic widening. Judged on starts, not on the price of a click. Optimizing the ads for starts comes later: there are too few of them, and it needs X's tracking on the site and a change of the privacy policy.
 
+| Decision by the owner | Outcome |
+| --- | --- |
+| Test the biotech audience, 24 December 2026 | Live since 19:01 UTC with the 8 percent, Theranope and CRO reply videos. Budget moved from the other square videos, same total. Links end in `-biotech`. X estimates 80,000 to 90,000 people |
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
