@@ -71,7 +71,10 @@ function reveal(fx, title = '') { if (!fx || !fx.h && !fx.r && !fx.cash) return;
 
 const landing = () => `<div class="land"><div class="hero"><h1 class="logo">BioVibe</h1>
   ${[[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('')}</div>
-  <div class="landfoot"><h2>You have $3,000, a garage and a drug that might work</h2>${btn('start', 'Start as a guest', 'go')}<p class="s legal">By playing you agree to the <button class="link" data-act="terms">terms</button>, including gameplay tracking.${Net.local ? '' : ' <button class="link" data-act="claim">I have a code</button>'}</p></div></div>`;
+  <div class="landfoot"><h2>You have $3,000, a garage and a drug that might work</h2>
+  <label class="metrics"><input type="checkbox" id="guest_metrics" ${Net.analytics ? 'checked' : ''}>Share optional gameplay analytics to help improve BioVibe</label>
+  ${btn('start', 'Start as a guest', 'go')}
+  <p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>.<br>We record moves to run and save your game. <a href="/privacy">Privacy Policy</a>${Net.local ? '' : ' <button class="link" data-act="claim">I have a code</button>'}</p></div></div>`;
 const left = () => B.openingGrant - B.start.background[F.background][1] - B.start.city[F.city][1] - B.start.asset[F.asset][1];
 const STEPS = ['Who is behind this?', 'What is it called?', 'What do you have?', 'Where did you learn this?', 'Where is the garage?'];
 const preview = (t = 0) => ({ who: F.face, city: F.city, tech: F.asset, school: F.background, step: F.step, label: F.name.trim() || '…', n: t });
@@ -281,18 +284,15 @@ function settings() {
   const got = SHELF.filter(([k]) => S.badges[k] && !S.badges[k].lost).length;
   show('settings', esc(S.name), `<p class="s">${B.start.city[S.pick[1]][0]} · ${B.start.asset[S.pick[2]][0]} · founded ${new Date(S.born).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</p>
     <h2>Achievements <small>${got} of ${SHELF.length}</small></h2><div class="shelf">${SHELF.map(([k, e]) => { const b = S.badges[k], f = S.feed.find(x => x.kind === 'badge' && x.key === k); return `<button class="${b?.lost ? 'lost' : ''}" ${b && f ? `data-act="story" data-id="${f.id}"` : 'disabled'} aria-label="${b ? fill(e.title) : 'Not earned yet'}" title="${b ? fill(e.title) : 'Not earned yet'}">${ico(b ? e.icon || 'star' : 'lock', 40)}</button>`; }).join('')}</div>
+    <label class="check">Gameplay analytics <input type="checkbox" id="o_metrics" ${Net.analytics ? 'checked' : ''}></label>
     <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>
     ${Net.local ? '<p class="s">This company is saved in this browser only.</p>' : `${btn('move', 'Move to another device')}${btn('standings', 'Fastest approvals')}`}
     ${Net.flags.tools || Net.local && /[?&]tools/.test(location.search) ? `<h2>Playtest tools</h2><p class="s">A company that uses them is left out of the rankings.</p>${btn('tool', 'Finish the running job now', '', `data-k="finish" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Cause trouble in the running job', '', `data-k="trouble" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Add 20 hype', '', 'data-k="hype"')}${btn('tool', 'Add money', '', 'data-k="cash"')}` : ''}
     ${btn('terms', 'Terms and privacy')}${Net.local ? '' : `<a class="btn" href="/v1/me/export" download="biovibe.json">Download my data</a>`}${btn('restart', S.end ? 'Start another company' : 'Close this company and start again')}${Net.local ? '' : btn('forget', 'Delete everything about me')}`);
 }
-function terms() { show('terms', 'Terms and privacy', `<p><b>The game.</b> BioVibe is satire. The companies and people in it are invented. The diseases are real, but the ratings are simplified. Nothing here is medical or investment advice.</p>
-  <p><b>What we record.</b> Playing means you agree that we record how you play, from the first screen: what you open, choose, answer, share and skip, how you do in the games, when, and your screen size. We use it to run and improve the game.</p>
-  <p><b>What we leave out.</b> Your company name and the text of your posts are not part of those records. What you write in the feedback box is.</p>
-  <p><b>Where it is kept.</b> Your company is saved on our server and tied to this browser by a cookie. There is no account and no email address yet. If you clear your cookies, the company is gone, unless you moved it to another device first.</p>
-  <p><b>Sharing.</b> When you share a card, its picture gets a public link with your company’s name on it. Nothing is shared unless you press the button.</p>
-  <p><b>Your data.</b> Settings has a button to download it and a button to delete it.</p>
-  <p><b>Money.</b> This version sells nothing. Game cash has no value, which it shares with several real companies.</p>`, { foot: btn('close', 'Fair enough', 'go') }); }
+function terms() { show('terms', 'Terms and privacy', `<p>We record moves and outcomes to save your company and keep play fair. Change optional gameplay analytics in Company and settings.</p>
+  <a class="btn" href="/terms">Terms of Service</a><a class="btn" href="/privacy">Privacy Policy</a>
+  <p>Questions? <a href="mailto:contact@biovibe.fun">contact@biovibe.fun</a></p>`, { foot: btn('close', 'Back', 'go') }); }
 function finale(n, keep) {
   const x = st(n); if (!x) return; const CH = x.choices, good = CH.filter(c => c.ok).length, f = S.feed.find(q => q.key === 'stage_' + n), a = active().filter(m => m !== n), next_ = a.length > 1 ? 'Two stages at once' : a[0] ? `${stName(a[0])} is next` : 'What now';
   const rate = (k, q, v) => `<div class="field"><b>${q}</b><div class="rate" role="group" aria-label="${q}">${v.map(y => `<button data-act="rate" data-k="${k}" data-v="${y}" aria-pressed="${fb[k] === y}">${y}</button>`).join('')}</div></div>`;
@@ -428,7 +428,7 @@ function pop() {
 const badName = () => { const n = F.name.trim(); return n.length < 2 ? 'Give it at least two letters.' : G.badName(n) ? 'That name is taken, or should be. Try another.' : ''; };
 let founding_ = false;
 const act = {
-  start() { page = 'found'; F.step = 0; log('guest_started'); if (pg.hidden) render(); else close(); },
+  start() { Net.setAnalytics(!!$('#guest_metrics')?.checked); page = 'found'; F.step = 0; log('guest_started'); if (pg.hidden) render(); else close(); },
   terms() { log('terms_opened'); terms(); },
   face(d) { F.face = +d.i; beep(440 + d.i * 50); render(); },
   roll() { F.name = mix(C.names.filter(n => n !== F.name))[0]; ideas = mix(C.names).slice(0, 4); log('name_rolled'); beep(520, 620); render(); }, idea(d) { F.name = d.n; beep(520); render(); },
@@ -466,7 +466,7 @@ const act = {
   ending() { ending(); }, standings() { log('standings_opened'); standings(); }, move() { log('move_opened'); move(); }, claim() { claim(); },
   async claimgo(d, b) { const code = $('#hand').value.trim(); if (!code) return; b.disabled = true; try { await Net.api('POST', '/v1/handoff/claim', { code }); localStorage.removeItem(KEY); location.reload(); } catch (e) { claim(e.message); } },
   async publish(d, b) { b.disabled = true; try { await Net.flush(); await Net.api('POST', '/v1/standings', { company: Net.company, alias: $('#alias').value.trim() }); log('published'); standings(); } catch (e) { b.disabled = false; $('#aerr').textContent = e.message; } }, async unpublish() { try { await Net.api('DELETE', '/v1/standings'); } catch (e) { toast('Not possible', e.message); } standings(); },
-  async forget(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to delete it all'; return; } b.disabled = true; try { await Net.api('DELETE', '/v1/me'); Net.drop(); S = null; page = 'land'; F.step = 0; fb = {}; localStorage.removeItem(KEY); location.reload(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
+  async forget(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to delete it all'; return; } b.disabled = true; try { await Net.api('DELETE', '/v1/me'); Net.setAnalytics(false); Net.drop(); S = null; page = 'land'; F.step = 0; fb = {}; localStorage.removeItem(KEY); location.reload(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
   feed() { log('feed_opened'); feedN = 40; feedPage(); }, morefeed() { feedN += 60; feedPage(true); }, allseen() { run('seen', { all: true }); feedPage(true); },
   story(d) { const f = S.feed.find(x => x.id === +d.id); if (!f) return; log('card_opened', { card: f.kind, key: f.key }); whacks = 0; full(f); },
   uncard() { uncard(); },
@@ -494,6 +494,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !Games.bus
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'f_name') { F.name = t.value; Stage.set($('.art .scenec'), 'creator', preview()); $('#ferr').textContent = ''; } else if (t.id === 'fbtext') fb.text = t.value;
+  else if (t.id === 'o_metrics') Net.setAnalytics(t.checked);
   else if (t.id === 'o_sound') opts.sound = t.checked; else if (t.id === 'o_calm') { opts.calm = t.checked; document.body.classList.toggle('calm', t.checked); }
   save();
 });

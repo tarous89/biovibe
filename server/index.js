@@ -11,6 +11,11 @@ const add = (url, body, ext) => { const text = /html|css|js|txt|svg/.test(ext); 
   const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8'), names = [...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css|woff2))"/g)].map(m => m[1]), v = hash(names.map(n => fs.readFileSync(path.join(APP, n))).reduce((a, b) => Buffer.concat([a, b])));
   for (const n of names) add('/' + n, fs.readFileSync(path.join(APP, n)), path.extname(n)); for (const d of ['assets', 'fonts']) for (const f of fs.readdirSync(path.join(APP, d))) if (TYPE[path.extname(f)]) add(`/${d}/${f}`, fs.readFileSync(path.join(APP, d, f)), path.extname(f));
   const meta = `<meta name="description" content="You have $3,000, a garage and a drug that might work. A game about biotech, unfortunately accurate."><link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><meta property="og:title" content="BioVibe"><meta property="og:description" content="You have $3,000, a garage and a drug that might work."><meta property="og:type" content="website"><meta property="og:url" content="${HOME}/"><meta property="og:image" content="${HOME}/share.png"><meta name="twitter:card" content="summary_large_image"></head>`;
+  for (const page of ['terms', 'privacy']) {
+    add('/' + page, fs.readFileSync(path.join(APP, page + '.html')), '.html');
+    files.set('/' + page + '/', files.get('/' + page));
+  }
+  add('/legal.css', fs.readFileSync(path.join(APP, 'legal.css')), '.css');
   add('/', Buffer.from(html.replace(/(src|href)="([\w./-]+\.(?:js|css))"/g, `$1="/$2?v=${v}"`).replace('</head>', () => meta)), '.html'); add('/robots.txt', Buffer.from('User-agent: *\nDisallow: /v1/\n'), '.txt');
 }
 function file(q, r, f, url) {

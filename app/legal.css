@@ -1,0 +1,17 @@
+@font-face{font-family:Pixel;src:url(/fonts/jersey15.woff2);font-display:swap}
+@font-face{font-family:DM;src:url(/fonts/dmsans.woff2);font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0 auto;background:#fff6de;color:#172e47;font:500 17px/1.6 DM,system-ui,sans-serif;max-width:780px;padding:0 clamp(20px,5vw,48px) 40px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;font-size:15px}
+header{border-bottom:3px solid}footer{border-top:3px solid;margin-top:40px}
+a{color:#15476c;text-underline-offset:3px;font-weight:700}
+a:hover,a:focus-visible{background:#ffcf47}
+.brand,h1{font:400 40px/1 Pixel,monospace;color:#172e47;text-decoration:none}
+h1{font-size:clamp(48px,10vw,76px);margin:38px 0 0}
+.date{color:#4a5d70;font-size:15px;margin:6px 0 18px}
+address{font-style:normal;font-size:16px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:7px 20px;margin:28px 0;background:#dcf4f4;border:2px solid;border-radius:14px;padding:18px;box-shadow:3px 4px #172e47;font-size:15px}
+section{margin-top:36px;scroll-margin-top:24px}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:0 0 12px}
+p{margin:0 0 14px}blockquote{margin:16px 0;padding:14px 20px;background:#fffdf5;border-left:5px solid #ffcf47}
+@media print{nav,footer{display:none}body{background:white}h2{break-after:avoid}}

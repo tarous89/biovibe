@@ -38,15 +38,34 @@ const Net = (() => {
   async function flush() { for (let i = 0; i < 6 && (queue.length || busy); i++) { if (busy) await new Promise(r => setTimeout(r, 150)); else if (await send() === false) await new Promise(r => setTimeout(r, 600)); } return !queue.length; }
   async function ask(name, args) { if (!await flush()) throw Error('No connection right now. Nothing is lost. Try again in a moment.'); const id = `${sid}.${++seq}.w`; const d = await api('POST', '/v1/commands', { company, version: CONTENT.version, commands: [{ id, name, args, at: Math.round(now()) }], digest: 'w' }, 20000); const r = d.results[0]; if (r.error) { on.state?.(d.state, [], ''); throw Error(r.error); } return { state: d.state, got: r.got }; }
   async function found(o) { const d = await api('POST', '/v1/companies', o, 20000); company = d.company.id; queue = []; lost = false; return d.company.state; }
-  function event(name, data) { events.push({ n: ++seq, t: Math.round(now()), name, data }); if (events.length > 400) events.splice(0, 100); }
+  const pref = 'biovibe.analytics.2026-12-24';
+  let analytics = false;
+  try { analytics = localStorage.getItem(pref) === 'yes'; } catch {}
+  function setAnalytics(allow, persist = true) {
+    analytics = allow;
+    if (!allow) events = events.filter(e => e.name === 'feedback');
+    if (persist) {
+      try { localStorage.setItem(pref, allow ? 'yes' : 'no'); } catch {}
+      if (allow) event('analytics_enabled', { policy: '2026-12-24', width: innerWidth, height: innerHeight });
+    }
+  }
+  addEventListener('storage', e => {
+    if (e.key === pref || e.key === null) {
+      setAnalytics(e.newValue === 'yes', false);
+      for (const input of document.querySelectorAll('#o_metrics, #guest_metrics')) input.checked = analytics;
+    }
+  });
+  function event(name, data) {
+    if (!analytics && name !== 'feedback') return;
+    events.push({ n: ++seq, t: Math.round(now()), name, data }); if (events.length > 400) events.splice(0, 100); }
   async function sendEvents(leaving) {
     if (!events.length || mode !== 'server') return; const batch = events.splice(0, 100), body = JSON.stringify({ sid, company, version: CONTENT.version, events: batch });
     if (leaving && navigator.sendBeacon) { navigator.sendBeacon('/v1/events', new Blob([body], { type: 'application/json' })); return; }
-    try { await api('POST', '/v1/events', JSON.parse(body)); } catch (e) { if (!e.status) events = [...batch, ...events].slice(-400); }
+    try { await api('POST', '/v1/events', JSON.parse(body)); } catch (e) { if (!e.status) events = [...batch, ...events].filter(e => analytics || e.name === 'feedback').slice(-400); }
   }
   setInterval(sendEvents, 6000); addEventListener('online', () => { fails = 0; send(); });
   return {
-    boot, push, ask, flush, found, event, sendEvents, api, now, on: h => Object.assign(on, h), send,
+    get analytics() { return analytics; }, setAnalytics, boot, push, ask, flush, found, event, sendEvents, api, now, on: h => Object.assign(on, h), send,
     get local() { return local(); }, get flags() { return flags; }, get company() { return company; }, get corrected() { return fixed; }, get lost() { return lost; }, get slow() { return mode === 'server' && since > 0 && Date.now() - since > 3000; }, get waiting() { return queue.length; },
     pack: () => ({ company, queue, tail, local: local() }), retire() { const id = company; this.drop(); if (mode === 'server' && id) api('DELETE', '/v1/companies/' + id).catch(() => {}); }, drop() { company = null; queue = []; since = 0; tail = null; }, goLocal() { mode = 'local'; }
   };
