@@ -2,10 +2,10 @@
 // The card is only authorised at first. Money is taken after the billing country and the card's country have been checked.
 // Cash arrives in the game when Stripe confirms the payment to this server. The page the player comes back to proves nothing.
 const { q, tx } = require('./db.js'), crypto = require('crypto'), P = require('./play.js'), G = require('../app/engine.js'), C = require('../app/content.js'), { BALANCE: B } = require('../app/data.js');
-const E = process.env, TEST = !E.RENDER && E.NODE_ENV !== 'production', API = (TEST && E.STRIPE_BASE) || 'https://api.stripe.com', on = !!(E.STRIPE_SECRET_KEY && E.STRIPE_WEBHOOK_SECRET);
+const E = process.env, TEST = !E.RENDER && E.NODE_ENV !== 'production', API = (TEST && E.STRIPE_BASE) || 'https://api.stripe.com', on = !!(E.STRIPE_SECRET_KEY && E.STRIPE_WEBHOOK_SECRET), trial = /_test_/.test(E.STRIPE_SECRET_KEY || ''); // with a test key anybody could pay with Stripe's public test card, so only playtest tools open the store
 // No sales inside the EU and the EEA, whatever the setting says
 const NEVER = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO'.split(' ')), countries = new Set((E.STORE_COUNTRIES || 'US').toUpperCase().split(/[^A-Z]+/).filter(c => c.length === 2 && !NEVER.has(c)));
-const no = (status, message, code) => { throw new P.Refused(status, message, code); }, open = async () => on && countries.size > 0 && (await P.setting('store')) !== false, sold = c => countries.has(String(c || '').toUpperCase()), usd = n => '$' + Math.round(n).toLocaleString('en-US');
+const no = (status, message, code) => { throw new P.Refused(status, message, code); }, open = async () => on && countries.size > 0 && (await P.setting('store')) !== false, sold = c => countries.has(String(c || '').toUpperCase()), buys = c => !trial && sold(c), usd = n => '$' + Math.round(n).toLocaleString('en-US');
 const flat = (o, pre = '', out = new URLSearchParams()) => { for (const [k, v] of Object.entries(o)) { const n = pre ? `${pre}[${k}]` : k; if (v && typeof v === 'object') flat(v, n, out); else if (v !== undefined) out.append(n, String(v)); } return out; };
 async function stripe(method, path, o, key) {
   const r = await fetch(API + '/v1/' + path + (method === 'GET' && o ? '?' + flat(o) : ''), { method, signal: AbortSignal.timeout(15000), headers: { authorization: `Bearer ${E.STRIPE_SECRET_KEY}`, ...(method === 'POST' ? { 'content-type': 'application/x-www-form-urlencoded' } : {}), ...(key ? { 'idempotency-key': key } : {}) }, body: method === 'POST' ? flat(o || {}).toString() : undefined }), d = await r.json().catch(() => ({}));
@@ -17,12 +17,12 @@ const note = (c, pid, id, name, data) => c.query("insert into play_event (player
 
 /* ---------- what the shop shows ---------- */
 async function shop(pid, country, tools) {
-  const here = sold(country), r = pid && await company({ query: q }, pid), s = r && JSON.parse(r.state), me = pid && (await q('select signed_at, adult_at, kept_rounds::float8 as kept from player where id = $1', [pid])).rows[0], show = await open() && (here || tools);
+  const here = buys(country), r = pid && await company({ query: q }, pid), s = r && JSON.parse(r.state), me = pid && (await q('select signed_at, adult_at, kept_rounds::float8 as kept from player where id = $1', [pid])).rows[0], show = await open() && (here || tools);
   const orders = pid ? (await q("select id, pack, cents, currency, cash, status, created_at from purchase where player_id = $1 and status not in ('new', 'expired') order by created_at desc limit 50", [pid])).rows : [];
   return { open: !!show, here, country: country || null, preview: show && !here || undefined, signed: !!me?.signed_at, adult: !!me?.adult_at, packs: show && s && !s.end ? G.packs(s) : [], kept: me?.kept > 0.001 && s && !s.end ? { rounds: me.kept, cash: Math.round(me.kept * G.mediumRound(G.worthAt(s))) } : null, orders };
 }
 async function order(pid, b, country, tools, home) {
-  if (!await open()) no(503, 'The in-laws are not answering right now. Nothing was charged.', 'closed'); if (!sold(country) && !tools) no(403, 'The in-laws do not send money to your country.', 'country');
+  if (!await open()) no(503, 'The in-laws are not answering right now. Nothing was charged.', 'closed'); if (!buys(country) && !tools) no(403, 'The in-laws do not send money to your country.', 'country');
   const pack = B.packages.find(p => p.sku === b.sku) || no(400, 'Pick one.'), me = (await q('select signed_at, adult_at from player where id = $1', [pid])).rows[0]; if (!me?.signed_at) no(403, 'Save your company first. The money needs somebody to belong to.', 'sign_in');
   if (!me.adult_at && b.adult !== true) no(400, 'You have to be 18 or older to buy.', 'adult');
   const r = await company({ query: q }, pid, b.company), s = r && JSON.parse(r.state); if (!s || s.end) no(400, 'This company does not need money any more.'); const o = G.packs(s).find(p => p.sku === pack.sku); if (!o.open) no(400, 'They do not know you well enough for that one.'); if (b.cash !== o.cash) no(409, 'The offer has changed. Look at it once more.', 'changed'); if (!me.adult_at) await q('update player set adult_at = now() where id = $1', [pid]);
@@ -86,4 +86,10 @@ async function handle(k, x) {
   const m = /^GET \/v1\/store\/orders\/([0-9a-f-]{36})$/.exec(k); if (m) { limit('orders', 90, 300); const mine = (await q('select id, status, pack, cash from purchase where id = $1 and player_id = $2', [m[1], who()])).rows[0]; if (!mine) no(404, 'Not here.'); if (mine.status === 'pending') mine.status = await settle(mine.id).catch(e => { console.error('settle', e.message); return 'pending'; }); return json(200, mine); }
   no(404, 'Not here.');
 }
-module.exports = { here: q => sold(q.headers['cf-ipcountry']), get enabled() { return open(); }, countries, routes, handle, webhook, tidy };
+// Said once at the start, because a wrong key or a missing webhook shows nowhere else. No key and no id is written down.
+const EVENTS = ['checkout.session.completed', 'checkout.session.expired', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed'];
+async function checkup(home) {
+  if (!on) return ''; const what = trial ? 'test key, store open with playtest tools only' : 'live key';
+  try { const d = await stripe('GET', 'webhook_endpoints', { limit: 100 }), w = d.data.find(x => x.url === home + '/v1/webhooks/stripe' && x.status === 'enabled'), miss = w && !w.enabled_events.includes('*') ? EVENTS.filter(e => !w.enabled_events.includes(e)) : []; return `stripe: ${what} · webhook ${!w ? 'NOT FOUND for ' + home + '/v1/webhooks/stripe' : miss.length ? 'misses ' + miss.join(', ') : 'complete'}`; } catch (e) { return `stripe: ${what} · could not be checked (${e.status || e.message})`; }
+}
+module.exports = { checkup, here: q => buys(q.headers['cf-ipcountry']), get enabled() { return open(); }, countries, routes, handle, webhook, tidy };

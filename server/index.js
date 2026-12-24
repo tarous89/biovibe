@@ -84,6 +84,7 @@ async function start() {
   server.listen(PORT, '0.0.0.0', () => console.log(`BioVibe ${C.version} on port ${PORT}`)); cards.load().catch(e => console.error('cards', e)); const every = (ms, what, f) => setInterval(() => f().catch(e => console.error(what, e.message)), ms).unref();
   every(864e5, 'tidy', P.tidy); every(36e5, 'auth', auth.tidy); every(9e5, 'store', store.tidy); P.backfill().catch(e => console.error('backfill', e.message));
   console.log(`sign-in: ${auth.ways.join(', ') || 'off'} · store: ${store.countries.size && await store.enabled ? [...store.countries].join(' ') : 'off'} · analytics: ${stats.on ? 'on' : 'off, ANALYTICS_PIN is missing or shorter than 8 characters'}`);
+  if (LIVE) store.checkup(HOME).then(t => t && console.log(t));
 }
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { server.close(() => db.pool.end().then(() => process.exit(0))); server.closeIdleConnections(); setTimeout(() => process.exit(0), 8000).unref(); });
 start().catch(e => { console.error(e); process.exit(1); });
