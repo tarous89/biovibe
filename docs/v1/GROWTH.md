@@ -272,6 +272,13 @@ One more company came without a label. That makes 7 in all.
 
 Each visit records its look. Looks are compared by the companies their ads bring. What players switch to shows taste only, because only curious people switch.
 
+### 13. Two 3D styles, 24 December 2026
+
+- **What changed.** The player can now pick “Your eyes” (first person) or “From above” (isometric), each light or dark, next to Pixel. Only the start page, the founders and headquarters are 3D. Rules, texts and records are the same.
+- **Why.** The owner wants to know from data whether another look brings more companies and longer play. A link per style lets an ad in 3D open the game in 3D.
+- **Metric.** Per `look`: visitors who start a company, and players who finish stage 1. Also how many players switch (`style_changed`) and to what.
+- **Goal.** A verdict at about 10 companies per look. Until an ad sends people to a 3D link, almost everyone starts in Pixel, so the first numbers will mostly show who switches by hand.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

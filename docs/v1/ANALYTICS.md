@@ -30,7 +30,7 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 **The start page test.** `landing_opened` and `guest_started` carry the words a visitor from an ad was given: `joke`, `garage`, `viagra` or `startup`. [insights.sql](insights.sql) counts them under `start_pages`. A link with `&try=viagra` shows one page and is not counted. Names with `-game` or `-lab` are from before the player could choose the look, and names that begin with `tell` or `ask` from the test that ended on 24 December 2026.
 
-**Styles.** `landing_opened`, `returned` and `guest_started` carry `look`, such as `pixel-dark`. `style_changed` is recorded when the player switches, with the new look and where it happened (`start`, `founding`, `settings`). Nothing else in the records depends on the style.
+**Styles.** `landing_opened`, `returned` and `guest_started` carry `look`: `pixel`, `eyes` or `above`, then `-light` or `-dark`, such as `pixel-dark`. `style_changed` is recorded when the player switches, with the new look and where it happened (`start`, `founding`, `settings`). Nothing else in the records depends on the style.
 
 ## The dashboard
 
