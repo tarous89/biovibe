@@ -28,6 +28,8 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 **The start page** is recorded more closely, because browsers inside other apps often close without telling the page. The arrival is sent as soon as the page is ready, and the first 30 seconds in steps of three. Before 24 December 2026 a short visit could show no time or be missing.
 
+**The start page test.** `landing_opened`, `start_answer` and `guest_started` carry the page a visitor from an ad was given, such as `ask-lab`. [insights.sql](insights.sql) counts them under `start_pages`. A link with `&try=ask-lab` shows one page and is not counted. The other names are `tell-game`, `ask-game` and `tell-lab`.
+
 ## The dashboard
 
 `/analytics` opens with the PIN from `ANALYTICS_PIN`. Five wrong tries lock an address out for 15 minutes. Without a PIN of at least 8 characters the page stays closed.

@@ -34,6 +34,18 @@ const L = require('./lib.js'), { E } = L, [w = 390, h = 800] = process.argv.slic
       bad += R.problems.length; said.push(...R.problems); await R.close();
       const Q = await at(L.savedAt(3), 'calm', { context: { reducedMotion: 'reduce' } }); await clear(Q); await L.click(Q, 'header [data-act=feed]'); await L.wait(Q, 100); await L.click(Q, '#page .item'); await L.wait(Q, 400); ok(await Q.p.evaluate(() => { const c = document.querySelector('#card canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < d.length; i += 4) k += d[i] > 0; return k > 5000; }), 'scenes are drawn with reduced motion'); bad += Q.problems.length; await Q.close();
       const N = await at(null, 'land'); await see(N, 'landing', 500); ok(!/sign in|google|stripe|buy /i.test(await text(N)), 'no sign-in or shop buttons'); await L.click(N, '[data-act=terms]'); await L.wait(N, 100); await see(N, 'terms'); await N.close();
+    },
+    // The start page after an ad: every joke on each of the four pages, an answer, and the way into the game
+    async starts() {
+      for (const ad of ['pvalue', '8percent', 'theranope', 'croreply', 'lablife']) for (const k of ['tell-game', 'ask-game', 'tell-lab', 'ask-lab']) {
+        const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true }), p = await c.newPage(); p.on('pageerror', e => { bad++; said.push(`start page ${ad} ${k}: ${e.message}`); }); await p.goto(`${srv.url}?utm_content=${ad}-square&try=${k}`); await p.waitForSelector('body[data-ready]');
+        const whole = () => p.evaluate(() => { const l = document.querySelector('.land'); return l.scrollHeight <= l.clientHeight + 1 && [...document.querySelectorAll('.landfoot .btn')].every(b => b.getBoundingClientRect().bottom <= innerHeight); });
+        ok(await p.evaluate(x => document.querySelector('.land').classList.contains(x), k.split('-')[1]) && await whole(), `start page ${ad} ${k} fits`);
+        if (k.startsWith('ask')) { const i = k === 'ask-lab' ? 1 : 0; await p.click(`[data-act=said][data-i="${i}"]`); ok(await p.isVisible('[data-act=start]') && await whole(), `answer ${ad} ${k} fits`); }
+        await p.click('[data-act=start]'); ok(await p.isVisible('#f_me'), `start page ${ad} ${k} leads into the game`); await c.close();
+      }
+      const c = await browser.newContext(), p = await c.newPage(), page = () => p.evaluate(() => document.querySelector('.land').className + !!document.querySelector('[data-act=said]')); await p.goto(srv.url + '?utm_content=pvalue-square'); await p.waitForSelector('body[data-ready]'); const first = await page(); for (let i = 0; i < 4; i++) { await p.reload(); await p.waitForSelector('body[data-ready]'); ok(await page() === first, 'a visitor keeps the start page'); }
+      await p.goto(srv.url); await p.waitForSelector('body[data-ready]'); ok((await p.innerText('.landfoot h2')).startsWith('You have $300K'), 'without an ad the normal page'); await c.close();
     } };
   // Every one of the 250 cards, split over three windows
   const kinds = { achievement: 'badge', everyday: 'memo', shortcut: 'bite' }, base = L.savedAt(8), all = EVENTS.filter(e => !e.id.startsWith('ending.')).map(e => ({ kind: e.mishap ? 'mishap' : kinds[e.kind] || e.kind, key: e.kind === 'achievement' ? e.id.slice(12) : e.id, stage: Math.min(8, e.stages?.[0] || 1) }));

@@ -37,6 +37,11 @@ button:disabled{cursor:default}:focus-visible{outline:3px solid #2f67c4;outline-
 .logo{position:absolute;left:0;right:0;text-align:center;top:calc(16px + env(safe-area-inset-top,0px));transform:rotate(-3deg);font-size:74px;color:var(--sun);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 6px 0 var(--ink));animation:sway 4s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(2deg) scale(1.03)}}
 .landfoot p{text-wrap:balance}.hero.ad{display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:calc(70px + env(safe-area-inset-top,0px)) 16px 12px}.hero.ad .logo{font-size:52px;-webkit-text-stroke-width:7px;top:calc(8px + env(safe-area-inset-top,0px))}.hero.ad .scenec{height:100%;max-width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 60%;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 5px 0 var(--ink)}
+/* the start page as an old lab computer. Same pictures, same words */
+.pickb{min-height:62px;font-size:18px;background:var(--mint)}
+.land.lab{background:#08131f;color:#d6ffe9}.lab .hero{background:radial-gradient(circle at 50% 45%,#17445a,#08131f 72%);border-color:#2b4a57}.lab .hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#02101c4d 2px 4px),radial-gradient(#0000 58%,#02101cb3)}
+.lab .hero .logo{color:#7dffc4;-webkit-text-stroke-color:#08131f;text-shadow:0 0 14px #35e59a}.lab .hero.ad .scenec{border:9px solid #b9b39c;border-radius:26px;box-shadow:0 0 0 3px #08131f,0 0 44px #4be8ff66;filter:contrast(1.12) saturate(1.2)}
+.lab .landfoot h2{color:#7dffc4;text-shadow:0 0 12px #35e59a80}.lab .s{color:#a9c9c4}.lab .btn.go{box-shadow:0 4px 0 #8a5a00,0 0 22px #ffcf4766}.lab .pickb{background:#0d2a36;color:#d6ffe9;border-color:#7dffc4;box-shadow:0 4px 0 #1d6b50,0 0 16px #35e59a40}.lab :focus-visible{outline-color:#ffcf47}
 .landfoot{padding:18px 16px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}.landfoot h2{font-size:33px;text-align:center}.legal{text-align:center}
 .pane{flex:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.pane.stack{padding:18px 16px}
 .tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.tiles3.four{grid-template-columns:repeat(4,minmax(0,1fr))}

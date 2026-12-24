@@ -101,4 +101,32 @@ The owner asked for a second version with new graphics, to run beside this one. 
 | Decision by the owner | Outcome |
 | --- | --- |
 | Keep today's look over the four concepts, 24 December 2026 | Nothing in the game changed |
-| Test the lab computer screen | Not decided yet |
+| Test several start pages, their look as well as their content and hook, 24 December 2026 | See the next entry |
+
+### 3. Four start pages, 24 December 2026
+
+**Iteration 2.** Main measure: ad visitors who found a company.
+
+| Seen | People | Conclusion |
+| --- | --- | --- |
+| Everybody who tapped Start also finished the five founding screens | 3 of 3 | The start page is where we lose people, not the founding |
+| About 3 ad visitors an hour since midday, after a burst of 24 clicks in the first hour | 30 | A test has to be small. More than two questions would take weeks |
+| Web games on one large game site aim for [at least 65%](https://defold.com/2026/11/03/Good-practices-for-web-games-on-Poki/) of visitors who begin to play. One that removed its start menu [reached 81%](https://poki.com/blog/how-we-made-cannon-clash-load-fast-and-boosted-conversion), among other changes | | Let people play at once. Visitors from ads are colder, so we expect less |
+
+**The test.** Each visitor from an ad gets one of four pages by chance and keeps it.
+
+| | Look of the game | Old lab computer |
+| --- | --- | --- |
+| **Tells** the joke, then Start | `tell-game`, the page of today | `tell-lab` |
+| **Asks** for a decision, shows what happens, then Start | `ask-game` | `ask-lab` |
+
+Everybody counts for both questions: asking against telling, and one look against the other. Words and pictures are the same in both looks. No ad, price or rule changes during the test.
+
+**Decided before the start**
+
+- Judge after about 520 counted visitors, 260 on each side of each question. That is enough to tell 8% from 16%. Smaller differences will stay unclear.
+- One look in between, after about 260. Stop early only if a page is broken or one side is at least three times as good with 20 or more companies in total.
+- If asking wins, the first real decision of the game moves closer to the start. If the lab computer wins, it is tried on one more screen before anything else is redrawn. If nothing wins, the simplest page stays.
+- Next in line: the way from the start page to the first task, with fewer founding screens before it, and then the first sentence.
+
+This replaces the comparison of the five ad pages with the 2 of 25 before them. That number stays as a rough reference.

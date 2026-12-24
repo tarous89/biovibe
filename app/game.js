@@ -75,16 +75,36 @@ function reveal(fx, title = '') { if (!fx || !fx.h && !fx.r && !fx.cash) return;
 
 // Somebody who taps an ad finds its joke again: the same picture and words, then the way into the game. The key is the start of utm_content in the link.
 const JOKES = {
-  pvalue: ['envelope:p = 0.051', 'p = 0.051. What do you tell the board?', 'First you need a board. You have $300K, a garage and a drug that might work.'],
-  '8percent': ['grave:PLS-101', 'About 8% of drugs that enter trials get approved', 'Yours is still in a garage, with $300K. Think it would make it?'],
-  theranope: ['closet:Everything fine', 'This shortcut saves $75,000. Nobody is checking.', 'You have $300K and a garage. It will sound reasonable.'],
-  croreply: ['chat:Our scope~Their drug', 'The CRO finally responded', 'The proposal is for a different company’s drug. You run the company now.'],
-  lablife: ['dish:Hi everyone', 'The antibody arrived. It binds to everything.', 'Now make it a drug. You have $300K and a garage.']
+  pvalue: { scene: 'envelope:p = 0.051', head: 'p = 0.051. What do you tell the board?', line: 'First you need a board. You have $300K, a garage and a drug that might work.', real: 'A trial that misses its planned threshold has missed it, however close it came.',
+    says: [['It missed', 'stamp:Almost~Missed', 'The board goes quiet. One of them starts to trust you.'], ['It is trending', 'press:Trending~Not approved', 'The board nods. The regulator will not.']] },
+  '8percent': { scene: 'grave:PLS-101', head: 'About 8% of drugs that enter trials get approved', line: 'Yours is still in a garage, with $300K. Think it would make it?', ask: 'Yours is still in a garage. Would it make it?', real: 'Most drugs fail because they do not work well enough, not because somebody was careless.',
+    says: [['Mine will', 'rocket:PLS-101', 'Every founder says that. About 8% are right.'], ['Probably not', 'plant:PLS-101', 'Good. You are the kind of founder who reads the data.']] },
+  theranope: { scene: 'closet:Everything fine', head: 'This shortcut saves $75,000. Nobody is checking.', line: 'You have $300K and a garage. It will sound reasonable.', ask: 'You have $300K and a garage. Do you take it?', real: 'Inspectors can ask for the raw data years after a study has ended.',
+    says: [['Take it', 'sweep:$75,000', 'You are $75,000 richer. Nobody is checking today.'], ['Do it properly', 'clock:Properly', 'Slower, and $75,000 poorer. Nobody claps.']] },
+  croreply: { scene: 'chat:Our scope~Their drug', head: 'The CRO finally responded', line: 'The proposal is for a different company’s drug. You run the company now.', ask: 'The proposal is for a different company’s drug. What now?', real: 'Proposals are often built from earlier ones. Check the drug, the scope and the patient numbers before the price.',
+    says: [['Tell them', 'chat:Wrong drug~So sorry', 'They apologize and send it again. The file name is still wrong.'], ['Check the price', 'lens:Price~not yours', 'It is cheaper than yours. Now you know what the others pay.']] },
+  lablife: { scene: 'dish:Hi everyone', head: 'The antibody arrived. It binds to everything.', line: 'Now make it a drug. You have $300K and a garage.', ask: 'It took nine weeks. What do you do?', real: 'Many research antibodies also bind the wrong thing. Labs check them on samples without the target.',
+    says: [['Order another', 'wait:9 weeks', 'Nine more weeks. This one might bind to something.'], ['Publish it', 'press:It binds~To everything', 'It does bind your target. Reviewer 2 asks about the rest.']] }
 };
-const joke = () => { const ad = new URLSearchParams(location.search).get('utm_content') || ''; return JOKES[Object.keys(JOKES).find(k => ad.startsWith(k))]; };
-const landing = () => { const j = joke(); return `<div class="land"><div class="hero ${j ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>
-  ${j ? Stage.scene(j[0]) : [[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('')}</div>
-  <div class="landfoot"><h2>${j ? j[1] : 'You have $300K, a garage and a drug that might work'}</h2><p class="mid">${j ? j[2] : 'It will not be enough.'}</p>${j ? btn('start', 'Start your biotech', 'go') + '<p class="s legal">Free. No download, no account to start.</p>' : btn('start', 'Start as a guest', 'go')}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`; };
+const adOf = () => { const ad = new URLSearchParams(location.search).get('utm_content') || ''; return Object.keys(JOKES).find(k => ad.startsWith(k)); };
+// The test of the start pages. Two questions at once, so every visitor counts for both: does the page tell or ask, and does it look like the game or like an old lab computer?
+// A visitor from an ad keeps the page they got. Somebody who was here before the test sees the page they know and is not counted. “try=ask-lab” in the link shows one page without counting it.
+const PAGES = ['tell-game', 'ask-game', 'tell-lab', 'ask-lab']; let known = false;
+const tried = () => PAGES.find(k => k === new URLSearchParams(location.search).get('try'));
+const arm = () => tried() || (known && !F.arm ? PAGES[0] : F.arm ||= PAGES[Math.floor(Math.random() * PAGES.length)]);
+const counted = () => adOf() && !tried() && F.arm || undefined;
+function landing() {
+  const ad = adOf(), j = JOKES[ad], [how, look] = (j ? arm() : PAGES[0]).split('-'), ask = j && how === 'ask', said = ask && F.said?.[0] === ad ? j.says[F.said[1]] : null;
+  const hero = j ? Stage.scene(said ? said[1] : j.scene) : [[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('');
+  const go = btn('start', 'Start your biotech', 'go') + '<p class="s legal">Free. No download, no account to start.</p>';
+  const text = !j ? `<h2>You have $300K, a garage and a drug that might work</h2><p class="mid">It will not be enough.</p>${btn('start', 'Start as a guest', 'go')}`
+    : said ? `<h2 class="live">${said[2]}</h2><p class="mid"><b>In real life:</b> ${j.real}</p>${go}`
+    : ask ? `<h2>${j.head}</h2>${j.ask ? `<p class="mid">${j.ask}</p>` : ''}<div class="row">${j.says.map((x, i) => btn('said', x[0], 'pickb', `data-i="${i}"`)).join('')}</div>`
+    : `<h2>${j.head}</h2><p class="mid">${j.line}</p>${go}`;
+  return `<div class="land ${look}"><div class="hero ${j ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>
+  ${hero}</div>
+  <div class="landfoot">${text}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`;
+}
 const left = () => B.openingGrant - B.start.background[F.background][1] - B.start.city[F.city][1] - B.start.asset[F.asset][1];
 const STEPS = ['Who is behind this?', 'Name your company', 'What do you have?', 'Where did you learn this?', 'Where is the garage?'];
 const preview = (t = 0) => ({ who: F.face, city: F.city, tech: F.asset, school: F.background, step: F.step, label: (F.step ? F.name : F.me).trim() || '…', n: t });
@@ -477,7 +497,8 @@ let founding_ = false;
 const office = Office({ $, esc, usd, ico, btn, show, close, push, toast, log, beep, save, books, settings, present, refresh, get S() { return S; }, get F() { return F; }, get view() { return view; }, get opts() { return opts; }, reset() { try { localStorage.setItem(KEY, JSON.stringify({ opts, F: { ...F, step: 0 }, page: 'land' })); } catch (e) {} KEEP = false; } });
 const act = {
   ...office.act,
-  start() { agreed(); page = 'found'; F.step = 0; log('guest_started', { terms: TERMS }); if (pg.hidden) render(); else close(); },
+  said(d) { const ad = adOf(); if (!ad) return; F.said = [ad, +d.i]; beep(523, 784); log('start_answer', { ad, i: +d.i, page: counted() }); render(); Net.sendEvents(); },
+  start() { agreed(); page = 'found'; F.step = 0; log('guest_started', { terms: TERMS, page: counted() }); Net.sendEvents(); if (pg.hidden) render(); else close(); },
   terms() { log('terms_opened'); terms(); }, agree() { agreed(); Net.quiet = false; log('terms_agreed', { version: TERMS }); view = null; close(); welcome(); },
   face(d) { F.face = +d.i; beep(440 + d.i * 50); render(); },
   roll() { F.name = mix(C.names.filter(n => n !== F.name))[0]; log('name_rolled'); beep(520, 620); render(); },
@@ -577,10 +598,10 @@ function loop() {
 let welcome = () => {};
 async function boot() {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (d && d.S && d.S.v !== 4) d = null; if (d?.S) G.upgrade(d.S);
-  if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; }
+  known = !!d; if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; }
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();
   const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
-  log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), code, ...office.origin() }); Net.sendEvents();
+  log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), code, page: S || b?.company ? undefined : counted(), ...office.origin() }); Net.sendEvents();
   if (b) { if (b.company) { if (!S || was !== b.company.id || !Net.waiting) S = b.company.state; } else if (S && was) { S = null; page = 'land'; } }
   else if (b === null && was && S && !Net.local) S = null;
   lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } setInterval(loop, 250); document.body.dataset.ready = 1;
