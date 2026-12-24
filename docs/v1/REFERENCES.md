@@ -17,7 +17,7 @@ Reviewed 23 December 2026. These precedents support specific mechanics. They do 
 
 - [Poki web onboarding](https://developers.poki.com/guide/easy-access) and [Android onboarding guidance](https://developer.android.com/design/ui/mobile/guides/patterns/onboarding) inform first-load and sample design. These are design references, not requirements for this standalone website.
 - [Google sign-in guidance](https://developers.google.com/identity/siwg/best-practices) covers embedded webview limitations. [Email codes](https://supabase.com/docs/guides/auth/auth-email-passwordless), [identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking) and [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) inform the suggested identity provider design.
-- Review [Stripe business restrictions](https://stripe.com/legal/restricted-businesses) for the merchant's jurisdiction. The operator exception for selling its own game currency does not by itself establish approval. Keep the product limited to the operator’s game.
+- Review [Stripe business restrictions](https://stripe.com/legal/restricted-businesses) for the merchant's jurisdiction. The operator exception for selling its own game items does not by itself establish approval. Keep the product limited to the operator’s game.
 - [Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment), [webhooks](https://docs.stripe.com/webhooks), [refunds](https://docs.stripe.com/refunds) and [disputes](https://docs.stripe.com/disputes/how-disputes-work) inform the commerce flow. Recheck provider behavior against the pinned API version before launch.
 
 

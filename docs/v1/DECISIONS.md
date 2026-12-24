@@ -127,6 +127,8 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Sign-in | By email code or with X. From X we store the account number and the username, nothing else. Google is not planned for now. |
 | When sign-up is asked | Offered after stage 1 and before the first long wait, required before stage 3, for the rankings and for buying. The `signin_from` setting moves or removes that limit. |
 | Store | The four packs are sold for real money through Stripe Checkout. |
+| What is sold | A fictional game token with no value outside the game. It is not money or a currency, and it cannot be paid out, transferred or exchanged. The game keeps showing it in dollars. The terms say all of this. |
+| Refunds | None. Every purchase is final, and the terms say so. By the owner’s decision of 24 December 2026. |
 | Founding | The first screen asks for the founder's name only. The second suggests one company name, which can be edited or replaced with "Generate randomly". No list of names. |
 | Updates | Cards never follow each other without a break. The player goes back to HQ and the next one comes after about three seconds. |
 | Card labels | Every card says in large type what it is: Task completed, Achievement!, Setback, and so on. |
@@ -141,7 +143,7 @@ Nobody was asked about these. Change any of them.
 | Payment check | The payment is only reserved first. If the amount does not match the order, or a country limit is set and does not fit, it is released and nothing is charged. |
 | Rankings | Two boards. A company that spends bought cash moves from Bootstrapped to Open. |
 | Leftover bought cash | Stays with the account and is worth the same number of rounds in the next company. |
-| Refunds and disputes | Take back unspent bought cash only. The company never goes below zero. |
+| Payments reversed by a bank or in Stripe | Take back unspent bought cash only. The company never goes below zero. |
 | Left the game | Somebody who has not been back for three days. Waiting for a job does not count. |
 | Our own games | The browser that opens the dashboard, and companies that used playtest tools, are left out of the numbers. |
 
@@ -167,7 +169,8 @@ Nobody was asked about these. Change any of them.
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Revisit before public launch.
-- **Selling everywhere.** Prices are in US dollars and no tax is calculated or shown. EU buyers can withdraw within 14 days, today by email only. The EU has asked online shops for a withdrawal button since 19 June 2026 (Directive 2023/2673), and the game has none yet. A lawyer and a tax adviser have not checked any of this.
+- **Selling everywhere.** Prices are in US dollars and no tax is calculated or shown.
+- **No refunds in the EU.** A sale there is only final if the buyer agrees to instant delivery and to losing the 14 days before paying, and gets that confirmed. The payment screen does not ask this yet. A lawyer has not checked it.
 - **Name.** There is a live US filing for BIOVIBE in cosmetics and a biotech company called Vibe Bio. Revisit before spending on the brand.
 
 ## Remaining actions
@@ -179,9 +182,9 @@ Nobody was asked about these. Change any of them.
 | Move the database to a paid plan before 23 January 2027, when the free one expires | Keeping every save |
 | Close the database to outside addresses in Render | Safety |
 | Load credits at X | Sign-in with X |
-| Confirm that Stripe accepts the sale of game cash, and make one real purchase and refund | Selling |
+| Confirm that Stripe accepts the sale of game cash, and make one real purchase | Selling |
 | Lawyer: terms, privacy, age rules, name | Public launch |
-| Settle sales tax and VAT for sales worldwide, and the EU rules for online sales, including the withdrawal button | Selling, now open everywhere |
+| Settle sales tax and VAT for sales worldwide | Selling, now open everywhere |
 | Find a drug development expert for the fact check | 3C |
 | Find 10 to 20 first players | After 1B |
 
