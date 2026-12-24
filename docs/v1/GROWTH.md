@@ -220,6 +220,8 @@ Only 17% of square video views last three seconds and 3% reach the end, so most 
 | Judge ads by the cost per company founded, not by the cost per click, 24 December 2026 | Ads, audiences and formats are compared on companies founded for the money spent. With few companies, presses on Start are the early sign. A group is called better or worse only after about 10 companies on each side, or when one has spent three times the average cost of a company without a single one |
 | Count every company as coming from the ads unless it is clearly a test, 24 December 2026 | Some people open the X profile first and use the link there, so they arrive without a label. They count in the total cost per company. Only labeled ones can be used to compare ads |
 
+**Correction.** One of the 5 players counted so far was a test by the owner. There were 4 real players, and 3 of them finished stage 1.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
