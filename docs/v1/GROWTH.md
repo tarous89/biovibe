@@ -213,6 +213,12 @@ Only 17% of square video views last three seconds and 3% reach the end, so most 
 | --- | --- |
 | Test the biotech audience, 24 December 2026 | Live since 19:01 UTC with the 8 percent, Theranope and CRO reply videos. Budget moved from the other square videos, same total. Links end in `-biotech`. X estimates 80,000 to 90,000 people |
 
+### 9. New main measure, 24 December 2026
+
+| Decision by the owner | What it changes |
+| --- | --- |
+| Judge ads by the cost per company founded, not by the cost per click, 24 December 2026 | Ads, audiences and formats are compared on companies founded for the money spent. With few companies, presses on Start are the early sign. A group is called better or worse only after about 10 companies on each side, or when one has spent three times the average cost of a company without a single one |
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
