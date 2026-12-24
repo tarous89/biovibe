@@ -1,7 +1,7 @@
 // The line to the server. A tap is answered at once by the shared rules. The same command then goes to the server, which decides.
 // Commands wait in a queue on the phone until the server has them, so a lost connection loses nothing.
 const Net = (() => {
-  const sid = Math.random().toString(36).slice(2, 12); let mode = 'boot', company = null, queue = [], skew = 0, busy = false, fails = 0, seq = 0, events = [], since = 0, timer = 0, on = {}, flags = {}, tail = null, lost = false, fixed = 0;
+  const sid = Math.random().toString(36).slice(2, 12); let mode = 'boot', company = null, queue = [], skew = 0, busy = false, fails = 0, seq = 0, events = [], since = 0, timer = 0, on = {}, flags = {}, tail = null, lost = false, fixed = 0, me = null;
   const local = () => mode === 'local', now = () => Date.now() + skew;
   async function api(method, path, body, ms = 12000) {
     const c = new AbortController(), k = setTimeout(() => c.abort(), ms), t0 = Date.now();
@@ -16,7 +16,7 @@ const Net = (() => {
   async function boot(saved) {
     queue = saved?.queue || []; company = saved?.company || null; tail = saved?.tail ?? null;
     if (saved?.local || location.protocol === 'file:') { mode = 'local'; return null; }
-    try { const d = await api('GET', '/v1/bootstrap' + (/[?&]tools=([\w-]+)/.test(location.search) ? '?tools=' + RegExp.$1 : ''), null, 8000); mode = 'server'; flags = d.flags || {}; fails = 0; if (d.company) { if (company !== d.company.id) queue = []; company = d.company.id; } send(); return d; }
+    try { const d = await api('GET', '/v1/bootstrap' + (/[?&]tools=([\w-]+)/.test(location.search) ? '?tools=' + RegExp.$1 : ''), null, 8000); mode = 'server'; flags = d.flags || {}; me = d.me || null; fails = 0; if (d.company) { if (company !== d.company.id) queue = []; company = d.company.id; } send(); return d; }
     catch (e) { if (e.bare && e.status !== 502 && e.status !== 503 && e.status !== 504) { mode = 'local'; return null; } mode = 'server'; fails++; later(); return undefined; }
   }
   const later = () => { clearTimeout(timer); timer = setTimeout(send, Math.min(30000, 700 * 2 ** Math.min(6, fails))); };
@@ -47,7 +47,7 @@ const Net = (() => {
   setInterval(sendEvents, 6000); addEventListener('online', () => { fails = 0; send(); });
   return {
     boot, push, ask, flush, found, event, sendEvents, api, now, on: h => Object.assign(on, h), send,
-    get local() { return local(); }, get flags() { return flags; }, get company() { return company; }, get corrected() { return fixed; }, get lost() { return lost; }, get slow() { return mode === 'server' && since > 0 && Date.now() - since > 3000; }, get waiting() { return queue.length; },
+    get local() { return local(); }, get flags() { return flags; }, get me() { return me; }, async reboot() { await this.flush(); const d = await api('GET', '/v1/bootstrap'); flags = d.flags || flags; me = d.me || null; if (d.company) { company = d.company.id; queue = []; since = 0; } return d; }, get company() { return company; }, get corrected() { return fixed; }, get lost() { return lost; }, get slow() { return mode === 'server' && since > 0 && Date.now() - since > 3000; }, get waiting() { return queue.length; },
     pack: () => ({ company, queue, tail, local: local() }), retire() { const id = company; this.drop(); if (mode === 'server' && id) api('DELETE', '/v1/companies/' + id).catch(() => {}); }, drop() { company = null; queue = []; since = 0; tail = null; }, goLocal() { mode = 'local'; }
   };
 })();

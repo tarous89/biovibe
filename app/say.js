@@ -1,7 +1,7 @@
 // What every card says. The company only stores a kind and a key. The browser shows the text and the server prints it on share pictures.
 const Say = ((C, G) => {
   const E = G.event, usd = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'), two = (x, yes) => Array.isArray(x) ? x[+yes] : x && typeof x === 'object' && 'yes' in x ? x[yes ? 'yes' : 'no'] : x;
-  const KIND = { open: 'Company', badge: 'Achievement', clear: 'Stage cleared', job: 'Step finished', memo: 'Daily life', mishap: 'Delay', pitch: 'Fundraising', round: 'Fundraising', report: 'Research', hire: 'Hiring', left: 'Hiring', network: 'Networking', post: 'Marketing', medium: 'Setback', bad: 'Bad setback', kill: 'End of a drug', bite: 'From the closet', windfall: 'Good news', ending: 'The end of a chapter', clean: 'The closet', drug: 'Next drug' };
+  const KIND = { open: 'Company', badge: 'Achievement', clear: 'Stage cleared', job: 'Step finished', memo: 'Daily life', mishap: 'Delay', pitch: 'Fundraising', round: 'Fundraising', report: 'Research', hire: 'Hiring', left: 'Hiring', network: 'Networking', post: 'Marketing', medium: 'Setback', bad: 'Bad setback', kill: 'End of a drug', bite: 'From the closet', windfall: 'Good news', ending: 'The end of a chapter', clean: 'The closet', drug: 'Next drug', bought: 'Money arrived' };
   const LAYOUT = { badge: 'certificate', clear: 'certificate', medium: 'incident', bad: 'incident', mishap: 'incident', kill: 'obituary', bite: 'closet', ending: 'front' };
   // The company as it was with an earlier drug, so old cards keep their words.
   const view = (s, no) => { const o = no && no !== s.drug.no && s.old.find(x => x.no === no); return o ? { ...s, drug: { ...s.drug, no, name: G.drugName(s, no), tgt: o.tgt, ind: o.ind } } : s; };
@@ -32,6 +32,7 @@ const Say = ((C, G) => {
       case 'bite': return { title: fill(e.bite.title), copy: fill(e.bite.copy), scene: fill(e.bite.scene), fact: fill(e.fact), blame: `In step ${f.step} you chose “${f.label}”. This is the bill.` };
       case 'clean': return { title: 'You told them first', copy: 'They were quiet for a while. Then they asked for the invoice, the data and a coffee.', scene: 'chat:We must tell you~Thank you', fact: 'Reporting a problem yourself usually ends better than waiting until somebody else finds it.' };
       case 'drug': return { title: `Say hello to ${G.drugName(s, f.no)}`, copy: f.backup ? 'The backup has been waiting in a freezer for this moment. It is not smug. It is frozen.' : 'Same garage, same team, new molecule. Someone has crossed out the old name on the folder.', scene: f.backup ? 'freezer:Backup' : 'plant:Drug ' + f.no, fact: 'Most companies that reach approval had an earlier program that did not.' };
+      case 'bought': { const c = C.inlaws.cards[f.key] || C.inlaws.cards.kept; return { title: c[0], copy: c[1], scene: 'cash:' + usd(f.cash), fact: C.inlaws.fact }; }
       case 'memo': case 'mishap': return { ...of(e), fix: e.fix };
       case 'medium': case 'bad': case 'kill': return { ...of(e), blame: f.cause === 'biology' ? (f.kind === 'kill' ? 'Cause: biology. You did not do this.' : 'Cause: biology. Nobody’s fault.') : `Cause: ${f.cause.replace(/^(\S+) You/, 'in step $1 you')}. ${f.later || ''}`.trim() };
       default: return of(e);

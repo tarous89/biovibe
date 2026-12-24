@@ -19,8 +19,9 @@ const Engine = ((C, B, EV) => {
     const pick = (k, i) => { need(B.start[k][i], 'Pick one of the options.'); return B.start[k][i]; };
     const b = pick('background', o.background), c = pick('city', o.city), a = pick('asset', o.asset), cost = b[1] + c[1] + a[1], name = String(o.name || '').trim().replace(/\s+/g, ' ').slice(0, 28);
     need(cost <= B.openingGrant, 'That backstory costs more than you have.'); need(name.length > 1 && !badName(name), 'That name is taken, or should be.'); need([0, 1, 2, 3, 4, 5].includes(o.face), 'Pick a founder.');
+    const me = String(o.me || '').trim().replace(/\s+/g, ' ').slice(0, 18); need(!me || !badName(me), 'That name is taken, or should be.');
     const s = {
-      v: 4, seed, name, face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: B.openingGrant - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
+      v: 4, seed, name, ...(me ? { me } : {}), face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: B.openingGrant - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
       drug: { no: 1, name: `${drugCode(name)}-101`, tgt: null, ind: null, from: 1, at: now, month: 0, backup: false, lite: false }, old: [], limbo: null, end: null, st: { 1: fresh() }, jobs: {}, rounds: {}, best: 0, slots: 0, desks: 0, peak: 1,
       causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: { paid: 0 } }, gone: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0
     };
@@ -92,7 +93,10 @@ const Engine = ((C, B, EV) => {
   }
 
   /* ---------- money ---------- */
-  const add = (s, label, x) => { s.cash += x; s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
+  // Bought cash (paid) is part of cash and is spent last. paidR is what is left of it in medium rounds, so it keeps its worth in the next company.
+  const dip = (s, left) => { s.paidR = s.paid ? s.paidR * left / s.paid : 0; s.paid = left; };
+  const purse = s => s.cash - (s.keep ? s.paid || 0 : 0);
+  const add = (s, label, x) => { s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
   const gain = (s, x) => { s.hype = clamp(s.hype + x, 0, 100); };
   const lite = (s, n) => s.drug.lite && n === 3 ? B.backup.stage3 : 1;
   const study = (s, n, i, extra) => Math.ceil(ST(n).studyCost[i] * s.city * lite(s, n)) + (extra ? Math.ceil(ST(n).studyCost[i] * B.decisions.fundedShare) : 0);
@@ -103,7 +107,7 @@ const Engine = ((C, B, EV) => {
   const terms = (s, n) => { const r = ST(roundAt(n)).round, k = factor(s, n); return { min: Math.round(r.min * k), max: Math.round(r.max * k), name: r.name }; };
   const early = (s, n) => roundAt(n) === 1 ? B.earlyInvestors.seats : roundAt(n) < LAST ? [B.earlyInvestors.later] : [];
   const coming = (s, not) => sum([...new Set(active(s).map(roundAt))].filter(n => n !== not && !round(s, n).closed && !round(s, n).seats[0]).map(n => terms(s, n).min)); // the lead investor is guaranteed
-  const free = s => s.cash - Math.max(0, reserve(s) - coming(s));
+  const free = s => purse(s) - Math.max(0, reserve(s) - coming(s));
   const investors = (s, n) => C.rounds[roundAt(n)];
   const seatNeed = (s, n, i) => i < 5 ? B.hype.seatThresholds[i] : early(s, n)[i - 5][0];
   const seatValue = (s, n, i) => { const t = terms(s, n); return i === 0 ? t.min : i < 5 ? Math.round((t.max - t.min) / 4) : roundAt(n) === 1 ? early(s, n)[i - 5][1] : Math.round((t.max - t.min) * early(s, n)[0][1]); };
@@ -163,8 +167,8 @@ const Engine = ((C, B, EV) => {
     if (redo) choice = st.choices[i].choice;
     if (n === 1 && i === 0) need(s.tests, 'Look at the tests first.'); if (n === 1 && i === 1) need(s.seen, 'Meet them first.');
     const o = options(s, n, i).find(x => x[0] === choice); need(o, 'Pick one of the options.');
-    const q = quote(s, n, who, k, choice), cost = q.study + q.labor; need(cost <= s.cash, 'Not enough cash.');
-    need(cost <= study(s, n, i) || s.cash - cost >= reserve(s, n) - coming(s, closes(s, n) ? roundAt(n) : 0), 'That would leave the rest of the stage unpaid.');
+    const q = quote(s, n, who, k, choice), cost = q.study + q.labor; need(cost <= purse(s), 'Not enough cash.');
+    need(cost <= study(s, n, i) || purse(s) - cost >= reserve(s, n) - coming(s, closes(s, n) ? roundAt(n) : 0), 'That would leave the rest of the stage unpaid.');
     if (closes(s, n)) closeRound(s, now, n);
     if (n === 1 && i === 0) s.drug.tgt = ABC.indexOf(choice); if (n === 1 && i === 1) s.drug.ind = ABC.indexOf(choice);
     if (q.study) add(s, `${id} study cost`, -q.study);
@@ -194,7 +198,7 @@ const Engine = ((C, B, EV) => {
     const speed = pace(s, n, j.i, m) / pace(s, n, j.i, member(j.who)); return speed >= 1 ? null : { cost: Math.ceil(L * fee(s, id) * share), left: Math.round(left * speed), risk: 0, lead: true };
   }
   function join(s, now, n, id) {
-    const q = joinQuote(s, now, n, id), j = s.jobs[n]; need(q, 'They can’t speed this one up.'); need(q.cost <= free(s) && q.cost <= s.cash, 'Not enough spare cash.');
+    const q = joinQuote(s, now, n, id), j = s.jobs[n]; need(q, 'They can’t speed this one up.'); need(q.cost <= free(s) && q.cost <= purse(s), 'Not enough spare cash.');
     if (q.cost) add(s, `${member(id).name} joined ${steps(s, n)[j.i].id}`, -q.cost);
     s.crew[id].paid += q.cost; j.spent += q.cost; j.due = now + q.left; j.total = Math.max(1, (j.due - j.start) / 1000);
     if (q.lead) { j.who = id; j.fee = q.cost; } else j.help.push(id);
@@ -335,7 +339,7 @@ const Engine = ((C, B, EV) => {
 
   /* ---------- running out ---------- */
   const seatLeft = (s, n) => investors(s, n).some((_, i) => seatOpen(s, n, i));
-  const broke = s => { const a = active(s); return !!a.length && !Object.keys(s.jobs).length && a.every(n => !s.st[n].ready && study(s, n, s.st[n].i) > s.cash && !seatLeft(s, n)); };
+  const broke = s => { const a = active(s); return !!a.length && !Object.keys(s.jobs).length && a.every(n => !s.st[n].ready && study(s, n, s.st[n].i) > purse(s) && !seatLeft(s, n)); };
   const price = s => Math.round(Math.max(B.sale.floor, B.sale.share * mediumRound(Math.max(2, ...active(s))))), canSell = s => broke(s) && s.sold < B.sale.maxPerCompany;
   function sell(s, now) {
     need(canSell(s), 'Nobody is buying today.'); const got = price(s), n = Math.max(...active(s)); s.sold++; add(s, `Sold drug ${s.drug.no}`, got); gain(s, -B.sale.hype); bury(s, now, 'sold', n);
@@ -344,7 +348,7 @@ const Engine = ((C, B, EV) => {
   function fold(s, now) { need(!s.end, 'It is already over.'); s.end = { kind: 'folded', at: now, years: Math.round(s.month / 12), drugs: s.drug.no }; s.jobs = {}; return [feed(s, now, 'ending', 'folded')]; }
   function clean(s, now, id) { // tell them before they find out
     const c = s.closet.find(x => x.id === id); need(c, 'That is not in your closet.'); const st = s.st[c.stage]; need(!(st && (st.ready || s.jobs[c.stage]?.last)), 'Too late. The results are on their way.');
-    const owed = Math.round(c.gift * B.shortcuts.confessRepay); need(owed <= s.cash && owed <= free(s), 'You can’t pay it back without starving the next steps.');
+    const owed = Math.round(c.gift * B.shortcuts.confessRepay); need(owed <= purse(s) && owed <= free(s), 'You can’t pay it back without starving the next steps.');
     add(s, `Came clean about ${c.step}`, -owed); gain(s, -B.shortcuts.confessHype); s.closet.splice(s.closet.indexOf(c), 1);
     return [s.badges.honest ? feed(s, now, 'clean', c.id, { cash: -owed, h: -B.shortcuts.confessHype }) : badge(s, now, 'honest', { cash: -owed, h: -B.shortcuts.confessHype })];
   }
@@ -375,7 +379,7 @@ const Engine = ((C, B, EV) => {
   }
   function buyReport(s, n, i) {
     const st = s.st[n], c = ST(n).reports[i]; need(st && !st.done && !st.ready && c, 'Not for sale now.'); if (st.reports[i]) return;
-    need(c[0] <= s.cash && c[0] <= free(s), 'That would leave the rest of the stage unpaid.'); add(s, reports(s, n)[i].name, -c[0]); st.reports[i] = {};
+    need(c[0] <= purse(s) && c[0] <= free(s), 'That would leave the rest of the stage unpaid.'); add(s, reports(s, n)[i].name, -c[0]); st.reports[i] = {};
   }
   function report(s, now, n, i, ok) {
     const st = s.st[n]; need(st?.reports[i] && st.reports[i].ok === undefined, 'Already filed.'); ok = !!ok; st.reports[i] = { ok };
@@ -391,14 +395,14 @@ const Engine = ((C, B, EV) => {
   const pool = s => C.crew.filter(m => m.id !== 'you' && !s.crew[m.id] && !s.gone[m.id] && (m.from || 1) <= s.peak && (!m.hire || desk(s)) && (m.kind !== 'agent' || agents(s).length < s.slots) && (m.kind !== 'agi' || s.hype >= B.agi.hype));
   const signing = (s, id) => member(id).hire ? Math.ceil(ST(focus(s) || 1).labor * B.hires.retainerShareOfLabor * (1 - cut(s) / 100)) : 0;
   function hire(s, now, id) {
-    const m = member(id); need(m && !s.end && pool(s).includes(m), 'No desk for that yet.'); const cost = signing(s, id), n = focus(s) || s.limbo?.restart || 1; need(cost <= s.cash && cost <= free(s), 'That would leave the rest of the stage unpaid.');
+    const m = member(id); need(m && !s.end && pool(s).includes(m), 'No desk for that yet.'); const cost = signing(s, id), n = focus(s) || s.limbo?.restart || 1; need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.');
     if (cost) add(s, `${m.name} signed`, -cost); s.crew[id] = { paid: cost, cut: isTeam(id) ? cut(s) : 0 }; const fx = move(s, n, m.fx, `${m.name} joined`);
     if (m.kind === 'agent') return [s.badges.first_ai ? feed(s, now, 'hire', id, { face: m.face, ...fx }) : badge(s, now, 'first_ai', fx)].filter(Boolean);
     return [feed(s, now, 'hire', id, { face: m.face, cash: -cost || undefined, ...fx }), badge(s, now, 'first_hire', { face: m.face }), hiredNow(s) > 2 && badge(s, now, 'full_desks')].filter(Boolean);
   }
   const ticket = (s, n = focus(s)) => Math.ceil(ST(n).labor * B.networking.costShareOfLabor);
   function network(s, now, n, score, last) {
-    const st = s.st[n]; need(st && !st.done && st.met === null, 'The conference is over.'); const cost = ticket(s, n); need(cost <= s.cash && cost <= free(s), 'That would leave the rest of the stage unpaid.');
+    const st = s.st[n]; need(st && !st.done && st.met === null, 'The conference is over.'); const cost = ticket(s, n); need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.');
     add(s, 'Conference ticket', -cost); st.met = clamp(Math.round(+score) || 0, 0, 3); const good_ = st.met >= 2; if (good_) wild(s, 'intro'); last = clamp(Math.round(+last) || 0, 0, C.asks.length - 1);
     const fx = move(s, n, good_ ? B.moves.networkOk : B.moves.networkNo, good_ ? 'You asked the right people' : 'You asked a brand strategist about biology');
     return { good: good_, out: [feed(s, now, 'network', good_ ? 'intro' : 'card', { ask: last, face: 12, stage: n, ...fx })] };
@@ -419,6 +423,15 @@ const Engine = ((C, B, EV) => {
     s.wilds.splice(at, 1); return fx;
   }
 
+  /* ---------- the Rich In-Laws: bought cash. Only the server calls credit and debit ---------- */
+  const worthAt = s => Math.max(0, ...active(s)) || s.limbo?.restart || 1;
+  // From this stage on a company needs an account: asked once, before the first decision of a stage.
+  const gated = (s, n, from) => from > 0 && n >= from && !!s.st[n] && s.st[n].i === 0 && !s.st[n].tries && !s.jobs[n];
+  const past = (s, step) => { const [n, i] = step.split('.').map(Number); return s.peak > n || !!s.st[n] && s.st[n].i >= i; };
+  const packs = s => B.packages.map(p => ({ sku: p.sku, name: p.name, cents: p.priceMinor, rounds: p.mediumRounds, cash: Math.round(p.mediumRounds * mediumRound(worthAt(s))), round: ST(roundAt(worthAt(s))).round.name, open: past(s, p.after), after: +p.after[0] }));
+  const credit = (s, now, key, cash, rounds) => { add(s, 'Rich In-Laws', cash); s.paid = (s.paid || 0) + cash; s.paidR = (s.paidR || 0) + rounds; return feed(s, now, 'bought', key, { cash }); };
+  const debit = (s, cash) => { const x = Math.min(s.paid || 0, Math.max(0, Math.round(cash))); if (x) { dip(s, s.paid - x); add(s, 'Back to the in-laws', -x); } return x; };
+
   /* ---------- one door for every action, used by the browser and the server ---------- */
   const int = x => { need(Number.isInteger(x), 'That does not look right.'); return x; }, DO = {
     test(s, t, a) { need(s.st[1] && !s.jobs[1] && s.st[1].i < 2, 'Not now.'); const seen = [0, 1, 2].map(k => (Array.isArray(a.seen?.[k]) ? a.seen[k] : []).filter(q => [0, 1, 2, 3].includes(q))); if (s.st[1].i === 0) s.tests = seen; else s.seen = seen; return play(s, t, 1, s.st[1].i, a.stars); },
@@ -427,6 +440,7 @@ const Engine = ((C, B, EV) => {
     close(s, t, a) { const n = roundAt(int(a.n)); need(active(s).some(x => roundAt(x) === n) && s.rounds[n]?.seats[0], 'Talk to the first investor before you close.'); closeRound(s, t, n); return { out: [s.feed.find(f => f.kind === 'round')] }; },
     hire: (s, t, a) => ({ out: hire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
     seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
+    keep(s, t, a) { s.keep = a.on ? 1 : 0; },
     sell: (s, t) => ({ out: sell(s, t) }), fold: (s, t) => ({ out: fold(s, t) }), next: (s, t, a) => restart(s, t, a.k), open: (s, t, a, roll) => open(s, t, int(a.n), roll),
     tool(s, t, a, roll, on) { // playtest only, and the company leaves the rankings
       need(on, 'Not in this version.'); s.tool = 1; const j = s.jobs[a.n] || Object.values(s.jobs)[0];
@@ -440,6 +454,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST, mediumRound };
+  return { gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

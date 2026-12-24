@@ -1,5 +1,5 @@
 // The BioVibe server: the game's files, its rules and its database. Settings are listed in server/README.md.
-const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), db = require('./db.js'), P = require('./play.js'), cards = require('./cards.js'), auth = require('./auth.js'), store = require('./store.js'), C = require('../app/content.js');
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), db = require('./db.js'), P = require('./play.js'), cards = require('./cards.js'), auth = require('./auth.js'), store = require('./store.js'), stats = require('./stats.js'), C = require('../app/content.js');
 const PORT = +process.env.PORT || 3000, APP = path.join(__dirname, '../app'), LIVE = !!process.env.RENDER || process.env.NODE_ENV === 'production', HOSTS = new Set(['biovibe.fun', 'www.biovibe.fun', process.env.RENDER_EXTERNAL_HOSTNAME].filter(Boolean)), TOOLS = process.env.PLAYTEST_KEY || '', RATE = LIVE ? 1 : +process.env.RATE || 1, started = Date.now();
 const HOME = (process.env.PUBLIC_URL || (LIVE ? 'https://biovibe.fun' : '')).replace(/\/$/, ''), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY', 'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", ...(LIVE ? { 'strict-transport-security': 'max-age=31536000' } : {}) };
@@ -11,7 +11,8 @@ const add = (url, body, ext) => { const text = /html|css|js|txt|svg/.test(ext); 
   const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8'), names = [...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css|woff2))"/g)].map(m => m[1]), v = hash(names.map(n => fs.readFileSync(path.join(APP, n))).reduce((a, b) => Buffer.concat([a, b])));
   for (const n of names) add('/' + n, fs.readFileSync(path.join(APP, n)), path.extname(n)); for (const d of ['assets', 'fonts']) for (const f of fs.readdirSync(path.join(APP, d))) if (TYPE[path.extname(f)]) add(`/${d}/${f}`, fs.readFileSync(path.join(APP, d, f)), path.extname(f));
   const meta = `<meta name="description" content="You have $3,000, a garage and a drug that might work. A game about biotech, unfortunately accurate."><link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><meta property="og:title" content="BioVibe"><meta property="og:description" content="You have $3,000, a garage and a drug that might work."><meta property="og:type" content="website"><meta property="og:url" content="${HOME}/"><meta property="og:image" content="${HOME}/share.png"><meta name="twitter:card" content="summary_large_image"></head>`;
-  add('/', Buffer.from(html.replace(/(src|href)="([\w./-]+\.(?:js|css))"/g, `$1="/$2?v=${v}"`).replace('</head>', () => meta)), '.html'); add('/robots.txt', Buffer.from('User-agent: *\nDisallow: /v1/\n'), '.txt');
+  add('/', Buffer.from(html.replace(/(src|href)="([\w./-]+\.(?:js|css))"/g, `$1="/$2?v=${v}"`).replace('</head>', () => meta)), '.html'); add('/robots.txt', Buffer.from('User-agent: *\nDisallow: /v1/\nDisallow: /analytics\n'), '.txt');
+  for (const [n, f] of [['/analytics', 'index.html'], ['/analytics.js', 'analytics.js'], ['/analytics.css', 'analytics.css']]) add(n, fs.readFileSync(path.join(__dirname, 'analytics', f)), path.extname(f));
 }
 function file(q, r, f, url) {
   const h = { 'content-type': f.type, etag: f.tag, 'cache-control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : f.long ? 'public, max-age=86400' : 'no-cache', vary: 'accept-encoding' }; if (q.headers['if-none-match'] === f.tag) return send(r, 304, h); const a = q.headers['accept-encoding'] || '';
@@ -22,11 +23,14 @@ const json = (r, status, o, head = {}) => send(r, status, { 'content-type': 'app
 
 /* ---------- small helpers ---------- */
 const cookies = q => Object.fromEntries((q.headers.cookie || '').split(/; */).map(c => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)]; })), secure = q => (q.headers['x-forwarded-proto'] || '').split(',')[0] === 'https';
-const cookie = (q, name, v, days = 400) => `${name}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${days * 86400}${secure(q) ? '; Secure' : ''}`, ip = q => q.headers['cf-connecting-ip'] || (q.headers['x-forwarded-for'] || '').split(',')[0].trim() || q.socket.remoteAddress;
+const cookie = (q, name, v, days = 400) => `${name}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.round(days * 86400)}${secure(q) ? '; Secure' : ''}`, ip = q => q.headers['cf-connecting-ip'] || (q.headers['x-forwarded-for'] || '').split(',')[0].trim() || q.socket.remoteAddress;
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 // Counts requests per address in memory. Addresses are never stored.
 const seen = new Map(); setInterval(() => { const t = Date.now(); for (const [k, v] of seen) if (v.until < t) seen.delete(k); }, 60000).unref();
 const limit = (q, what, max, secs) => { const k = what + ip(q), t = Date.now(); let v = seen.get(k); if (!v || v.until < t) seen.set(k, v = { n: 0, until: t + secs * 1000 }); if (++v.n > max * RATE) throw new P.Refused(429, 'That was a lot at once. Try again in a few minutes.', 'slow_down'); };
+// Stripe signs the exact bytes, so they are kept as they came
+const raw = q => new Promise((ok, no) => { let n = 0; const parts = []; q.on('data', b => { n += b.length; if (n > 524288) { no(new P.Refused(413, 'Too large.')); q.destroy(); } else parts.push(b); }); q.on('end', () => ok(Buffer.concat(parts))); q.on('error', no); });
+const gate = async () => auth.ways.length ? +(await P.setting('signin_from')) || 0 : 0;
 const body = q => new Promise((ok, no) => { if (!/^application\/json/.test(q.headers['content-type'] || '')) return no(new P.Refused(415, 'Only JSON.')); const o = q.headers.origin; if (o) { let h; try { h = new URL(o).host; } catch (e) {} if (h !== q.headers.host) return no(new P.Refused(403, 'Not from here.')); } let n = 0; const parts = []; q.on('data', b => { n += b.length; if (n > 262144) { no(new P.Refused(413, 'Too large.')); q.destroy(); } else parts.push(b); }); q.on('end', () => { try { const v = JSON.parse(Buffer.concat(parts)); if (!v || typeof v !== 'object') throw 0; ok(v); } catch (e) { no(new P.Refused(400, 'Broken JSON.')); } }); q.on('error', no); });
 
 /* ---------- the page behind a share link ---------- */
@@ -42,19 +46,21 @@ async function route(q, r) {
     m = /^\/cards\/(\w+?)(-tall)?\.png$/.exec(at); if (m) { limit(q, 'png', 90, 60); const c = await P.shared(m[1]); if (!c) return send(r, 404, { 'content-type': 'text/plain' }, Buffer.from('No such card')); const b = await cards.png(m[1] + (m[2] || '') + hash(Buffer.from(JSON.stringify(c))), c, !!m[2]); return send(r, 200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' }, b, q); }
     if (at === '/share.png' || at === '/icon.png') { const b = await house(at); return send(r, 200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' }, b, q); }
   }
-  for (const x of [auth, store]) if (x.routes.some(p => at.startsWith(p))) { const a = await x.handle(q); return json(r, a.status, a.body); }
+  if (at === '/v1/webhooks/stripe' && M === 'POST') { limit(q, 'hook', 600, 60); await store.webhook(await raw(q), q.headers['stripe-signature']); return json(r, 200, {}); }
   if (!at.startsWith('/v1/')) return send(r, M === 'GET' && !path.extname(at) ? 302 : 404, M === 'GET' && !path.extname(at) ? { location: '/' } : { 'content-type': 'text/plain' }, path.extname(at) ? Buffer.from('Not here') : undefined);
   limit(q, 'v1', 400, 60); const jar = cookies(q), pid = await P.player(jar.bv), tools = !!TOOLS && same(jar.bvt || '', TOOLS), who = () => pid || (() => { throw new P.Refused(401, 'This browser has no company here.', 'no_player'); })(), k = `${M} ${at}`;
-  if (k === 'GET /v1/bootstrap') { const key = url.searchParams.get('tools'), on = tools || !!TOOLS && !!key && same(key, TOOLS); return json(r, 200, { version: C.version, flags: { tools: on }, company: pid ? await P.current(pid) : null }, on && !tools ? { 'set-cookie': cookie(q, 'bvt', TOOLS, 30) } : {}); }
+  const x = { q, pid, tools, url, jar, who, home: HOME || `http://${q.headers.host}`, body: () => body(q), limit: (what, max, secs) => limit(q, what, max, secs), cookie: (name, v, days) => cookie(q, name, v, days), session: async id => cookie(q, 'bv', await P.newSession(id)), json: (status, o, head) => json(r, status, o, head), redirect: (to, head = {}) => send(r, 302, { location: to, 'cache-control': 'no-store', ...head }) };
+  for (const m of [auth, store, stats]) if (m.routes.some(p => at.startsWith(p))) return m.handle(k, x);
+  if (k === 'GET /v1/bootstrap') { const key = url.searchParams.get('tools'), on = tools || !!TOOLS && !!key && same(key, TOOLS); const [company, me, from, sale] = await Promise.all([pid ? P.current(pid) : null, P.me(pid), gate(), store.enabled]); return json(r, 200, { version: C.version, flags: { tools: on, ways: auth.ways, gate: from, store: !!sale && (store.here(q) || on) }, company: company || null, me }, on && !tools ? { 'set-cookie': cookie(q, 'bvt', TOOLS, 30) } : {}); }
   if (k === 'GET /v1/standings') return json(r, 200, await P.standings(pid)); if (k === 'GET /v1/me/export') { limit(q, 'export', 6, 600); return json(r, 200, await P.exportAll(who()), { 'content-disposition': 'attachment; filename="biovibe.json"' }); }
   if (M === 'DELETE') { const o = q.headers.origin; if (o && new URL(o).host !== q.headers.host) throw new P.Refused(403, 'Not from here.'); if (at === '/v1/standings') { await P.unpublish(who()); return json(r, 200, {}); } if (at === '/v1/me') { await P.forget(who()); return json(r, 200, {}, { 'set-cookie': cookie(q, 'bv', '', 0) }); } const m = /^\/v1\/companies\/([0-9a-f-]{36})$/.exec(at); if (m) { await P.close(who(), m[1]); return json(r, 200, {}); } }
   if (M !== 'POST') throw new P.Refused(404, 'Not here.'); const b = await body(q);
   switch (at) {
     case '/v1/companies': { limit(q, 'found', 40, 3600); let id = pid, head = {}; if (!id) { id = await P.newPlayer(); head = { 'set-cookie': cookie(q, 'bv', await P.newSession(id)) }; } return json(r, 201, { company: await P.found(id, b) }, head); }
-    case '/v1/commands': return json(r, 200, await P.commands(who(), b, tools));
+    case '/v1/commands': return json(r, 200, await P.commands(who(), b, tools, await gate()));
     case '/v1/events': await P.events(pid, b); return json(r, 200, {});
     case '/v1/cards': { limit(q, 'share', 60, 600); const code = await P.share(who(), b); return json(r, 200, { code, url: `${HOME || 'http://' + q.headers.host}/c/${code}`, image: `/cards/${code}.png`, tall: `/cards/${code}-tall.png` }); }
-    case '/v1/standings': limit(q, 'rank', 20, 600); await P.publish(who(), b); return json(r, 200, {});
+    case '/v1/standings': limit(q, 'rank', 20, 600); await P.publish(who(), b, auth.ways.length > 0); return json(r, 200, {});
     case '/v1/handoff': limit(q, 'hand', 10, 600); return json(r, 200, { code: await P.handoff(who()) });
     case '/v1/handoff/claim': { limit(q, 'claim', 10, 600); return json(r, 200, {}, { 'set-cookie': cookie(q, 'bv', await P.newSession(await P.claim(b.code))) }); }
   }
@@ -70,7 +76,9 @@ server.keepAliveTimeout = 65000; server.headersTimeout = 66000;
 async function start() {
   if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is missing. The game needs its database.'); process.exit(1); }
   for (let i = 0; ; i++) try { const d = await db.migrate(); console.log(d.length ? 'migrations applied: ' + d.join(', ') : 'database is up to date'); break; } catch (e) { if (i > 5 || !/connect|timeout|ECONN|starting/i.test(e.message)) throw e; console.log('waiting for the database:', e.message); await new Promise(ok => setTimeout(ok, 3000)); }
-  server.listen(PORT, '0.0.0.0', () => console.log(`BioVibe ${C.version} on port ${PORT}`)); cards.load().catch(e => console.error('cards', e)); setInterval(() => P.tidy().catch(e => console.error('tidy', e.message)), 864e5).unref();
+  server.listen(PORT, '0.0.0.0', () => console.log(`BioVibe ${C.version} on port ${PORT}`)); cards.load().catch(e => console.error('cards', e)); const every = (ms, what, f) => setInterval(() => f().catch(e => console.error(what, e.message)), ms).unref();
+  every(864e5, 'tidy', P.tidy); every(36e5, 'auth', auth.tidy); every(9e5, 'store', store.tidy); P.backfill().catch(e => console.error('backfill', e.message));
+  console.log(`sign-in: ${auth.ways.join(', ') || 'off'} · store: ${store.countries.size && await store.enabled ? [...store.countries].join(' ') : 'off'} · analytics: ${stats.on ? 'on' : 'off, ANALYTICS_PIN is missing or shorter than 8 characters'}`);
 }
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { server.close(() => db.pool.end().then(() => process.exit(0))); server.closeIdleConnections(); setTimeout(() => process.exit(0), 8000).unref(); });
 start().catch(e => { console.error(e); process.exit(1); });

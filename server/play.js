@@ -10,6 +10,7 @@ async function player(key) {
   if (Date.now() - r.seen_at > 36e5) await q('with a as (update session set seen_at = now() where key_hash = $1) update player set seen_at = now() where id = $2', [h, r.player_id]); return r.player_id;
 }
 async function newSession(id) { const key = token(32); await q('insert into session (key_hash, player_id) values ($1, $2)', [sha(key), id]); return key; }
+const dropSession = key => key && q('delete from session where key_hash = $1', [sha(key)]);
 async function newPlayer() { return (await q('insert into player default values returning id')).rows[0].id; }
 
 /* ---------- companies ---------- */
@@ -17,31 +18,38 @@ const view = r => ({ id: r.id, state: JSON.parse(r.state) });
 async function current(id) { const r = (await q('select id, state from company where player_id = $1 and closed_at is null order by created_at desc limit 1', [id])).rows[0]; return r && view(r); }
 const cleanName = (t, max) => { t = String(t || '').normalize('NFC').trim().replace(/\s+/g, ' '); if (t.length < 2 || t.length > max || G.badName(t) || /[\p{C}]/u.test(t) || /https?:|www\.|@\w+\.\w/i.test(t)) no(400, 'That name is taken, or should be. Try another.'); return t; };
 async function found(pid, o) {
-  const { BALANCE: B } = require('../app/data.js'), now = Date.now(), start = { name: cleanName(o.name, 30), face: int(o.face, 6), background: int(o.background, B.start.background.length), city: int(o.city, B.start.city.length), asset: int(o.asset, B.start.asset.length) };
+  const { BALANCE: B } = require('../app/data.js'), now = Date.now(), start = { name: cleanName(o.name, 30), me: o.me ? cleanName(o.me, 18) : '', face: int(o.face, 6), background: int(o.background, B.start.background.length), city: int(o.city, B.start.city.length), asset: int(o.asset, B.start.asset.length) };
   const past = (await q("select name, end_kind as kind, years from company where player_id = $1 and end_kind is not null and not tool order by created_at desc limit 20", [pid])).rows.reverse(), s = (() => { try { return G.found(start, now, token(9), past); } catch (e) { return no(400, e.message); } })();
   return tx(async c => {
-    await c.query('update company set closed_at = now() where player_id = $1 and closed_at is null', [pid]);
+    for (const o of (await c.query('select id from company where player_id = $1 and closed_at is null', [pid])).rows) await shut(c, pid, o.id);
     const r = (await c.query('insert into company (player_id, name, state, secret, content_version) values ($1, $2, $3, $4, $5) returning id, state', [pid, s.name, JSON.stringify(s), token(24), String(C.version)])).rows[0];
-    await pipeline(c, r.id, s); await c.query("insert into play_event (player_id, company_id, name, source, version, data) values ($1, $2, 'founded', 'server', $3, $4)", [pid, r.id, String(C.version), { background: start.background, city: start.city, asset: start.asset, companies: past.length }]); return view(r);
+    await where(c, r.id, s); await pipeline(c, r.id, s); await c.query("insert into play_event (player_id, company_id, name, source, version, data) values ($1, $2, 'founded', 'server', $3, $4)", [pid, r.id, String(C.version), { background: start.background, city: start.city, asset: start.asset, companies: past.length }]); return view(r);
   });
 }
-const close = (pid, id) => q('update company set closed_at = now() where id = $1 and player_id = $2 and closed_at is null', [id, pid]);
+// Closing a company keeps bought cash that was not spent. It waits for the next company, counted in rounds.
+async function shut(c, pid, id) {
+  const r = (await c.query('select state from company where id = $1 and player_id = $2 and closed_at is null for update', [id, pid])).rows[0]; if (!r) return; const s = JSON.parse(r.state), left = s.paid > 0 ? s.paidR : 0; if (left) { G.debit(s, s.paid); await c.query('update player set kept_rounds = kept_rounds + $2 where id = $1', [pid, left]); }
+  await c.query('update company set closed_at = now(), state = $2 where id = $1', [id, JSON.stringify(s)]);
+}
+const close = (pid, id) => tx(c => shut(c, pid, id));
 
 // Runs a batch of actions. A repeated id is answered from the log and changes nothing.
-async function commands(pid, b, tools) {
+async function commands(pid, b, tools, gate = 0) {
   if (!Array.isArray(b.commands) || b.commands.length > 60) no(400, 'Too many actions at once.'); if (String(b.version) !== String(C.version)) no(426, 'There is a new version of the game.', 'reload');
   return tx(async c => {
     const row = (await c.query('select * from company where id = $1 and player_id = $2 and closed_at is null for update', [b.company, pid])).rows[0]; if (!row) no(404, 'This company is not here any more.');
-    let s = JSON.parse(row.state); const roll = k => G.chance(row.secret, k), results = [], old = b.commands.length ? new Map((await c.query('select id, error, got from command_log where company_id = $1 and id = any($2)', [row.id, b.commands.map(x => String(x.id))])).rows.map(r => [r.id, r])) : new Map(); let news = [], did = false;
+    let s = JSON.parse(row.state); const roll = k => G.chance(row.secret, k), results = [], old = b.commands.length ? new Map((await c.query('select id, error, got from command_log where company_id = $1 and id = any($2)', [row.id, b.commands.map(x => String(x.id))])).rows.map(r => [r.id, r])) : new Map(); let news = [], did = false; const made = []; if (tools) await c.query('update player set staff = true where id = $1 and not staff', [pid]);
     for (const x of b.commands) {
       const id = String(x.id || ''); if (!/^[\w.-]{4,60}$/.test(id) || typeof x.name !== 'string') no(400, 'That action is broken.'); const was = old.get(id); if (was) { results.push({ id, error: was.error || undefined, got: was.got ?? undefined }); continue; }
       const now = Date.now(), at = Math.round(Math.max(s.clock, now - LATE, Math.min(now, +x.at || now))), args = x.args && typeof x.args === 'object' ? x.args : {}; if (JSON.stringify(args).length > 2000) no(400, 'That action is too long.'); let error, got;
-      try { const copy = structuredClone(s), before = copy.n, r = G.run(copy, at, x.name, args, roll, tools); s = copy; did = true; got = ['open', 'tool'].includes(x.name) ? r.got ?? null : undefined; if (s.n > before) news.push(...s.feed.filter(f => f.id > before).reverse());
+      try { if (gate && x.name === 'book' && G.gated(s, args.n, gate) && !(await c.query('select signed_at from player where id = $1', [pid])).rows[0].signed_at) throw Error('Save your company first. It needs an owner from here on.');
+        const copy = structuredClone(s), before = copy.n, r = G.run(copy, at, x.name, args, roll, tools); s = copy; did = true; got = ['open', 'tool'].includes(x.name) ? r.got ?? null : undefined; if (s.n > before) news.push(...s.feed.filter(f => f.id > before).reverse());
+        if (x.name === 'book') { const j = r.got, o = G.options(s, args.n, j.i).find(z => z[0] === j.choice); made.push({ at, job: G.steps(s, args.n)[j.i].id, option: j.choice, label: String(o?.[1] || j.choice).slice(0, 80), ok: j.ok, h: j.h, r: j.r, lead: j.who, help: j.help, cost: j.spent, seconds: Math.round(j.total) }); }
         if (x.name === 'open') { await pipeline(c, row.id, s); await c.query('insert into readout (company_id, at, drug, stage, result, risk, cards, program_id) values ($1, to_timestamp($2::float8 / 1000), $3, $4, $5, $6, $7, (select p.id from program p join asset a on a.id = p.asset_id where a.company_id = $1 and a.no = $3 and p.no = 1))', [row.id, at, r.got.out?.[0]?.no || s.drug.no, args.n, String(r.got.result), r.got.risk ?? null, JSON.stringify(r.got.out.map(f => [f.kind, f.key]))]); } }
       catch (e) { if (e instanceof Refused) throw e; if (e instanceof TypeError || e instanceof ReferenceError) console.error('engine', x.name, JSON.stringify(args).slice(0, 200), e.stack.split('\n').slice(0, 3).join(' ')); error = e instanceof TypeError ? 'That is not possible.' : String(e.message).slice(0, 200); }
       await c.query('insert into command_log (company_id, id, at, name, args, error, got) values ($1, $2, to_timestamp($3::float8 / 1000), $4, $5, $6, $7)', [row.id, id, at, x.name.slice(0, 40), args, error || null, got === undefined ? null : JSON.stringify(got)]); results.push({ id, error, got });
     }
-    if (did) await store(c, pid, row, s, news); return { results, state: b.digest === null || b.digest !== undefined && b.digest === G.digest(s) ? undefined : s };
+    if (did) await store(c, pid, row, s, news); if (made.length) await c.query("insert into play_event (at, player_id, company_id, name, source, version, data) select to_timestamp((x->>'at')::float8 / 1000), $1, $2, 'decided', 'server', $3, x - 'at' from jsonb_array_elements($4::jsonb) x", [pid, row.id, String(C.version), JSON.stringify(made)]); return { results, state: b.digest === null || b.digest !== undefined && b.digest === G.digest(s) ? undefined : s };
   });
 }
 // Keeps the asset and program tables in step with the company. An asset is a drug, a program is that drug in one indication.
@@ -56,17 +64,28 @@ async function pipeline(c, company, s) {
     insert into program (asset_id, no, indication, status, stage, ended_at) select a.id, 1, d.indication, d.status, d.stage, case when d.status <> 'active' then now() end from a join d using (no)
       on conflict (asset_id, no) do update set indication = excluded.indication, status = excluded.status, stage = greatest(program.stage, excluded.stage), ended_at = case when excluded.status = 'active' then null else coalesce(program.ended_at, excluded.ended_at) end`, [company, JSON.stringify(rows)]);
 }
+// The step a company is at and how long it has to wait, for the dashboard
+function where(c, id, s) { const n = Math.max(0, ...G.active(s)), due = Object.values(s.jobs).map(j => j.due); return c.query('update company set step_at = case when step is distinct from $2 then now() else step_at end, step = $2, wait_until = to_timestamp($3::float8 / 1000), paid = $4 where id = $1', [id, s.end ? 'end' : n ? `${n}.${Math.min(s.st[n].i, G.steps(s, n).length - 1) + 1}` : 'next', due.length ? Math.max(...due) : null, !!s.paidUsed]); }
 async function store(c, pid, row, s, news) {
   const stage = Math.max(1, ...Object.keys(s.st).map(Number)); await c.query('update company set state = $2, updated_at = now(), stage = greatest(stage, $3), drug = $4, tool = $5, end_kind = $6, years = $7, ended_at = coalesce(ended_at, to_timestamp($8::float8 / 1000)), content_version = $9 where id = $1', [row.id, JSON.stringify(s), stage, s.drug.no, !!s.tool, s.end?.kind || null, s.end?.years ?? null, s.end?.at ?? null, String(C.version)]);
-  await pipeline(c, row.id, s);
+  await where(c, row.id, s); await pipeline(c, row.id, s);
   if (news.length) await c.query("insert into play_event (at, player_id, company_id, name, source, version, data) select to_timestamp((x->>'at')::float8 / 1000), $1, $2, 'card', 'server', $3, x - 'at' from jsonb_array_elements($4::jsonb) x", [pid, row.id, String(C.version), JSON.stringify(news.map(f => ({ at: f.at, kind: f.kind, key: f.key, no: f.no, stage: f.stage, month: f.month, ok: f.ok, choice: f.choice, h: f.h, r: f.r, cash: f.cash, sev: f.sev, cause: f.cause })))]);
 }
 
 /* ---------- what the browser tells about playing ---------- */
+// Alongside, one line per visit is kept up to date. That is all the counting that happens while people play.
+const DEVICE = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' };
+function visitOf(ok) {
+  const v = { ms: 0, screen: null, device: null, source: null, founding: 0 };
+  for (const { name, data: d } of ok) { if (name === 'screen') { v.ms += Math.min(18e5, Math.max(0, +d.ms || 0)); if (typeof d.s === 'string') v.screen = d.s.slice(0, 40); } if (['landing_opened', 'returned'].includes(name)) { v.device ||= DEVICE[d.device] || null; if (d.first) v.source = d.code ? 'Shared card' : d.x || /^(t\.co|x\.com|(www\.|mobile\.)?twitter\.com)$/.test(d.ref || '') ? 'X' : d.utm ? String(d.utm).slice(0, 40) : d.ref ? String(d.ref).replace(/^www\./, '').slice(0, 60) : 'Direct'; } if (name === 'guest_started') v.founding = Math.max(v.founding, 1); if (name === 'founding_step') v.founding = Math.max(v.founding, 1 + Math.min(4, +d.step || 0)); if (name === 'company_founded') v.founding = 7; }
+  return v;
+}
 async function events(pid, b) {
   if (!Array.isArray(b.events) || b.events.length > 100 || !/^\w{4,20}$/.test(b.sid || '')) no(400, 'No.'); const now = Date.now(), ok = b.events.filter(e => e && /^\w{2,40}$/.test(e.name) && Number.isInteger(e.n) && e.n < 1e6).map(e => { const data = e.data && typeof e.data === 'object' && !Array.isArray(e.data) ? e.data : {}; return { n: e.n, name: e.name, at: Math.min(now, Math.max(now - 864e5, +e.t || now)), data: JSON.stringify(data).length < 3000 ? data : { long: true } }; });
   if (!ok.length) return; const company = pid && /^[0-9a-f-]{36}$/.test(b.company || '') ? (await q('select id from company where id = $1 and player_id = $2', [b.company, pid])).rows[0]?.id : null;
-  await q("insert into play_event (at, player_id, company_id, sid, n, name, version, data) select to_timestamp((x->>'at')::float8 / 1000), $1, $2, $3, (x->>'n')::int, x->>'name', $4, x->'data' from jsonb_array_elements($5::jsonb) x on conflict do nothing", [pid, company || null, b.sid, String(b.version || '').slice(0, 20), JSON.stringify(ok)]);
+  const v = visitOf(ok);
+  await q(`with x as (insert into visit (sid, player_id, first_at, last_at, active_ms, records, device, source, screen, founding) values ($3, $1, $6, $7, $8, $9, $10, $11, $12, $13) on conflict (sid) do update set player_id = coalesce(excluded.player_id, visit.player_id), first_at = least(visit.first_at, excluded.first_at), last_at = greatest(visit.last_at, excluded.last_at), active_ms = visit.active_ms + excluded.active_ms, records = visit.records + excluded.records, device = coalesce(visit.device, excluded.device), source = coalesce(visit.source, excluded.source), screen = coalesce(excluded.screen, visit.screen), founding = greatest(visit.founding, excluded.founding))
+    insert into play_event (at, player_id, company_id, sid, n, name, version, data) select to_timestamp((x->>'at')::float8 / 1000), $1, $2, $3, (x->>'n')::int, x->>'name', $4, x->'data' from jsonb_array_elements($5::jsonb) x on conflict do nothing`, [pid, company || null, b.sid, String(b.version || '').slice(0, 20), JSON.stringify(ok), new Date(Math.min(...ok.map(e => e.at))), new Date(Math.max(...ok.map(e => e.at))), Math.round(v.ms), ok.length, v.device, v.source, v.screen, v.founding]);
 }
 
 /* ---------- share cards ---------- */
@@ -81,20 +100,28 @@ const shared = async (c, visit) => /^[a-z0-9]{6,12}$/.test(c) ? (await q(visit ?
 /* ---------- rankings ---------- */
 const settings = new Map(); async function setting(key) { const k = settings.get(key); if (k && Date.now() - k.at < 30000) return k.v; const v = (await q('select value from setting where key = $1', [key])).rows[0]?.value; settings.set(key, { v, at: Date.now() }); return v; }
 async function standings(pid) {
-  const season = +(await setting('season')) || 1, top = (await q('select alias, ms::float8 as ms, drugs, tech, face from finish_result where season = $1 and not hidden order by ms limit 100', [season])).rows;
-  const mine = pid && (await q('select alias, ms::float8 as ms, drugs, tech, face, 1 + (select count(*) from finish_result b where b.season = a.season and not b.hidden and b.ms < a.ms)::int as rank from finish_result a where player_id = $1 and season = $2', [pid, season])).rows[0]; return { season, top, mine: mine || null };
+  // Bootstrapped lists companies without bought cash. Open lists everyone, each player once with the faster company.
+  const season = +(await setting('season')) || 1, board = async all => {
+    const from = all ? '(select distinct on (player_id) * from finish_result where season = $1 and not hidden order by player_id, ms) f' : '(select * from finish_result where season = $1 and not hidden and not paid) f', rows = (await q(`select alias, ms::float8 as ms, drugs, tech, face, rank, mine from (select f.*, (rank() over (order by ms))::int as rank, f.player_id = $2 as mine from ${from}) t where rank <= 100 or mine order by ms limit 101`, [season, pid || null])).rows;
+    return { top: rows.slice(0, 100).map(({ mine, rank, ...r }) => r), mine: rows.find(r => r.mine) || null };
+  };
+  const [bootstrapped, open] = await Promise.all([board(false), board(true)]); return { season, bootstrapped, open };
 }
-async function publish(pid, b) {
+async function publish(pid, b, needAccount) {
+  if (needAccount && !(await q('select signed_at from player where id = $1', [pid])).rows[0]?.signed_at) no(403, 'The board needs an account, so nobody else can take your place.', 'sign_in');
   if ((await setting('rankings')) === false) no(503, 'The board is closed for a moment.'); const alias = cleanName(b.alias, 24), r = (await q("select id, state, tool from company where id = $1 and player_id = $2 and end_kind = 'approved'", [b.company, pid])).rows[0]; if (!r) no(400, 'Only approved drugs get on the board.'); if (r.tool) no(400, 'Companies that used playtest tools stay off the board.');
-  const s = JSON.parse(r.state), season = +(await setting('season')) || 1; await q('insert into finish_result (player_id, season, company_id, alias, ms, drugs, tech, face) values ($1, $2, $3, $4, $5, $6, $7, $8) on conflict (player_id, season) do update set alias = excluded.alias, company_id = excluded.company_id, ms = excluded.ms, drugs = excluded.drugs, tech = excluded.tech, face = excluded.face, published_at = now() where excluded.ms <= finish_result.ms', [pid, season, r.id, alias, Math.round(s.end.at - s.born), s.drug.no, s.pick[2], s.face]);
+  const s = JSON.parse(r.state), season = +(await setting('season')) || 1; await q('insert into finish_result (player_id, season, company_id, alias, ms, drugs, tech, face, paid) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) on conflict (player_id, season, paid) do update set alias = excluded.alias, company_id = excluded.company_id, ms = excluded.ms, drugs = excluded.drugs, tech = excluded.tech, face = excluded.face, published_at = now() where excluded.ms <= finish_result.ms', [pid, season, r.id, alias, Math.round(s.end.at - s.born), s.drug.no, s.pick[2], s.face, !!s.paidUsed]);
 }
 const unpublish = pid => q('delete from finish_result where player_id = $1', [pid]);
 
 /* ---------- another device, export, delete ---------- */
 async function handoff(pid) { const c = code(8).toUpperCase(); await q('delete from handoff where player_id = $1 or expires_at < now()', [pid]); await q("insert into handoff (code_hash, player_id, expires_at) values ($1, $2, now() + interval '10 minutes')", [sha(c), pid]); return c.slice(0, 4) + '-' + c.slice(4); }
 async function claim(text) { const c = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), r = c.length === 8 && (await q('delete from handoff where code_hash = $1 and expires_at > now() returning player_id', [sha(c)])).rows[0]; if (!r) no(400, 'That code does not work. It may be used up or older than ten minutes.'); return r.player_id; }
-async function exportAll(pid) { const all = async (sql) => (await q(sql, [pid])).rows; return { player: (await all('select created_at, seen_at from player where id = $1'))[0], companies: (await all('select id, name, state, created_at, ended_at, end_kind from company where player_id = $1 order by created_at')).map(r => ({ ...r, state: { ...JSON.parse(r.state), seed: undefined } })), drugs: await all('select a.company_id, a.name, a.technology, a.target, p.indication, p.stage, p.status from asset a join company c on c.id = a.company_id left join program p on p.asset_id = a.id where c.player_id = $1 order by a.created_at, a.no, p.no'), actions: await all('select l.company_id, l.at, l.name, l.args from command_log l join company c on c.id = l.company_id where c.player_id = $1 order by l.at'), records: await all('select at, name, data from play_event where player_id = $1 order by id'), shared: await all('select s.code, s.card, s.created_at from share_card s join company c on c.id = s.company_id where c.player_id = $1'), ranking: await all('select alias, ms, published_at from finish_result where player_id = $1') }; }
+async function exportAll(pid) { const all = async (sql) => (await q(sql, [pid])).rows; return { player: (await all('select no, created_at, seen_at, signed_at from player where id = $1'))[0], accounts: await all('select provider, subject, label, created_at from identity where player_id = $1'), purchases: await all('select id, pack, cents, currency, cash, status, country, created_at, paid_at from purchase where player_id = $1 order by created_at'), visits: await all('select first_at, last_at, active_ms::float8 as active_ms, device, source from visit where player_id = $1 order by first_at'), companies: (await all('select id, name, state, created_at, ended_at, end_kind from company where player_id = $1 order by created_at')).map(r => ({ ...r, state: { ...JSON.parse(r.state), seed: undefined } })), drugs: await all('select a.company_id, a.name, a.technology, a.target, p.indication, p.stage, p.status from asset a join company c on c.id = a.company_id left join program p on p.asset_id = a.id where c.player_id = $1 order by a.created_at, a.no, p.no'), actions: await all('select l.company_id, l.at, l.name, l.args from command_log l join company c on c.id = l.company_id where c.player_id = $1 order by l.at'), records: await all('select at, name, data from play_event where player_id = $1 order by id'), shared: await all('select s.code, s.card, s.created_at from share_card s join company c on c.id = s.company_id where c.player_id = $1'), ranking: await all('select alias, ms, published_at from finish_result where player_id = $1') }; }
 const forget = pid => q('delete from player where id = $1', [pid]);
 // Once a day: records older than 13 months go.
-const tidy = () => tx(async c => { await c.query("delete from play_event where at < now() - interval '13 months'"); await c.query("delete from command_log where created_at < now() - interval '13 months'"); await c.query('delete from handoff where expires_at < now()'); });
-module.exports = { Refused, player, newPlayer, newSession, current, found, close, commands, events, share, shared, standings, publish, unpublish, handoff, claim, exportAll, forget, tidy };
+const tidy = () => tx(async c => { await c.query("delete from play_event where at < now() - interval '13 months'"); await c.query("delete from visit where last_at < now() - interval '13 months'"); await c.query("delete from command_log where created_at < now() - interval '13 months'"); await c.query('delete from handoff where expires_at < now()'); });
+const me = async pid => { const r = pid && (await q("select no, signed_at is not null as signed, kept_rounds::float8 as kept, (select coalesce(jsonb_agg(jsonb_build_object('way', provider, 'label', label) order by created_at), '[]') from identity where player_id = p.id) as ways from player p where id = $1", [pid])).rows[0]; return r || null; };
+// Companies from before the dashboard get their step written down once
+const backfill = async () => { for (const r of (await q('select id, state from company where step is null limit 5000')).rows) await where({ query: q }, r.id, JSON.parse(r.state)).catch(e => console.error('backfill', e.message)); };
+module.exports = { Refused, me, setting, shut, dropSession, backfill, player, newPlayer, newSession, current, found, close, commands, events, share, shared, standings, publish, unpublish, handoff, claim, exportAll, forget, tidy };
