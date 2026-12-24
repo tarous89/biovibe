@@ -26,7 +26,7 @@ const Office = T => {
   const reload = () => { T.reset(); location.reload(); };
   async function welcome(d, way) {
     log('signed_in', { way, fresh: !!d.fresh }); if (d.ticket) { ticket = d.ticket; return merge(); } if (!d.fresh || !T.S) { Net.sendEvents(true); return reload(); }
-    await T.refresh(); beep(523, 659, 784, 1046); close(); toast('Saved', 'The company has an owner now. It is you.'); const f = then; then = null; if (f) push(f);
+    await T.refresh(); beep('yes'); close(); toast('Saved', 'The company has an owner now. It is you.'); const f = then; then = null; if (f) push(f);
   }
   // X often comes back in another window. The window that was left behind asks who is playing as soon as somebody looks at it again.
   async function seen() {

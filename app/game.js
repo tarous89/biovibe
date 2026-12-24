@@ -33,14 +33,9 @@ Net.on({
 async function refresh() { try { const d = await Net.reboot(); if (d.company) { S = d.company.state; shownCash = null; save(); if (pg.hidden) render(); } } catch (e) {} }
 
 /* ---------- sound ---------- */
-let audio;
-function beep(...notes) {
-  if (!opts.sound) return;
-  try {
-    audio = audio || new AudioContext();
-    notes.forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.09; o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.035, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.13); });
-  } catch (e) {}
-}
+// beep(523, 659) plays notes, beep('stamp') plays a sound from sound.js.
+const beep = (...notes) => { if (opts.sound) try { Sound.play(notes); } catch (e) {} };
+Sound.listen();
 Games.sound(beep);
 // Which game is open, for the time records
 for (const k of [...Object.keys(ICON), 'swipe', 'badges', 'legal', 'pitch', 'report', 'twins', 'stamp', 'mark']) if (typeof Games[k] === 'function') { const f = Games[k]; Games[k] = (...a) => { Games.now = k; return f(...a); }; }
@@ -68,10 +63,10 @@ function render() {
   if (shownCash !== null && S.cash > shownCash) fly(S.cash - shownCash); shownCash = S.cash;
   if (same) $('.pane').scrollTop = keep; clock(); Stage.flush();
 }
-function fly(n) { const d = document.createElement('b'); d.textContent = '+' + usd(n); $('#fly').append(d); setTimeout(() => d.remove(), 1500); beep(784, 988, 1175); }
+function fly(n) { const d = document.createElement('b'); d.textContent = '+' + usd(n); $('#fly').append(d); setTimeout(() => d.remove(), 1500); beep('coin'); }
 // Hype and risk stay hidden until the choice is made. Then they pop up and fly to their meters.
 const chip = (n, what) => n ? `<b class="${what}">${ico(what === 'hype' ? 'flame' : 'cloud', 24)}${sign(n)} ${what}</b>` : '';
-function reveal(fx, title = '') { if (!fx || !fx.h && !fx.r && !fx.cash) return; const d = document.createElement('div'); d.className = 'fx'; d.innerHTML = `${title ? `<h2>${title}</h2>` : ''}${fx.cash ? `<b class="got">${ico('coin', 24)}+${usd(fx.cash)}</b>` : ''}${chip(fx.h, 'hype')}${chip(fx.r, 'risk')}`; $('#fxs').append(d); setTimeout(() => d.remove(), 2300); beep(...(fx.h >= 0 ? [523, 784] : [392, 311])); if (fx.r) setTimeout(() => beep(...(fx.r > 0 ? [220, 165] : [660, 880])), 420); }
+function reveal(fx, title = '') { if (!fx || !fx.h && !fx.r && !fx.cash) return; const d = document.createElement('div'); d.className = 'fx'; d.innerHTML = `${title ? `<h2>${title}</h2>` : ''}${fx.cash ? `<b class="got">${ico('coin', 24)}+${usd(fx.cash)}</b>` : ''}${chip(fx.h, 'hype')}${chip(fx.r, 'risk')}`; $('#fxs').append(d); setTimeout(() => d.remove(), 2300); beep(fx.h >= 0 ? 'up' : 'down'); if (fx.r) setTimeout(() => beep(fx.r > 0 ? 'danger' : 'safe'), 420); }
 
 // Somebody who taps an ad finds its joke again: the same picture and words, then the way into the game. The key is the start of utm_content in the link.
 const JOKES = {
@@ -270,7 +265,7 @@ function envelope(n) {
   show('envelope', 'The result is in', `<p>${n < 5 ? 'The lab has sent a folder.' : n === 5 ? 'The factory has sent a certificate.' : n === 6 ? 'The agency has written back.' : n === 10 ? 'The agency has decided.' : 'The data are locked. Nobody has looked.'} ${stName(n)} is either done or it is not.</p><div class="facts"><div><b>${G.round(S, n) && s.odds ? s.odds.medium : risk(n)}%</b><small>risk you carried in here</small></div><div><b>${c || 'No'}</b><small>${c === 1 ? 'thing' : 'things'} in the closet that could fall out</small></div></div><p class="s">It was decided when you started step ${J.id}. Waiting will not change it.</p>`, { art: Stage.scene('envelope:' + C.stages[n - 1][6], { who: S.face }), foot: btn('open', 'Open it', 'go', `data-n="${n}"`) });
 }
 async function openResult(n, b) {
-  if (opening) return; opening = true; b.disabled = true; b.textContent = 'Opening…'; beep(262, 330, 392);
+  if (opening) return; opening = true; b.disabled = true; b.textContent = 'Opening…'; beep('envelope');
   try { const [r] = await Promise.all([ask('open', { n }), new Promise(ok => setTimeout(ok, 900))]); log('readout', { stage: n, result: r.result }); opening = false; draft = null; tab = 'hq'; close(); present(r.out); }
   catch (e) { opening = false; if (view === 'envelope') { b.disabled = false; b.textContent = 'Open it'; } toast('Not yet', e.message); }
 }
@@ -411,7 +406,7 @@ function full(f, fresh) {
       ${trouble ? `<div class="whack"><span>${c.fix}</span><div class="bar"><i id="wh" style="width:0"></i></div></div>` : ''}
       ${c.blame ? `<p class="real no">${esc(c.blame)}${f.kind === 'medium' ? ' The last step has to be repeated.' : f.kind === 'bad' ? ' The stage starts again.' : ''}</p>` : ''}${job ? `<p class="real ${c.good ? 'yes' : 'no'}">${esc(c.real)}</p>` : ''}${c.fact && !(job && f.closet) ? `<p class="real"><b>In real life</b> ${esc(c.fact)}</p>` : ''}
       <div class="row">${btn('share', 'Share', 'fix', `data-id="${f.id}"`)}${btn('uncard', trouble ? 'Live with it' : 'Continue', trouble ? '' : 'go')}</div></div></div>`;
-  if (fresh) ({ badge: () => beep(523, 659, 784, 1046), clear: () => beep(523, 659, 784, 1046), ending: () => beep(523, 659, 784, 1046, 1318), mishap: () => beep(220, 196, 165), medium: () => beep(262, 233, 196), bad: () => beep(262, 220, 175, 147), kill: () => beep(196, 175, 147, 110), bite: () => beep(311, 233, 156), job: () => beep(523, 659, 784), pitch: () => beep(523, 784), windfall: () => beep(659, 784, 988) }[f.kind] || (() => beep(392, 494)))();
+  if (fresh) beep(Sound.card(f));
   Stage.flush(); card.querySelector('.row .btn:last-child')?.focus({ preventScroll: true });
 }
 function uncard() { card.hidden = true; card.innerHTML = ''; pg.inert = false; root.inert = !pg.hidden; rest(REST); if (view === 'run' && queue[0]?.card) { tab = 'hq'; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; render(); } else if (view === 'run') running(runN, true); else if (view === 'feed') feedPage(true); else if (pg.hidden) render(); setTimeout(next, 160); }
@@ -517,7 +512,7 @@ const act = {
   tab(d) { tab = d.k; log('tab', { tab }); root.dataset.tab = ''; render(); }, track(d) { track = +d.n; beep(480); if (view === 'research') research(); else if (view === 'risk') riskPage(); else render(); },
   decide(d) { const n = +d.n || focus(); draft = null; decide(n); }, envelope(d) { log('envelope_opened', { stage: +d.n }); envelope(+d.n || focus()); }, open(d, b) { openResult(+d.n, b); },
   choose(d) { draft.choice = d.k; draft.q = d.q === undefined ? undefined : +d.q; log('option', { job: G.steps(S, draft.n)[draft.i].id, option: d.k }); beep(480); choose(true); },
-  note(d) { run('note', { n: draft.n, k: d.k }); log('asked', { job: G.steps(S, draft.n)[draft.i].id, option: d.k }); beep(392, 392, 523); choose(true); },
+  note(d) { run('note', { n: draft.n, k: d.k }); log('asked', { job: G.steps(S, draft.n)[draft.i].id, option: d.k }); beep('paper'); choose(true); },
   go() { staff(); }, back() { choose(); },
   assign(d) { const m = G.member(d.id); if (m.kind === 'agent') { if (draft.help.includes(d.id)) draft.help = draft.help.filter(x => x !== d.id); else if (draft.help.length < S.slots) draft.help.push(d.id); } else draft.who = d.id; log('assigned', { who: d.id }); beep(500); staff(true); },
   second() { run('wild', { k: 'second', n: draft.n }); if (draft.choice === st(draft.n).cross.k) draft.choice = null; log('wildcard', { k: 'second' }); choose(true); },
@@ -525,20 +520,20 @@ const act = {
     const Q = G.quote(S, draft.n, draft.who, draft.help.length, draft.choice); if (office.dips(Q.study + Q.labor, () => act.book())) return;
     const { n, i, choice, who: w, help, redo } = draft, top = S.feed.length ? S.feed[0].id : 0, j = run('book', { n, choice, who: w, help }), id = G.steps(S, n)[i].id;
     log('booked', { job: id, option: j.choice, ok: j.ok, h: j.h, r: j.r, lead: j.who, help: j.help, cost: j.spent, seconds: j.total }); draft = null; tab = 'hq';
-    running(n); if (!redo) reveal(j, 'Decision made'); shownCash = null;
+    running(n); if (!redo) reveal(j, 'Decision made'); shownCash = null; setTimeout(() => beep(n < 6 ? 'spin' : 'type'), redo ? 0 : 950);
     const news = S.feed.filter(f => f.id > top).reverse(), game = !(n === 1 && i < 2) && st(n).played[i] === undefined; setTimeout(() => { if (game) push(() => playJob(n)); present(news); }, game || news.length ? 1900 : 0);
     if (j.total >= 1200 && S.peak > 1) push(() => office.offer('wait'));
   },
   run(d) { log('run_opened'); running(+d.n || jobs()[0]?.n); }, playjob() { playJob(runN); },
-  join(d) { const Q = G.joinQuote(S, now(), runN, d.id); if (Q && office.dips(Q.cost, () => act.join(d))) return; const q = run('join', { n: runN, who: d.id }); log('joined', { who: d.id, cost: q.cost }); beep(500, 700); toast(`${G.member(d.id).name} is on it`); running(runN, true); },
+  join(d) { const Q = G.joinQuote(S, now(), runN, d.id); if (Q && office.dips(Q.cost, () => act.join(d))) return; const q = run('join', { n: runN, who: d.id }); log('joined', { who: d.id, cost: q.cost }); beep('hello'); toast(`${G.member(d.id).name} is on it`); running(runN, true); },
   person(d) { log('person_opened', { who: d.id }); person(d.id); }, stage(d) { log('stage_opened', { stage: +d.n }); stagePage(+d.n); },
   fund() { log('fund_opened'); fund(); }, pitch(d) { pitch(+d.n, +d.i); }, research() { research(); }, study(d) { study(+d.n, +d.i); },
   closeround(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Nobody else can join after this. Close it'; return; } const o = run('close', { n: +d.n }); log('round_closed'); close(); present(o.out); },
   hiring(d) { hiring(d.from); }, hire(d) { if (office.dips(G.signing(S, d.id), () => act.hire(d))) return; const o = run('hire', { who: d.id }); log('hired', { who: d.id }); close(); present(o.out); back(); }, network() { network(); }, market() { market(); },
-  wild(d) { if (d.k === 'intro') return fund(); if (d.k === 'second') { const n = active().find(m => !S.jobs[m] && !st(m).ready); return n ? decide(n) : toast('Not yet', 'Use it on your next decision.'); } const fx = run('wild', { k: d.k, n: view === 'run' ? runN : jobs()[0]?.n }); log('wildcard', { k: d.k }); beep(660, 880, 1100); if (fx) reveal(fx, C.wilds[d.k].name); else toast(C.wilds[d.k].name, 'The job is running faster.'); if (view === 'run') running(runN, true); else render(); },
+  wild(d) { if (d.k === 'intro') return fund(); if (d.k === 'second') { const n = active().find(m => !S.jobs[m] && !st(m).ready); return n ? decide(n) : toast('Not yet', 'Use it on your next decision.'); } const fx = run('wild', { k: d.k, n: view === 'run' ? runN : jobs()[0]?.n }); log('wildcard', { k: d.k }); beep('bubble'); if (fx) reveal(fx, C.wilds[d.k].name); else toast(C.wilds[d.k].name, 'The job is running faster.'); if (view === 'run') running(runN, true); else render(); },
   closet() { log('closet_opened'); closet(); }, clean(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.firstChild.textContent = 'Sure?'; return; } const o = run('clean', { id: d.id }); log('confessed', { key: d.id }); close(); present(o.out); },
   nextdrug() { draft = null; nextDrug(); }, idea2(d) { draft = { idea: d.k }; beep(480); nextDrug(); }, restartdrug() { const o = run('next', { k: draft.idea }); log('next_drug', { option: draft.idea, h: o.h, r: o.r }); draft = null; tab = 'hq'; close(); reveal(o, 'Decision made'); setTimeout(() => present(o.out), 1700); },
-  runway() { log('runway'); runway(); }, apply() { run('apply'); log('grant_applied', { stage: S.grant.n }); beep(330, 440); close(); render(); toast('Application sent', 'Somebody will read it. All of it, in theory.'); }, sell(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.querySelector('b').textContent = 'Really sell it?'; return; } const o = run('sell'); log('sold'); close(); present(o.out); }, fold(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.querySelector('b').textContent = 'Really? Tap again to close it for good'; return; } const o = run('fold'); log('folded'); close(); present(o.out); },
+  runway() { log('runway'); runway(); }, apply() { run('apply'); log('grant_applied', { stage: S.grant.n }); beep('stamp'); close(); render(); toast('Application sent', 'Somebody will read it. All of it, in theory.'); }, sell(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.querySelector('b').textContent = 'Really sell it?'; return; } const o = run('sell'); log('sold'); close(); present(o.out); }, fold(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.querySelector('b').textContent = 'Really? Tap again to close it for good'; return; } const o = run('fold'); log('folded'); close(); present(o.out); },
   ending() { ending(); }, standings() { log('standings_opened'); standings(); }, move() { log('move_opened'); move(); }, claim() { claim(); },
   async claimgo(d, b) { const code = $('#hand').value.trim(); if (!code) return; b.disabled = true; try { await Net.api('POST', '/v1/handoff/claim', { code }); localStorage.removeItem(KEY); location.reload(); } catch (e) { claim(e.message); } },
   boardk(d) { boardK = d.k; standings(); },
@@ -547,7 +542,7 @@ const act = {
   feed() { log('feed_opened'); feedN = 40; feedPage(); }, morefeed() { feedN += 60; feedPage(true); }, allseen() { run('seen', { all: true }); feedPage(true); },
   story(d) { const f = S.feed.find(x => x.id === +d.id); if (!f) return; log('card_opened', { card: f.kind, key: f.key }); whacks = 0; full(f); },
   uncard() { uncard(); }, soon() { restUntil = 0; next(); },
-  whack() { whacks++; const id = +card.querySelector('[data-act=share]').dataset.id, f = S.feed.find(x => x.id === id), j = f && jobFix(id); if (!j) return uncard(); beep(300 + whacks * 60); $('#wh').style.width = whacks / 8 * 100 + '%'; Stage.set(card.querySelector('.scenec'), Say.card(S, f).scene, gag(f)); const a = card.querySelector('.pict'); a.classList.remove('jolt'); void a.offsetWidth; a.classList.add('jolt'); if (whacks >= 8) { const b = run('fix', { n: j.n }); log('trouble_handled', { saved: Math.round(b / 1000) }); uncard(); toast('Fixed', `${span(b)} saved.`); } },
+  whack() { whacks++; const id = +card.querySelector('[data-act=share]').dataset.id, f = S.feed.find(x => x.id === id), j = f && jobFix(id); if (!j) return uncard(); beep(whacks >= 8 ? 'yes' : 300 + whacks * 60); $('#wh').style.width = whacks / 8 * 100 + '%'; Stage.set(card.querySelector('.scenec'), Say.card(S, f).scene, gag(f)); const a = card.querySelector('.pict'); a.classList.remove('jolt'); void a.offsetWidth; a.classList.add('jolt'); if (whacks >= 8) { const b = run('fix', { n: j.n }); log('trouble_handled', { saved: Math.round(b / 1000) }); uncard(); toast('Fixed', `${span(b)} saved.`); } },
   share(d) { const f = S.feed.find(x => x.id === +d.id), from = view; log('share_opened', { card: f.kind, key: f.key }); if (!card.hidden) { card.hidden = true; card.innerHTML = ''; pg.inert = false; } if (from === 'run') ret = () => S.jobs[runN] && running(runN); else if (from === 'ending') ret = ending; sharePage(f); },
   shareagain() { sharePage(shot.f, shot.tall); }, wide() { sharePage(shot.f, false); }, tall() { sharePage(shot.f, true); },
   x() { log('share_x', { key: shot.f.key, code: shot.link?.code }); },

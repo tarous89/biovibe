@@ -32,6 +32,10 @@ What the owner decided about how the game must feel. They apply to every stage, 
 17. **Keeping and passing must be fun.** A kept CV cheers. A rejected one goes through the shredder. Both say something.
 18. **Portraits share one quality**, that of the six founders. The founders' faces are never used for anyone else.
 
+## Sound
+
+30. **Every sound is a thing from the story**: a pipette, a rubber stamp, a shredder, a cash register. All are short, retro and made in code in `app/sound.js`. Approval, a dead drug and an empty bank account each have a sound of their own. No music. The sound switch and the phone's silent mode always win.
+
 ## Games
 
 19. **Show the field, then explain, then count down.** One short instruction, the time limit, 3, 2, 1, start.

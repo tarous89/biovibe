@@ -191,6 +191,13 @@ The owner asked for two checks: is everything a player does and reads believable
 | LPA is now a weak target, and hypothalamic obesity has an approved treatment | Both changed in 2026 |
 | Company calendar: discovery and candidate take longer, trial authorization shorter. The total stays 12.5 years | The roadmap in the game already said so |
 
+## Sound, 24 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Sound effects | The owner asked for sounds that fit the topic. The single beep is replaced by 28 short sounds in `app/sound.js`, made in code: things from the lab and the office, money, and a sound of their own for approval, a dead drug and an empty bank account. No music. The start page and the founding screens keep their old beeps while the start page test runs. |
+| Sound after another app | Phones stop the sound when the player opens another app or takes a call. The game now starts it again on return or at the next tap. |
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Revisit before public launch.

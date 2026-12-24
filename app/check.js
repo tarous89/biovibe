@@ -1,10 +1,16 @@
 // node app/check.js — checks the texts of all ten stages and plays 4,000 random companies plus 1,200 whole companies through the rules.
 const fs = require('fs'), path = require('path'), assert = require('assert'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const C = require('./content.js'), E = require('./engine.js'), { BALANCE: B, EVENTS: EV } = require('./data.js'), { play } = require('./bot.js');
+const Sound = require('./sound.js');
 const LETTERS = /[{}]|undefined|null|NaN/;
 const text = (s, f) => { // everything a card shows, filled in for this company
   const e = E.event[f.key] || E.event['achievement.' + f.key] || E.event['ending.' + f.key]; return e ? [e.title, e.copy, e.fact, e.offer, e.bite?.copy].filter(Boolean).map(t => E.fill(s, t)) : [];
 };
+
+if (isMainThread) { // every sound the game asks for exists, and so does the sound of every kind of card
+  for (const f of ['game.js', 'games.js', 'games2.js', 'office.js']) for (const [call] of fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(/beep\([^;]*/g)) for (const [, n] of call.matchAll(/'([a-z]+)'/g)) assert(Sound.LIST[n], `${f}: no sound called ${n}`);
+  for (const [k, n] of Object.entries(Sound.CARD)) assert(Sound.LIST[n], `card ${k}: no sound called ${n}`);
+}
 
 if (!isMainThread) {
   const { from, to } = workerData, ends = {}, seen = {};
