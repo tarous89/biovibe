@@ -1,0 +1,61 @@
+# Growth log
+
+What we learn from ads and players, what we changed because of it, and what happened next. Claude keeps this page. The owner decides.
+
+This repository is public. Amounts of money, buyers and business plans are kept in the owner's private project files and never here. No player is described here, only counts.
+
+## How it works
+
+| When | What happens |
+| --- | --- |
+| Every $10 of ad spend | The ads are reviewed and at most three changes suggested |
+| Every 50 new players | The game is reviewed: where people stop, what they finish, how long they play |
+| An error blocks players, ads, payments or tracking | It is reported at once |
+
+Checks run every 3 hours. Each review adds one entry to the [log](#log) with what was seen, how many people are behind it, the conclusion and the suggestion. When the owner decides, the entry gets the decision. The next review adds the outcome.
+
+**Rules**
+
+- One main measure per iteration. The others are watched, not chased.
+- One change to the game and one to the ads at a time, so we know what helped.
+- Small numbers are called small. With 50 players, a share of 40% can really be anything from 27% to 54%.
+- A player is somebody who founded a company. Our own test play is left out.
+- Nothing about players or campaigns is sent to ad networks. See [Data and iteration](ANALYTICS.md#campaign-links).
+
+## Iterations
+
+The next iteration starts when the goal is reached, or when the evidence says that another problem is bigger. The goals are starting guesses, except where a source is named. They are replaced by our own numbers as soon as we have them.
+
+| | Question | Main measure | Goal | Judge after |
+| --- | --- | --- | --- | --- |
+| 1 | Do the ads bring people who really arrive? | Game visits per ad click | 80% | 50 clicks |
+| 2 | Do visitors start? | Visitors who found a company | 40% | 100 visitors |
+| 3 | Is it fun beyond the joke? | Players who finish two stages | 25% | 100 players |
+| 4 | Do they come back? | Players back the next day, and after a week | 30% and 7% | 200 players |
+| 5 | Will they pay? | Players who buy a pack | 2% | 500 players |
+| 6 | Does it grow without ads? | New players from shared cards per 100 players | 20 | 500 players |
+
+The return goals are about the best quarter of mobile games: [just above 30% the next day and 6 to 7% after a week](https://gamedevreports.substack.com/p/gameanalytics-mobile-and-pc-game) (GameAnalytics, 2026). The median after a week is just under 4%.
+
+Watched in every review: hours played, stages finished, crashes and which ad each player came from.
+
+## Log
+
+### 0 · Start, 24 December 2026
+
+**Setup.** Five jokes, each as a square and a vertical video: p-value, 8 percent, Theranope, CRO reply, lab life. Two ad groups with the same budget, one for square videos in the timeline, search and profiles, one for vertical videos in the media viewer. Audience: interest in biotech or words such as "biotech" and "pharma", English, ten countries, phones only. Every ad has its own link.
+
+| Seen | People | Conclusion |
+| --- | --- | --- |
+| A first campaign bought views instead of clicks. No clicks in its first 527 views | 527 views | Too few to judge the video. The aim was wrong for finding players |
+| Ad links carried no tag | | A player could not be traced to an ad |
+| Only test play in the database | 0 players | No conclusion about the game yet |
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Replace the campaign for views with one for website visits | Live on 24 December, 10:03 UTC. All ten ads accepted |
+| Give each ad its own link | Done. The dashboard should show, for example, "traffic / pvalue-square" |
+| Start broad, then narrow the audience with results | Running |
+| Compare square with vertical | Running |
+
+**Next.** Iteration 1. The first review comes after $10.

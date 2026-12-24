@@ -13,6 +13,7 @@ You name a company, get $300,000 and a garage, and try to take a drug to approva
 | [ECONOMY.md](ECONOMY.md) | Fundraising, prices and the simulation results |
 | [TEAMS.md](TEAMS.md) | You, scientists, experts, AI agents, AGI and the leaderboards |
 | [ANALYTICS.md](ANALYTICS.md) | What is recorded, how changes ship and how Claude helps iterate |
+| [GROWTH.md](GROWTH.md) | What ads and players teach us, goals per iteration, decisions and outcomes |
 | [BACKEND.md](BACKEND.md) | API, saves, payments, loading speed, operations |
 | [REVIEW.md](REVIEW.md) | Build order and acceptance tests |
 | [DECISIONS.md](DECISIONS.md) | Every decision, accepted risks and remaining actions |
