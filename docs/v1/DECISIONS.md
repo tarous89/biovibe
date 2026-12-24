@@ -129,6 +129,8 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | When sign-up is asked | Offered after stage 1 and before the first long wait, required before stage 3, for the rankings and for buying. The `signin_from` setting moves or removes that limit. |
 | Store | The four packs are sold for real money through Stripe Checkout. |
 | Way to the packs | In the books, right under the balance. This replaces the separate store page. |
+| Packs on show | All four packs stand in the books. Locked ones say when they open. The owner wants every pack visible. |
+| The garage opens | A tap on the garage at HQ lists everything that is going on. |
 | Who sells | We do. Stripe’s Managed Payments, where Stripe is the seller and pays the taxes for an extra 3.5% per sale, is switched off for each payment. It is on by default in the account and refuses our payment settings. Open question for the owner, because it would also settle VAT and sales tax. |
 | What is sold | A fictional game token with no value outside the game. It is not money or a currency, and it cannot be paid out, transferred or exchanged. The game keeps showing it in dollars. The terms say all of this. |
 | Refunds | None. Every purchase is final, and the terms say so. The buyer ticks a box before each payment, the words and the time are kept with the order, and an email confirms them. By the owner’s decision of 24 December 2026. |

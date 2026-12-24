@@ -96,7 +96,7 @@ const YARD = { 2: [9, 56], 3: [31, 47], 4: [90, 58], 5: [72, 48], 6: [55, 52], 7
 const short = m => m.id === 'you' && S.me ? esc(S.me) : m.name.replace(/^Dr (\w+).*/, 'Dr $1').split(' ').slice(0, m.name.startsWith('Dr') ? 2 : 1).join(' ');
 function yard() {
   Stage.sign = G.drugName(S); const ids = Object.keys(S.crew), chatty = ids[Math.floor(now() / 9000) % ids.length], done = n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n];
-  return `<div class="scene"><div class="sign">${esc(S.name)}</div>${office.visit()}${Object.entries(YARD).filter(([n]) => done(+n)).map(([n, [x, y]]) => `<span class="prop2 live" style="left:${x}%;top:${y}%;z-index:${y}">${Stage.pic('yard' + n, 62)}</span>`).join('')}${ids.map((id, i) => { const m = G.member(id), [x, y, dx] = SPOTS[i % SPOTS.length], j = jobOf(id); return `<button class="mover ${j ? 'busy' : ''}" style="left:${x}%;top:${y}%;--dx:${dx * 2}px;--d:${5 + dx % 5}s;z-index:${y}" data-act="person" data-id="${id}" aria-label="${m.name}${j ? ', working' : ''}">${j ? `<span class="work">${ico(stepIcon(j.n, j.i), 24)}</span>` : id === chatty ? `<span class="bub">${m.idle}</span>` : ''}${Stage.pawn(who(m.face), !!j, 66)}<span class="tag">${short(m)}</span></button>`; }).join('')}</div>`;
+  return `<div class="scene"><button class="shed" data-act="garage" aria-label="Into the garage, see everything that is going on"></button><button class="sign" data-act="garage">${esc(S.name)}<small>${jobs().length ? `${jobs().length} running` : 'Nothing running'} ›</small></button>${office.visit()}${Object.entries(YARD).filter(([n]) => done(+n)).map(([n, [x, y]]) => `<span class="prop2 live" style="left:${x}%;top:${y}%;z-index:${y}">${Stage.pic('yard' + n, 62)}</span>`).join('')}${ids.map((id, i) => { const m = G.member(id), [x, y, dx] = SPOTS[i % SPOTS.length], j = jobOf(id); return `<button class="mover ${j ? 'busy' : ''}" style="left:${x}%;top:${y}%;--dx:${dx * 2}px;--d:${5 + dx % 5}s;z-index:${y}" data-act="person" data-id="${id}" aria-label="${m.name}${j ? ', working' : ''}">${j ? `<span class="work">${ico(stepIcon(j.n, j.i), 24)}</span>` : id === chatty ? `<span class="bub">${m.idle}</span>` : ''}${Stage.pawn(who(m.face), !!j, 66)}<span class="tag">${short(m)}</span></button>`; }).join('')}</div>`;
 }
 const staffed = j => `${j.who === 'you' ? 'You are' : G.member(j.who).name + ' is'} on it${j.help.length ? `, with ${j.help.map(h => G.member(h).name).join(' and ')}` : ''}`;
 const meter = n => `<div class="meter5">${G.steps(S, n).map((_, i) => `<i class="${i < st(n).i || st(n).ready || st(n).done ? 'ok' : ''}"></i>`).join('')}</div>`;
@@ -148,14 +148,18 @@ const recruit = (from = '') => !S.end && G.pool(S).length ? `<button class="item
 
 /* Action */
 const lanes = () => active().length > 1 ? `<div class="rate two lanes">${active().map(n => `<button data-act="track" data-n="${n}" aria-pressed="${focus() === n}">${C.stages[n - 1][6]}</button>`).join('')}</div>` : '';
-function action() {
-  const n = focus(), s = n && st(n), off = !n, r = n && G.round(S, n), open_ = n && !r.closed ? G.investors(S, n).map((_, i) => i).filter(i => G.seatOpen(S, n, i)) : [], reps = n ? G.reports(S, n) : [], rep = reps.findIndex((_, i) => s.reports[i]?.ok === undefined), tkt = n && G.ticket(S, n), locked = s && s.ready;
-  const T = [
+// What can be done next to the main work, and how it stands: [action, name, icon, status, price, off]
+function extras(n) {
+  const s = n && st(n), off = !n, r = n && G.round(S, n), open_ = n && !r.closed ? G.investors(S, n).map((_, i) => i).filter(i => G.seatOpen(S, n, i)) : [], reps = n ? G.reports(S, n) : [], rep = reps.findIndex((_, i) => s.reports[i]?.ok === undefined), tkt = n && G.ticket(S, n), locked = s && s.ready;
+  return [
     ['fund', 'Fundraising', 'coin', off ? 'No drug, no round' : r.closed ? 'Round closed' : open_.length ? `${open_.length === 1 ? G.investors(S, n)[open_[0]].name : open_.length + ' investors'} will take your call` : 'Everyone else wants more hype', open_.length ? plus(G.sum(open_.map(i => G.seatValue(S, n, i)))) : '', 0],
     ['research', 'Research', 'glass', off ? 'Nothing to look up' : rep < 0 ? 'All reports filed' : fill(reps[rep].name), off || rep < 0 ? '' : s.reports[rep] ? '<b class="out">Paid</b>' : pay(G.ST(n).reports[rep][0]), off || locked],
     ['network', 'Networking', 'badge', off ? 'Later' : s.met === null ? 'One conference per stage' : 'Conference is over', !off && s.met === null ? pay(tkt) : '', off || s.met !== null],
     ['hiring', 'Hiring', 'people', G.pool(S).length ? 'Swipe through CVs' : 'Nobody new is looking', '', !!S.end || !G.pool(S).length],
     ['market', 'Marketing', 'horn', off ? 'Better not' : s.post === null ? 'Say something in public' : 'Again, just for fun', '', off]];
+}
+function action() {
+  const T = extras(focus());
   return `<div class="pad"><h2 class="sec top">What now?</h2>${lanes()}<div class="tiles">${T.map((t, i) => `<button class="tile2 t${i}" data-act="${t[0]}" ${t[5] ? 'disabled' : ''}>${ico(t[2], i ? 48 : 62)}<span><b>${t[1]}</b><small>${t[3]}</small></span><em>${t[4]}</em></button>`).join('')}</div>
     <p class="s sec">Everything here moves your hype and your risk. You find out which way afterwards.</p>
     <h2 class="sec">Wildcards</h2>${S.wilds.length ? `<div class="hand">${S.wilds.map((k, i) => `<button class="wild" style="--i:${i}" data-act="wild" data-k="${k}">${ico(C.wilds[k].icon, 52, 'bob')}<b>${C.wilds[k].name}</b><small>${C.wilds[k].text}</small></button>`).join('')}</div>` : `<div class="hand"><div class="wild none">${ico('lock', 40)}<b>Empty hand</b><small>Win three stars in a step, or work the room at a conference.</small></div></div>`}</div>`;
@@ -276,7 +280,23 @@ function research() {
   const n = focus(), R = G.reports(S, n);
   show('research', 'Research', `<p>Every report is a small case. Solve it for a clue you can use in a decision.</p>${lanes()}<div class="stack">${R.map((_, i) => { const r = Say.report(S, n, i), x = st(n).reports[i], d = x?.ok !== undefined, c = G.ST(n).reports[i][0], off = !d && !x && (c > G.purse(S) || c > G.free(S)); return `<button class="item" data-act="study" data-n="${n}" data-i="${i}" ${d || off || st(n).ready ? 'disabled' : ''}>${ico(r.icon, 48)}<span><b>${r.name}</b><small>${d ? 'Filed' : off ? 'Not now. The steps need that money' : r.pitch}</small></span>${d ? '' : x ? '<b class="out">Paid</b>' : pay(c)}</button>`; }).join('')}</div>`, { art: Stage.scene('detective', { who: S.face }) });
 }
-function books(keep) { const L = [...S.books].reverse(); show('books', 'The books', `<div class="total"><span>In the bank</span><b>${full$(S.cash)}</b></div>${S.paid ? `<p class="s">${full$(S.paid)} of it comes from the in-laws. It is spent last.</p>` : ''}${office.shelf()}${G.reserve(S) ? `<p class="s">The steps left in ${active().length > 1 ? 'these stages' : 'this stage'} need ${full$(G.reserve(S))}. Extras can’t touch that money.</p>` : ''}<div class="book">${L.map(b => `<div><span>${esc(b[0])}</span><b class="${b[1] > 0 ? 'in' : 'out'}">${b[1] > 0 ? '+' : ''}${full$(b[1])}</b></div>`).join('')}</div>`, { keep, foot: office.counter() }); }
+// The balance, the last entries, then the packs. The whole list opens on request.
+let ledger = false;
+function books(keep) {
+  if (!keep) ledger = false; const L = [...S.books].reverse(), some = ledger ? L : L.slice(0, 4);
+  show('books', 'The books', `<div class="total"><span>In the bank</span><b>${full$(S.cash)}</b></div>${S.paid ? `<p class="s">${full$(S.paid)} of it comes from the in-laws. It is spent last.</p>` : ''}
+    <div class="book">${some.map(b => `<div><span>${esc(b[0])}</span><b class="${b[1] > 0 ? 'in' : 'out'}">${b[1] > 0 ? '+' : ''}${full$(b[1])}</b></div>`).join('')}</div>${some.length < L.length ? btn('ledger', `Show all ${L.length} entries`) : ''}
+    ${G.reserve(S) ? `<p class="s">The steps left in ${active().length > 1 ? 'these stages' : 'this stage'} need ${full$(G.reserve(S))}. Extras can’t touch that money.</p>` : ''}${office.shelf()}`, { keep, foot: office.counter() });
+}
+// Behind the garage door: everything that is going on, in one list
+function garage(keep) {
+  const run_ = jobs().sort((a, b) => a.due - b.due), a = active(), stuck = S.end || S.limbo || broke(), wait = a.filter(n => !S.jobs[n]), ids = Object.keys(S.crew);
+  const row = (n, [k, name, icon, text, price, off]) => `<button class="item" data-act="side" data-k="${k}" data-n="${n}" ${off ? 'disabled' : ''}>${ico(icon, 40)}<span><b>${name}</b><small>${text}</small></span>${price ? `<span class="end">${price}</span>` : off ? '' : '<i class="chev"></i>'}</button>`;
+  show('garage', 'In the garage', `<h2>Running now</h2>${run_.length ? `<div class="stack">${run_.map(j => { const bad = S.feed.find(f => f.id === j.fix && !f.fixed); return jobCard(j.n) + (bad ? btn('story', Say.card(S, bad).title, 'warn', `data-id="${bad.id}"`) : ''); }).join('')}</div>` : '<p>Nothing. You can hear the fridge.</p>'}
+    ${stuck || wait.length ? `<h2>Waiting for you</h2><div class="stack">${stuck ? todo() : wait.map(n => jobCard(n, true)).join('')}</div>` : ''}
+    ${stuck ? '' : a.map((n, i) => `<h2>On the side${a.length > 1 ? `, stage ${n}` : ''}</h2><div class="stack">${extras(n).filter(x => x[0] !== 'hiring' && !(i && x[0] === 'fund')).map(x => row(n, x)).join('')}</div>`).join('')}
+    <h2>The team</h2><div class="stack">${ids.map(id => { const m = G.member(id), j = jobOf(id); return `<button class="item" data-act="person" data-id="${id}">${face(m.face, 44)}<span><b>${id === 'you' && S.me ? esc(S.me) : m.name}</b><small>${j ? fill(G.steps(S, j.n)[j.i].task) : 'Free'}</small></span>${j ? `<span class="end clock" data-n="${j.n}"><small class="leftx">…</small></span>` : '<i class="chev"></i>'}</button>`; }).join('')}${recruit('garage')}</div>`, { keep, meters: true });
+}
 const rates = () => `<div class="facts three">${B.hires.hypeDiscount.map(x => `<div class="${G.cut(S) === x[1] ? 'mine' : ''}"><b>${x[1]}%</b><small>off new people from ${x[0]} hype</small></div>`).join('')}</div>`;
 function hypePage() { const n = focus(), r = n && G.round(S, n), near = n && G.investors(S, n).map((v, i) => [v, G.seatNeed(S, n, i)]).filter(x => x[1] > S.hype).sort((a, b) => a[1] - b[1])[0]; show('hype', 'Hype', `${heat()}<p>Hype is how much people talk about you. It decides which investors pick up the phone and how much people ask for.</p>${rates()}${near && !r.closed ? `<div class="item">${face(near[0].face, 60)}<span><b>${near[0].name}</b><small>Calls back at ${near[1]} hype</small></span></div>` : ''}<p>Every choice moves it up or down. Bold claims raise it fastest. They also raise your risk. It fades while work is running.</p>`, { foot: btn('fund', 'See all investors', 'go') }); }
 function riskPage() {
@@ -499,6 +519,7 @@ const act = {
   async copylink() { log('share_copy', { key: shot.f.key, code: shot.link?.code }); try { await navigator.clipboard.writeText(shot.link.url); $('#shareNote').textContent = 'Copied. The picture travels with it.'; } catch (e) { $('#shareNote').textContent = shot.link.url; } },
   async sendpic() { log('share_send', { key: shot.f.key, code: shot.link?.code }); try { const b = await (await fetch(shot.src)).blob(), file = new File([b], shot.name, { type: 'image/png' }); if (!navigator.canShare?.({ files: [file] })) throw 0; await navigator.share({ files: [file], text: shot.link ? `${shot.text} ${shot.link.url}` : shot.text }); } catch (e) { if (e?.name !== 'AbortError') $('#shareNote').textContent = 'This browser can’t send pictures. Save it and add it to your message.'; } },
   savepic() { log('share_save', { key: shot.f.key }); },
+  garage() { log('garage_opened', { jobs: jobs().length }); garage(); }, side(d) { track = +d.n; act[d.k](d); }, ledger() { ledger = true; books(true); },
   books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, close() { close(); back(); },
   rate(d) { fb[d.k] = d.v; fb.text = $('#fbtext')?.value; finale(1, true); },
   feedback() { fb.text = $('#fbtext').value.trim(); log('feedback', { laugh: fb.laugh, send: fb.send, more: fb.more, text: fb.text }); fb.sent = true; save(); finale(1, true); },
@@ -536,8 +557,8 @@ function loop() {
   if (out.length) {
     out.forEach(f => log('event', { kind: f.kind, key: f.key })); save();
     if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) { push(() => finale(1)); push(() => office.offer('offer')); } }
-    else { present(out); if (!Games.busy() && card.hidden) { if (view === 'run') S.jobs[runN] ? running(runN, true) : close(); else if (view === 'person') close(); else if (pg.hidden) render(); } }
-  } else if (ended) { save(); if (view === 'person' || view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close(); else if (pg.hidden) render(); }
+    else { present(out); if (!Games.busy() && card.hidden) { if (view === 'run') S.jobs[runN] ? running(runN, true) : close(); else if (view === 'person') close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); } }
+  } else if (ended) { save(); if (view === 'person' || view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); }
   else if (view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close();
   clock();
 }

@@ -22,6 +22,12 @@ Stage 2 slows to 2 to 6 minutes per job. Stage 3 is an hour. After that, waits r
 | Days 2–4 | Clinic, first real disaster, choice between waiting and paying |
 | Week 1–2 | Approval, a sold drug or Theranope |
 
+- The books show the balance, the last four entries and then all four packs. A pack that is not open yet is grey and says after which stage it opens. The full list of entries opens on request.
+
+## The garage
+
+A tap on the garage or its sign at HQ opens **In the garage**: jobs running now with their time left and open trouble, steps waiting for the player, the side activities of each open stage, and the team with what each person is doing. Every row leads to its own page. The sign itself says how many jobs are running.
+
 ## Coming back
 
 On return, show one summary: what finished, what went wrong, what needs a decision. Then the next decision. Everything else waits in the feed. Before a long wait, offer useful things: reports, a pitch, hiring, activities for the next stage. In-game alerts are in v1. Email reminders are offered at sign-up and are off until the player says yes.
