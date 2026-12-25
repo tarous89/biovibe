@@ -234,8 +234,9 @@ function roadmap() {
     ${won ? `<div class="row sec"><h2>Achievements</h2><button class="fix link" data-act="won">All ${n}</button></div><div class="stack">${feedItem(won, 'badge')}` : '<div class="stack">'}
     ${Net.local ? '' : `<button class="item" data-act="standings">${ico('trophy', 44)}<span><b>Fastest approvals</b><small>From the garage to the pharmacy, nights included</small></span><i class="chev"></i></button>`}</div></div>`;
 }
+let stageN = 1;
 function stagePage(n) {
-  const s = C.stages[n - 1], cur = S.st[n], odds = G.sum(['bad', 'kill'].map(k => B.stages[n - 1].odds[k] || 0)), steps = G.steps(S, n);
+  stageN = n;   const s = C.stages[n - 1], cur = S.st[n], odds = G.sum(['bad', 'kill'].map(k => B.stages[n - 1].odds[k] || 0)), steps = G.steps(S, n);
   const list = steps.map((j, i) => { const c = cur?.choices[i], done = cur && (i < cur.i || cur.done || cur.ready), on = cur && !done && i === cur.i; return `<li class="${done ? 'ok' : on ? 'on' : ''}"><i>${done ? '✓' : j.id}</i><span><b>${fill(j.task)}</b>${done && c || on ? `<small>${done ? `You chose ${esc(optOf(n, i, c.choice)[1])}` : S.jobs[n] ? 'Running now' : 'Next'}</small>` : ''}</span></li>`; }).join('');
   show('stage', `${n}. ${s[0]}`, `<div class="facts"><div>${ico('calendar', 30)}<b>${s[1]}</b><small>in real life</small></div><div>${ico('pill', 30)}<b>${B.stages[n - 1].odds.kill ? B.stages[n - 1].odds.kill + '%' : odds ? odds + '%' : 'Low'}</b><small>${B.stages[n - 1].odds.kill ? 'of drugs end here in this game' : odds ? 'have to start the stage again' : 'risk of losing the drug'}</small></div></div><p class="real"><b>In real life</b> ${s[5]}</p><ol class="steps">${list}</ol><p class="blurb">${s[4]}</p>`, { foot: cur && active().includes(n) && !S.jobs[n] ? btn(cur.ready ? 'envelope' : 'decide', cur.ready ? 'Open the result' : 'Start the next step', 'go', `data-n="${n}"`) : '' });
 }
@@ -275,13 +276,28 @@ function action() {
 }
 
 /* ---------- full-screen pages ---------- */
-let view = null;
+// Every page has a way back at the bottom, next to its main button or alone (DESIGN-RULES rule 36). show() draws it, so no page has to think of it.
+// The trail remembers the pages a player came through, so that ‹ and Back lead there and not always to HQ.
+let view = null, backAct = 'close', trail = [], tap = null;
+const MUST = ['renew', 'lost', 'merge', 'nextdrug', 'ending'], WAYS = /data-act="(close|tofund|dipno|scaperun|signlater)"|data-act="person"/; // pages that need an answer, and buttons that lead back already
+const AGAIN = {
+  decide: () => { const n = draft?.n; return () => { if (draft && draft.n === n && active().includes(n) && !S.jobs[n]) choose(); }; }, run: () => { const n = runN; return () => { if (S.jobs[n]) running(n); }; }, stage: () => { const n = stageN; return () => stagePage(n); }, person: () => { const id = personId; return () => { if (S.crew[id]) person(id); }; },
+  staff: () => () => { if (draft && active().includes(draft.n) && !S.jobs[draft.n]) staff(true); }, fund: () => () => fund(), research: () => () => research(), books: () => () => books(), hype: () => () => hypePage(), risk: () => () => riskPage(), garage: () => () => garage(), feed: () => () => feedPage(), profile: () => () => profile(), settings: () => () => settings(), runway: () => () => { if (broke()) runway(); }, closet: () => () => closet(), ending: () => () => ending(), standings: () => () => standings()
+};
+function wayBack(foot, name) {
+  if (backAct === 'none' || MUST.includes(name) || WAYS.test(foot)) return foot; const last = /<button class="btn(?:(?!<button)[\s\S])*?<\/button>(?![\s\S]*<button)/, b = t => btn(backAct, t, 'wayback');
+  return last.test(foot) ? foot.replace(last, x => `<div class="duo">${b('Back')}${x}</div>`) : foot + b(trail.length || backAct !== 'close' || !S ? 'Back' : 'Back to work');
+}
 function show(name, title, html, o = {}) {
+  if (tap && tap.view !== name) { const k = trail.findIndex(t => t.view === name); if (k >= 0) trail.length = k; else if (!tap.view) trail = []; else if (tap.again) trail.push(tap); tap = null; }
+  backAct = name === 'renew' ? 'none' : o.back || (o.back === false ? 'signlater' : 'close'); const foot = wayBack(o.foot || '', name);
   const y = o.keep ? $('.pmain')?.scrollTop || 0 : 0; view = name; root.inert = true; pg.hidden = false; pg.className = `v-${name} ${o.keep ? 'still' : ''}`;
-  pg.innerHTML = `<div class="pbar">${o.back === false ? '' : `<button class="x" data-act="${o.back || 'close'}" aria-label="Back">‹</button>`}<h1 id="pageTitle">${title}</h1>${o.meters ? meters() : ''}</div><div class="pmain ${o.art ? 'arty' : ''}">${o.art ? `<div class="art">${o.art}</div>` : ''}<div class="pbody">${html}</div></div>${o.foot ? `<div class="foot">${o.foot}</div>` : ''}`;
+  pg.innerHTML = `<div class="pbar">${o.back === false || o.arrow === false || backAct === 'none' ? '' : `<button class="x" data-act="${backAct}" aria-label="Back">‹</button>`}<h1 id="pageTitle">${title}</h1>${o.meters ? meters() : ''}</div><div class="pmain ${o.art ? 'arty' : ''}">${o.art ? `<div class="art">${o.art}</div>` : ''}<div class="pbody">${html}</div></div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
   $('.pmain').scrollTop = y; if (!o.keep) pg.focus({ preventScroll: true }); clock(); Stage.flush();
 }
-function close() { if (pg.hidden || view === 'renew') return; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; if (queue[0]?.card) rest(1500); render(); setTimeout(next, 200); }
+function close() { if (pg.hidden || view === 'renew') return; trail = []; tap = null; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; if (queue[0]?.card) rest(1500); render(); setTimeout(next, 200); }
+// The way back a player asks for: to the page they came from if it still makes sense, otherwise to the tab below.
+function leave() { while (trail.length) { const t = trail.pop(), was = view; tap = null; t.again(); if (!view) return; if (view !== was) { $('.pmain').scrollTop = t.y; return; } } close(); back(); }
 // Queued news that was read somewhere else in the meantime, or a delay in a job that is over, does not open any more.
 const trim = () => { queue = queue.filter(q => !q.f || !live(q.f).seen && !(q.f.kind === 'mishap' && !jobFix(live(q.f).id))); };
 const busy = () => !pg.hidden && view !== 'run' || !card.hidden || Games.busy();
@@ -382,8 +398,9 @@ function closet() {
     <div class="stack">${S.closet.map(c => { const x = st(c.stage), late = x && (x.ready || S.jobs[c.stage]?.last), owed = Math.round(c.gift * B.shortcuts.confessRepay), poor = owed > G.purse(S) || owed > G.free(S); return `<div class="item closet1"><span><small>Step ${c.step} · could come out in ${stName(c.stage)}</small><b>${esc(c.label)}</b><small>It paid you ${usd(c.gift)}</small></span><button class="btn fix" data-act="clean" data-id="${c.id}" ${late || poor ? 'disabled' : ''}>Tell them<small>${late ? 'too late' : poor ? 'you can’t pay it' : usd(owed)}</small></button></div>`; }).join('') || '<p>It is empty. There is a coat in it.</p>'}</div>`, { art: Stage.scene('closet:Everything fine', { who: S.face }) });
 }
 
+let personId = 'you';
 function person(id, sure) {
-  const m = G.member(id), j = jobOf(id), J = j && G.steps(S, j.n)[j.i], good = m.good.filter(g => +g.split('.')[0] <= S.peak + 1).map(g => { const [n, i] = g.split('.').map(Number); return fill(G.steps(S, n)[i - 1].task).toLowerCase(); }), run_ = jobs()[0];
+  personId = id;   const m = G.member(id), j = jobOf(id), J = j && G.steps(S, j.n)[j.i], good = m.good.filter(g => +g.split('.')[0] <= S.peak + 1).map(g => { const [n, i] = g.split('.').map(Number); return fill(G.steps(S, n)[i - 1].task).toLowerCase(); }), run_ = jobs()[0];
   show('person', m.id === 'you' ? esc(S.me || 'You') : m.name, `<div class="big">${face(m.face, 190, 'live')}<p class="say">“${m.line}”</p></div><p class="mid s">${m.type}</p>
     <div class="book"><div><span>Working on</span><b>${j ? fill(J.task) : m.idle}</b></div>${j ? `<div class="clock" data-n="${j.n}"><span>Time left</span><b class="leftx">…</b></div>` : ''}<div><span>${id === 'you' ? 'Fee' : contract(id)[0].includes('Paid') ? 'Paid until the end of' : 'Fee'}</span><b>${id === 'you' ? 'Nothing' : contract(id)[0].includes('Paid') ? contract(id)[1] : `${usd(G.fee(S, id))} ${contract(id)[1]}`}</b></div><div><span>Paid so far</span><b class="out">${usd(Math.round(S.crew[id]?.paid || 0))}</b></div>${S.crew[id]?.cut ? `<div><span>Hype discount</span><b class="hot">${S.crew[id]?.cut}% off</b></div>` : ''}${good.length ? `<div><span>Good at</span><b>${good.join(', ')}</b></div>` : ''}</div>`,
     { foot: `${run_ && !j ? btn('run', 'See the running job', 'go', `data-n="${run_.n}"`) : ''}${id === 'you' ? '' : sure ? `<p class="err">${m.kind === 'agent' || m.kind === 'agi' ? 'It will not come back. Neither will the fee.' : `${m.name} will not come back. Neither will the fee.`}</p>${btn('fire', m.kind === 'agent' || m.kind === 'agi' ? 'Yes, switch it off' : 'Yes, let them go', 'go', `data-id="${id}" data-sure="1"`)}${btn('person', 'Keep', '', `data-id="${id}"`)}` : btn('fire', j ? 'Busy until the job is done' : m.kind === 'agent' || m.kind === 'agi' ? 'Switch off' : 'Let go', '', `data-id="${id}" ${j ? 'disabled' : ''}`)}` });
@@ -596,7 +613,7 @@ async function pitch(n, i) {
   const V = C.investors[i], q = G.question(S, n, i), worth = G.seatValue(S, n, i) - (G.round(S, n).seats[i]?.amount || 0), lead = G.isLead(S, n, i), d = G.disease(S), T = G.target(S), v = { name: V.name, face: V.face, line: V.line, ask: fill(q.ask), options: q.options.map(x => fill(x)), right: q.right };
   if (!G.seatOpen(S, n, i) && !(S.wilds.includes('intro') && G.canRetry(S, n, i))) return fund(true); close(); track = n; log('pitch_opened', { who: V.id, lead, worth, score: G.score(S) });
   const r = await Games.pitch({ me: S.face, inv: v, slides: n === 1 ? [d ? `We start with ${d.s}` : T ? `We go after ${T.n}` : `We have ${G.asset(S).tech}`, G.asset(S).what.split('. ')[0], `We need ${usd(worth)}`] : [`${G.asset(S).tech[0].toUpperCase()}${G.asset(S).tech.slice(1)} for ${d.s}`, `${stName(n - 1)} is done. ${stName(n)} is running`, `We need ${usd(worth)}`], prize: `Worth ${plus(worth)}` });
-  if (!r) { log('pitch_left', { who: V.id }); return left_('pitch'); } const o = settle('pitch', { n, seat: i, answer: r.answer, hits: r.hits }); if (!o) return; log('pitch_answered', { who: V.id, lead: !!o.lead, answer: r.answer, hits: r.hits, ok: o.good, amount: o.amount }); render(); present(o.out);
+  if (!r) { log('pitch_left', { who: V.id }); ret = () => { if (!S.end) fund(); }; return left_('pitch'); } const o = settle('pitch', { n, seat: i, answer: r.answer, hits: r.hits }); if (!o) return; log('pitch_answered', { who: V.id, lead: !!o.lead, answer: r.answer, hits: r.hits, ok: o.good, amount: o.amount }); render(); present(o.out);
 }
 async function study(n, i) {
   const again = view === 'decide', r0 = G.reports(S, n)[i]; track = n; if (!st(n).reports[i] && office.dips(G.ST(n).reports[i][0], () => study(n, i))) return; if (!st(n).reports[i]) { run('buy', { n, i }); log('report_bought', { report: `${n}.${i}` }); } ret = view === 'run' ? () => S.jobs[n] && running(n) : null; close(); render();
@@ -643,7 +660,7 @@ function naming(keep) {
   show('naming', 'Name your drug', `<p>${G.drugName(S)} has been in people. It deserves a name that people can say. You choose once, and it stays.</p><div class="stack">${list.map(x => `<button class="opt" data-act="nameit" data-k="${x.roll}" aria-pressed="${roll === x.roll}"><b class="bigname">${x.name}</b></button>`).join('')}</div><p class="real"><b>In real life</b> the company suggests a few names, and a committee of the World Health Organization picks. The ending tells what kind of drug it is.</p>`, { keep, art: Stage.scene(`sign:${G.drugName(S)}~${on ? on.name.split(' ')[0] : 'Your ad here'}`, { who: S.face }), foot: btn('namego', on ? `Call it ${on.name.split(' ')[0]}` : 'Pick one', 'go', on ? '' : 'disabled') });
 }
 async function openNaming() {
-  if (!G.nameless(S)) return; log('naming_opened'); let list = G.nameIdeas(S); if (!Net.local) { try { await Net.flush(); list = (await Net.api('GET', '/v1/drugnames')).names; } catch (e) { return toast('No connection', 'The naming committee can’t be reached. Try again in a moment.'); } } if (!list.length || !G.nameless(S)) return; naming_ = { list, roll: null }; naming();
+  if (!G.nameless(S)) return; log('naming_opened'); const from = tap; let list = G.nameIdeas(S); if (!Net.local) { try { await Net.flush(); list = (await Net.api('GET', '/v1/drugnames')).names; } catch (e) { return toast('No connection', 'The naming committee can’t be reached. Try again in a moment.'); } } if (!list.length || !G.nameless(S)) return; naming_ = { list, roll: null }; if (from?.view === view) tap = from; naming(); tap = null;
 }
 
 /* ---------- sharing ---------- */
@@ -676,7 +693,7 @@ const moreNames = () => { if (!Net.local) Net.api('GET', '/v1/names').then(d => 
 function fresh_() { if (names.length < 4) moreNames(); return names.length ? names.shift() : mix(C.names.filter(n => n !== F.name))[0]; }
 const badName = () => { const n = F.name.trim(); return n.length < 2 ? 'Give it at least two letters.' : G.badName(n) ? 'That name is taken, or should be. Try another.' : ''; };
 let founding_ = false;
-const office = Office({ run, $, esc, usd, ico, btn, show, close, push, toast, log, beep, save, books, fund, settings, profile, present, refresh, get S() { return S; }, get F() { return F; }, get view() { return view; }, get opts() { return opts; }, reset() { try { localStorage.setItem(KEY, JSON.stringify({ opts, F: { ...F, step: 0 }, page: 'land' })); } catch (e) {} KEEP = false; } });
+const office = Office({ run, $, esc, usd, ico, btn, show, close, leave, push, toast, log, beep, save, books, fund, settings, profile, present, refresh, get S() { return S; }, get F() { return F; }, get view() { return view; }, get opts() { return opts; }, reset() { try { localStorage.setItem(KEY, JSON.stringify({ opts, F: { ...F, step: 0 }, page: 'land' })); } catch (e) {} KEEP = false; } });
 const act = {
   ...office.act,
   start() { agreed(); page = 'found'; F.step = 0; log('guest_started', { terms: TERMS, page: counted(), look: lookName() }); Net.sendEvents(); if (pg.hidden) render(); else close(); showLooks(); },
@@ -703,7 +720,7 @@ const act = {
   book() {
     const Q = G.quote(S, draft.n, draft.who, draft.help, draft.choice, draft.big); if (office.dips(Q.study + Q.fee, () => act.book())) return;
     const { n, i, choice, who: w, help, redo, big } = draft, top = S.feed.length ? S.feed[0].id : 0, j = run('book', { n, choice, who: w, help, ...(big.length ? { big } : {}) }), id = G.steps(S, n)[i].id;
-    log('booked', { job: id, option: j.choice, ok: j.ok, h: j.h, r: j.r, lead: j.who, help: j.help, heavy: j.heavy, big: j.big, cost: j.spent, seconds: j.total }); draft = null; tab = 'hq';
+    log('booked', { job: id, option: j.choice, ok: j.ok, h: j.h, r: j.r, lead: j.who, help: j.help, heavy: j.heavy, big: j.big, cost: j.spent, seconds: j.total }); draft = null; tab = 'hq'; trail = []; tap = null;
     running(n); if (!redo) reveal(j, 'Decision made'); shownCash = null; setTimeout(() => beep(n < 6 ? 'spin' : 'type'), redo ? 0 : 950);
     const news = S.feed.filter(f => f.id > top).reverse(), game = !(n === 1 && i < 2) && st(n).played[i] === undefined; setTimeout(() => { if (game) push(() => playJob(n)); present(news); }, game || news.length ? 1900 : 0);
     // The disease is chosen: once, the player sees who else works on it. Without a connection it simply does not open.
@@ -732,14 +749,14 @@ const act = {
   story(d) { const f = S.feed.find(x => x.id === +d.id); if (!f) return; log('card_opened', { card: f.kind, key: f.key }); whacks = 0; full(f); },
   uncard() { uncard(); }, soon() { restUntil = 0; next(); },
   whack() { whacks++; const id = +card.querySelector('[data-act=share]').dataset.id, f = S.feed.find(x => x.id === id), j = f && jobFix(id); if (!j) return uncard(); beep(whacks >= 8 ? 'yes' : 300 + whacks * 60); $('#wh').style.width = whacks / 8 * 100 + '%'; Stage.set(card.querySelector('.scenec'), Say.card(S, f).scene, gag(f)); const a = card.querySelector('.pict'); a.classList.remove('jolt'); void a.offsetWidth; a.classList.add('jolt'); if (whacks >= 8) { const b = run('fix', { n: j.n }); log('trouble_handled', { saved: Math.round(b / 1000) }); uncard(); toast('Fixed', `${span(b)} saved.`); } },
-  share(d) { const f = S.feed.find(x => x.id === +d.id), from = view; log('share_opened', { card: f.kind, key: f.key }); if (!card.hidden) { card.hidden = true; card.innerHTML = ''; pg.inert = false; } if (from === 'run') ret = () => S.jobs[runN] && running(runN); else if (from === 'ending') ret = ending; sharePage(f); },
+  share(d) { const f = S.feed.find(x => x.id === +d.id); log('share_opened', { card: f.kind, key: f.key }); if (!card.hidden) { card.hidden = true; card.innerHTML = ''; pg.inert = false; } sharePage(f); },
   shareagain() { sharePage(shot.f, shot.tall); }, wide() { sharePage(shot.f, false); }, tall() { sharePage(shot.f, true); },
   x() { log('share_x', { key: shot.f.key, code: shot.link?.code }); },
   async copylink() { log('share_copy', { key: shot.f.key, code: shot.link?.code }); try { await navigator.clipboard.writeText(shot.link.url); $('#shareNote').textContent = 'Copied. The picture travels with it.'; } catch (e) { $('#shareNote').textContent = shot.link.url; } },
   async sendpic() { log('share_send', { key: shot.f.key, code: shot.link?.code }); try { const b = await (await fetch(shot.src)).blob(), file = new File([b], shot.name, { type: 'image/png' }); if (!navigator.canShare?.({ files: [file] })) throw 0; await navigator.share({ files: [file], text: shot.link ? `${shot.text} ${shot.link.url}` : shot.text }); } catch (e) { if (e?.name !== 'AbortError') $('#shareNote').textContent = 'This browser can’t send pictures. Save it and add it to your message.'; } },
   savepic() { log('share_save', { key: shot.f.key }); },
   garage() { log('garage_opened', { jobs: jobs().length }); garage(); }, side(d) { track = +d.n; act[d.k](d); }, ledger() { ledger = true; books(true); },
-  books() { log('books_opened'); books(); office.ask(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => { if (opts.nopush) toast('This browser can’t do that', office.callable() ? 'We can email you instead.' : ''); d.from === 'settings' ? settings() : running(runN, true); }); }, foundation(d) { const from = d.from, n = (from === 'decide' || from === 'staff') && draft?.n || G.foundation(S)?.n || active()[0], f = () => { close(); office.claimGrant(() => from === 'fund' ? fund() : from === 'runway' && broke() ? runway() : from === 'hq' ? 0 : decide(n)); }; log('grant_opened', { stage: n, from }); office.guest() ? office.signin('grant', '', f) : f(); }, mailme() { const n = runN; log('mail_asked', { stage: n }); office.signin('wait', '', () => running(n)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, theme(d) { setDark(d.k === 'dark'); }, close() { close(); back(); },
+  books() { log('books_opened'); books(); office.ask(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => { if (opts.nopush) toast('This browser can’t do that', office.callable() ? 'We can email you instead.' : ''); d.from === 'settings' ? settings() : running(runN, true); }); }, foundation(d) { const from = d.from, n = (from === 'decide' || from === 'staff') && draft?.n || G.foundation(S)?.n || active()[0], f = () => { close(); office.claimGrant(() => from === 'fund' ? fund() : from === 'runway' && broke() ? runway() : from === 'hq' ? 0 : decide(n)); }; log('grant_opened', { stage: n, from }); office.guest() ? office.signin('grant', '', f) : f(); }, mailme() { const n = runN; log('mail_asked', { stage: n }); office.signin('wait', '', () => running(n)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, theme(d) { setDark(d.k === 'dark'); }, close() { leave(); },
   rate(d) { fb[d.k] = d.v; fb.text = $('#fbtext')?.value; finale(1, true); },
   feedback() { fb.text = $('#fbtext').value.trim(); log('feedback', { laugh: fb.laugh, send: fb.send, more: fb.more, text: fb.text }); fb.sent = true; save(); finale(1, true); },
   restart(d, b) { if (!b.dataset.sure && S && !S.end) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to close it for good'; return; } log('company_closed'); if (S?.end) F.past = [...(S.past || []), { name: S.name, kind: S.end.kind, years: S.end.years }].slice(-20); Net.sendEvents(); Net.retire(); S = null; draft = null; queue = []; ret = null; fb = {}; page = 'found'; shownCash = null; track = 0; F.step = 0; F.name = fresh_(); F.typed = 0; log('new_company'); close(); },
@@ -750,10 +767,28 @@ document.addEventListener('click', e => {
   if (!['x', 'savepic'].includes(b.dataset.act)) e.preventDefault();
   const bad = err => { if (!(err instanceof TypeError)) toast('Not possible', err.message); else console.error(err); log('refused', { act: b.dataset.act, why: String(err.message).slice(0, 120) }); };
   if (b.dataset.hint) log('hint_tapped', { to: b.dataset.act });
+  tap = { view, again: AGAIN[view]?.(), y: $('.pmain')?.scrollTop || 0 };
   try { const p = act[b.dataset.act](b.dataset, b); p?.catch?.(bad); } catch (err) { bad(err); }
+  tap = null;
   save();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !Games.busy()) { if (!card.hidden) uncard(); else if (!pg.hidden) view === 'signin' ? act.signlater() : act.close(); } });
+/* ---------- the back button of the phone or the browser ----------
+   It does what ‹ does: it closes what is on top and never leaves the game by surprise. At HQ it says once that the next press leaves. The start page lets everybody go at once.
+   How: after a tap the page puts a few entries of its own into the history. Each press uses one up, the next tap fills them up again. Browsers skip entries that were added without a tap. */
+function stepBack() { // closes the top layer and says which one it was, or nothing if there is none
+  const was = place(); if (looks.classList.contains('demo')) closeLooks(); if (Games.busy()) Games.leave(); else if (!card.hidden) uncard(); else if (!looks.hidden && !looks.classList.contains('demo')) closeLooks(); else if (tour) tourEnd('skipped'); else if (!pg.hidden && backAct !== 'none') act[backAct]({}); else if (pg.hidden && S && tab !== 'hq') act.tab({ k: 'hq' }); else if (pg.hidden && !S && page === 'found') act.fback(); else return ''; save(); return was;
+}
+const DEPTH = 7; let at = history.state?.bv || 0, jump = 0;
+const jumpBy = n => { if (!n) return; clearTimeout(jump); jump = setTimeout(() => { jump = 0; }, 600); history.go(n); };
+document.addEventListener('click', () => { if (!S && page === 'land' && pg.hidden) return; try { while (at < DEPTH) history.pushState({ bv: ++at }, ''); } catch (e) {} });
+addEventListener('popstate', e => {
+  const to = e.state?.bv || 0, back_ = to < at; at = to; if (jump) { clearTimeout(jump); jump = 0; return; } if (!back_) return;
+  const was = stepBack(); if (was) return log('back_pressed', { s: was });
+  if (!S && page === 'land') return jumpBy(-at - 1); // nothing to lose here
+  log('back_pressed', { s: place(), leaving: 1 }); waiting.length = 0; $('#toasts').innerHTML = ''; toast('Press back again to leave', 'Your company is saved.'); jumpBy(-at);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (Games.busy() || !card.hidden || !pg.hidden)) stepBack(); });
+Games.asked((game, stay) => log('leave_asked', { game: Games.now || game, stay }));
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'f_name' || t.id === 'f_me') { F[t.id === 'f_me' ? 'me' : 'name'] = t.value; if (t.id === 'f_name') F.typed = 1; Stage.set($('.art .scenec'), 'creator', preview()); $('#ferr').textContent = ''; } else if (t.id === 'fbtext') fb.text = t.value;

@@ -63,6 +63,10 @@ What the owner decided about how the game must feel. They apply to every stage, 
 34. **Nothing is paid twice.** What is paid already says "Included". Hired people do their work without another price, and the fastest of them is picked already.
 35. **Help never leaves the player worse off than alone.** After hiring anybody the game allows, the founder can still do the next step. `app/check.js` tries everybody in every step and compares each price with what is charged. `tools/play/lib.js` reads the prices off the screens while it plays.
 
+## The way back
+
+36. **Nobody leaves by accident, and every page has a way back at the bottom.** `show()` draws it: “Back to work” alone, or a small “Back” left of the main button. Pages that need an answer have none. The sign-up page has only Cancel, the code page only Back. ‹, the button and the phone’s back button do the same: they lead to the page the player came from, otherwise to the tab below. At HQ the phone’s back button first says that the next press leaves. A small game that has started waits and asks. The start page never holds anybody.
+
 ## Before the company exists
 
 31. **Never add a step before the company is founded.** Somebody who opens the game sees one page with one button that starts a company. No question, choice, extra screen or intro in front of it, also not as a test. A test of that page changes its words, its picture or its look. A change that adds a tap before the company is wrong even if it is fun.

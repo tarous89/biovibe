@@ -366,6 +366,14 @@ Asked by the owner: "in reality you can raise as many times as you want and ipo 
 - **Running companies** got the page at once. Money raised stays, investors of an open stage count for its five places, and rounds that were closed in an open stage are open again, so nobody has less than before.
 - **A second grant for notifications** was built and taken out again the same evening, on the owner's word: most players come through the X app, where browsers cannot send any.
 
+## The way back, 25 December 2026
+
+Asked by the owner: “in web apps many click the back button by mistake. please make sure that all game screens have a footer or a button like back to work.” The browser’s back button left the game from every screen, and 24 of 37 pages had no way back at the bottom. Approved from a sketch. Rule: DESIGN-RULES 36.
+
+- **The page adds a few entries to the browser’s history after a tap.** Each press uses one up and closes the top layer, the next tap fills them up again. Browsers ignore entries added without a tap, so a visitor who has not touched the game leaves with one press.
+- **Not possible:** stopping somebody who closes the browser window of the X app, or swipes the app away.
+- **Test:** `tools/play/back.js`, part of the browser tests. Judge it by `back_pressed` in the records.
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Since 25 December 2026 this includes the X pixel, which passes data to an ad network and stores X’s own identifiers without asking. EU and UK rules require consent for that, so the risk of complaints and fines is higher. The owner decided this knowingly. Revisit before public launch.
