@@ -376,6 +376,24 @@ Five hours after the start, 18:22 UTC. Measure: cost per company.
 | --- | --- |
 | Not now: the current result is good enough, 25 December 2026 | Both Pixel ads stay as they are. Suggest it again only if the cost per company clearly rises |
 
+### 19. Eight hours of the four looks, 25 December 2026
+
+21:22 UTC. Measure: cost per company.
+
+| Look of the ad | Visitors | Companies |
+| --- | --- | --- |
+| Pixel, dark | 181 | 17 |
+| Pixel, light | 334 | 13 |
+
+- **Dark visitors found a company more than twice as often**, 9% against 4%. That is unlikely to be chance. Light visitors cost less each, so the cost per company is still close: dark is ahead, but not by enough to decide.
+- **New players leave much sooner.** The 12 who founded after 18:22 UTC played 2.5 minutes in the middle, the 19 before them 14 minutes. 9 of the 12 stopped before 5 minutes, at different places and without an error in the records.
+- **Two things changed at once**, so the cause is open: visitors became cheaper and founded less often from about 18:00 UTC, and the game went through five versions.
+- 13 of the 31 finished stage 1 and 2 finished stage 2.
+- 12 of all 41 founders have opened the packs, 2 tapped one, nobody tapped Pay.
+- 3 of the visitors since 18:22 UTC changed the theme, all of them to dark.
+
+**Suggested.** When the changes that are being built now are live, keep the game as it is for about 30 new companies. Without that no version gets enough players to be judged.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
