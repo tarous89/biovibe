@@ -172,13 +172,13 @@ function feel(out) { // the events of the game, turned into what people at HQ do
 }
 // The living room of the 3D styles (app/room3d.js). It is handed what the page already shows and only draws it: who is here, who works on
 // what, who cheers. Without it, or on a phone that cannot draw it, the still picture stays. Loaded only once a company exists.
-let roomAsked = 0; const ROOM_FOR_ALL = false;
+let roomAsked = 0; const ROOM_FOR_ALL = true;
 const roomView = () => { if (!S || !document.body.classList.contains('s3d')) return null; if (!pg.hidden || !card.hidden || Games.busy()) return { pause: 1 }; const t = Date.now();
   return { style: opts.style, night: !!opts.dark, calm: !!opts.calm || matchMedia('(prefers-reduced-motion: reduce)').matches, done: Object.keys(YARD).map(Number).filter(n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n]),
     crew: Object.keys(S.crew).map(id => { const md = moodOf(id); return { id, face: who(G.member(id).face), mood: md?.k, moodT: md ? (t - md.at) / 1000 : 0 }; }), jobs: jobs().map(j => ({ n: j.n, ids: [j.who, ...j.help], icon: stepIcon(j.n, j.i), p: Math.max(0, Math.min(1, 1 - (j.due - now()) / (j.total * 1000))) })) }; };
 function room() {
   const R3 = window.Room3D, ask = /[?&]room=(live|off|force)/.exec(location.search); if (ask && !room.read) { room.read = 1; opts.room = { live: 1, off: 0, force: 2 }[ask[1]]; save(); } // a link turns it on for this browser while it is being tried out
-  if (!S || !document.body.classList.contains('s3d') || !(ROOM_FOR_ALL || opts.room)) return R3?.stop();
+  if (!S || !document.body.classList.contains('s3d') || opts.room === 0 || !(ROOM_FOR_ALL || opts.room)) return R3?.stop();
   if (!R3) { if (!roomAsked) { roomAsked = 1; const s = document.createElement('script'); s.src = 'room3d.js'; s.onload = room; document.head.append(s); } return; }
   if (R3.able(opts.room === 2)) R3.start({ el: () => $('.scene'), view: roomView });
 }
