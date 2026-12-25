@@ -372,6 +372,10 @@ Five hours after the start, 18:22 UTC. Measure: cost per company.
 
 **Suggested.** Replace the light ad by a copy of the dark one that X aims at founding a company instead of link clicks, same budget.
 
+| Decision by the owner | Outcome |
+| --- | --- |
+| Not now: the current result is good enough, 25 December 2026 | Both Pixel ads stay as they are. Suggest it again only if the cost per company clearly rises |
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
