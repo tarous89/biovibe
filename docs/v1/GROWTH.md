@@ -335,6 +335,24 @@ The carousel shows 8 percent, CRO reply and Theranope, in that order, under “D
 | --- | --- |
 | Pause all ads until all styles are ready, 25 December 2026 | Paused since 00:00 UTC |
 
+### 16. Four looks, first reading, 25 December 2026
+
+The same six pictures run in four ad groups with the same budget and audience since 13:18 UTC. Each ad opens the game in its own look. Main measure: cost per company.
+
+| Look | Companies after two and a half hours |
+| --- | --- |
+| Pixel, dark | 3 |
+| Pixel, light | 2 |
+| 3D, light | 0 |
+| 3D, dark | 0 |
+
+62 visits, 5 companies. The start favors Pixel, but five companies are far too few to name a winner. Verdict at about 10 companies a side.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Publish the four looks, 25 December 2026 | Live, all four get views and open in the right look |
+| Stop a look that has had a fair share of the budget and no company? | Asked, open |
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
