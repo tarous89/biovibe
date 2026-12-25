@@ -2,7 +2,7 @@
 // scene on a 128 x 160 pixel canvas. Screens only write <canvas data-…>; the clock at the bottom draws them.
 const Stage = (() => {
   const W = 128, H = 160, INK = '#172e47', N = 76;
-  const sheet = new Image(); sheet.src = 'assets/actors.webp'; const more = new Image(); more.src = 'assets/actors2.webp'; // faces 0 to 28, and from 29 on
+  const sheet = new Image(); sheet.src = `assets/actors.webp?v=${SHEETS.actors}`; const more = new Image(); more.src = `assets/actors2.webp?v=${SHEETS.actors2}`; // faces 0 to 28, and from 29 on
   const rooms = {}; for (const n of ['garage', 'attic', 'pitch', 'conference', 'lab']) { rooms[n] = new Image(); rooms[n].src = `assets/${n}.webp`; }
   const font = z => `400 ${z}px "Jersey 15",monospace`;
   const tint = ['#4aa8f5', '#55e0a6', '#ff8fc7', '#b9a0f5', '#ffa24d', '#5fe0b8', '#ffe063', '#ffa467', '#ff7d72', '#9fd6ff', '#ffd27a', '#a8e7d4', '#8fd0ff', '#ffc4b0', '#d8c9ff', '#8fe3d0', '#ffb8d2', '#ffe08a', '#c3b2ff', '#ffd07a', '#ffb36b', '#9be08a', '#d6c4a8', '#ffd9a8', '#c9f08a', '#cfd6e2', '#bfe3ff', '#ffd9a0', '#ffc2ec'];
