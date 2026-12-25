@@ -334,6 +334,24 @@ The owner asked for unique company and drug names, chosen at random, without num
 | One table | `name_taken` holds each name once in a plain spelling, so two people in the same second can't share one (`server/names.js`). |
 | Companies from before | The oldest keeps a shared name, the others got a twist. Running drugs got a name once. Both have a line in the notifications. |
 
+## Competition landscape, 25 December 2026
+
+The owner asked for a list of ten companies for each exact disease, drawn like the pipeline charts of the industry, and a way to leave it.
+
+| Topic | Decision |
+| --- | --- |
+| Who is in it | Always ten: 1 in Phase III, 2 in Phase II, 2 in Phase I, 5 in preclinical. 400 companies run by the game are in the table `rival`. A player takes a seat in their own phase, and the least advanced company of the game there leaves. |
+| Order | By stage, then by the steps done in it, then by who came first. A company of the game never pushes a player down, never gets an approval and does not move. |
+| Many players | At most five of one phase are drawn, then "and 3 more". The player's own row is always there. |
+| Where | It opens once, after the disease is chosen, and later from one line on the roadmap. No tab, nothing at HQ. |
+| Honesty | One line under the chart: "The landscape mixes players and companies run by the game." No text calls a company of the game a player. Rows carry no labels, because the owner wanted none. |
+| Who sees whom | The player sees the own row at once. Others see it after stage 1, and never before an hour has passed since the game told its player. |
+| Leaving | A switch on the landscape and in settings, at once, without a cost. Who left still sees the list. |
+| Pauses and endings | "On hold" after 14 days without a visit, gone after 30, back with the player. A dead drug says "Discontinued" for a week, a sold one goes at once. Approved drugs stay above the ten. |
+| Typed names | Others see "A company in stealth mode" until a typed company name was allowed on the dashboard, under Names. A typed founder name shows only if the player wants it and it was allowed. |
+| Terms | The terms and the privacy page changed in the same release. Players from before read about it first and can stay out with one tap. |
+| Not in it | Moving companies of the game, messages about rivals, buying a drug from another player. |
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Since 25 December 2026 this includes the X pixel, which passes data to an ad network and stores X’s own identifiers without asking. EU and UK rules require consent for that, so the risk of complaints and fines is higher. The owner decided this knowingly. Revisit before public launch.

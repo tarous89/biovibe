@@ -1,6 +1,6 @@
 // The dashboard at /analytics. It is closed while ANALYTICS_PIN is missing or shorter than 8 characters.
 // It has its own single database connection with a time limit, and answers are kept for a minute, so it can never slow the game down.
-const { Pool } = require('pg'), crypto = require('crypto'), P = require('./play.js'), db = require('./db.js'), Say = require('../app/say.js'), G = require('../app/engine.js'), C = require('../app/content.js'), { BALANCE: B } = require('../app/data.js');
+const { Pool } = require('pg'), crypto = require('crypto'), P = require('./play.js'), Land = require('./landscape.js'), db = require('./db.js'), Say = require('../app/say.js'), G = require('../app/engine.js'), C = require('../app/content.js'), { BALANCE: B } = require('../app/data.js');
 const PIN = (process.env.ANALYTICS_PIN || '').trim(), on = PIN.length >= 8, KEY = on ? crypto.scryptSync(PIN, 'biovibe-analytics', 32) : null, DAYS = 7;
 let own; const q = async (...a) => { own ||= new Pool({ ...db.pool.options, max: 1, statement_timeout: 20000, idleTimeoutMillis: 60000 }).on('error', () => {}); return (await own.query(...a)).rows; };
 const no = (status, message, code) => { throw new P.Refused(status, message, code); }, mac = t => crypto.createHmac('sha256', KEY).update(t).digest('base64url'), same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -33,6 +33,7 @@ async function overview(d, all) {
   const campaigns = await q(`${w}, f as (select distinct on (coalesce(player_id::text, sid)) coalesce(player_id::text, sid) as who, player_id, campaign, source from v where campaign is not null order by 1, first_at)
     select f.campaign as name, min(f.source) as source, count(*)::int as visitors, count(*) filter (where exists (select 1 from c where c.player_id = f.player_id))::int as founded, count(*) filter (where exists (select 1 from c where c.player_id = f.player_id and c.stage > 1))::int as stage2, count(*) filter (where p.signed_at is not null)::int as signed,
       count(*) filter (where exists (select 1 from visit x where x.player_id = f.player_id and x.first_at > p.created_at + interval '18 hours'))::int as back, coalesce(sum((select sum(cents) from purchase where player_id = f.player_id and status = 'paid')), 0)::int as cents from f left join p on p.id = f.player_id group by 1 order by 3 desc limit 40`, [d]);
+  t.names = (await Land.waiting()).waiting;
   return { totals: t, days, campaigns, sources: await split('source'), devices: await split('device') };
 }
 const STEPS = B.stages.flatMap((s, n) => Array.from({ length: s.months.length }, (_, i) => [n + 1, i + 1])), title = id => { const [n, i] = id.split('.').map(Number); return (n === 1 ? C.jobs : C.stories[0][n])[i - 1].task; };
@@ -98,6 +99,7 @@ async function handle(k, x) {
   const { url, jar, json, q: req } = x; if (!on) no(404, 'The dashboard is closed. ANALYTICS_PIN is not set in Render, or it is shorter than 8 characters.', 'closed');
   if (k === 'POST /v1/analytics/open') { const b = await x.body(); open(b.pin, req.headers['cf-connecting-ip'] || req.socket.remoteAddress); if (x.pid) await db.q('update player set staff = true where id = $1', [x.pid]); return json(200, {}, { 'set-cookie': x.cookie('bva', pass(), DAYS).replace('SameSite=Lax', 'SameSite=Strict') }); }
   if (!valid(jar.bva)) no(401, 'Enter the PIN.', 'pin'); if (k === 'POST /v1/analytics/close') { await x.body(); return json(200, {}, { 'set-cookie': x.cookie('bva', '', 0) }); }
+  if (k === 'GET /v1/analytics/names') return json(200, await Land.waiting()); if (k === 'POST /v1/analytics/names') { if (!await Land.judge(await x.body())) no(409, 'This name has changed in the meantime.'); return json(200, await Land.waiting()); }
   const m = /^GET \/v1\/analytics\/(\w+)(?:\/(\d{1,9}))?$/.exec(k); if (!m) no(404, 'Not here.'); const d = [0, 7, 30, 90].includes(+url.searchParams.get('days')) ? +url.searchParams.get('days') : 30, all = url.searchParams.get('all') === '1', page = Math.min(1000, Math.max(0, +url.searchParams.get('page') || 0)) | 0, find = Math.min(1e9, Math.max(0, +url.searchParams.get('no') || 0)) | 0;
   if (m[1] === 'player' && m[2]) return json(200, await player(+m[2])); if (m[1] === 'players') return json(200, await kept(`players ${d} ${all} ${page} ${find}`, () => players(d, all, page, find)));
   return json(200, VIEW[m[1]] ? await kept(`${m[1]} ${d} ${all}`, () => VIEW[m[1]](d, all)) : no(404, 'Not here.'));

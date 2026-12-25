@@ -301,3 +301,14 @@ nav button{position:relative}nav .dot{position:absolute;top:1px;left:calc(50% + 
 .v-finale .art{position:relative}.v-finale .art .stick{top:auto;bottom:16px}.v-finale .won{margin-top:0}
 .inlaw .cashy{font-size:13px;font-weight:800;color:var(--soft)}
 @media(max-height:680px){.v-finale .art{flex-basis:200px}}
+/* the competition landscape: a pipeline chart */
+.scapeline{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 4px;padding:0;font-size:16px}.scapeline .chev{width:8px;height:8px}
+.v-landscape .pbody .link{display:inline;min-height:0;padding:10px 2px;font-size:inherit}
+.v-landscape .pbody{gap:10px}.chart .heads{display:flex;padding-bottom:6px;border-bottom:2.5px solid var(--ink);font:400 17px/1 var(--px);color:var(--soft)}.chart .heads span{white-space:nowrap;padding-left:4px}.chart .heads span:last-child{padding-left:2px}
+.chart ol{list-style:none;margin:0;padding:0}.chart li{padding:4px 0 6px;border-bottom:1.5px solid var(--line)}.chart li.more{font-size:14px;color:var(--soft)}
+.chart li.you{background:#ffe89c;margin:0 -8px;padding-inline:8px;border-radius:10px;border-bottom:0;outline:2.5px solid var(--ink)}
+.chart .who{display:flex;gap:8px;align-items:baseline;font-size:15px;line-height:1.25}.chart .who b{flex:0 1 auto;overflow-wrap:anywhere}.chart .who small{flex:0 1 auto;max-width:45%;margin-left:auto;text-align:right;font-size:13px}
+.pipe{position:relative;height:22px;margin-top:3px;border-radius:4px;background:var(--card);box-shadow:inset 0 0 0 1.5px #cfc4a0}.pipe p{position:absolute;inset:0;display:flex}.pipe p i{border-right:1.5px solid #cfc4a0}.pipe p i:last-child{border:0}
+.pipe u{position:absolute;left:0;top:0;bottom:0;background:var(--ink);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}.pipe u:after{content:'';position:absolute;inset:2.5px 4px 2.5px 2.5px;background:#5fcf8a;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%)}
+.pipe span{position:absolute;top:0;font-size:13.5px;font-weight:700;line-height:22px;white-space:nowrap;color:var(--text)}.pipe span.in{color:var(--ink)}.chart .gone u:after{background:#c9c3b0}
+@media(max-width:350px){.chart .heads{font-size:15px}.chart .heads span{padding-left:2px}.chart .who{font-size:14px}}
