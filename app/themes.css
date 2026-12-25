@@ -30,6 +30,7 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night .item{background:var(--card);--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}
 .night .item:disabled{background:#f7efd8;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .item.sel{background:#ffe89c;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .item.gift{background:#c9f2d3;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night header{background:var(--chrome);--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}
 .night nav{background:var(--chrome);--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}
 .night nav button{color:var(--soft)}

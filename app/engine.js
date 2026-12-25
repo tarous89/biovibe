@@ -409,9 +409,10 @@ const Engine = ((C, B, EV) => {
     need(canApply(s), 'No grant is open for you today.'); const { cash, ms, n } = grant(s);
     s.grants = (s.grants || 0) + 1; s.grant = { n, cash, start: now, due: now + ms, total: ms / 1000 }; gain(s, -B.grant.hype); return s.grant;
   }
-  // One grant for whoever signs up, from a foundation: when the next step costs more than there is, from stage 2 on. The server checks the player, once each.
-  const foundation = s => { const n = active(s).find(n => n > 1 && !s.jobs[n] && !s.st[n].ready && study(s, n, s.st[n].i) > purse(s)); if (!n || s.foundation) return null; const cash = Math.round(B.grant.signup * mediumRound(n) / B.grant.roundTo) * B.grant.roundTo; return { n, cash, left: purse(s) + cash - study(s, n, s.st[n].i) }; };
-  function signup(s, now) { const g = foundation(s); need(g, 'The foundation only helps when the money is short.'); s.foundation = 1; add(s, 'Foundation for Unlikely Medicines', g.cash); return [feed(s, now, 'grant', 'signup', { cash: g.cash, stage: g.n })]; }
+  // One grant for whoever signs up, from a foundation: the same amount in every stage, from the first minute on. The server checks the player, once each.
+  // n: the stage it is for, the one that is short of money first. short: its next step costs more than there is. left: what stays after that step.
+  const foundation = s => { const a = active(s); if (!a.length || s.foundation || s.end) return null; const poor = a.find(n => !s.jobs[n] && !s.st[n].ready && study(s, n, s.st[n].i) > purse(s)), n = poor || a[0], cash = B.grant.signup; return { n, cash, short: !!poor, left: poor ? purse(s) + cash - study(s, n, s.st[n].i) : null }; };
+  function signup(s, now) { const g = foundation(s); need(g, 'The foundation has nothing for you right now.'); s.foundation = 1; add(s, 'Foundation for Unlikely Medicines', g.cash); return [feed(s, now, 'grant', 'signup', { cash: g.cash, stage: g.n })]; }
   function fold(s, now) { need(!s.end, 'It is already over.'); s.end = { kind: 'folded', at: now, years: Math.round(s.month / 12), drugs: s.drug.no }; s.jobs = {}; return [feed(s, now, 'ending', 'folded')]; }
   function clean(s, now, id) { // tell them before they find out
     const c = s.closet.find(x => x.id === id); need(c, 'That is not in your closet.'); const st = s.st[c.stage]; need(!(st && (st.ready || s.jobs[c.stage]?.last)), 'Too late. The results are on their way.');

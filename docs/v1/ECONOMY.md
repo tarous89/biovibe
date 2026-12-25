@@ -99,7 +99,7 @@ It fades only while work is running, and faster the higher it is: one point ever
 
 ## Short of money, and lucky
 
-- **An investor first.** If the next step cannot be paid and an investor would pick up, "Pitch an investor" is the big button at HQ, in the decision and on the staff screen.
+- **The grant, then an investor.** Somebody who has not taken the [grant for signing up](#running-out) sees it as the big button, with the investors below. Otherwise: if the next step cannot be paid and an investor would pick up, "Pitch an investor" is the big button at HQ, in the decision and on the staff screen.
 - **Nobody picks up?** The investor screen says so, says at how much hype the next one calls, shows what can be done for free, and below that the Rich In-Laws with their smallest pack and its real price.
 - **Free things to do** from stage 2: coffee with somebody, the bench, a paper. Each is a small game, rests for 100 seconds and gives 1 hype, at most 5 in a stage.
 - **Lucky finds.** Two stars or more bring one in 30% of the cases, and the third good game in a row without one always does. At most three in a stage. A find takes 15% off the longest wait or brings a wildcard. A well read report and a conference bring one in 20% of the cases. Numbers: `side` in `balance.json`. Texts: `find` in `events.json`, each with a true story.
@@ -112,7 +112,7 @@ If the next study cost cannot be paid and the round is closed, the company is ou
 2. **Close the company.** Get the ending card and start a new one.
 3. **Find more runway.** Opens the store.
 
-**The grant for signing up.** Since 25 December 2026. From stage 2 on, when the next step costs more than there is, the Foundation for Unlikely Medicines offers 30% of a medium round ($500K in stage 2) to a founder with an account. At once, no hype, once per founder, checked by the server. It pays for a step and for help, and is less than any ordinary round. In 500 simulated games each it moves careful players from 45% to 48% approved and nobody else. `grant.signup` in `balance.json`.
+**The grant for signing up.** Since 25 December 2026. The Foundation for Unlikely Medicines pays $200,000 to a founder with an account, in every stage and from the first minute on. At once, no hype, once per founder, checked by the server. It stands first on the investor page, and it is the big button at HQ, in the decision, on the staff screen and at the end of the runway whenever it is enough for the step that is too expensive. In 600 simulated games each, careful players win 50% and average ones 36%, within the noise of the 52% and 36% before. Until 21:30 UTC that day it was 30% of a medium round ($500K in stage 2), from stage 2 on and only when short of money. `grant.signup` in `balance.json`.
 
 **Grants, switched off.** Built and live for half an hour on 24 December 2026, then kept for later by the owner. A grant pays the study costs left in this stage, rounded up to $10,000, and nothing more. The wait is 15 minutes in stage 1, 30 minutes in stage 2, 1 hour in stage 3, 2 hours in stages 4 and 5 and 3 hours in stage 6. It costs 4 hype. Two per company and none from Phase I on. `grant.maxPerCompany` in `balance.json` switches them on (2) or off (0). A grant already applied for is still paid.
 

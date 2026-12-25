@@ -2,7 +2,7 @@
 const L = require('./lib.js'), E = L.E, [w = 390, h = 800] = process.argv.slice(2).map(Number);
 (async () => {
   const F = await L.files(), browser = await L.chromium.launch(); let bad = 0; const ok = (v, t) => { if (!v) { bad++; console.log('FAIL', t); } };
-  const base = L.wanted('careful', s => s.st[1] && !s.st[1].done && s.st[1].i === 4 && s.jobs[1] && !s.st[1].reports[2] && s.st[1].played[4] === undefined, true); base.cash += 4e5; base.books.push(['Test', 4e5]);
+  const base = L.wanted('careful', s => s.st[1] && !s.st[1].done && s.st[1].i === 4 && s.jobs[1] && !s.st[1].reports[2] && s.st[1].played[4] === undefined, true, { signup: false }); base.cash += 4e5; base.books.push(['Test', 4e5]);
   for (const [act, kind, data] of [['market', 'post', {}], ['network', 'network', {}], ['study', 'report', { n: 1, i: 2 }], ['playjob', 'wild', {}]]) {
     const s = structuredClone(base), now = Date.now(), j = s.jobs[1]; j.start = now - 30000; j.due = now + 9000; j.total = 39; j.hit = j.card = 0; s.wilds = [];
     const R = await L.open(F.url, { browser, w, h, save: s, tag: `late_${act}_${w}` }), tap = (a, d = {}) => R.p.evaluate(([a, d]) => { const b = document.createElement('button'); b.dataset.act = a; Object.assign(b.dataset, d); document.body.append(b); b.click(); b.remove(); }, [a, d]); await L.wait(R, 400);
