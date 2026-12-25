@@ -204,6 +204,20 @@ import investors
 FACES.update({86 + i: investors.frames(n) for i, n in enumerate(investors.ORDER)})
 
 
+# 107 and up: the employees of app/staff.js, in the same order. src: 9, 10, 12, 14, 15, 20 are men, 11, 13, 16 are women.
+STAFF = [
+    (15, '#2b2138', '#b5733f', '#4cc38a', ['badge']), (13, '#4a7a3a', '#ffd9c0', '#ffcf47', ['glasses']), (10, '#1f1a33', '#f0c8a0', '#8fd0ff', ['glasses']), (16, '#e9c46a', '#ffd9c0', '#ff9ec2', []), (12, '#1f1a33', '#a8673a', '#8062d6', ['headset']), (11, '#7a3b2a', '#ffd0b0', '#7d5a34', ['glasses']),
+    (20, '#3a2a1f', '#d99a66', '#34455f', ['glasses']), (16, '#8a4b2a', '#ffc9a8', '#5fe0b8', ['headset']), (9, '#1f1a33', '#f0c8a0', '#ffffff', ['glasses']), (13, '#d8d8e4', '#ffd9c0', '#3f7fd0', ['badge']), (11, '#2b2138', '#e0a272', '#1f8a55', []), (15, '#1f1a33', '#7a4a2a', '#ff8a3d', ['gold glasses']),
+    (16, '#a8382f', '#ffd9c0', '#8fd0ff', ['badge']), (12, '#5a2f22', '#e8b088', '#c93a7c', []), (13, '#1f1a33', '#c98a5a', '#ffcf47', ['pearls']), (11, '#e9e0d0', '#ffd9c0', '#8a8f5a', ['hat:band']), (10, '#1f1a33', '#a8673a', '#b8322a', []), (13, '#6b3d22', '#ffc9a8', '#2b2350', ['pearls', 'glasses']),
+    (15, '#d0562a', '#ffd0b0', '#5aa9f0', []), (16, '#1f1a33', '#f0c8a0', '#8062d6', ['red glasses']), (14, '#5e4a3a', '#ffc9a8', '#e89a1c', []), (11, '#1f1a33', '#8a5230', '#ffffff', ['gold glasses']), (12, '#1f1a33', '#7a4a2a', '#7fc9dc', ['glasses']), (16, '#c9ccd8', '#ffc9a8', '#b89a3a', ['badge']),
+    (9, '#c8843a', '#ffd0b0', '#4aa0a8', ['hat:cap']), (13, '#f0d890', '#ffd9c0', '#1f8a55', ['hat:net']), (20, '#8f7f70', '#ffc9a8', '#5e6b86', []), (16, '#2b2138', '#7a4a2a', '#ff9ec2', ['glasses']), (15, '#4a3a2a', '#ffd9c0', '#93a4ba', ['headset']), (11, '#1f1a33', '#c98a5a', '#5a3f8f', ['red glasses']),
+    (10, '#e9c46a', '#ffd9c0', '#6b4a7a', ['badge']), (16, '#1f1a33', '#d99a66', '#f4573f', ['headset']), (9, '#5a2f22', '#ffc9a8', '#3f7fd0', []), (13, '#2b2138', '#a8673a', '#4cc38a', ['badge']), (12, '#d0a050', '#ffd0b0', '#8fd0ff', ['scope']), (11, '#1f1a33', '#f0c8a0', '#ffffff', ['scope']),
+    (14, '#b9bec9', '#ffc9a8', '#ffffff', ['scope']), (13, '#3a2a1f', '#d99a66', '#c93a7c', ['glasses']), (10, '#3a2f4a', '#ffd0b0', '#2b2350', ['headset']), (16, '#5a2f22', '#c98a5a', '#ffcf47', []), (15, '#93a4ba', '#ffd9c0', '#7d4f2b', ['glasses']), (14, '#e9e0d0', '#ffd0b0', '#b8322a', ['hat:caps', 'monocle']),
+    (11, '#f0d890', '#ffd9c0', '#34455f', ['headset']), (12, '#2b2138', '#8a5230', '#1f8a55', ['badge']), (16, '#93a4ba', '#e0a272', '#4aa0a8', ['gold glasses']), (20, '#1f1a33', '#e0a272', '#8062d6', ['gold glasses']), (13, '#c8843a', '#ffd0b0', '#e89a1c', ['red glasses']), (14, '#6b3d22', '#e8b088', '#34455f', ['badge']),
+    (11, '#5a3f8f', '#d99a66', '#5fe0b8', ['glasses'])]
+FACES.update({107 + i: person(src, hair, skin, top, flip=i % 3 == 1, wear=wear) for i, (src, hair, skin, top, wear) in enumerate(STAFF)})
+
+
 def build():
     out = Image.new('RGBA', (N * 3, N * len(FACES)))
     for k, fs in FACES.items():

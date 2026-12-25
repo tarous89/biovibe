@@ -2,7 +2,7 @@
 // Every chance is a draw with a name, so nothing can be rolled twice. The draws that decide a drug's fate need the server's secret.
 const Engine = ((C, B, EV) => {
   const sum = a => a.reduce((x, y) => x + y, 0), ABC = 'ABC', clamp = (x, a, b) => Math.max(a, Math.min(b, x)), H = 3600e3;
-  const event = Object.fromEntries(EV.map(e => [e.id, e])), member = id => C.crew.find(c => c.id === id), ST = n => B.stages[n - 1], LAST = 10;
+  const event = Object.fromEntries(EV.map(e => [e.id, e])), member = id => C.crew.find(c => c.id === id) || C.big.find(c => c.id === id), ST = n => B.stages[n - 1], LAST = 10;
   const need = (ok, why) => { if (!ok) throw Error(why); };
   function hash(str) { // cyrb53
     let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -22,8 +22,8 @@ const Engine = ((C, B, EV) => {
     const me = String(o.me || '').trim().replace(/\s+/g, ' ').slice(0, 18); need(!me || !badName(me), 'That name is taken, or should be.');
     const s = {
       v: 4, unit: UNIT, seed, name, ...(me ? { me } : {}), prefix: drugCode(name), face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: B.openingGrant - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
-      drug: { no: 1, code: `${drugCode(name)}-101`, name: `${drugCode(name)}-101`, tgt: null, ind: null, from: 1, at: now, month: 0, backup: false, lite: false }, old: [], limbo: null, end: null, st: { 1: fresh() }, jobs: {}, rounds: {}, best: 0, slots: 0, desks: 0, peak: 1,
-      causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: { paid: 0 } }, gone: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0, deals: 1, loose: 1
+      drug: { no: 1, code: `${drugCode(name)}-101`, name: `${drugCode(name)}-101`, tgt: null, ind: null, from: 1, at: now, month: 0, backup: false, lite: false }, old: [], limbo: null, end: null, st: { 1: fresh() }, jobs: {}, rounds: {}, best: 0, peak: 1, frac: 0,
+      causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: {} }, gone: {}, nope: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0, hourly: 1, loose: 1
     };
     s.books.push(['Your savings', B.openingGrant]); if (cost) s.books.push(['Your backstory', -cost]);
     feed(s, now, 'open', 'opening');
@@ -126,10 +126,17 @@ const Engine = ((C, B, EV) => {
 
   /* ---------- money ---------- */
   // Bought cash (paid) is part of cash and is spent last. paidR is the same money in millions, for the next company and for refunds.
-  const PART = 1e6, dip = (s, left) => { s.paidR = s.paid ? s.paidR * left / s.paid : 0; s.paid = left; };
+  const PART = 1e6, dip = (s, left) => { s.paid = left; s.paidR = left / PART; };
   // Until 24 December 2026 every amount was a hundredth of what it is now. Companies from before are converted once, when they are opened.
-  // On 25 December 2026 pay by the hour became one fee per stage. Whoever was on the payroll that day works on in the open stages without paying again.
-  const signed = s => { if (s && !s.deals) { for (const c of Object.values(s.crew || {})) { c.paid = Math.round(c.paid || 0); c.deal = {}; for (const n of s.limbo ? [s.limbo.restart] : active(s)) c.deal[n] = 1; } delete s.owe; s.deals = 1; } return s; };
+  // Until 26 December 2026 people and firms were paid once for a whole stage. Whoever was paid for an open stage works on in it, on every step they fit, without paying again.
+  // After that they are free to be hired by the hour like everybody else.
+  const hourly = s => {
+    if (!s || s.hourly) return s; const old = s.crew || {}, all = !s.deals, had = (n, id) => all || old[id].deal?.[n]; s.hourly = 1; s.frac = 0; s.nope = {}; s.crew = { you: {} }; s.gone ||= {};
+    for (const n of active(s)) { const st = s.st[n], j = s.jobs[n], big = [...(st.heavy ? ['heavy'] : []), ...Object.keys(st.big || {})], ids = Object.keys(old).filter(id => id !== 'you' && had(n, id)); if (ids.length + big.length) st.paid = [...ids, ...big]; delete st.heavy; delete st.big;
+      if (j) { j.with = [...new Set([j.who, ...(j.help || []), ...(j.big || (j.heavy ? ['heavy'] : []))])].filter(id => id && id !== 'you'); for (const k of ['who', 'help', 'big', 'heavy']) delete j[k]; } }
+    if (s.limbo) { const ids = Object.keys(old).filter(id => id !== 'you' && had(s.limbo.restart, id)); if (ids.length) s.limbo.paid = ids; }
+    for (const j of Object.values(s.jobs || {})) j.power = power(s, j.n, j.i, j.with ||= []); for (const k of ['owe', 'deals', 'slots', 'desks']) delete s[k]; return s;
+  };
   // For two hours on 25 December 2026 drugs got their names with the disease. Those go back to their code.
   const named = s => {
     if (!s) return s; const code = /-\d+$/; s.drug.code ||= codeOf(s); s.prefix ||= s.drug.code.replace(code, '');
@@ -141,13 +148,15 @@ const Engine = ((C, B, EV) => {
   const loose = s => { if (s && !s.loose) { for (const r of Object.values(s.rounds || {})) { const had = (r.seats || []).map((x, i) => x && { ...x, ...(i ? {} : { lead: 1 }), old: 1 }).filter(Boolean); r.seats = [...Array(INV.length).fill(null), ...had]; r.k ??= 1; delete r.closed; delete r.total; } if (s.paid) s.paidR = s.paid / PART; s.loose = 1; } return s; };
   const renamed = s => { for (const b of s?.books || []) if (b[0] === 'Foundation for Unlikely Medicines') b[0] = GIVER; return s; };
   const UNIT = 100, upgrade = s => {
-    if (!s || s.unit === UNIT) return renamed(loose(named(signed(s)))); const up = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number') o[k] *= UNIT; };
+    if (!s || s.unit === UNIT) return renamed(loose(named(hourly(s)))); const up = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number') o[k] *= UNIT; };
     up(s, 'cash', 'paid'); s.books.forEach(b => up(b, 1)); s.feed.forEach(f => up(f, 'cash', 'total', 'sum')); (s.closet || []).forEach(c => up(c, 'gift')); Object.values(s.crew || {}).forEach(c => up(c, 'paid'));
     Object.values(s.jobs || {}).forEach(j => up(j, 'spent', 'fee', 'cash')); Object.values(s.st || {}).forEach(x => (x.choices || []).forEach(c => up(c, 'cash'))); Object.values(s.rounds || {}).forEach(r => { up(r, 'total'); (r.seats || []).forEach(x => up(x, 'amount')); });
-    s.unit = UNIT; return renamed(loose(named(signed(s))));
+    s.unit = UNIT; return renamed(loose(named(hourly(s))));
   }, load = text => upgrade(JSON.parse(text));
   const purse = s => s.cash - (s.keep ? s.paid || 0 : 0);
-  const add = (s, label, x) => { s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
+  const add = (s, label, x) => { s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } if (label === null) return; s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
+  // Pay and rent run by the hour and stand in the books as one line.
+  const PAY = 'Salaries and office', drain = (s, x) => { const b = s.books.find(b => b[0] === PAY); if (!b) return add(s, PAY, -x); add(s, null, -x); b[1] -= x; };
   const gain = (s, x) => { s.hype = clamp(s.hype + x, 0, 100); };
   const lite = (s, n) => s.drug.lite && n === 3 ? B.backup.stage3 : 1;
   const study = (s, n, i, extra) => Math.ceil(ST(n).studyCost[i] * s.city * lite(s, n)) + (extra ? Math.ceil(ST(n).studyCost[i] * B.decisions.fundedShare) : 0);
@@ -219,56 +228,63 @@ const Engine = ((C, B, EV) => {
   }
 
   /* ---------- people ---------- */
-  const isTeam = id => !['agent', 'agi'].includes(member(id).kind), people = s => Object.keys(s.crew).filter(id => member(id).kind !== 'agent'), agents = s => Object.keys(s.crew).filter(id => member(id).kind === 'agent');
-  const busy = (s, id) => Object.values(s.jobs).find(j => j.who === id || j.help.includes(id));
-  const cut = s => (B.hires.hypeDiscount.filter(x => s.hype >= x[0]).pop() || [0, 0])[1];
-  // One fee for a whole stage, repeats included: a share of what the studies still to do in that stage cost. Machines cost the same everywhere, people what the city costs.
-  // Experts also charge for the stage and for how rare the technology is. The hype discount is fixed on the day somebody joins.
-  const now_ = s => focus(s) || s.limbo?.restart || 1, hasDeal = (s, id, n) => id === 'you' || !!s.crew[id]?.deal?.[n];
-  const wage = (s, m, n) => B.wages.city[s.pick[1]] * (m.kind === 'expert' ? B.fees.expert[n - 1] * B.fees.asset[s.pick[2]] : B.fees[m.hire ? 'hire' : 'team']);
-  const fee = (s, id, n = now_(s), off = s.crew[id] ? s.crew[id].cut || 0 : cut(s)) => { if (id === 'you') return 0; const m = member(id), from = s.st[n]?.i || 0, work = sum(ST(n).studyCost.slice(from)) * lite(s, n); return Math.ceil(work * (B.fees[m.kind === 'agent' || m.kind === 'agi' ? m.kind : ''] ?? wage(s, m, n) * (1 - off / 100)) / B.fees.roundTo) * B.fees.roundTo; };
-  // What somebody would charge now to work on this stage. Nothing if they have been paid for it.
-  const due = (s, id, n = now_(s)) => hasDeal(s, id, n) ? 0 : fee(s, id, n);
-  function sign(s, id, n) { const x = due(s, id, n); if (id === 'you' || hasDeal(s, id, n)) return 0; if (x) add(s, `${member(id).name}, ${ST(n).name}`, -x); (s.crew[id].deal ||= {})[n] = 1; s.crew[id].paid += x; return x; }
-  const good = (s, n, i, m) => m.good.includes(`${n}.${i + 1}`), pace = (s, n, i, m) => B.leads[m.kind].time * (good(s, n, i, m) ? C.play.good : 1);
-  // Heavy help: one big outside house for each stage, such as a robot lab or a CRO. It works under whoever leads and takes most of the wait away.
-  // One fee for the rest of the stage, like everybody else. It never changes the science or the risk.
-  const heavy = n => C.heavy[n - 1], heavyFee = (s, n) => s.st[n]?.heavy ? 0 : Math.ceil(sum(ST(n).studyCost.slice(s.st[n]?.i || 0)) * lite(s, n) * B.wages.city[s.pick[1]] * B.heavy.fee[n - 1] / B.fees.roundTo) * B.fees.roundTo;
-  // The other big ones. Each helps only the steps where it would help in real life. Some are for one stage, some are bought for good and also work for the next drug.
-  const bigOne = (n, id) => id === 'heavy' ? { id, ...heavy(n) } : C.big.find(x => x.id === id), fitsBig = (n, i, id) => id === 'heavy' || !!C.big.find(x => x.id === id)?.steps.includes(`${n}.${i + 1}`);
-  const hasBig = (s, n, id) => !!(id === 'heavy' ? s.st[n]?.heavy : bigOne(n, id)?.own ? s.own?.[id] : s.st[n]?.big?.[id]), bigsAt = (s, n, i = s.st[n].i) => ['heavy', ...C.big.map(x => x.id)].filter(id => fitsBig(n, i, id));
-  const bigFee = (s, n, id) => hasBig(s, n, id) ? 0 : id === 'heavy' ? heavyFee(s, n) : Math.ceil(sum(ST(n).studyCost) * lite(s, n) * B.heavy[bigOne(n, id).own ? 'own' : 'move'] / B.fees.roundTo) * B.fees.roundTo;
-  function signBig(s, n, id) { if (hasBig(s, n, id)) return 0; const x = bigFee(s, n, id), b = bigOne(n, id); if (x) add(s, `${b.name}, ${ST(n).name}`, -x); if (id === 'heavy') s.st[n].heavy = 1; else (b.own ? s.own ||= {} : s.st[n].big ||= {})[id] = b.own ? { n, x } : x; return x; }
-  // The first big one takes most of the wait away, every further one a part of what is left.
-  const rush = (n, k) => k ? B.heavy.time[n - 1] * B.heavy.again ** (k - 1) : 1, picked = big => big === true ? ['heavy'] : Array.isArray(big) ? big : [], bigOn = (s, n, big) => bigsAt(s, n).filter(id => hasBig(s, n, id) || picked(big).includes(id));
-  const agiOk = (s, n) => n >= B.agi.fromStage && s.hype >= B.agi.hype;
-  // help is how many agents join, or which ones. With names the fees are complete.
-  function quote(s, n, who, help, choice, big) {
-    big = bigOn(s, n, big);
-    const names = Array.isArray(help) ? help : [], k = names.length || (Array.isArray(help) ? 0 : help), i = s.st[n].i, m = member(who), l = B.leads[m.kind], fits = good(s, n, i, m), quick = steps(s, n)[i].fast && known(s, steps(s, n)[i].fast) ? C.play.asked : 1, p = s.st[n].played[i], done = p === undefined || s.st[n].redo ? 0 : C.play.cut[p];
+  // Employees are paid by the real hour from the day they start, also while nobody plays. They all work on whatever is running.
+  // Everybody and everything else has a contract for one task: freelancers and AI agents (solo, agent), firms, the big house of the stage, and the big tickets.
+  // Everybody brings points. A step has work in it, and twice the points take half the time.
+  const T = B.team, HOUR = 3600e3, staff = s => Object.keys(s.crew).filter(id => id !== 'you'), heavy = n => C.heavy[n - 1], bigOne = (n, id) => id === 'heavy' ? { id, kind: 'team', ...heavy(n) } : member(id);
+  const kindOf = id => { if (id === 'heavy') return 'house'; const m = member(id); return C.big.includes(m) ? 'big' : m.wage ? 'staff' : m.firm ? 'firm' : m.kind === 'agent' ? 'agent' : 'solo'; };
+  const cut = s => (B.wages.hypeDiscount.filter(x => s.hype >= x[0]).pop() || [0, 0])[1], wage = (s, id) => clamp(Math.round(member(id).wage * B.wages.city[s.pick[1]] * (100 - cut(s)) / 100 / B.wages.roundTo) * B.wages.roundTo, B.wages.min, B.wages.max);
+  const officeFor = k => T.offices.filter(o => k >= o.from).at(-1), office = s => officeFor(staff(s).length), pay = s => sum(staff(s).map(id => s.crew[id].wage)), burn = s => s.end ? 0 : pay(s) + office(s).lease;
+  // The moment the money is gone, if nothing else happens.
+  const dryAt = s => { const b = burn(s); return b ? s.clock + Math.max(0, Math.ceil((Math.max(0, purse(s)) * HOUR - s.frac) / b)) : Infinity; };
+  const fitsStep = (n, i, id) => id === 'heavy' || (member(id).steps || member(id).good || []).includes(`${n}.${i + 1}`);
+  // The first two steps are for the founder alone. After that the company can hire and sign contracts.
+  const open_ = (s, n = 1, i = s.st[1]?.i ?? 9) => s.peak > 1 || n > 1 || i > 1;
+  // Whoever can be signed for one step. Paid already (from before pay by the hour) or bought for good: they help without another fee.
+  const own = (s, n, i, id) => !!(s.st[n]?.paid?.includes(id) || s.own?.[id]) && (kindOf(id) !== 'big' || fitsStep(n, i, id));
+  function offers(s, n, i = s.st[n].i) {
+    if (!open_(s, n, i)) return []; const here = C.crew.filter(m => m.id !== 'you' && !m.wage && (m.from || 1) <= Math.max(s.peak, n)), fit = here.filter(m => fitsStep(n, i, m.id)), solo = fit.filter(m => kindOf(m.id) === 'solo').slice(0, T.offers - 1), bots = shuffle(s, `bots${n}.${i}`, here.filter(m => m.kind === 'agent')).slice(0, T.offers - solo.length);
+    const ids = [...solo, ...bots, ...fit.filter(m => m.firm)].map(m => m.id).concat('heavy', C.big.filter(b => fitsStep(n, i, b.id)).map(b => b.id)); return [...ids, ...[...(s.st[n]?.paid || []), ...Object.keys(s.own || {})].filter(id => !ids.includes(id) && own(s, n, i, id))];
+  }
+  const price = (s, n, i, id) => own(s, n, i, id) ? 0 : B.tasks[kindOf(id)].price[n - 1], points = (n, i, id) => kindOf(id) === 'staff' ? member(id).pts * (fitsStep(n, i, id) ? T.fits : 1) : B.tasks[kindOf(id)].points[n - 1];
+  const free4 = (s, n, i) => offers(s, n, i).filter(id => own(s, n, i, id)), team = (s, n, i, with_) => [...new Set([...free4(s, n, i), ...with_])];
+  // What the company itself brings to a step. Two steps at the same time share the team.
+  const inHouse = (s, n, i) => (T.founder + sum(staff(s).map(id => points(n, i, id)))) / (Object.keys(s.jobs).filter(k => +k !== n).length + 1);
+  const power = (s, n, i, with_ = []) => inHouse(s, n, i) + sum(with_.map(id => points(n, i, id)));
+  // Whoever joins or leaves changes the speed of everything that runs.
+  function repace(s, now) {
+    for (const j of Object.values(s.jobs)) { const p = power(s, j.n, j.i, j.with), k = j.power / p; if (k === 1) continue; j.power = p; for (const x of ['hit', 'card', 'due']) if (j[x] > now) j[x] = now + Math.max(1, Math.round((j[x] - now) * k)); j.total = Math.max(1, (j.due - j.start) / 1000); }
+  }
+  function quote(s, n, choice, with_ = [], i = s.st[n].i) {
+    const on = team(s, n, i, with_), st = s.st[n], quick = steps(s, n)[i].fast && known(s, steps(s, n)[i].fast) ? C.play.asked : 1, p = st.played[i], done = p === undefined || st.redo ? 0 : C.play.cut[p], pts = power(s, n, i, on), agents = on.filter(id => member(id)?.kind === 'agent').length;
+    const calm = staff(s).some(id => fitsStep(n, i, id)) || on.some(id => ['solo', 'firm', 'house'].includes(kindOf(id)));
     return {
-      seconds: Math.max(B.heavy.minSeconds, Math.round(ST(n).seconds[i] * lite(s, n) * quick * Math.max(B.minTimeFactor, pace(s, n, i, m) * B.agents.timeMultiplier[k] * (1 - done)) * rush(n, big.length))),
-      study: study(s, n, i, !s.st[n].redo && funded(s, n, i, choice)), fee: sum([who, ...names].map(id => due(s, id, n))) + sum(big.map(id => bigFee(s, n, id))),
-      risk: Math.round(l.mishap * (fits ? C.play.calm : 1)) + (l.supervises ? 0 : B.agents.mishapEach * k), good: fits
+      seconds: Math.max(T.minSeconds, Math.round(ST(n).seconds[i] * lite(s, n) * quick * T.work[n - 1] * T.founder / pts * (1 - done))), on, points: pts, need: T.need[n - 1],
+      study: study(s, n, i, !st.redo && funded(s, n, i, choice)), fee: sum(on.map(id => price(s, n, i, id))), risk: Math.round((T.mishap.base + T.mishap.agent * agents) * (calm ? C.play.calm : 1))
     };
   }
+  const now_ = s => focus(s) || s.limbo?.restart || 1;
   const isLast = (s, n, i = s.st[n].i) => i === steps(s, n).length - 1;
   // Whoever never asked gets the first check with the last booking of the stage, so no company loses it. Stages 4 and 5 share their investors.
   const closes = (s, n) => isLast(s, n) && !led(s, n) && terms(s, n).min > 0 && !active(s).some(m => m !== n && roundAt(m) === roundAt(n) && !(s.st[m].ready || s.jobs[m]?.last));
-  function book(s, now, n, choice, who, help = [], big = []) {
+  const sign = (s, n, i, ids) => sum(ids.map(id => { const x = price(s, n, i, id); if (x) add(s, `${bigOne(n, id).name}, ${steps(s, n)[i].id}`, -x); if (x && member(id)?.hype) gain(s, member(id).hype); return x; }));
+  // Badges for unusual teams
+  function crowd(s, now, with_) {
+    const bots = with_.filter(id => member(id)?.kind === 'agent').length, pro = staff(s).some(id => member(id).kind === 'expert') || with_.some(id => member(id)?.kind === 'expert');
+    if (bots) badge(s, now, 'first_ai'); if (bots && pro) badge(s, now, 'supervised'); if (bots > 1 && pro) badge(s, now, 'expert_ai'); if (bots > 2) badge(s, now, 'ai_five'); if (with_.includes('agi')) badge(s, now, 'agi');
+  }
+  function book(s, now, n, choice, ids = []) {
     const st = s.st[n]; need(active(s).includes(n) && !st.ready, 'That stage is not open.'); need(!s.jobs[n], 'One job at a time in each stage.');
-    const i = st.i, redo = st.redo, k = help.length, J = steps(s, n)[i], id = J.id;
-    need(s.crew[who] && member(who).kind !== 'agent' && help.every(h => agents(s).includes(h)) && new Set(help).size === k, 'They do not work here yet.');
-    need(!busy(s, who) && !help.some(h => busy(s, h)), 'They are on another job.'); need(k <= s.slots, 'You can’t supervise that many agents yet.'); need(member(who).kind !== 'agi' || agiOk(s, n), `AGI only answers companies with ${B.agi.hype} hype.`);
+    const i = st.i, redo = st.redo, J = steps(s, n)[i], id = J.id, may = offers(s, n, i); need(new Set(ids).size === ids.length && ids.every(x => may.includes(x)), 'They can’t help with this step.');
     if (redo) choice = st.choices[i].choice;
     if (n === 1 && i === 0) need(s.tests, 'Look at the tests first.'); if (n === 1 && i === 1) need(s.seen, 'Meet them first.');
     const o = options(s, n, i).find(x => x[0] === choice); need(o, 'Pick one of the options.');
-    need(picked(big).every(id => fitsBig(n, i, id)), 'They can’t help with this step.'); const on = bigOn(s, n, big), q = quote(s, n, who, help, choice, big), cost = q.study + q.fee; need(cost <= purse(s), 'Not enough cash.');
+    const q = quote(s, n, choice, ids), cost = q.study + q.fee; need(cost <= purse(s), 'Not enough cash.');
     need(cost <= study(s, n, i) || purse(s) - cost >= reserve(s, n) - coming(s), 'That would leave the rest of the stage unpaid.');
     if (closes(s, n)) unasked(s, now, n);
     if (n === 1 && i === 0) s.drug.tgt = ABC.indexOf(choice); if (n === 1 && i === 1) { s.drug.ind = ABC.indexOf(choice); }
     if (q.study) add(s, `${id} study cost`, -q.study);
-    const own = sum([who, ...help].map(id => sign(s, id, n))) + sum(on.map(id => signBig(s, n, id)));
+    const fee = sign(s, n, i, q.on);
     let got = {}, ok = true, bill = 0;
     if (redo) ok = st.choices[i].ok;
     else if (o[4] === 'short') { // looks great, pays now, goes into the closet
@@ -277,28 +293,21 @@ const Engine = ((C, B, EV) => {
     } else { const fx = effect(o[4], n), l = later(s, n, i, o); ok = fx.sound; got = move(s, n, [st.rep ? 0 : fx.hype, fx.risk], `${id} You chose “${o[1]}”`, fx.risk > 0 ? { step: id, later: l } : null); }
     if (!redo) { st.choices[i] = { choice, ok, style: o[4], ...got }; s.hist[id] = { choice, ok, style: o[4] }; if (J.flag?.[choice]) s.drug[J.flag[choice]] = true; }
     const key = `${s.drug.no}.${id}.${st.tries}`, hit = draw(s, 'hit' + key) * 100 < q.risk, ms = q.seconds * 1000, last = isLast(s, n);
-    s.jobs[n] = { n, i, choice, ok, who, help: [...help], start: now, due: now + ms, total: q.seconds, spent: cost, fee: own, hit: hit ? now + Math.round(ms * 0.45) : 0, card: now + Math.round(ms * 0.3), key, last, redo, ...(st.heavy ? { heavy: 1 } : {}), ...(on.length ? { big: on } : {}), ...got };
+    s.jobs[n] = { n, i, choice, ok, with: q.on, power: q.points, start: now, due: now + ms, total: q.seconds, spent: cost, fee, hit: hit ? now + Math.round(ms * 0.45) : 0, card: now + Math.round(ms * 0.3), key, last, redo, ...got };
+    crowd(s, now, q.on); repace(s, now);
     if (last && ST(n).odds.medium) s.jobs[n].odds = odds(s, n);
-    if (member(who).kind === 'expert' && k) badge(s, now, 'supervised'); if (member(who).kind === 'expert' && k > 2) badge(s, now, 'expert_ai');
-    if (k > 4) badge(s, now, 'ai_five'); if (member(who).kind === 'agi') badge(s, now, 'agi'); if (s.jobs[4] && s.jobs[5]) badge(s, now, 'two_tracks'); if (s.closet.length > 2) badge(s, now, 'closet');
+    if (s.jobs[4] && s.jobs[5]) badge(s, now, 'two_tracks'); if (s.closet.length > 2) badge(s, now, 'closet');
     if (J.star?.[choice]) badge(s, now, J.star[choice]); if (s.drug.backup) badge(s, now, 'insured'); if (n > 1 && s.cash < terms(s, n).min / 100) badge(s, now, 'dusty');
     return s.jobs[n];
   }
-  // Resources can join while a job runs. Whoever has no contract for the stage yet is paid their fee.
+  // A contract can also be signed while the step runs. It is for this step, like every contract.
   function joinQuote(s, now, n, id) {
-    const j = s.jobs[n], has = j && (j.big || (j.heavy ? ['heavy'] : [])); if (j && bigOne(n, id)) { const left = Math.max(0, j.due - now); return has.includes(id) || !fitsBig(n, j.i, id) ? null : { cost: bigFee(s, n, id), left: Math.min(left, Math.max(B.heavy.minSeconds * 1000, Math.round(left * rush(n, has.length + 1) / rush(n, has.length)))), risk: 0, big: true }; }
-    if (!j || !s.crew[id] || id === j.who || busy(s, id)) return null;
-    const m = member(id), left = Math.max(0, j.due - now), share = Math.min(1, left / (j.total * 1000)), l = B.leads[member(j.who).kind];
-    if (m.kind === 'agent') return j.help.length >= s.slots ? null : { cost: due(s, id, n), left: Math.round(left * B.agents.timeMultiplier[j.help.length + 1] / B.agents.timeMultiplier[j.help.length]), risk: l.supervises ? 0 : B.agents.mishapEach * share };
-    if (m.kind === 'agi' && !agiOk(s, n)) return null;
-    const speed = pace(s, n, j.i, m) / pace(s, n, j.i, member(j.who)); return speed >= 1 ? null : { cost: due(s, id, n), left: Math.round(left * speed), risk: 0, lead: true };
+    const j = s.jobs[n]; if (!j || j.with.includes(id) || !offers(s, n, j.i).includes(id)) return null; const left = Math.max(0, j.due - now);
+    return { cost: price(s, n, j.i, id), left: Math.min(left, Math.max(T.minSeconds * 1000, Math.round(left * j.power / power(s, n, j.i, [...j.with, id])))) };
   }
   function join(s, now, n, id) {
     const q = joinQuote(s, now, n, id), j = s.jobs[n]; need(q, 'They can’t speed this one up.'); need(q.cost <= free(s) && q.cost <= purse(s), 'Not enough spare cash.');
-    if (q.big) { signBig(s, n, id); j.big = [...(j.big || (j.heavy ? ['heavy'] : [])), id]; if (id === 'heavy') j.heavy = 1; } else sign(s, id, n); j.spent += q.cost; for (const k of ['hit', 'card']) if (j[k] > now) j[k] = now + Math.round((j[k] - now) * q.left / Math.max(1, j.due - now)); j.due = now + q.left; j.total = Math.max(1, (j.due - j.start) / 1000); if (q.big) return q;
-    if (q.lead) { j.who = id; j.fee = q.cost; } else j.help.push(id);
-    if (!j.hit && !j.fix && draw(s, 'join' + j.key + id) * 100 < q.risk) j.hit = now + Math.round(q.left * 0.4);
-    if (member(id).kind === 'agi') badge(s, now, 'agi'); if (j.help.length > 4) badge(s, now, 'ai_five');
+    sign(s, n, j.i, [id]); j.with.push(id); j.spent += q.cost; j.fee += q.cost; repace(s, now); crowd(s, now, j.with); if (member(id)?.kind === 'agent' && !j.hit && !j.fix && draw(s, 'join' + j.key + id) * 100 < T.mishap.agent) j.hit = now + Math.round((j.due - now) * 0.4);
     return q;
   }
   // A small game that was open when its job or its stage ended still counts, at the price that was shown before it started.
@@ -318,7 +327,8 @@ const Engine = ((C, B, EV) => {
   /* ---------- time ---------- */
   // Hype fades only while work is running, and faster the higher it is.
   function pass(s, to) {
-    if (to <= s.clock) return; if (Object.keys(s.jobs).length) s.fade += to - s.clock; s.clock = to;
+    if (to <= s.clock) return; if (Object.keys(s.jobs).length) s.fade += to - s.clock;
+    const due = burn(s) * (to - s.clock) + s.frac, x = Math.floor(due / HOUR); s.frac = burn(s) ? due % HOUR : 0; s.clock = to; if (x) drain(s, x);
     for (;;) { const per = B.hype.decay.filter(d => s.hype >= d.from).pop().hoursPerPoint * H; if (s.fade < per || s.hype <= 0) break; s.fade -= per; gain(s, -1); }
     if (s.hype <= 0) s.fade = 0;
   }
@@ -331,14 +341,16 @@ const Engine = ((C, B, EV) => {
   function tick(s, now) {
     const out = []; if (!s.end && now - s.clock > 30 * 24 * H) out.push(badge(s, now, 'zombie'));
     for (;;) {
-      const next = Object.values(s.jobs).flatMap(j => [j.card && [j.card, 'card', j], j.hit && [j.hit, 'hit', j], [j.due, 'due', j]].filter(Boolean)).concat(s.grant ? [[s.grant.due, 'grant', s.grant]] : []).filter(x => x[0] <= now).sort((a, b) => a[0] - b[0] || a[2].n - b[2].n)[0];
+      const next = Object.values(s.jobs).flatMap(j => [j.card && [j.card, 'card', j], j.hit && [j.hit, 'hit', j], [j.due, 'due', j]].filter(Boolean)).concat(s.grant ? [[s.grant.due, 'grant', s.grant]] : []).concat(burn(s) ? [[dryAt(s), 'dry', { n: 0 }]] : []).filter(x => x[0] <= now).sort((a, b) => a[0] - b[0] || a[2].n - b[2].n)[0];
       if (!next) break; const [t, what, j] = next, n = j.n, at = Math.max(t, s.clock); pass(s, t);
       if (what === 'grant') { delete s.grant; add(s, 'Innovation grant', j.cash); out.push(feed(s, at, 'grant', 'grant', { cash: j.cash, stage: n })); }
+      else if (what === 'dry') out.push(...leave(s, at));
       else if (what === 'card') { j.card = 0; const e = !(n === 1 && j.i === 0) && !j.redo && daily(s, n); if (e) out.push(feed(s, at, 'memo', e.id, { stage: n })); }
       else if (what === 'hit') {
-        const m = member(j.who), l = B.leads[m.kind], ai = !l.supervises && j.help.length && draw(s, 'ai' + j.key) < 0.5, kind = ai ? 'agents' : m.kind, extra = Math.round(j.total * B.mishap.delayShare * 1000);
+        // The trouble happens to somebody who works on it: an AI agent as often as everybody else together
+        const all = [...staff(s), ...j.with].map(id => bigOne(n, id)), bots = all.filter(m => ['agent', 'agi'].includes(m.kind)), rest = all.filter(m => !bots.includes(m)), from = bots.length && (!rest.length || draw(s, 'ai' + j.key) < 0.5) ? bots : rest.length ? rest : [member('you')], m = from[Math.floor(draw(s, 'whose' + j.key) * from.length)], kind = m.kind === 'agent' ? 'agents' : m.kind, extra = Math.round(j.total * B.mishap.delayShare * 1000);
         const e = shuffle(s, 'mis' + j.key, EV.filter(x => x.mishap === kind && x.stages[0] <= n && n <= x.stages[1]))[0]; j.hit = 0; j.due += extra; j.total += extra / 1000; gain(s, -B.mishap.hype);
-        const f = feed(s, at, 'mishap', e.id, { face: ai ? member(j.help[0]).face : m.face, extra, h: -B.mishap.hype, stage: n }); j.fix = f.id; out.push(f);
+        const f = feed(s, at, 'mishap', e.id, { face: m.face ?? 12, extra, h: -B.mishap.hype, stage: n }); j.fix = f.id; out.push(f);
       } else out.push(...finish(s, at, j));
     }
     pass(s, now);
@@ -348,14 +360,14 @@ const Engine = ((C, B, EV) => {
   function finish(s, at, j) {
     const n = j.n, st = s.st[n], J = steps(s, n)[j.i], out = []; delete s.jobs[n]; s.month += ST(n).months[j.i]; s.last = at;
     if (!j.redo) out.push(feed(s, at, 'job', J.id, { ok: j.ok, choice: j.choice, h: j.h, r: j.r, no: s.drug.no, stage: n, closet: j.closet }));
-    const slots = B.agents.slotsAfter.filter(x => x === J.id).length, desk = B.hires.slotsAfter.includes(J.id); if (slots && s.slots <= B.agents.slotsAfter.indexOf(J.id)) s.slots = B.agents.slotsAfter.indexOf(J.id) + 1; if (desk) s.desks = Math.max(s.desks, B.hires.slotsAfter.indexOf(J.id) + 1);
+    repace(s, at);
     if (J.id === '1.1') out.push(badge(s, at, 'first_job')); if (s.month >= 120) out.push(badge(s, at, 'ten_years')); if (s.month >= 60) out.push(badge(s, at, 'five_years'));
     if (!j.last) st.i++; else if (ST(n).odds.medium) { st.ready = at; st.odds = j.odds; } else out.push(...clear(s, at, n));
     return out;
   }
   const openStage = (s, n) => { s.st[n] = fresh(); s.peak = Math.max(s.peak, n); };
   function clear(s, at, n) {
-    const st = s.st[n], out = [], h = ST(n).completionHype; for (const c of Object.values(s.crew)) if (c.deal) delete c.deal[n]; st.done = at; st.ready = 0; delete s.causes[at2(n) === n ? n : 0]; gain(s, h);
+    const st = s.st[n], out = [], h = ST(n).completionHype; st.done = at; st.ready = 0; delete s.causes[at2(n) === n ? n : 0]; gain(s, h);
     if (n === LAST) return win(s, at, h);
     const key = 'stage_' + n; out.push(s.badges[key] && !s.badges[key].lost ? feed(s, at, 'clear', key, { h, stage: n }) : badge(s, at, key, { h, stage: n }));
     if (n === 4 && s.drug.no > 1) out.push(badge(s, at, 'phoenix'));
@@ -397,19 +409,19 @@ const Engine = ((C, B, EV) => {
     return { result: 'clear', out: out.filter(Boolean) };
   }
   function luck(s, now, n, r, pick) {
-    const out = [], hired = Object.keys(s.crew).filter(id => member(id).hire && !busy(s, id));
+    const out = [], hired = staff(s);
     if (n >= B.windfalls.fromStage && s.wind <= n - B.windfalls.maxPerStages && r('wind') * 100 < B.windfalls.chancePerStage && EV.some(e => e.kind === 'windfall' && fits(s, e, n))) {
       s.wind = n; const e = pick('windfall', 'gift'), j = Object.values(s.jobs)[0];
       if (j && r('half') < 0.5) { const back = Math.round(Math.max(0, j.due - now) * B.windfalls.waitCut); j.due -= back; j.total -= back / 1000; out.push(feed(s, now, 'windfall', e.id, { saved: back, stage: n })); }
       else { const [a, b] = B.windfalls.hype, h = a + Math.floor(r('much') * (b - a + 1)); gain(s, h); out.push(feed(s, now, 'windfall', e.id, { h, stage: n })); }
     }
-    if (hired.length && r('leave') * 100 < B.hires.leaveChancePerStage) { const id = hired[Math.floor(r('who') * hired.length)]; delete s.crew[id]; s.gone[id] = 1; out.push(feed(s, now, 'left', id, { face: member(id).face })); }
+    if (hired.length && r('leave') * 100 < T.leaveChancePerStage) { const id = hired[Math.floor(r('who') * hired.length)]; delete s.crew[id]; s.gone[id] = 1; repace(s, now); out.push(feed(s, now, 'left', id, { face: member(id).face })); }
     return out;
   }
   function setback(s, now, n, sev, kind, key, more) {
     const st = s.st[n], h = -Math.round(B.setbacks[sev].hype * (s.ipo ? B.ipo.fall : 1)), out = [feed(s, now, kind, key, { h, sev, stage: n, no: s.drug.no, ...more })]; gain(s, h); delete s.causes[at2(n)];
     if (sev === 'medium') { st.redo = true; st.rep = true; }
-    if (sev === 'bad') { s.st[n] = { ...fresh(), tries: st.tries, rep: true, reports: st.reports, met: st.met, post: st.post, posts: st.posts, meets: st.meets, notes: st.notes, ...(st.heavy ? { heavy: 1 } : {}), ...(st.big ? { big: st.big } : {}), side: st.side, finds: st.finds }; out.push(badge(s, now, 'back_to_start')); }
+    if (sev === 'bad') { s.st[n] = { ...fresh(), tries: st.tries, rep: true, reports: st.reports, met: st.met, post: st.post, posts: st.posts, meets: st.meets, notes: st.notes, ...(st.paid ? { paid: st.paid } : {}), side: st.side, finds: st.finds }; out.push(badge(s, now, 'back_to_start')); }
     if (sev === 'kill') { bury(s, now, 'dead', n, key); out.push(badge(s, now, 'buried')); } else out.push(badge(s, now, 'first_setback'));
     return out.filter(Boolean);
   }
@@ -418,7 +430,7 @@ const Engine = ((C, B, EV) => {
     s.old.push({ no: s.drug.no, name: drugName(s), end: how, stage: n, tgt: s.drug.tgt, ind: s.drug.ind, year: Math.round(s.month / 12), from: Math.round(s.drug.month / 12), key });
     for (const k of Object.keys(s.badges)) if (/^stage_[2-9]$/.test(k)) s.badges[k].lost = true;
     s.limbo = { how, stage: n, restart: how === 'sold' ? B.sale.restartStage : B.setbacks.kill.restartStage, idea: !!event[key]?.idea };
-    for (const c of Object.values(s.crew)) c.deal = {}; s.jobs = {}; s.st = {}; delete s.grant; delete s.ahead; s.closet = []; s.causes = {}; s.rounds = {};
+    s.jobs = {}; s.st = {}; delete s.grant; delete s.ahead; s.closet = []; s.causes = {}; s.rounds = {};
   }
   // After a dead or sold drug: three new ideas for the same technology, and the backup if there is one.
   function ideas(s) {
@@ -432,8 +444,8 @@ const Engine = ((C, B, EV) => {
     return list;
   }
   function restart(s, now, key) {
-    const o = ideas(s).find(x => x.key === key); need(o, 'Pick one of the ideas.'); const from = s.limbo.restart, fx = effect(o.style, from);
-    s.drug = { no: s.drug.no + 1, code: nextName(s, o.backup), tgt: o.tgt, ind: o.ind, from, at: now, month: s.month, backup: false, lite: !!o.backup }; s.drug.name = s.drug.code; s.limbo = null; s.wind = 0; openStage(s, from);
+    const o = ideas(s).find(x => x.key === key); need(o, 'Pick one of the ideas.'); const from = s.limbo.restart, paid = s.limbo.paid, fx = effect(o.style, from);
+    s.drug = { no: s.drug.no + 1, code: nextName(s, o.backup), tgt: o.tgt, ind: o.ind, from, at: now, month: s.month, backup: false, lite: !!o.backup }; s.drug.name = s.drug.code; s.limbo = null; s.wind = 0; openStage(s, from); if (paid) s.st[from].paid = paid;
     const low = [...o.t.r, o.d.r[0]].sort((a, b) => a[0] - b[0])[0], late = o.backup ? 'The backup hit the same target. The target was the problem.' : `The first test already said it: ${low[1].charAt(0).toLowerCase() + low[1].slice(1)}`;
     const got = move(s, from, [fx.hype, fx.risk], `Drug ${s.drug.no}: you chose ${o.backup ? 'the backup' : `${o.t.n} for ${o.d.s}`}`, fx.risk > 0 ? { step: 'the restart', later: late } : null);
     return { ...got, out: [feed(s, now, 'drug', 'new_drug', { no: s.drug.no, ...got, backup: o.backup })] };
@@ -442,9 +454,9 @@ const Engine = ((C, B, EV) => {
   /* ---------- running out ---------- */
   const seatLeft = (s, n) => table(s, n).length > 0, canRaise = (s, n) => seatLeft(s, n) || canList(s) || gift(s) > 0;
   const broke = s => { const a = active(s); return !!a.length && !Object.keys(s.jobs).length && a.every(n => !s.st[n].ready && study(s, n, s.st[n].i) > purse(s) && !canRaise(s, n)); };
-  const price = s => Math.round(Math.max(B.sale.floor, B.sale.share * mediumRound(Math.max(2, ...active(s))))), canSell = s => broke(s) && s.sold < B.sale.maxPerCompany;
+  const worth = s => Math.round(Math.max(B.sale.floor, B.sale.share * mediumRound(Math.max(2, ...active(s))))), canSell = s => broke(s) && s.sold < B.sale.maxPerCompany;
   function sell(s, now) {
-    need(canSell(s), 'Nobody is buying today.'); const got = price(s), n = Math.max(...active(s)); s.sold++; add(s, `Sold drug ${s.drug.no}`, got); gain(s, -B.sale.hype); bury(s, now, 'sold', n);
+    need(canSell(s), 'Nobody is buying today.'); const got = worth(s), n = Math.max(...active(s)); s.sold++; add(s, `Sold drug ${s.drug.no}`, got); gain(s, -B.sale.hype); bury(s, now, 'sold', n);
     return [feed(s, now, 'ending', 'sold', { cash: got, h: -B.sale.hype })];
   }
   // The slow way out: a grant pays the steps left in the open stages. It costs hours and never leaves anything over, so it can't be saved up.
@@ -520,23 +532,26 @@ const Engine = ((C, B, EV) => {
   function note(s, n, k) {
     const st = s.st[n]; need(st && !st.done && options(s, n, st.i).find(o => o[0] === k)?.[7], 'Nobody knows more about that.'); const a = st.notes[st.i] ||= []; if (a.includes(k)) return; need(a.length < C.play.calls, 'You have used both calls.'); a.push(k);
   }
-  const hiredNow = s => Object.keys(s.crew).filter(id => member(id).hire).length, desk = s => hiredNow(s) < s.desks;
-  const pool = s => C.crew.filter(m => m.id !== 'you' && !s.crew[m.id] && !s.gone[m.id] && (m.from || 1) <= s.peak && (!m.hire || desk(s)) && (m.kind !== 'agent' || agents(s).length < s.slots) && (m.kind !== 'agi' || s.hype >= B.agi.hype));
-  // Whoever joins is paid for the stage that is open, or for the one the next drug starts in. With two stages open the player says which.
-  const contract = (s, n) => active(s).includes(n) ? n : now_(s);
-  function hire(s, now, id, at) {
-    const m = member(id); need(m && !s.end && pool(s).includes(m), 'No desk for that yet.'); const n = contract(s, at), cost = fee(s, id, n); need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.');
-    s.crew[id] = { paid: 0, cut: isTeam(id) ? cut(s) : 0 }; sign(s, id, n); const fx = move(s, n, m.fx, `${m.name} joined`);
-    if (m.kind === 'agent') return [s.badges.first_ai ? feed(s, now, 'hire', id, { face: m.face, ...fx }) : badge(s, now, 'first_ai', fx)].filter(Boolean);
-    return [feed(s, now, 'hire', id, { face: m.face, cash: -cost || undefined, ...fx }), badge(s, now, 'first_hire', { face: m.face }), hiredNow(s) > 2 && badge(s, now, 'full_desks')].filter(Boolean);
+  // The pool is finite. Whoever was let go or went away never comes back. Whoever said no can be asked again in the next stage.
+  const when = s => `${s.drug.no}.${now_(s)}`, canHire = s => !s.end && open_(s), pool = s => canHire(s) ? C.crew.filter(m => m.wage && !s.crew[m.id] && !s.gone[m.id] && !(s.st[now_(s)]?.paid || []).includes(m.id) && s.nope[m.id] !== when(s) && (m.from || 1) <= s.peak) : [];
+  const refuses = (s, id) => !member(id).loyal && draw(s, `offer.${id}.${when(s)}`) * 100 < Math.max(T.refuse.least, T.refuse.most - T.refuse.perHype * s.hype);
+  function hire(s, now, ids) {
+    ids = Array.isArray(ids) ? ids : []; const P = pool(s); need(ids.length && new Set(ids).size === ids.length && ids.every(id => P.some(m => m.id === id)), 'They are not available today.'); need(purse(s) >= burn(s) + sum(ids.map(id => wage(s, id))), 'There is not enough money for the first hour.');
+    const n = now_(s), no = ids.filter(id => refuses(s, id)), yes = ids.filter(id => !no.includes(id)), was = office(s), out = []; for (const id of no) s.nope[id] = when(s); for (const id of yes) s.crew[id] = { wage: wage(s, id), at: now };
+    let h = 0, r = 0; for (const id of yes) if (member(id).fx) { const fx = move(s, n, member(id).fx, `${member(id).name} joined`); h += fx.h; r += fx.r; } repace(s, now);
+    if (yes.length) { out.push(feed(s, now, 'hire', yes[0], { face: member(yes[0]).face, h, r, ...(yes.length > 1 ? { also: yes.slice(1) } : {}) }), badge(s, now, 'first_hire', { face: member(yes[0]).face })); if (office(s).lease > was.lease) out.push(feed(s, now, 'moved', office(s).id, { lease: office(s).lease })); if (was.id === 'garage' && office(s) !== was) out.push(badge(s, now, 'full_desks')); }
+    return { yes, no, out: out.filter(Boolean) };
   }
-  // Letting somebody go ends the contract without a refund and frees the desk. People talk about it, and if the next steps were theirs, the work gets riskier. Nobody comes back.
-  const needed = (s, id) => { const a = active(s), next = a.length ? Math.max(...a) + 1 : s.limbo?.restart; return member(id).good.some(g => { const [n, i] = g.split('.').map(Number); return n === next || a.includes(n) && i - 1 >= s.st[n].i; }); };
+  // Letting somebody go costs nothing and is final. People talk about it, and if the next steps were theirs, the work gets riskier.
+  const needed = (s, id) => { const a = active(s), next = a.length ? Math.max(...a) + 1 : s.limbo?.restart; return (member(id).good || []).some(g => { const [n, i] = g.split('.').map(Number); return n === next || a.includes(n) && i - 1 >= s.st[n].i; }); };
+  const soleExpert = (s, id) => needed(s, id) && !staff(s).some(x => x !== id && member(x).good?.some(g => member(id).good.includes(g)));
   function fire(s, now, id) {
-    const m = member(id); need(m && id !== 'you' && s.crew[id], 'They do not work here.'); need(!busy(s, id), 'Not in the middle of a job.'); const n = now_(s), machine = !isTeam(id), r = !machine && needed(s, id) ? B.firing.risk[n - 1] : 0;
-    delete s.crew[id]; s.gone[id] = 1; const fx = move(s, n, [-(machine ? B.firing.machineHype : B.firing.hype), r], `${m.name} was let go`, r ? { step: 'the team', later: `${m.name} knew how to do this. ${m.name} no longer works here.` } : null);
+    const m = member(id); need(m && id !== 'you' && s.crew[id], 'They do not work here.'); const n = now_(s), r = soleExpert(s, id) ? B.firing.risk[n - 1] : 0;
+    delete s.crew[id]; s.gone[id] = 1; repace(s, now); const fx = move(s, n, [-(m.fx ? B.firing.hype : B.firing.others), r], `${m.name} was let go`, r ? { step: 'the team', later: `${m.name} knew how to do this. ${m.name} no longer works here.` } : null);
     return [feed(s, now, 'fired', id, { face: m.face, ...fx })];
   }
+  // The money is gone: everybody leaves at once. Nobody was let go, so they can be asked again when there is money.
+  function leave(s, at) { const ids = staff(s); s.crew = { you: {} }; s.frac = 0; repace(s, at); return [feed(s, at, 'dry', 'dry', { also: ids })]; }
   // Networking and marketing are there at any time. Every time in the same stage costs twice as much as the time before.
   const ticket = (s, n = focus(s)) => B.networking.ticket[n - 1] * B.networking.again ** (s.st[n]?.meets || 0), adCost = (s, n = focus(s)) => B.marketing.cost[n - 1] * B.marketing.again ** (s.st[n]?.posts || 0);
   function network(s, now, n, score, last) {
@@ -573,10 +588,10 @@ const Engine = ((C, B, EV) => {
   /* ---------- one door for every action, used by the browser and the server ---------- */
   const int = x => { need(Number.isInteger(x), 'That does not look right.'); return x; }, DO = {
     test(s, t, a) { need(s.st[1] && !s.jobs[1] && s.st[1].i < 2, 'Not now.'); const seen = [0, 1, 2].map(k => (Array.isArray(a.seen?.[k]) ? a.seen[k] : []).filter(q => [0, 1, 2, 3].includes(q))); if (s.st[1].i === 0) s.tests = seen; else s.seen = seen; return play(s, t, 1, s.st[1].i, a.stars); },
-    game: (s, t, a) => play(s, t, int(a.n), int(a.i), a.stars), note: (s, t, a) => note(s, int(a.n), a.k), book: (s, t, a) => book(s, t, int(a.n), a.choice, a.who, Array.isArray(a.help) ? a.help : [], [...(a.heavy === true ? ['heavy'] : []), ...(Array.isArray(a.big) ? a.big : [])]), join: (s, t, a) => join(s, t, int(a.n), a.who),
+    game: (s, t, a) => play(s, t, int(a.n), int(a.i), a.stars), note: (s, t, a) => note(s, int(a.n), a.k), book: (s, t, a) => book(s, t, int(a.n), a.choice, Array.isArray(a.with) ? a.with : []), join: (s, t, a) => join(s, t, int(a.n), a.who),
     fix: (s, t, a) => fix(s, t, int(a.n)), pitch: (s, t, a) => pitch(s, t, int(a.n), int(a.seat), a.answer, a.hits), buy: (s, t, a) => buyReport(s, int(a.n), int(a.i)), file: (s, t, a) => report(s, t, int(a.n), int(a.i), a.ok),
     ipo: (s, t) => ({ out: goPublic(s, t) }), gift: (s, t) => ({ out: wedding(s, t) }),
-    hire: (s, t, a) => ({ out: hire(s, t, a.who, a.n) }), fire: (s, t, a) => ({ out: fire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), side: (s, t, a) => side(s, t, int(a.n), a.k, a.stars), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
+    hire: (s, t, a) => hire(s, t, a.ids), fire: (s, t, a) => ({ out: fire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), side: (s, t, a) => side(s, t, int(a.n), a.k, a.stars), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
     seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
     christen: (s, t, a) => christen(s, t, a.roll), keep(s, t, a) { s.keep = a.on ? 1 : 0; },
     apply: (s, t) => apply(s, t), signup: (s, t) => ({ out: signup(s, t) }), sell: (s, t) => ({ out: sell(s, t) }), fold: (s, t) => ({ out: fold(s, t) }), next: (s, t, a) => restart(s, t, a.k), open: (s, t, a, roll) => open(s, t, int(a.n), roll),
@@ -592,6 +607,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { GIVER, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { GIVER, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, inHouse, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;
