@@ -317,3 +317,4 @@ nav button{position:relative}nav .dot{position:absolute;top:1px;left:calc(50% + 
 @media(max-width:350px){.chart .heads{font-size:15px}.chart .heads span{padding-left:2px}.chart .who{font-size:14px}}
 .grantsum{display:block;font-size:40px;line-height:1;color:var(--green)}.v-signin .pbar{min-height:62px}
 .v-signin .art{flex-basis:clamp(120px,22dvh,240px)}@media(max-height:680px){.v-signin .art{display:none}}
+.item.naming{margin-bottom:12px}.bigname{font:400 27px/1.1 var(--px)}

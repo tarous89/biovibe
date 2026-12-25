@@ -41,6 +41,9 @@ async function drug(c, company, s) { // changes the name in s until nobody else 
   } throw Error('no drug name left');
 }
 
+// Three names nobody has yet for the drug in s
+async function ideas(s) { const all = Array.from({ length: 60 }, (_, i) => G.generic(s, i)), taken = new Set((await db.q('select key from name_taken where key = any($1)', [all.map(key)])).rows.map(r => r.key)); return G.nameIdeas(s, n => !taken.has(key(n)) && !real(n)); }
+
 // The three letters in front of a code, PLS in PLS-101. Everybody has their own, for good.
 const PRE = 'code:', LETTERS = [...'BCDFGHKLMNPRSTVXZ'], some = () => [0, 1, 2].map(() => LETTERS[crypto.randomInt(LETTERS.length)]).join('');
 async function prefix(c, company, name, first, kind = 'drug') { for (const p of [first, ...G.drugCodes(name), ...Array.from({ length: 200 }, some)]) if (await put(c, PRE + p, kind, company, 0)) return p; throw Error('no code left'); }
@@ -56,4 +59,4 @@ async function backfill() {
       let s = await rename(c, r.id, G.load(r.state), Date.now()); if (!r.closed_at) { await drug(c, r.id, s); await c.query('update company set state = $2, name_ok = coalesce(name_ok, $3) where id = $1', [r.id, JSON.stringify(s), known(s.name)]); await c.query('update asset set name = $3 where company_id = $1 and no = $2', [r.id, s.drug.no, s.drug.name]); } return r; }); if (!r) return n; n++;
   }
 }
-module.exports = { LIST, key, twists, claim, known, free, drug, real, code, prefix, backfill };
+module.exports = { LIST, key, twists, claim, known, free, drug, real, ideas, code, prefix, backfill };

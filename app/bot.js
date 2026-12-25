@@ -14,6 +14,7 @@ function play(kind, seed, o = {}) {
     const ready = E.active(s).find(k => s.st[k].ready); if (ready) { go('open', { n: ready }); continue; }
     let acted = false;
     if (o.signup !== false && E.foundation(s)?.n >= (o.signup || 1)) go('signup'); // signup: the first stage in which they take the grant
+    if (E.nameless(s) && rnd() < p.pitch) go('christen', { roll: E.nameIdeas(s)[0].roll });
     for (const k of E.active(s)) {
       const st = s.st[k]; if (s.jobs[k] || st.ready) continue; const i = st.i;
       // Everybody who would invest, the biggest check first. Every yes can unlock somebody else.
