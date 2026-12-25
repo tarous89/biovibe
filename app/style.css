@@ -252,7 +252,7 @@ textarea{width:100%;min-height:80px;border:2.5px solid var(--ink);border-radius:
 /* Long disease names stay inside their box. Only a word that still does not fit breaks. */
 .colh{overflow-wrap:break-word}@media(max-width:399px){.colh{font-size:12px;letter-spacing:-.045em;padding-inline:1px}}@media(max-width:374px){.colh{font-size:11.5px}}
 @media(max-width:350px){.colh{font-size:11px;letter-spacing:-.045em}}@media(max-width:330px){.colh{font-size:10px;letter-spacing:-.06em}}
-.drugline{font-size:15px}.drugline b{font-family:var(--px);font-size:24px;font-weight:400;margin-right:6px}
+.drugline{display:grid;gap:4px;margin:2px 0 12px}.drugline h3{font-size:30px}.drugline p{font-size:15px;line-height:1.35}.drugline p>span{display:block}
 .clue:disabled{background:#eee6cd;border-color:#a99f82;color:#5f5a4b}.clue:disabled .ico{filter:grayscale(1);opacity:.6}.clue:disabled .out{color:inherit}.clue small{display:block;font-weight:500}
 #soon{position:absolute;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:12;display:flex;align-items:center;gap:8px;background:#ffcf47;border:2.5px solid var(--ink);border-radius:99px;padding:6px 16px 6px 10px;min-height:44px;box-shadow:0 4px 0 var(--ink);animation:up .25s;white-space:nowrap}#soon[hidden]{display:none}
 .field label{display:block;font-weight:800;margin-bottom:6px}
@@ -304,7 +304,8 @@ nav button{position:relative}nav .dot{position:absolute;top:1px;left:calc(50% + 
 .v-finale .art{position:relative}.v-finale .art .stick{top:auto;bottom:16px}.v-finale .won{margin-top:0}
 @media(max-height:680px){.v-finale .art{flex-basis:200px}}
 /* the competition landscape: a pipeline chart */
-.scapeline{display:flex;align-items:center;gap:8px;min-height:44px;margin:-4px 0 4px;padding:0;font-size:16px}.scapeline .chev{width:8px;height:8px}
+.item.scapeline{margin-bottom:14px;padding:9px 14px 9px 12px;background:#d9f5ea}
+.minis{flex:none!important;display:grid;gap:4px;width:46px;padding:6px 5px;border:2.5px solid var(--ink);border-radius:8px;background:#fffdf5}.minis i{height:7px;background:#5fcf8a;border:2px solid var(--ink)}.minis i:nth-child(2){width:70%}.minis i:nth-child(3){width:42%;background:#ffcf47}
 .v-landscape .pbody .link{display:inline;min-height:0;padding:10px 2px;font-size:inherit}
 .v-landscape .pbody{gap:10px}.chart .heads{display:flex;padding-bottom:6px;border-bottom:2.5px solid var(--ink);font:400 17px/1 var(--px);color:var(--soft)}.chart .heads span{white-space:nowrap;padding-left:4px}.chart .heads span:last-child{padding-left:2px}
 .chart ol{list-style:none;margin:0;padding:0}.chart li{padding:4px 0 6px;border-bottom:1.5px solid var(--line)}.chart li.more{font-size:14px;color:var(--soft)}

@@ -97,7 +97,7 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 
 | Topic | Decision |
 | --- | --- |
-| Drug names | (Since 25 December the code is only the first name, see [below](#names-nobody-else-has-25-december-2026).) Every drug gets a code made from the company name, without a question in the onboarding. Placebo & Sons starts with PLS-101. The backup of the same idea is PLS-102, a new idea PLS-201. The code shows on the roadmap, the garage sign, cards, gravestones, the list of drugs and the end. |
+| Drug names | (Since 25 December the drug also gets a name after Phase I, see [below](#names-nobody-else-has-25-december-2026).) Every drug gets a code made from the company name, without a question in the onboarding. Placebo & Sons starts with PLS-101. The backup of the same idea is PLS-102, a new idea PLS-201. The code shows on the roadmap, the garage sign, cards, gravestones, the list of drugs and the end. |
 | Several drugs and diseases | The database holds any number of drugs per company (`asset`) and of diseases per drug (`program`) at the same time, each with its own stage, status and results. The rules still let the player develop one drug for one disease at a time. Playing several at once is a later decision about the game. |
 
 ## Realistic amounts, 24 December 2026
@@ -330,10 +330,11 @@ The owner asked for unique company and drug names, chosen at random, without num
 | Company names | 2,001 funny names: the 135 in `content.js` and 1,866 in `server/lists/company-names.txt`. The whole list was read once before it went in. The start screen shows one that is free. |
 | A name that is taken | It gets a twist, such as "of Basel" or "(No Relation)". Founding never stops for it and nothing is asked. |
 | Whose name it is | For good after stage 1. Before that it is free again when the company is closed, or after 14 days without a visit. |
-| Drug names | A drug starts as a code, PLS-101. When its disease is chosen it gets a name built like real generic names: domasiran. The ending tells the technology. "Another name" on the roadmap draws a new one until the first stage of the drug is done. |
+| Drug names | A drug keeps its code, PLS-101, until Phase I is done. Then it gets one name for good, built like real generic names: domasiran. The ending tells the technology, and nobody can ask for another one (the owner, 25 December 2026, 23:00; for two hours before that the name came with the disease). |
+| Codes | The three letters belong to one company. If somebody has them already, other letters of the company's name are used. The game's own companies follow the same rule: a code before Phase II, a name from there on. |
 | Real drugs | A name that is one letter from a real drug, or starts the same way, is not given out (`server/lists/real-drug-words.txt`). |
 | One table | `name_taken` holds each name once in a plain spelling, so two people in the same second can't share one (`server/names.js`). |
-| Companies from before | The oldest keeps a shared name, the others got a twist. Running drugs got a name once. Both have a line in the notifications. |
+| Companies from before | The oldest keeps a shared name, the others got a twist. The renamed ones have a line in the notifications. |
 
 ## Competition landscape, 25 December 2026
 
@@ -344,12 +345,12 @@ The owner asked for a list of ten companies for each exact disease, drawn like t
 | Who is in it | Always ten: 1 in Phase III, 2 in Phase II, 2 in Phase I, 5 in preclinical. 400 companies run by the game are in the table `rival`. A player takes a seat in their own phase, and the least advanced company of the game there leaves. |
 | Order | By stage, then by the steps done in it, then by who came first. A company of the game never pushes a player down, never gets an approval and does not move. |
 | Many players | At most five of one phase are drawn, then "and 3 more". The player's own row is always there. |
-| Where | It opens once, after the disease is chosen, and later from one line on the roadmap. No tab, nothing at HQ. |
-| Honesty | One line under the chart: "The landscape mixes players and companies run by the game." No text calls a company of the game a player. Rows carry no labels, because the owner wanted none. |
+| Where | It opens once, after the disease is chosen, and later from a button on the roadmap, under the drug. No tab, nothing at HQ. |
+| Honesty | One line under the chart: "The landscape mixes players and companies run by the game." No text calls a company of the game a player. Rows carry no labels, because the owner wanted none. The player's own row says "You" where the others have a founder. |
 | Who sees whom | The player sees the own row at once. Others see it after stage 1, and never before an hour has passed since the game told its player. |
 | Leaving | A switch on the landscape and in settings, at once, without a cost. Who left still sees the list. |
 | Pauses and endings | "On hold" after 14 days without a visit, gone after 30, back with the player. A dead drug says "Discontinued" for a week, a sold one goes at once. Approved drugs stay above the ten. |
-| Typed names | Others see "A company in stealth mode" until a typed company name was allowed on the dashboard, under Names. A typed founder name shows only if the player wants it and it was allowed. |
+| Typed names | A typed company name is shown by default, because nobody else has it (the owner, 25 December 2026). The filter for bad words still works at founding, and the dashboard can hide a name under Names. Others then see "A company in stealth mode". A typed founder name shows only if the player wants it. |
 | Terms | The terms and the privacy page changed in the same release. Players from before read about it first and can stay out with one tap. |
 | Not in it | Moving companies of the game, messages about rivals, buying a drug from another player. |
 
