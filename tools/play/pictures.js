@@ -1,6 +1,6 @@
-// node tools/play/pictures.js [look]   every drawn scene and every choice picture on one sheet, as the game shows it. Look: pixel-light, pixel-dark, eyes-light (default), eyes-dark.
-// Look through the sheet after changing app/stage.js, app/gags.js or the 3D files. Pictures go to $OUT/pictures_<look>_<part>.png.
-const L = require('./lib.js'), K = require('./looks.js'), look = process.argv[2] || 'eyes-light', E = require('../../app/engine.js'), C = require('../../app/content.js'), { EVENTS } = require('../../app/data.js');
+// node tools/play/pictures.js [look]   every drawn scene and every choice picture on one sheet, as the game shows it. Look: pixel-light (default) or pixel-dark.
+// Look through the sheet after changing app/stage.js or app/gags.js. Pictures go to $OUT/pictures_<look>_<part>.png.
+const L = require('./lib.js'), K = require('./looks.js'), look = process.argv[2] || 'pixel-light', E = require('../../app/engine.js'), C = require('../../app/content.js'), { EVENTS } = require('../../app/data.js');
 const used = new Set(), flat = x => { if (x && typeof x === 'object') Object.values(x).forEach(flat); else if (x) used.add(x); }; for (const e of EVENTS) { flat(e.scene); flat(e.bite?.scene); } C.jobs.forEach(j => { flat(j.scene); (j.options || []).forEach(o => flat(o[4])); }); C.stories.forEach(S => Object.values(S).flat().forEach(j => { flat(j.scene); j.options.forEach(o => flat(o[4])); }));
 const demo = E.found({ background: 0, city: 0, asset: 0, name: 'Test Bio', face: 0 }, 0, 'x'); demo.drug.tgt = 0; demo.drug.ind = 0; const texts = [...used].filter(n => n.includes(':')).map(n => E.fill(demo, n));
 (async () => {

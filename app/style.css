@@ -69,9 +69,8 @@ nav button[aria-current=page]{color:var(--text);font-weight:800}nav button[aria-
 /* the style menu before the company exists, and the same choice in settings */
 #looks{position:absolute;right:10px;z-index:40;width:max-content;max-width:calc(100% - 20px);padding:10px;background:var(--card);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);transform-origin:calc(100% - 20px) -8px;animation:lookin .22s cubic-bezier(.2,1.5,.4,1)}@keyframes lookin{0%{scale:.3;opacity:0}}
 #looks:before{content:"";position:absolute;right:13px;top:-9px;width:13px;height:13px;rotate:45deg;background:inherit;border:solid var(--ink);border-width:2.5px 0 0 2.5px}
-.lookpick{display:grid;gap:10px}.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.styles button{display:grid;gap:5px;justify-items:center;text-align:center;font-weight:800;font-size:13px;line-height:1.1;min-height:0}#looks .styles{width:min(280px,calc(100vw - 44px))}
-.th{display:block;width:100%;aspect-ratio:1;border-radius:12px;border:2.5px solid var(--ink);background:center/cover}.styles [aria-pressed=true] .th{box-shadow:0 0 0 3px var(--sun),0 0 0 5.5px var(--ink)}
-.demo .styles button{animation:lookat 1.8s .3s both}.demo .styles button:nth-child(2){animation-delay:.8s}.demo .styles button:nth-child(3){animation-delay:1.3s}@keyframes lookat{0%,30%,100%{scale:1}12%{scale:1.09}}
+.lookpick{display:grid;gap:10px}
+@keyframes lookat{0%,30%,100%{scale:1}12%{scale:1.09}}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--bg);border:2px solid var(--line)}.seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 14px;border-radius:9px;font-weight:800;font-size:15px}.seg .mono{width:19px;height:19px}.seg [aria-pressed=true]{background:var(--sun);color:#172e47;box-shadow:0 0 0 2px var(--ink)}
 .demo .seg button:last-child{animation:lookat 1.8s 1.4s both}.v-settings .lookpick{margin-bottom:6px}.calm #looks,.calm .demo *{animation:none}.news{position:relative}.news>u{text-decoration:none;position:absolute;top:0;left:calc(50% + 4px);min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:#cf3a22;color:#fff;font:800 13px/20px 'DM Sans',sans-serif;text-align:center}
 .m-risk b{color:var(--risk)}.m-hype b{color:var(--fire)}

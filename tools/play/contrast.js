@@ -1,7 +1,6 @@
 // Contrast of everything on the screen (docs/v1/GRAPHICS.md, standard 3). lib.js runs it on every screen of the browser tests.
-//   node tools/play/contrast.js [width] [height]   every small game (card and field) in all four looks, and every icon on every surface
+//   node tools/play/contrast.js [width] [height]   every small game (card and field) in light and dark, and every icon on every surface
 // Text needs 4.5 to 1, big text 3 to 1, switched off controls 3 to 1. A pixel icon needs an outline of 3 to 1 against the surface it stands on.
-// A 3D icon needs 3 to 1 along 45% of its outline or on a third of its area.
 const weak = async () => {
   const out = [], num = c => { const k = /^color\(srgb ([^)]+)\)/.exec(c); if (k) { const p = k[1].split(/[ \/]+/).map(Number); return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] ?? 1]; } const m = /^rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; };
   const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -19,11 +18,9 @@ const weak = async () => {
     const bg = e.dataset.on ? [e.dataset.on.split(',').map(Number)] : behind(e); if (!bg) continue; const c = num(e.namespaceURI?.includes('svg') ? s.fill : s.color); if (!c) continue; const z = parseFloat(s.fontSize), off = e.closest(':disabled,[aria-disabled=true]') || dim < 1, need = off || z >= 24 || z >= 18.5 && +s.fontWeight >= 700 ? 3 : 4.5;
     const q = Math.min(...bg.map(b => ratio(over([c[0], c[1], c[2], c[3] * (dim < 1 ? dim : 1)], b), b))); if (q < need - .05) out.push(`contrast ${q.toFixed(1)} “${t.slice(0, 28)}” .${(e.className.baseVal ?? e.className) || e.tagName} rgb(${c.slice(0, 3)}) on rgb(${bg[0].slice(0, 3).map(Math.round)})`); }
   // icons
-  const soft = document.body.classList.contains('s3d'), keep = window.__tiles ||= {}; for (const e of top.querySelectorAll('.ico')) {
+  for (const e of top.querySelectorAll('.ico')) {
     if (!e.getBoundingClientRect().width || getComputedStyle(e).visibility === 'hidden' || e.closest(':disabled,.stars span:not(.won)')) continue; const bg = behind(e.parentElement); if (!bg) continue; const s = getComputedStyle(e);
-    if (!soft) { const lit = s.backgroundImage.replace(/"/g, '') === s.getPropertyValue('--lit').trim().replace(/"/g, ''), q = Math.min(...bg.map(b => ratio(lit ? [195, 212, 242] : [23, 46, 71], b))); if (q < 3) out.push(`icon outline ${q.toFixed(1)} on .${e.parentElement.className} rgb(${bg[0].slice(0, 3)})`); }
-    else { const k = +s.getPropertyValue('--at'); if (k < 0) { out.push('icon without a 3D picture'); continue; } const q = await share(k, bg[0]); if (q < .33) out.push(`3D icon ${k} ${Math.round(q * 100)}% on .${e.parentElement.className} rgb(${bg[0].slice(0, 3).map(Math.round)})`); } }
-  async function share(k, b) { const id = k + '|' + b; if (keep[id] !== undefined) return keep[id]; const im = window.__sheet ||= await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = 'assets/3d-icons.webp'; }), c = document.createElement('canvas'), n = 48; c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, k * 144, 0, 144, 144, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data; let all = 0, ok = 0, rim = 0, good = 0; const see = (x, y) => x >= 0 && y >= 0 && x < n && y < n && d[(y * n + x) * 4 + 3] > 128; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (see(x, y)) { const i = (y * n + x) * 4, q = ratio([d[i], d[i + 1], d[i + 2]], b) >= 3; all++; ok += q; if (!see(x - 1, y) || !see(x + 1, y) || !see(x, y - 1) || !see(x, y + 1)) { rim++; good += q; } } return keep[id] = Math.max(good / rim * .74, ok / all); }
+    const lit = s.backgroundImage.replace(/"/g, '') === s.getPropertyValue('--lit').trim().replace(/"/g, ''), q = Math.min(...bg.map(b => ratio(lit ? [195, 212, 242] : [23, 46, 71], b))); if (q < 3) out.push(`icon outline ${q.toFixed(1)} on .${e.parentElement.className} rgb(${bg[0].slice(0, 3)})`); }
   // letters painted on a canvas (games.js, paint)
   if (window.Games?.low || typeof Games !== 'undefined' && Games.low) for (const [t, [f, b]] of Object.entries(Games.low)) out.push(`canvas text “${t}” ${f} on ${b}`);
   return [...new Set(out)];

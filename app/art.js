@@ -706,8 +706,6 @@ okkkokkkkkkkkkko
 ................`]
   };
   raw.team = raw.people;
-  // The order of the icons in assets/3d-icons.webp. tools/look3d/build.js reads this line.
-  const NAMES3D = 'coin flame home map people bolt papers folder clock book truck phone trophy letter calendar logo flask scope horn check badge cup pill robot glass star bell cloud lock hand'.split(' ');
   const cache = {}, EDGE = '#c3d4f2';
   function grid(rows, pal, scale = 1) {
     const h = rows.length, w = Math.max(...rows.map(r => r.length)), c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
@@ -722,10 +720,10 @@ okkkokkkkkkkkkko
   // On a dark surface the outer edge of a pixel picture becomes light, the lines inside stay dark.
   const lit = f => { const w = f.width, h = f.height, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; g.drawImage(f, 0, 0); const d = g.getImageData(0, 0, w, h)?.data; if (!d) return c; const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[(y * w + x) * 4 + 3] > 0; g.fillStyle = EDGE;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] && d[i] === 23 && d[i + 1] === 46 && d[i + 2] === 71 && !(solid(x - 1, y) && solid(x + 1, y) && solid(x, y - 1) && solid(x, y + 1))) g.fillRect(x, y, 1, 1); } return c; };
-  // An icon carries its pixel strip for light and for dark surfaces and its place on the 3D sheet. The CSS picks one (.ico), so a change of style needs no new page.
+  // An icon carries its pixel strip for light and for dark surfaces. The CSS picks one (.ico), so a change of theme needs no new page.
   function icon(name, size = 32, cls = '') {
     const s = cache[name] || strip((name === 'coin' ? [0, 0, 1, 2, 1].map(i => raw.coin[i]) : raw[name]).map(t => grid(t.trim().split('\n').map(r => r.padEnd(16, '.')), P)), name), n = s.n; s.lit ??= strip(s.frames.map(lit), name + ' lit').url;
-    return `<i class="ico ${n > 1 ? 'f' + n : ''} ${cls}" style="--z:${size}px;--n:${n};--day:url(${s.url});--lit:url(${s.lit});--at:${NAMES3D.indexOf(name === 'team' ? 'people' : name)}" aria-hidden="true"></i>`;
+    return `<i class="ico ${n > 1 ? 'f' + n : ''} ${cls}" style="--z:${size}px;--n:${n};--day:url(${s.url});--lit:url(${s.lit})" aria-hidden="true"></i>`;
   }
 
   /* little people, 12 x 18 */
@@ -742,10 +740,8 @@ okkkokkkkkkkkkko
     const key = 'p' + JSON.stringify(o);
     return cache[key] || strip(o.bot ? [grid(botRows(0), P), grid(botRows(1), P)] : [person(o, 0), person(o, 1), person(o, 0), person(o, 2)], key);
   }
-  // In the 3D styles a small person is four layers of assets/3d-people.webp: long hair, body, skin, hair.
-  const layers = o => [20 + o.h, 15 + o.s, 7 + o.t, ...(o.long ? [o.h] : [])].map(i => `${(i / 26 * 100).toFixed(3)}% 0`).join();
-  const walker = (o, h = 54, still) => { if (document.body.classList.contains('s3d') && !o.bot) return `<i class="walker" style="--h:${h}px;background-image:${Array(o.long ? 4 : 3).fill('url(assets/3d-people.webp)').join()};background-position:${layers(o)};background-size:2700% 100%"></i>`; const s = sprite(o); return `<i class="walker ${still ? '' : 'w' + s.n}" style="--h:${h}px;background-image:url(${s.url});background-size:${s.n * 100}% 100%"></i>`; };
+  const walker = (o, h = 54, still) => { const s = sprite(o); return `<i class="walker ${still ? '' : 'w' + s.n}" style="--h:${h}px;background-image:url(${s.url});background-size:${s.n * 100}% 100%"></i>`; };
   const looks = [{ s: 0, h: 0, t: 0 }, { s: 2, h: 0, t: 0, long: 1 }, { s: 4, h: 3, t: 7, long: 1 }, { s: 0, h: 1, t: 6 }, { s: 1, h: 5, t: 0, long: 1 }, { s: 0, h: 0, t: 6 }, { s: 0, h: 4, t: 0 }, { s: 0, h: 4, t: 1, bald: 1 }, { s: 0, h: 0, t: 5, long: 1 }, { s: 0, h: 4, t: 6 }, { s: 1, h: 1, t: 6 }, { s: 0, h: 0, t: 3, long: 1 }, { s: 0, h: 2, t: 4 }, { s: 0, h: 3, t: 6, long: 1 }, { s: 0, h: 4, t: 5 }, { s: 1, h: 0, t: 1 }, { s: 1, h: 1, t: 7, long: 1 }, { s: 0, h: 3, t: 0, long: 1 }, { bot: 1 }, { s: 0, h: 4, t: 0 }];
 
-  return { icon, walker, looks, sprite, grid, raw, P, skins, hairs, tops, strip, at3d: n => NAMES3D.indexOf(n === 'team' ? 'people' : n) };
+  return { icon, walker, looks, sprite, grid, raw, P, skins, hairs, tops, strip };
 })();

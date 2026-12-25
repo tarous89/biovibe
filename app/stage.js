@@ -4,32 +4,23 @@ const Stage = (() => {
   const W = 128, H = 160, INK = '#172e47', N = 76;
   const sheet = new Image(); sheet.src = 'assets/actors.webp'; const more = new Image(); more.src = 'assets/actors2.webp'; // faces 0 to 28, and from 29 on
   const rooms = {}; for (const n of ['garage', 'attic', 'pitch', 'conference', 'lab']) { rooms[n] = new Image(); rooms[n].src = `assets/${n}.webp`; }
-  // The 3D styles use the same drawing code with softer tools: round corners, shading, real 3D people, icons and rooms.
-  // softNow is on only while such a picture is painted, so shared cards and the server always draw pixels.
-  let softNow = false; const acts = {}, rooms3 = {}, sheet3 = new Image(), RIM = '#27504fb0', soon = (o, k, src) => o[k] ??= Object.assign(new Image(), { src });
-  const act = i => soon(acts, i, `assets/3d-act${i}.webp`), font = z => softNow ? `900 ${z}px "Nunito H","DM Sans",sans-serif` : `400 ${z}px "Jersey 15",monospace`;
-  const round = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const font = z => `400 ${z}px "Jersey 15",monospace`;
   const tint = ['#4aa8f5', '#55e0a6', '#ff8fc7', '#b9a0f5', '#ffa24d', '#5fe0b8', '#ffe063', '#ffa467', '#ff7d72', '#9fd6ff', '#ffd27a', '#a8e7d4', '#8fd0ff', '#ffc4b0', '#d8c9ff', '#8fe3d0', '#ffb8d2', '#ffe08a', '#c3b2ff', '#ffd07a', '#ffb36b', '#9be08a', '#d6c4a8', '#ffd9a8', '#c9f08a', '#cfd6e2', '#bfe3ff', '#ffd9a0', '#ffc2ec'];
   for (let i = 29; i < 86; i++) tint.push(['#ffd27a', '#9fd6ff', '#ffc4b0', '#a8e7d4', '#ffe08a', '#c3b2ff', '#ffb8d2', '#8fd0ff', '#c9f08a', '#ffb36b', '#bfe3ff'][i * 7 % 11]);
   let g; const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ph = (t, a, b) => clamp((t - a) / (b - a)), sin = Math.sin, fl = Math.floor;
   const soft = x => x * x * (3 - 2 * x), drop = x => x * x, bounce = x => x < .6 ? (x / .6) ** 2 : 1 - .25 * sin((x - .6) / .4 * Math.PI);
-  const R = (x, y, w, h, c) => { g.fillStyle = c; if (softNow) return w > 3 && h > 3 && w < 50 && h < 50 ? round(x, y, w, h, Math.min(w, h) * .2) : g.fillRect(x, y, w, h); g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-  const B = (x, y, w, h, c, e = INK) => { if (softNow) return pad(x, y, w, h, c, e); R(x - 1, y - 1, w + 2, h + 2, e); R(x, y, w, h, c); };
-  const pad = (x, y, w, h, c, e) => { // a soft block: a little shadow, a thin rim, light from above
-    if (w <= 0 || h <= 0) return; const r = Math.min(5, Math.min(w, h) * .26); g.fillStyle = '#0b2a3a22'; round(x - .5, y + 1, w + 1.5, h + 1.5, r); g.fillStyle = e === INK ? RIM : e; round(x - .6, y - .6, w + 1.2, h + 1.2, r + .5); g.fillStyle = c; round(x, y, w, h, r);
-    if (/^#.{6}(cc|dd)?$/.test(c) || c.length === 4) { const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#ffffff40'); q.addColorStop(.45, '#ffffff00'); q.addColorStop(1, '#0b2a3a1c'); g.fillStyle = q; round(x, y, w, h, r); } };
-  const O = (x, y, r, c, r2 = r) => { if (softNow && c === INK && r > 2.5) c = RIM; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(0, r), Math.max(0, r2), 0, 0, 7); g.fill(); if (softNow && r > 4 && r2 > 3 && c.length === 7) { const q = g.createRadialGradient(x - r * .35, y - r2 * .4, 0, x, y, Math.max(r, r2)); q.addColorStop(0, '#ffffff55'); q.addColorStop(.6, '#ffffff00'); q.addColorStop(1, '#0b2a3a1c'); g.fillStyle = q; g.fill(); } };
-  const L = (x, y, a, b, c = INK, w = 1) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = softNow ? 'round' : 'butt'; g.beginPath(); g.moveTo(x, y); g.lineTo(a, b); g.stroke(); };
-  const at = (x, y, r, f, s = 1) => { g.save(); softNow ? g.translate(x, y) : g.translate(Math.round(x), Math.round(y)); if (r) g.rotate(r); if (s !== 1) g.scale(s, s); f(); g.restore(); };
-  const T = (s, x, y, c = INK, z = 15, al = 'center') => { g.font = font(z); g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, softNow ? x : Math.round(x), softNow ? y : Math.round(y)); };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const B = (x, y, w, h, c, e = INK) => { R(x - 1, y - 1, w + 2, h + 2, e); R(x, y, w, h, c); };
+  const O = (x, y, r, c, r2 = r) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(0, r), Math.max(0, r2), 0, 0, 7); g.fill(); };
+  const L = (x, y, a, b, c = INK, w = 1) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(a, b); g.stroke(); };
+  const at = (x, y, r, f, s = 1) => { g.save(); g.translate(Math.round(x), Math.round(y)); if (r) g.rotate(r); if (s !== 1) g.scale(s, s); f(); g.restore(); };
+  const T = (s, x, y, c = INK, z = 15, al = 'center') => { g.font = font(z); g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(s, Math.round(x), Math.round(y)); };
   const tag = (s, x, y, c = '#fff', z = 15, f = INK) => { g.font = font(z); const w = g.measureText(s).width + 8; B(x - w / 2, y - z / 2 - 1, w, z + 2, c); T(s, x, y, f, z); };
   const say = (s, x, y, dx = 0) => { tag(s, x, y); R(x + dx - 2, y + 9, 5, 2, '#fff'); R(x + dx - 1, y + 11, 3, 2, '#fff'); R(x + dx, y + 13, 1, 2, INK); };
   // an actor stands on y with the middle of the sprite at x
-  const A = (i, x, y, o = {}) => { const three = softNow, im = three ? act(i) : i < 29 ? sheet : more; if (!im.width) return; g.save(); three ? g.translate(x, y) : g.translate(Math.round(x), Math.round(y)); if (o.r) g.rotate(o.r); g.scale((o.flip ? -1 : 1) * (o.s || 1) * (o.sx || 1), (o.s || 1) * (o.sy || 1)); three ? g.drawImage(im, (o.f || 0) * 228, 0, 228, 228, -N / 2, -N, N, N) : g.drawImage(im, (o.f || 0) * N, (i < 29 ? i : i - 29) * N, N, N, -N / 2, -N, N, N); g.restore(); };
+  const A = (i, x, y, o = {}) => { const im = i < 29 ? sheet : more; if (!im.width) return; g.save(); g.translate(Math.round(x), Math.round(y)); if (o.r) g.rotate(o.r); g.scale((o.flip ? -1 : 1) * (o.s || 1) * (o.sx || 1), (o.s || 1) * (o.sy || 1)); g.drawImage(im, (o.f || 0) * N, (i < 29 ? i : i - 29) * N, N, N, -N / 2, -N, N, N); g.restore(); };
   const talk = t => fl(t * 7) % 2 ? 2 : 0, wink = (t, k = 0) => (t + k) % 2.9 < .15 ? 1 : 0, bob = (t, k = 1, s = 5) => sin(t * s) * k;
-  const icon = (n, x, y, z = 24, r = 0, fr = 0) => { const raw = Art.raw[n]; if (!raw && !softNow) return; if (softNow) return icon3(g, n, x, y, z, r); at(x, y, r, () => g.drawImage(pic(n, fr % raw.length), -z / 2, -z / 2, z, z)); };
-  // One icon from the 3D sheet on any canvas
-  const icon3 = (c, n, x, y, z, r = 0) => { const k = Art.at3d(n); if (!sheet3.src) sheet3.src = 'assets/3d-icons.webp'; if (k < 0 || !sheet3.width) return; c.save(); c.translate(x, y); if (r) c.rotate(r); c.drawImage(sheet3, k * 144, 0, 144, 144, -z * .54, -z * .54, z * 1.08, z * 1.08); c.restore(); };
+  const icon = (n, x, y, z = 24, r = 0, fr = 0) => { const raw = Art.raw[n]; if (!raw) return; at(x, y, r, () => g.drawImage(pic(n, fr % raw.length), -z / 2, -z / 2, z, z)); };
   const pics = {}; const pic = (n, f) => pics[n + f] ??= Art.grid(Art.raw[n][f].trim().split('\n').map(r => r.padEnd(16, '.')), Art.P);
   const mug = (x, y, r = 0, c = '#f4573f') => at(x, y, r, () => { B(-5, -6, 10, 11, c); R(-4, -5, 2, 6, '#ffffff88'); R(-5, -6, 10, 2, '#5a3320'); R(6, -4, 3, 1, INK); R(8, -3, 1, 5, INK); R(6, 2, 3, 1, INK); });
   const steam = (x, y, t) => { for (let i = 0; i < 3; i++) { const q = (t * .7 + i / 3) % 1; R(x + sin(q * 7 + i) * 3, y - q * 16, 2, 3, `rgba(255,255,255,${.9 - q})`); } };
@@ -51,7 +42,7 @@ const Stage = (() => {
     stage(t, c = '#8a2f4b') { R(0, 0, W, H, '#3a1830'); for (let x = 0; x < W; x += 12) { R(x, 0, 10, 128, c); R(x + 2, 0, 2, 128, '#ffffff1c'); } R(0, 122, W, 38, '#c98a52'); R(0, 122, W, 2, '#ffd79a'); g.fillStyle = '#fff6c933'; g.beginPath(); g.moveTo(50, 0); g.lineTo(78, 0); g.lineTo(118, 130); g.lineTo(10, 130); g.fill(); },
     beach(t) { R(0, 0, W, 70, '#8fdcff'); O(104, 22, 12, '#ffe58a'); R(0, 56, W, 30, '#3fa9e0'); for (let i = 0; i < 9; i++) R((i * 31 + t * 6) % 140 - 10, 60 + i % 4 * 6, 10, 1, '#c9f0ff'); R(0, 82, W, 80, '#f7dfa0'); for (let i = 0; i < 40; i++) R((i * 47) % 128, 90 + (i * 31) % 70, 1, 1, '#d9b66a'); },
     street(t) { R(0, 0, W, H, '#9ad7ff'); for (let i = 0; i < 3; i++) { const x = (i * 60 + t * 5) % 170 - 30; R(x, 14 + i * 13, 22, 6, '#fff'); R(x + 5, 10 + i * 13, 11, 5, '#fff'); } R(0, 112, W, 48, '#8fd16a'); for (let i = 0; i < 30; i++) R((i * 43) % 128, 116 + (i * 17) % 42, 2, 1, '#6fb84f'); },
-    room(t, n) { const im = softNow ? soon(rooms3, n, `assets/3d-${n}.webp`) : rooms[n]; if (im?.width) { const s = im.height / H; g.imageSmoothingEnabled = true; g.drawImage(im, (im.width - W * s) * .5, 0, W * s, H * s, 0, 0, W, H); g.imageSmoothingEnabled = softNow; } }
+    room(t, n) { const im = rooms[n]; if (im?.width) { const s = im.height / H; g.imageSmoothingEnabled = true; g.drawImage(im, (im.width - W * s) * .5, 0, W * s, H * s, 0, 0, W, H); g.imageSmoothingEnabled = false; } }
   };
   const shed = (x, y, open = 1) => { B(x - 34, y - 44, 68, 44, '#ffe7ad'); g.fillStyle = INK; g.beginPath(); g.moveTo(x - 42, y - 43); g.lineTo(x, y - 70); g.lineTo(x + 42, y - 43); g.fill(); g.fillStyle = '#2f6fd6'; g.beginPath(); g.moveTo(x - 37, y - 45); g.lineTo(x, y - 67); g.lineTo(x + 37, y - 45); g.fill(); B(x - 22, y - 32, 44, 32, open ? '#4a3a52' : '#e4e7ee'); };
 
@@ -230,31 +221,30 @@ const Stage = (() => {
   const motion = (i, t) => i === 3 ? [sin(t * 9) * .1, Math.abs(sin(t * 9)) * 2] : i === 4 ? [t % 2 > 1.2 ? sin(t * 70) * .03 : 0, 0] : i === 5 ? [0, 0] : [sin(t * 5) * .05, Math.abs(sin(t * 5)) * 4];
 
   function faceAt(el, t, live) {
-    const i = +el.dataset.f, k = i * .77; g = el.getContext('2d'); g.imageSmoothingEnabled = softNow; g.clearRect(0, 0, N, N); if (!live) return A(i, 38, 76, { f: wink(t, k) });
+    const i = +el.dataset.f, k = i * .77; g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, N, N); if (!live) return A(i, 38, 76, { f: wink(t, k) });
     const [r, y] = motion(i, t), z = i === 5 ? 1 + (sin(t * 1.6 - 1.5) + 1) * .09 : 1; A(i, 38, 76 - y + (z - 1) * 20, { r, s: z, f: i === 5 ? wink(t) : t % 1.8 < 1 ? talk(t) : wink(t) }); if (flair[i]) flair[i](t); else if (i === 18 && sin(t * 9) > 0) R(35, 6, 7, 5, '#ffe063');
   }
   function pawnAt(el, t) { // a big head on small legs
-    const i = +el.dataset.p, go = el.dataset.busy ? 0 : 1, s = sin(t * 9) * go; g = el.getContext('2d'); g.imageSmoothingEnabled = softNow; g.clearRect(0, 0, N, 92); const bot = i === 18 || i > 28 && i < 34, c = bot ? '#8c99be' : '#34455f';
+    const i = +el.dataset.p, go = el.dataset.busy ? 0 : 1, s = sin(t * 9) * go; g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, N, 92); const bot = i === 18 || i > 28 && i < 34, c = bot ? '#8c99be' : '#34455f';
     for (const k of [-1, 1]) { const y = 88 - Math.max(0, s * k) * 5; R(38 + k * 9 - 4, 72, 8, y - 72, c); R(38 + k * 9 - 5, y - 3, 11, 5, INK); } A(i, 38, 77 - Math.abs(s) * 2, { r: s * .04, f: el.dataset.busy ? talk(t) : wink(t, i) });
   }
   let cur = 0; const calm = () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches, PEAK = { desk: 2.5, rope: 5, podcast: 1, beach: 4.6, cross: 4.4, invoice: 3.4, curve: 5.6, boards: 3.6, quadrant: 4.6, sit: 3, nda: 4.8, snail: 7.6, logo: 5, mom: 3.4, scope: 3, band: 1, cite: 3.8, check: 4.5, door: 3.4, chair: 3, appendix: 3.8, tumble: 4.6, kevin: 3, pipette: 4.4, trophy: 3, detective: 5, cards: 4, horn: 4.8, phonecheck: 5, closed: 2.6, date: 1, copier: 3.6, dock: 2.4 };
-  function draw(ctx, name, t, o) { g = ctx; g.imageSmoothingEnabled = softNow; g.save(); g.clearRect(0, 0, W, H); const c = name.indexOf(':'), key = c < 0 ? name : name.slice(0, c), a = c < 0 ? [] : name.slice(c + 1).split('~'); (S[key] || S.think)(t, { who: 0, ...o }, a); g.restore(); }
+  function draw(ctx, name, t, o) { g = ctx; g.imageSmoothingEnabled = false; g.save(); g.clearRect(0, 0, W, H); const c = name.indexOf(':'), key = c < 0 ? name : name.slice(0, c), a = c < 0 ? [] : name.slice(c + 1).split('~'); (S[key] || S.think)(t, { who: 0, ...o }, a); g.restore(); }
   const peak = n => PEAK[n.split(':')[0]] || 1;
   // One head on somebody else’s canvas, for the small games
-  const is3d = () => document.body.classList.contains('s3d'), head = (c, i, f, x, y, z) => { if (is3d()) { const im = act(i); if (im.width) c.drawImage(im, f * 228, 0, 228, 228, x, y, z, z); return; } const im = i < 29 ? sheet : more; if (im.width) c.drawImage(im, f * N, (i < 29 ? i : i - 29) * N, N, N, x, y, z, z); };
+  const head = (c, i, f, x, y, z) => { const im = i < 29 ? sheet : more; if (im.width) c.drawImage(im, f * N, (i < 29 ? i : i - 29) * N, N, N, x, y, z, z); };
   // app/gags.js adds its scenes here
   function add(make, peaks, pics) { if (pics) Object.assign(P, pics({ font, R, B, O, L, at, T, bob, icon, INK, sin, fl, ctx: () => g })); Object.assign(S, make({ ctx: () => g, font, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
   const starts = {}; // a scene that is drawn again keeps its place in the joke
   function tick(ms) { requestAnimationFrame(tick); if (ms - cur < 66 || document.hidden) return; paint(ms); }
-  // In the 3D styles the canvas is four times finer and the soft tools above are on. The drawing code, the frames and the jokes are the same.
   function paint(ms) {
-    cur = ms; const t = ms / 1000, still = calm(), soft = is3d();
+    cur = ms; const t = ms / 1000, still = calm();
     for (let el of document.querySelectorAll('canvas[data-f],canvas[data-s],canvas[data-p],canvas[data-pic]')) {
-      if (!el.isConnected || !el.offsetWidth) continue; if (!!el._soft !== soft) { el._w ||= el.width; el._h ||= el.height; el.width = el._w * (soft ? 4 : 1); el.height = el._h * (soft ? 4 : 1); el._soft = soft; delete el.dataset.done; } if (el._bad || still && el.dataset.done === (el.dataset.s || 'x') + (el.dataset.o || '')) continue; const D = el.dataset, shown = el; if (soft && D.f && !el.closest('.cup,.stairs')) { D.done = 'x'; continue; } /* its 3D portrait is a CSS picture */ softNow = soft; try { if (soft) { const c = el.getContext('2d'); c.setTransform(4, 0, 0, 4, 0, 0); c.imageSmoothingQuality = 'high'; }
+      if (!el.isConnected || !el.offsetWidth) continue; if (el._bad || still && el.dataset.done === (el.dataset.s || 'x') + (el.dataset.o || '')) continue; const D = el.dataset, shown = el; try {
       if (D.s) { let o = {}; if (el._o !== D.o) { el._o = D.o; el._v = JSON.parse(D.o || '{}'); } o = el._v; if (el._s !== D.s) { const b = starts[D.s]; el._s = D.s; el._t = b && t - b.last < .4 ? b.t : t; } starts[D.s] = { t: el._t, last: t }; draw(el.getContext('2d'), D.s, still ? peak(D.s) : t - el._t, o); }
       else if (D.f) faceAt(el, still ? .5 : t, !still && !!el.closest(':hover,.sel,[aria-pressed=true],.picked,.live') && !el.closest(':disabled')); else if (D.p) pawnAt(el, still ? 0 : t);
-      else { g = el.getContext('2d'); g.imageSmoothingEnabled = soft; g.clearRect(0, 0, 40, 40); const live = !still && el.closest(':hover,.sel,[aria-pressed=true],.picked,.live'); at(20, 20, live ? sin(t * 8) * .12 : 0, () => P[D.pic](live ? t : 0), live ? 1.1 : 1); }
-      if (still && (soft ? Object.values(acts).every(a => a.complete) && (!sheet3.src || sheet3.complete) : sheet.complete)) D.done = (D.s || 'x') + (D.o || ''); } catch (e) { shown._bad = 1; setTimeout(() => { throw e; }); } finally { softNow = false; } // report once, keep the rest moving
+      else { g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 40, 40); const live = !still && el.closest(':hover,.sel,[aria-pressed=true],.picked,.live'); at(20, 20, live ? sin(t * 8) * .12 : 0, () => P[D.pic](live ? t : 0), live ? 1.1 : 1); }
+      if (still && sheet.complete) D.done = (D.s || 'x') + (D.o || ''); } catch (e) { shown._bad = 1; setTimeout(() => { throw e; }); } // report once, keep the rest moving
     }
   }
   requestAnimationFrame(tick);
@@ -263,11 +253,11 @@ const Stage = (() => {
   return {
     face: (i, z = 52, cls = '') => `<canvas class="face ${cls}" data-f="${i}" width="76" height="76" style="--z:${z}px;background-color:${tint[i]}"></canvas>`,
     pawn: (i, busy, z = 58) => `<canvas class="pawn" data-p="${i}" ${busy ? 'data-busy="1"' : ''} width="76" height="92" style="width:${z}px"></canvas>`,
-    room: n => is3d() ? `assets/3d-${n}${document.body.classList.contains('night') ? '-n' : ''}.webp` : `assets/${n}.webp`, // the room behind a small game, in the picture style of the look
+    room: n => `assets/${n}.webp`, // the room behind a small game
     scene: (n, o = {}) => `<canvas class="scenec" data-s="${esc(n)}" data-o="${attr(o)}" width="128" height="160"></canvas>`,
     pic: (n, z = 64) => `<canvas class="picc" data-pic="${n}" width="40" height="40" style="--z:${z}px"></canvas>`,
     set(el, n, o) { if (!el) return; el.dataset.o = JSON.stringify(o); el.dataset.s = n; },
-    async still(n, o, t) { await Promise.all([sheet, more, ...Object.values(rooms)].map(i => i.decode?.().catch(() => {}))); const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), n, t ?? peak(n), o); return c; }, add, peak, head, icon3, is3d, load3: ids => is3d() ? (sheet3.src ||= 'assets/3d-icons.webp', Promise.all([sheet3, ...ids.map(act)].map(i => i.decode().catch(() => {})))) : 0,
+    async still(n, o, t) { await Promise.all([sheet, more, ...Object.values(rooms)].map(i => i.decode?.().catch(() => {}))); const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), n, t ?? peak(n), o); return c; }, add, peak, head,
     get pics() { return Object.keys(P); }, pic1(ctx, n, t) { g = ctx; P[n](t); }, flush: () => paint(performance.now()), get names() { return Object.keys(S); }, tint, draw, PEAK
   };
 })();

@@ -8,7 +8,7 @@ const KEY = 'biovibe.v4', ICON = { torch: 'glass', dates: 'star', listen: 'cup',
 let S = null, tab = 'hq', queue = [], draft = null, shownCash = null, page = 'land', fb = {}, ret = null, track = 0;
 const TITLES = ['Dr. Almost', 'Prof. Maybe', 'Dr. Pending', 'Dr. Unfunded', 'Prof. Outlier', 'Dr. Footnote', 'Dr. Reviewer 2', 'Prof. Leftover', 'Dr. No Tenure', 'Dr. Control Group'];
 let F = { step: 0, me: mix(TITLES)[0], name: mix(C.names)[0], face: 4, background: 0, city: 0, asset: 0 };
-let opts = { sound: true, calm: false, style: 'pixel', dark: false };
+let opts = { sound: true, calm: false, dark: false };
 const now = () => Math.round(Net.now());
 
 /* ---------- records and saving ---------- */
@@ -53,13 +53,13 @@ const line = d => `<svg class="mono" viewBox="0 0 24 24" aria-hidden="true">${d}
 const TABS = [['hq', 'HQ', line('<path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6"/>')], ['roadmap', 'Roadmap', line('<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>')], ['resources', 'Resources', line('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.700 3.500 2.700 3.500 5.500"/>')], ['action', 'Action', line('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>')]];
 const BELL = line('<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/>'), GEAR = line('<circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.5 2.700 1.800.75 2.300-1.550 2.400 2.400-1.550 2.300.75 1.800 2.700.5v3.400l-2.700.5-.75 1.800 1.550 2.300-2.400 2.400-2.300-1.550-1.800.75-.5 2.700h-3.400l-.5-2.700-1.800-.75-2.300 1.550-2.400-2.400 1.550-2.300-.75-1.800-2.700-.5v-3.400l2.700-.5.75-1.800L3.300 6.800l2.400-2.400L8 5.950l1.800-.75z"/>');
 const GEARB = (act, label) => `<button class="gear" data-act="${act}" aria-label="${label}">${GEAR}</button>`;
-/* ---------- styles: the same game in another look. Nothing here touches rules, texts, saved companies or the records of play ---------- */
-const STYLES = [['pixel', 'Pixel'], ['eyes', 'Your eyes'], ['above', 'From above']], lookName = () => `${opts.style}-${opts.dark ? 'dark' : 'light'}`, looks = $('#looks');
+/* ---------- light and dark: the same game in another light. Nothing here touches rules, texts, saved companies or the records of play ---------- */
+// The two 3D styles were retired on 25 December 2026 and live in the branch keep-3d-styles. The records keep the word “pixel”, so old and new days compare.
+const lookName = () => `pixel-${opts.dark ? 'dark' : 'light'}`, looks = $('#looks');
 const SUN = line('<circle cx="12" cy="12" r="4"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M5 19l1.800-1.800M17.200 6.800 19 5"/>'), MOON = line('<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>');
-// In a 3D style the light and the dark pictures are both loaded ahead, so that the switch does not show an empty room.
-function applyLook() { const c = document.body.classList; for (const [k] of STYLES) c.toggle('st-' + k, opts.style === k); c.toggle('s3d', opts.style !== 'pixel'); c.toggle('night', !!opts.dark); if (opts.style !== 'pixel' && !applyLook['got' + opts.style]) { applyLook['got' + opts.style] = 1; setTimeout(() => { for (const n of ['', '-n']) for (const f of [opts.style + '-hq', opts.style + '-start', 'who0', 'who1', 'who2', 'who3', 'who4', 'who5']) new Image().src = `assets/3d-${f}${n}.webp`; }, 1200); } const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--chrome').trim() || '#dcf4f4'; }
-const lookPicker = () => `${STYLES.length > 1 ? `<div class="styles">${STYLES.map(([k, t]) => `<button data-act="look" data-k="${k}" aria-pressed="${opts.style === k}"><i class="th th-${k}"></i>${t}</button>`).join('')}</div>` : ''}<div class="seg" role="group" aria-label="Light or dark"><button data-act="theme" data-k="light" aria-pressed="${!opts.dark}">${SUN}Light</button><button data-act="theme" data-k="dark" aria-pressed="${!!opts.dark}">${MOON}Dark</button></div>`;
-function setLook(style, dark) { if (style === opts.style && dark === !!opts.dark) return; opts.style = style; opts.dark = dark; opts.chose = 1; applyLook(); if (window.Room3D) room(); beep('paper'); log('style_changed', { look: lookName(), where: S ? 'settings' : page === 'found' ? 'founding' : 'start' }); document.querySelectorAll('.lookpick').forEach(e => e.innerHTML = lookPicker()); }
+function applyLook() { document.body.classList.toggle('night', !!opts.dark); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--chrome').trim() || '#dcf4f4'; }
+const lookPicker = () => `<div class="seg" role="group" aria-label="Light or dark"><button data-act="theme" data-k="light" aria-pressed="${!opts.dark}">${SUN}Light</button><button data-act="theme" data-k="dark" aria-pressed="${!!opts.dark}">${MOON}Dark</button></div>`;
+function setDark(dark) { if (dark === !!opts.dark) return; opts.dark = dark; opts.chose = 1; applyLook(); beep('paper'); log('style_changed', { look: lookName(), where: S ? 'settings' : page === 'found' ? 'founding' : 'start' }); document.querySelectorAll('.lookpick').forEach(e => e.innerHTML = lookPicker()); }
 // Before the company exists the gear opens a small menu over the picture. It never covers the start button, and a tap anywhere else closes it and still counts.
 let demo = [];
 function openLooks(show) { const g = $('#root .gear'); if (!g || S) return; const r = g.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); looks.style.top = r.bottom - a.top + 8 + 'px'; looks.className = 'lookpick' + (show ? ' demo' : ''); looks.innerHTML = lookPicker(); looks.hidden = false; g.classList.add('on'); }
@@ -124,7 +124,7 @@ const MESSAGES = {
 const adOf = () => { const ad = new URLSearchParams(location.search).get('utm_content') || ''; return Object.keys(JOKES).find(k => ad.startsWith(k)); };
 // One start page with one button. A test changes its words or its look. It never adds a question, a choice or a screen before the company (DESIGN-RULES rule 31).
 // A visitor from an ad keeps the words they got. Somebody who was here before the test sees the page they know and is not counted. “try=viagra” in the link shows one page without counting it.
-// The look is no longer part of the test: the player chooses it (see “styles” below).
+// The look is no longer part of the test: the player chooses it (see “light and dark” above).
 const PAGES = ['joke', 'garage', 'viagra', 'startup']; let known = false;
 const tried = () => PAGES.find(k => k === (new URLSearchParams(location.search).get('try') || '').split('-')[0]);
 const arm = () => { if (F.arm) F.arm = F.arm.split('-')[0]; if (F.arm && !PAGES.includes(F.arm)) { F.arm = undefined; known = true; } return tried() || (known && !F.arm ? PAGES[0] : F.arm ||= PAGES[Math.floor(Math.random() * PAGES.length)]); };
@@ -133,7 +133,7 @@ function landing() {
   const ad = adOf(), message = ad ? arm() : 'garage', m = message === 'joke' ? JOKES[ad] : MESSAGES[message];
   const hero = m.scene ? Stage.scene(m.scene) : [[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('');
   const text = `<h2>${m.head}</h2><p class="mid">${m.line}</p>${btn('start', ad ? 'Start your biotech' : 'Start as a guest', 'go')}${ad ? '<p class="s legal">Free. No download, no account to start.</p>' : ''}`;
-  return `<div class="land"><div class="hero ${m.scene ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>${GEARB('looks', 'Style')}
+  return `<div class="land"><div class="hero ${m.scene ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>${GEARB('looks', 'Light or dark')}
   ${hero}</div>
   <div class="landfoot">${text}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`;
 }
@@ -146,7 +146,7 @@ function founding() {
     : s === 1 ? `<div class="field"><label for="f_name">Company name</label><input id="f_name" type="text" maxlength="28" autocomplete="off" value="${esc(F.name)}"></div>${btn('roll', 'Generate randomly')}<p class="s">Type your own or keep this one. Investors have heard worse.</p>`
     : `<div class="tiles3 ${k === 'asset' ? 'four' : ''}">${B.start[k].map((o, i) => `<button class="pick" data-act="picked" data-k="${k}" data-i="${i}" aria-pressed="${F[k] === i}">${Stage.pic({ asset: 'tech', background: 'school', city: 'city' }[k] + i, 58)}<b>${o[0]}</b>${pay(o[1])}</button>`).join('')}</div>
       <div class="blurb">${k === 'asset' ? `${C.assets[F.asset].what}<div class="cans">${C.assets[F.asset].facts.map(f => `<span class="${f[0] ? 'can' : 'cannot'}">${f[1]}</span>`).join('')}</div>` : C.blurbs[k][F[k]]}${x[2] ? ` <b class="hot">+${x[2]} hype</b>` : ''}${k === 'city' && x[3] > 1 ? ` <span class="s">Studies cost ${Math.round((x[3] - 1) * 1000) / 10}% more.</span>` : ''}</div>`;
-  return `<div class="pbar"><button class="x" data-act="fback" aria-label="Back">‹</button><h1>${STEPS[s]}</h1><span class="dots" aria-label="Step ${s + 1} of 5">${STEPS.map((_, i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</span>${GEARB('looks', 'Style')}</div>
+  return `<div class="pbar"><button class="x" data-act="fback" aria-label="Back">‹</button><h1>${STEPS[s]}</h1><span class="dots" aria-label="Step ${s + 1} of 5">${STEPS.map((_, i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</span>${GEARB('looks', 'Light or dark')}</div>
     <div class="pane arty"><div class="art f${F.face}">${Stage.scene('creator', preview())}</div><div class="pbody">${tiles}</div></div>
     <div class="foot"><div class="purse"><span>Left to run the company</span><b class="${left() < 0 ? 'late' : ''}">${usd(left())}</b></div><p class="err" id="ferr" role="alert">${left() < 0 ? 'That backstory costs more than you have.' : ''}</p>${s < 4 ? btn('fnext', 'Next', 'go', left() < 0 ? 'disabled' : '') : btn('found', 'Open the garage', 'go', left() < 0 ? 'disabled' : '')}</div>`;
 }
@@ -171,18 +171,6 @@ function feel(out) { // the events of the game, turned into what people at HQ do
     else if (f.kind === 'job') { const w = jobWho[f.stage]; if (w) [w.who, ...w.help].forEach(id => mood(id, f.ok === false ? 'wall' : 'cheer')); }
     else if (f.kind === 'round' || f.kind === 'windfall' || f.kind === 'find' || f.kind === 'pitch' && f.good) Object.keys(S.crew).forEach(id => mood(id, 'cheer')); else if (f.kind === 'bite' || f.kind === 'pitch') mood('you', 'wall');
   }
-}
-// The living room of the 3D styles (app/room3d.js). It is handed what the page already shows and only draws it: who is here, who works on
-// what, who cheers. Without it, or on a phone that cannot draw it, the still picture stays. Loaded only once a company exists.
-let roomAsked = 0; const ROOM_FOR_ALL = true;
-const roomView = () => { if (!S || !document.body.classList.contains('s3d')) return null; if (!pg.hidden || !card.hidden || Games.busy()) return { pause: 1 }; const t = Date.now();
-  return { style: opts.style, night: !!opts.dark, calm: !!opts.calm || matchMedia('(prefers-reduced-motion: reduce)').matches, done: Object.keys(YARD).map(Number).filter(n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n]),
-    crew: Object.keys(S.crew).map(id => { const md = moodOf(id); return { id, face: who(G.member(id).face), mood: md?.k, moodT: md ? (t - md.at) / 1000 : 0 }; }), jobs: jobs().map(j => ({ n: j.n, ids: [j.who, ...j.help], icon: stepIcon(j.n, j.i), p: Math.max(0, Math.min(1, 1 - (j.due - now()) / (j.total * 1000))) })) }; };
-function room() {
-  const R3 = window.Room3D, ask = /[?&]room=(live|off|force)/.exec(location.search); if (ask && !room.read) { room.read = 1; opts.room = { live: 1, off: 0, force: 2 }[ask[1]]; save(); } // a link turns it on for this browser while it is being tried out
-  if (!S || !document.body.classList.contains('s3d') || opts.room === 0 || !(ROOM_FOR_ALL || opts.room)) return R3?.stop();
-  if (!R3) { if (!roomAsked) { roomAsked = 1; const s = document.createElement('script'); s.src = 'room3d.js'; s.onload = room; document.head.append(s); } return; }
-  if (R3.able(opts.room === 2)) R3.start({ el: () => $('.scene'), view: roomView });
 }
 function yard() {
   Stage.sign = G.drugName(S); const ids = Object.keys(S.crew), chatty = ids[Math.floor(now() / 9000) % ids.length], done = n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n];
@@ -446,7 +434,7 @@ const Note = {
   page() { const st = Note.state(), k = Note.kinds(); return `<h2>Notifications</h2><p class="s">${{ on: 'On for this phone. You hear from us when something has waited 30 minutes for you.', off: 'Off on this phone. Turn them on and you hear from us when something has waited 30 minutes for you.', blocked: 'Blocked in this browser. Allow notifications for this site in the browser’s settings.', none: Net.local || !Net.company ? 'They work once your company is saved online.' : 'This browser cannot do them. On an iPhone, add BioVibe to the home screen first.' }[st]}</p>${Net.me?.ways?.some(w => w.way === 'email') ? `<label class="check">Email me when a finished job has waited 30 minutes <input type="checkbox" id="o_mail" ${office.told() ? 'checked' : ''}></label>` : ''}${NOTES.map(([id, t]) => `<label class="check">${t} <input type="checkbox" id="o_n_${id}" ${k[id] ? 'checked' : ''}></label>`).join('')}${st === 'off' ? btn('notify', 'Turn on notifications', '', 'data-from="settings"') : ''}`; },
 };
 function settings() {
-  show('settings', 'Settings', `<h2>Style</h2><div class="lookpick">${lookPicker()}</div>
+  show('settings', 'Settings', `<h2>Light or dark</h2><div class="lookpick">${lookPicker()}</div>
     <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>${Note.page()}${office.thrift()}
     ${Net.flags.tools || Net.local && /[?&]tools/.test(location.search) ? `<h2>Playtest tools</h2><p class="s">A company that uses them is left out of the rankings.</p>${btn('tool', 'Finish the running job now', '', `data-k="finish" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Cause trouble in the running job', '', `data-k="trouble" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Add 20 hype', '', 'data-k="hype"')}${btn('tool', 'Add money', '', 'data-k="cash"')}` : ''}
     ${btn('terms', 'Terms and privacy')}`);
@@ -661,7 +649,7 @@ const act = {
   async sendpic() { log('share_send', { key: shot.f.key, code: shot.link?.code }); try { const b = await (await fetch(shot.src)).blob(), file = new File([b], shot.name, { type: 'image/png' }); if (!navigator.canShare?.({ files: [file] })) throw 0; await navigator.share({ files: [file], text: shot.link ? `${shot.text} ${shot.link.url}` : shot.text }); } catch (e) { if (e?.name !== 'AbortError') $('#shareNote').textContent = 'This browser can’t send pictures. Save it and add it to your message.'; } },
   savepic() { log('share_save', { key: shot.f.key }); },
   garage() { log('garage_opened', { jobs: jobs().length }); garage(); }, side(d) { track = +d.n; act[d.k](d); }, ledger() { ledger = true; books(true); },
-  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => d.from === 'settings' ? settings() : running(runN, true)); }, foundation() { const n = draft?.n || active()[0], f = () => { close(); office.claimGrant(() => decide(n)); }; log('grant_opened', { stage: n }); office.guest() ? office.signin('grant', '', f) : f(); }, mailme() { const n = runN; log('mail_asked', { stage: n }); office.signin('wait', '', () => running(n)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, look(d) { setLook(d.k, !!opts.dark); }, theme(d) { setLook(opts.style, d.k === 'dark'); }, close() { close(); back(); },
+  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => d.from === 'settings' ? settings() : running(runN, true)); }, foundation() { const n = draft?.n || active()[0], f = () => { close(); office.claimGrant(() => decide(n)); }; log('grant_opened', { stage: n }); office.guest() ? office.signin('grant', '', f) : f(); }, mailme() { const n = runN; log('mail_asked', { stage: n }); office.signin('wait', '', () => running(n)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, theme(d) { setDark(d.k === 'dark'); }, close() { close(); back(); },
   rate(d) { fb[d.k] = d.v; fb.text = $('#fbtext')?.value; finale(1, true); },
   feedback() { fb.text = $('#fbtext').value.trim(); log('feedback', { laugh: fb.laugh, send: fb.send, more: fb.more, text: fb.text }); fb.sent = true; save(); finale(1, true); },
   restart(d, b) { if (!b.dataset.sure && S && !S.end) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to close it for good'; return; } log('company_closed'); if (S?.end) F.past = [...(S.past || []), { name: S.name, kind: S.end.kind, years: S.end.years }].slice(-20); Net.sendEvents(); Net.retire(); S = null; draft = null; queue = []; ret = null; fb = {}; page = 'found'; shownCash = null; track = 0; F.step = 0; F.name = mix(C.names)[0]; log('new_company'); close(); },
@@ -696,7 +684,7 @@ function clock() {
 }
 let lastLoop = Date.now();
 function loop() {
-  office.clock(place()); if (!S) return; watchJobs(); if (!roomAsked && document.body.classList.contains('s3d')) room(); const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), out = G.tick(S, now()), ended = ran !== Object.keys(S.jobs).join();
+  office.clock(place()); if (!S) return; watchJobs(); const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), out = G.tick(S, now()), ended = ran !== Object.keys(S.jobs).join();
   if (out.length) {
     out.forEach(f => log('event', { kind: f.kind, key: f.key })); save();
     if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) push(() => finale(1)); }
@@ -711,7 +699,8 @@ let welcome = () => {};
 async function boot() {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (d && d.S && d.S.v !== 4) d = null; if (d?.S) G.upgrade(d.S);
   known = !!d; if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; }
-  { const q = new URLSearchParams(location.search), st = q.get('style'), th = q.get('theme'); if (!opts.chose) { if (STYLES.some(x => x[0] === st)) opts.style = st; if (th === 'dark' || th === 'light') opts.dark = th === 'dark'; } if (!STYLES.some(x => x[0] === opts.style)) opts.style = 'pixel'; applyLook(); }
+  // A link can set light or dark. Old links with a style, and players who had a 3D style, get Pixel in the light or dark they had.
+  { const th = new URLSearchParams(location.search).get('theme'); delete opts.style; delete opts.room; if (!opts.chose && (th === 'dark' || th === 'light')) opts.dark = th === 'dark'; applyLook(); }
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();
   const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
   log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), seen: !document.hidden, code, look: lookName(), page: S || b?.company ? undefined : counted(), ...office.origin() }); Net.sendEvents();

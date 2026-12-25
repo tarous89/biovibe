@@ -22,7 +22,7 @@ async function open(url, o = {}) {
   if (process.env.LOOK) url += (url.includes('?') ? '&' : '?') + process.env.LOOK; // LOOK='theme=dark' runs a whole suite in another look
   const b = o.browser || await chromium.launch(), ctx = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 800 }, hasTouch: true, ...(o.context || {}) }), p = await ctx.newPage(), problems = []; p.setDefaultTimeout(8000);
   p.on('pageerror', e => problems.push('ERROR ' + e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('console', m => m.type() === 'error' && !/404|Failed to load/.test(m.text()) && problems.push('CONSOLE ' + m.text()));
-  await p.addInitScript(warp, [o.rate || 1, !!o.realDate]); await p.addInitScript(spy); if (o.save) await p.addInitScript(d => { if (!sessionStorage.put) { sessionStorage.put = 1; localStorage['biovibe.v4'] = d; } }, JSON.stringify({ S: o.save, at: Date.now(), page: 'hq', net: { local: true } })); await p.goto(url); await p.waitForSelector('body[data-ready]');
+  await p.addInitScript(warp, [o.rate || 1, !!o.realDate]); await p.addInitScript(spy); if (o.save) await p.addInitScript(d => { if (!sessionStorage.put) { sessionStorage.put = 1; localStorage['biovibe.v4'] = d; } }, JSON.stringify({ S: o.save, opts: o.opts, at: Date.now(), page: 'hq', net: { local: true } })); await p.goto(url); await p.waitForSelector('body[data-ready]');
   const R = { b, ctx, p, problems, tag: o.tag || 'x', n: 0, seen: {}, o, url }; R.close = () => ctx.close().then(() => o.browser ? 0 : b.close()); return R;
 }
 const state = R => R.p.evaluate(() => { const d = JSON.parse(localStorage['biovibe.v4'] || '{}'); return d.S || null; }), wait = (R, ms) => R.p.waitForTimeout(ms);

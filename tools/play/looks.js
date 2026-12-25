@@ -1,9 +1,9 @@
-// node tools/play/looks.js [width] [height] [game…] — every small game in all four looks (pixel and 3D, light and dark):
+// node tools/play/looks.js [width] [height] [game…] — every small game, light and dark:
 // the instruction card, the game while it is played, and the end. Pictures go to $OUT/looks. PHASE=card stops after the card.
 const L = require('./lib.js'), fs = require('fs'), OUT = L.OUT + '/looks';
-const [w = 390, h = 800, ...only] = process.argv.slice(2), LOOKS = (process.env.LOOKS || 'pixel-light,pixel-dark,eyes-light,eyes-dark').split(',');
+const [w = 390, h = 800, ...only] = process.argv.slice(2), LOOKS = (process.env.LOOKS || 'pixel-light,pixel-dark').split(',');
 const FILES = ['data', 'content', 'people', 'story1', 'story2', 'story3', 'engine', 'say', 'art', 'stage', 'gags', 'sound', 'howto', 'games', 'games2'];
-const html = look => { const [s, t] = look.split('-'); return `<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href=style.css><link rel=stylesheet href=themes.css><body class="st-${s}${s === 'pixel' ? '' : ' s3d'}${t === 'dark' ? ' night' : ''}"><div id=app><main id=root></main><section id=page hidden></section><section id=game hidden></section></div>`; };
+const html = look => `<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href=style.css><link rel=stylesheet href=themes.css><body class="${look.endsWith('dark') ? 'night' : ''}"><div id=app><main id=root></main><section id=page hidden></section><section id=game hidden></section></div>`;
 // What a game gets from a real company, for one that does not exist
 const demo = n => {
   const C = CONTENT, s = x => Array.isArray(x) ? x[0] : x, A = C.assets[0], T = A.targets || [], fill = t => String(t).replace(/\{target\}/g, 'NLRP3').replace(/\{[a-z]+\}/g, 'gout'), D = (A.diseases || A.inds || []).slice(0, 3), c = C.cases[0][3][0];
@@ -27,7 +27,7 @@ if (require.main === module) (async () => {
     const p = await b.newPage({ viewport: { width: +w, height: +h }, hasTouch: true }); p.on('pageerror', e => { bad++; console.log('ERR', look, n, e.message); });
     await p.route('**/blank.html', r => r.fulfill({ contentType: 'text/html', body: html(look) })); await p.goto(srv.url + 'blank.html'); for (const f of FILES) await p.addScriptTag({ url: f + '.js' });
     const shot = k => p.screenshot({ path: `${OUT}/${w}_${n}_${k}_${look}.png` });
-    await p.evaluate(([n, d]) => { const o = (0, eval)('(' + d + ')')(n); window.__game = { name: n, o }; document.fonts.load('20px "Jersey 15"'); document.fonts.load('20px "Nunito H"'); Games[n](o); }, [n, demo.toString()]).catch(e => { bad++; console.log('START', n, e.message); });
+    await p.evaluate(([n, d]) => { const o = (0, eval)('(' + d + ')')(n); window.__game = { name: n, o }; document.fonts.load('20px "Jersey 15"'); Games[n](o); }, [n, demo.toString()]).catch(e => { bad++; console.log('START', n, e.message); });
     await p.waitForTimeout(700); await shot('1card');
     if (process.env.PHASE !== 'card') { await p.click('.howto .btn'); await p.click('.count', { timeout: 400 }).catch(() => {}); await p.waitForTimeout(['repeat', 'memory', 'shells'].includes(n) ? 1500 : ['listen', 'claims', 'runner', 'conveyor', 'arms', 'monitor', 'defend', 'plates'].includes(n) ? 5200 : 2600); await shot('2play'); }
     await p.close();
