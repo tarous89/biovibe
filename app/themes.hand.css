@@ -88,7 +88,20 @@ body.s3d{background:#8fcdb0}body.s3d.night{background:#0b1220}
 .s3d.night .scene.f5 .mover[data-id=you] .pawn{background-image:url(assets/3d-who5-n.webp)}
 /* the pictures are drawn four times finer with rounded steps in these styles, so the browser may smooth them */
 .s3d canvas.face,.s3d canvas.pawn,.s3d canvas.scenec,.s3d canvas.picc{image-rendering:auto}
-.s3d .ico{image-rendering:auto}
+.night .hs{color:#172e47}
+/* choice pictures keep their dark lines and get a light edge, like the icons */
+.night canvas.picc{filter:drop-shadow(1px 0 #c3d4f2) drop-shadow(-1px 0 #c3d4f2) drop-shadow(0 1px #c3d4f2) drop-shadow(0 -1px #c3d4f2)}.s3d.night canvas.picc{filter:drop-shadow(0 0 1px #c3d4f2) drop-shadow(0 0 1px #c3d4f2)}
+.night .hot-m b{-webkit-text-stroke:4px var(--card);paint-order:stroke fill}
+/* the small games at night: dark surroundings, a light edge around things that would sink into them */
+.night .cells,.night .dock,.night .cups{background:#22324f}.night .cups{background:linear-gradient(#22324f 60%,#060c1a 60% 61%,#5a3a22 61%)}.night .line{background:#1b2941}.night .belt{border-color:#0a1120}
+.night .w,.night .well,.night .glass,.night .tip,.night .plate,.night .graph,.night .tv{border-color:#6f86b0}.night .tip{border-color:transparent;border-top-color:#6f86b0}.night .stairs div{background:#2f7d68}.night .w{background:#1b2941}.night .w.on{background:#3ddc7b}.night .w.yes{background:#13783f}.night .w.no{background:#f4573f}
+.night .w.dust{animation-name:blkn}@keyframes blkn{50%{background:#3ddc7b}}
+/* and in 3D: the same shapes, round and shaded */
+.s3d .cell i{border-width:2px;background:radial-gradient(circle at 34% 28%,#fff9 0 8%,#fff0 30%),radial-gradient(circle at 58% 58%,#c14c7a 0 24%,#ff9ec2 32%)}.s3d .w,.s3d .well,.s3d .lamp{border-width:2px;box-shadow:inset 0 3px 5px #ffffff59,inset 0 -4px 6px #0b2a3a2e}.s3d .w.on{box-shadow:0 0 0 3px #3ddc7b66,inset 0 3px 5px #ffffff80,inset 0 -4px 6px #0b2a3a33}
+.s3d .dock path,.s3d .dock circle,.s3d .slide2 circle,.s3d .vial rect,.s3d .vial path,.s3d .hp rect,.s3d .hp path{stroke-linejoin:round;stroke-linecap:round}.s3d .dock svg>*{filter:drop-shadow(0 5px 2px #0b2a3a40)}.s3d .dock path{stroke:#27504f;stroke-width:3}.s3d .vial svg,.s3d .slide2 g,.s3d .fridge i{filter:drop-shadow(0 3px 2px #0b2a3a45)}
+.s3d .cup i{border-width:2px;border-radius:14px 14px 8px 8px;box-shadow:inset 0 5px 6px #ffffff4d,inset 0 -7px 8px #0b2a3a33}.s3d .glass{border-width:2px;border-radius:10px;box-shadow:inset 7px 0 6px #ffffff66,inset -6px 0 8px #0b2a3a26}.s3d .bulb{border-width:2px;box-shadow:inset 0 5px 6px #ffffff66}.s3d .stairs div{border-radius:10px 10px 0 0;box-shadow:inset 0 5px 6px #ffffff59}.s3d .belt{border-radius:9px;box-shadow:inset 0 4px 4px #ffffff40}.s3d .fridge{box-shadow:inset 0 5px 8px #ffffffb0,inset -5px 0 9px #0b2a3a26}.s3d .fridge.open{box-shadow:inset 13px 0 0 #8c99be}
+.s3d .ico{image-rendering:auto;background-image:url(assets/3d-icons.webp);background-size:3000% 100%;background-position:calc(var(--at)*100%/29) 0;animation:none}.s3d .ico.bob{animation:bob 1.8s ease-in-out infinite!important}
+.s3d .walker{image-rendering:auto}
 .s3d .room,.s3d .bench{image-rendering:auto}
 
 /* the living room: a real 3D room drawn under the same buttons (app/room3d.js). Without it the still picture above stays. */

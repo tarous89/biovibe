@@ -1,4 +1,5 @@
 // Shared by the browser tests: a file server, a clock that can run faster, and a robot that plays through the real buttons.
+const { weak } = require('./contrast.js');
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../app');
 const type = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.webp': 'image/webp', '.woff2': 'font/woff2' }, OUT = process.env.OUT || '/tmp/biovibe-shots';
 const E = require('../../app/engine.js');
@@ -35,7 +36,7 @@ async function fits(R, name) {
     for (const e of top.querySelectorAll('.btn,.tile2,.colh,.spot b,.stat,.pbar h1')) if (vis(e) && e.scrollWidth > e.clientWidth + 2 && e.tagName !== 'H1') out.push('cut ' + e.textContent.trim().slice(0, 40));
     if (top.id === 'card') { const t = top.querySelector('.tell'), q = top.querySelector('.pop').getBoundingClientRect(), share = (q.bottom - t.getBoundingClientRect().top) / q.height, hid = t.scrollHeight - t.clientHeight; if (share > .56) out.push(`card text ${Math.round(share * 100)}%`); if (hid > (innerHeight < 640 ? 135 : 24)) out.push(`card text hidden ${hid}px`); }
     if (/undefined|NaN|\{[a-z]+\}|\[object/.test(top.innerText)) out.push('broken text ' + top.innerText.match(/.{0,30}(undefined|NaN|\{[a-z]+\}|\[object).{0,20}/)[0]); return [...new Set(out)].slice(0, 4);
-  }); for (const m of bad) { const t = `${name}: ${m}`; if (!R.problems.includes(t)) { R.problems.push(t); await shot(R, 'BAD_' + name, true); } }
+  }); bad.push(...(await R.p.evaluate(weak)).slice(0, 6)); for (const m of bad) { const t = `${name}: ${m}`; if (!R.problems.includes(t)) { R.problems.push(t); await shot(R, 'BAD_' + name, true); } }
 }
 const look = async (R, name, ms = 0) => { if (R.o.noshot) { R.checked ||= {}; if (!R.checked[name]) { R.checked[name] = 1; await fits(R, name); } return; } if (R.seen[name]) return; if (ms) await wait(R, ms); await fits(R, name); await shot(R, name); };
 
@@ -44,7 +45,7 @@ const look = async (R, name, ms = 0) => { if (R.o.noshot) { R.checked ||= {}; if
 const step = good => {
   const g = window.__game, q = s => document.querySelector('#game ' + s), qa = s => [...document.querySelectorAll('#game ' + s)], M = window.__m ||= {}; if (M.g !== g) window.__m = { g, i: 0 };
   const m = window.__m, ptr = (e, t, x, y) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1 })); m.i++;
-  if (q('.ready')) { q('.ready').click(); return; } if (q('[data-g=ok]')) { if (!m.end) { m.end = 1; return 'end'; } q('[data-g=ok]').click(); return; } if (Games.bot) { try { Games.bot(); } catch (e) { return 'BOT ' + e.message; } return; }
+  if (q('.howto .btn')) { q('.howto .btn').click(); return; } if (q('.count')) { q('.count').click(); return; } if (q('[data-g=ok]')) { if (!m.end) { m.end = 1; return 'end'; } q('[data-g=ok]').click(); return; } if (Games.bot) { try { Games.bot(); } catch (e) { return 'BOT ' + e.message; } return; }
   switch (g.name) {
     case 'torch': { const r = q('.room'); if (!r) return; const b = r.getBoundingClientRect(), t = qa('.hid:not(.got)')[0]; if (!t) return; const tb = t.getBoundingClientRect(); ptr(r, 'pointermove', tb.left + tb.width / 2, tb.top + tb.height / 2); return; }
     case 'dates': { if (m.i < 9) { qa('.tile:not(:disabled)')[(m.i * 5) % 12]?.click(); return; } q('#enough')?.click(); return; }

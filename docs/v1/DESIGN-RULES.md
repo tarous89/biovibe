@@ -31,6 +31,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 16. **Every choice with a picture reacts** when the player points at it and when they select it. The scene above the options changes with the selection.
 17. **Keeping and passing must be fun.** A kept CV cheers. A rejected one goes through the shredder. Both say something.
 18. **Portraits share one quality**, that of the six founders. The founders' faces are never used for anyone else.
+33. **Every graphic meets [the graphics standards](GRAPHICS.md)**: a pixel version and a real 3D version, readable in light and in dark, checked by the tests. A picture that exists in one style only is not finished.
 
 ## Sound
 
@@ -38,7 +39,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 
 ## Games
 
-19. **Show the field, then explain, then count down.** One short instruction, the time limit, 3, 2, 1, start.
+19. **Every small game starts with an instruction card.** It covers the lower half, the real field stays in view above it, and it waits for the player to press Start. It says in direct words what to do (“Find 9 folders”, “Dodge the red bars”), shows the real things to tap and to leave, the gesture, the time limit and what three stars take. No joke on the card. After Start 3, 2, 1 if there is a clock. The same line stays at the top while they play. All cards are in `app/howto.js`. A game without one fails `app/scenes.js`.
 20. **Every activity is its own game** and is about the player's own drug, disease and step. Skill saves time or wins wildcards. It never changes the science.
 
 ## Writing

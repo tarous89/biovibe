@@ -231,6 +231,17 @@ Three points from the owner, the same day. The rules are the owner's, the number
 
 Stage rates in `balance.json` replace `labor`. They were set so that a job costs about what it did, and the win rates stayed: careful about half, average about a third. A job is only booked when the payroll for its length plus one delay is in the bank, and the unused part stays in the bank.
 
+## Small games and graphics, 25 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Instruction card (owner) | Before every small game a card covers the lower half and says in direct words what to do. It waits for Start. This is the one extra button that rule 3 allows, because players did not understand the games. |
+| Graphics (owner) | Every single picture fits the style, pixel or 3D, and keeps its contrast in light and dark. The standards are in [GRAPHICS.md](GRAPHICS.md). |
+| Real 3D instead of smoothing | The smoothed pixel pictures of 24 December are gone. Icons, small people, people in scenes and the rooms behind the games are rendered in 3D, scenes and canvas games are redrawn with soft tools. |
+| Dark small games | The surroundings go dark, the things to tap keep their colors, so the card can name a color. |
+| Repaired on the way | The table in “The source” was broken, axes were invisible in the dark in two games, labels ran out of their boxes in “Trace it back”, white letters stood on pastel in two games. |
+| Four colors | Orange for hype, green for money, the soft text color and the red of the counter are a little darker, because they missed 4.5 to 1. |
+
 ## Sound, 24 December 2026
 
 | Topic | Decision |
