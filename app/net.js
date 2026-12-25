@@ -37,7 +37,8 @@ const Net = (() => {
   // For the few things that must wait: results, share links, rankings.
   async function flush() { for (let i = 0; i < 6 && (queue.length || busy); i++) { if (busy) await new Promise(r => setTimeout(r, 150)); else if (await send() === false) await new Promise(r => setTimeout(r, 600)); } return !queue.length; }
   async function ask(name, args) { if (!await flush()) throw Error('No connection right now. Nothing is lost. Try again in a moment.'); const id = `${sid}.${++seq}.w`; const d = await api('POST', '/v1/commands', { company, version: CONTENT.version, commands: [{ id, name, args, at: Math.round(now()) }], digest: 'w' }, 20000); const r = d.results[0]; if (r.error) { on.state?.(d.state, [], ''); throw Error(r.error); } return { state: d.state, got: r.got }; }
-  async function found(o) { const d = await api('POST', '/v1/companies', o, 20000); company = d.company.id; queue = []; lost = false; return d.company.state; }
+  // The first company is also reported to X where its pixel is on the page. The server says so and gives the number.
+  async function found(o) { const d = await api('POST', '/v1/companies', { ...o, twclid: new URLSearchParams(location.search).get('twclid') || undefined }, 20000); if (d.x && window.twq) try { twq('event', d.x.event, { conversion_id: d.x.id }); } catch (e) {} company = d.company.id; queue = []; lost = false; return d.company.state; }
   let quiet = false; // true until a company from before the terms of today has agreed to them
   function event(name, data) { if (quiet && name !== 'feedback') return; events.push({ n: ++seq, t: Math.round(now()), name, data }); if (events.length > 400) events.splice(0, 100); }
   async function sendEvents(leaving) {

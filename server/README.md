@@ -20,6 +20,8 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | Sign-in with X. The callback is `https://biovibe.fun/v1/auth/x/callback` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | The store. It stays closed unless both are there |
 | `STORE_COUNTRIES` | Not set: the store sells everywhere. Country codes with commas limit it, `none` closes it |
+| `X_PIXEL_TOKEN` | Conversion API token of the X pixel, from Events Manager in X Ads. With it the server tells X about first companies. Without it only the browser does |
+| `X_PIXEL_WHERE` | Who the X pixel counts: `all` (default on the live site), `outside-europe` (leaves out the EU, EEA, UK and Switzerland) or `off` (default everywhere else) |
 | `ANALYTICS_PIN` | Opens `/analytics`. At least 8 characters, or the page stays closed |
 | `DB_SCHEMA`, `DB_POOL` | Optional. Schema name and number of connections |
 
@@ -32,6 +34,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `auth.js` | Sign-in by email code and X, two companies that meet, signing out |
 | `mail.js` | Sends one email through Resend |
 | `store.js` | Orders, Stripe Checkout, webhook, refunds and disputes |
+| `pixel.js` | The X pixel on the pages and the report of a first company to X |
 | `stats.js`, `analytics/` | The dashboard and its PIN |
 | `check.js`, `check2.js`, `testdb.js`, `fakes.js` | The tests. They start their own database and stand-ins for Resend, X and Stripe, and remove them |
 

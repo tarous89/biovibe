@@ -20,7 +20,7 @@ Checks run every 3 hours. Each review adds one entry to the [log](#log) with wha
 - One change to the game and one to the ads at a time, so we know what helped.
 - Small numbers are called small. With 50 players, a share of 40% can really be anything from 27% to 54%.
 - A player is somebody who founded a company. Our own test play is left out.
-- Nothing about players or campaigns is sent to ad networks. See [Data and iteration](ANALYTICS.md#campaign-links).
+- The only thing an ad network is told is that a visitor came and founded a first company, and only X. See [Data and iteration](ANALYTICS.md#campaign-links).
 
 ## Iterations
 

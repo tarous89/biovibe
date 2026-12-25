@@ -52,7 +52,7 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 ## Campaign links
 
-Every post and ad gets its own link: `https://biovibe.fun/?utm_source=x&utm_campaign=founders&utm_content=video1`. The campaign and the ad are kept with the visit (`visit.campaign`), and a player belongs to the first campaign that brought them. We do not store click numbers of ad networks and send nothing back to them. What a campaign cost is only known to the network.
+Every post and ad gets its own link: `https://biovibe.fun/?utm_source=x&utm_campaign=founders&utm_content=video1`. The campaign and the ad are kept with the visit (`visit.campaign`), and a player belongs to the first campaign that brought them. We do not store click numbers of ad networks. The only thing sent back is the first company of a player, to X: `server/pixel.js` and the X pixel on the pages. No other record goes there. What a campaign cost is only known to the network.
 
 ## How Claude reads it
 

@@ -1,5 +1,5 @@
 // The BioVibe server: the game's files, its rules and its database. Settings are listed in server/README.md.
-const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), db = require('./db.js'), P = require('./play.js'), cards = require('./cards.js'), auth = require('./auth.js'), store = require('./store.js'), stats = require('./stats.js'), push = require('./push.js'), C = require('../app/content.js');
+const http = require('http'), fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto'), db = require('./db.js'), P = require('./play.js'), cards = require('./cards.js'), auth = require('./auth.js'), store = require('./store.js'), stats = require('./stats.js'), push = require('./push.js'), pixel = require('./pixel.js'), C = require('../app/content.js');
 const PORT = +process.env.PORT || 3000, APP = path.join(__dirname, '../app'), LIVE = !!process.env.RENDER || process.env.NODE_ENV === 'production', HOSTS = new Set(['biovibe.fun', 'www.biovibe.fun', process.env.RENDER_EXTERNAL_HOSTNAME].filter(Boolean)), TOOLS = process.env.PLAYTEST_KEY || '', RATE = LIVE ? 1 : +process.env.RATE || 1, started = Date.now();
 const HOME = (process.env.PUBLIC_URL || (LIVE ? 'https://biovibe.fun' : '')).replace(/\/$/, ''), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY', 'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'content-security-policy': "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", ...(LIVE ? { 'strict-transport-security': 'max-age=31536000' } : {}) };
@@ -9,24 +9,26 @@ const HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-o
 const BRAND = path.join(__dirname, '../docs/brand/fusion'), ICONS = '<link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon.png?v=2">';
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' }, files = new Map(), hash = b => crypto.createHash('sha1').update(b).digest('base64url').slice(0, 12);
 const add = (url, body, ext) => { const text = /html|css|js|txt|svg/.test(ext); files.set(url, { type: TYPE[ext], tag: `"${hash(body)}"`, body, br: text && zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }), gz: text && zlib.gzipSync(body), long: !text }); };
+// Pages have a second version with the X pixel. Its name has no slash in front, so no address reaches it directly.
+const addPage = (url, html) => { add(url, Buffer.from(html), '.html'); add('x:' + url, Buffer.from(pixel.put(html)), '.html'); files.get('x:' + url).csp = pixel.csp(HEAD['content-security-policy']); };
 {
   const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8'), names = [...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css|woff2))"/g)].map(m => m[1]), v = hash(names.map(n => fs.readFileSync(path.join(APP, n))).reduce((a, b) => Buffer.concat([a, b])));
   for (const n of names) { add('/' + n, fs.readFileSync(path.join(APP, n)), path.extname(n)); if (/\.(js|css)$/.test(n)) files.get('/' + n).v = v; } add('/sw.js', fs.readFileSync(path.join(APP, 'sw.js')), '.js'); add('/room3d.js', fs.readFileSync(path.join(APP, 'room3d.js')), '.js'); for (const d of ['assets', 'fonts']) for (const f of fs.readdirSync(path.join(APP, d))) if (TYPE[path.extname(f)]) add(`/${d}/${f}`, fs.readFileSync(path.join(APP, d, f)), path.extname(f));
   const meta = `<meta name="description" content="You have $300K, a garage and a drug that might work. A game about biotech, unfortunately accurate.">${ICONS}<meta property="og:title" content="BioVibe"><meta property="og:description" content="You have $300K, a garage and a drug that might work."><meta property="og:type" content="website"><meta property="og:url" content="${HOME}/"><meta property="og:image" content="${HOME}/share.png"><meta name="twitter:card" content="summary_large_image"></head>`;
   for (const page of ['terms', 'privacy']) {
-    add('/' + page, Buffer.from(fs.readFileSync(path.join(APP, page + '.html'), 'utf8').replace('</head>', ICONS + '</head>')), '.html');
-    files.set('/' + page + '/', files.get('/' + page));
+    addPage('/' + page, fs.readFileSync(path.join(APP, page + '.html'), 'utf8').replace('</head>', ICONS + '</head>'));
+    for (const x of ['', 'x:']) files.set(x + '/' + page + '/', files.get(x + '/' + page));
   }
   add('/icon.svg', fs.readFileSync(path.join(BRAND, 'mark.svg')), '.svg'); add('/favicon.ico', fs.readFileSync(path.join(BRAND, 'favicon.ico')), '.ico');
   add('/legal.css', fs.readFileSync(path.join(APP, 'legal.css')), '.css');
-  add('/', Buffer.from(html.replace(/(src|href)="([\w./-]+\.(?:js|css))"/g, `$1="/$2?v=${v}"`).replace('</head>', () => meta)), '.html'); add('/robots.txt', Buffer.from('User-agent: *\nDisallow: /v1/\nDisallow: /analytics\n'), '.txt');
+  addPage('/', html.replace(/(src|href)="([\w./-]+\.(?:js|css))"/g, `$1="/$2?v=${v}"`).replace('</head>', () => meta)); add('/robots.txt', Buffer.from('User-agent: *\nDisallow: /v1/\nDisallow: /analytics\n'), '.txt');
   for (const [n, f] of [['/analytics', 'index.html'], ['/analytics.js', 'analytics.js'], ['/analytics.css', 'analytics.css']]) add(n, fs.readFileSync(path.join(__dirname, 'analytics', f)), path.extname(f));
 }
 // While a new version goes live, two servers answer. A page from one can ask the other for its files. Such a file is never kept, and the page loads again until everything fits, for half a minute at most.
 const AGAIN = Buffer.from("(()=>{try{if(window.again_)return;const k='biovibe.again',n=Date.now(),t=+sessionStorage.getItem(k)||0,s=n-t>6e5?n:t;sessionStorage.setItem(k,s);if(n-s<3e4)window.again_=setTimeout(()=>location.reload(),1500)}catch(e){}})();\n");
 function file(q, r, f, url) {
   if (f.v && url.searchParams.has('v') && url.searchParams.get('v') !== f.v) return send(r, 200, { 'content-type': f.type, 'cache-control': 'no-store' }, f.type.includes('javascript') ? Buffer.concat([AGAIN, f.body]) : f.body, q);
-  const h = { 'content-type': f.type, etag: f.tag, 'cache-control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : f.long ? 'public, max-age=86400' : 'no-cache', vary: 'accept-encoding' }; if (q.headers['if-none-match'] === f.tag) return send(r, 304, h); const a = q.headers['accept-encoding'] || '';
+  const h = { 'content-type': f.type, etag: f.tag, 'cache-control': url.searchParams.has('v') ? 'public, max-age=31536000, immutable' : f.long ? 'public, max-age=86400' : 'no-cache', vary: 'accept-encoding', ...(f.csp ? { 'content-security-policy': f.csp } : {}) }; if (q.headers['if-none-match'] === f.tag) return send(r, 304, h); const a = q.headers['accept-encoding'] || '';
   if (f.br && /\bbr\b/.test(a)) send(r, 200, { ...h, 'content-encoding': 'br' }, f.br, q); else if (f.gz && /gzip/.test(a)) send(r, 200, { ...h, 'content-encoding': 'gzip' }, f.gz, q); else send(r, 200, h, f.body, q);
 }
 const send = (r, status, head, body, q) => { r.writeHead(status, { ...HEAD, ...head, ...(body ? { 'content-length': body.length } : {}) }); r.end(q?.method === 'HEAD' ? undefined : body); };
@@ -35,6 +37,8 @@ const json = (r, status, o, head = {}) => send(r, status, { 'content-type': 'app
 /* ---------- small helpers ---------- */
 const cookies = q => Object.fromEntries((q.headers.cookie || '').split(/; */).map(c => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)]; })), secure = q => (q.headers['x-forwarded-proto'] || '').split(',')[0] === 'https';
 const cookie = (q, name, v, days = 400) => `${name}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.round(days * 86400)}${secure(q) ? '; Secure' : ''}`, ip = q => q.headers['cf-connecting-ip'] || (q.headers['x-forwarded-for'] || '').split(',')[0].trim() || q.socket.remoteAddress;
+// Not for us: browsers with playtest tools or the dashboard
+const tracked = q => { const jar = cookies(q); return !jar.bvt && !jar.bva && pixel.counts(q); };
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 // Counts requests per address in memory. Addresses are never stored.
 const seen = new Map(); setInterval(() => { const t = Date.now(); for (const [k, v] of seen) if (v.until < t) seen.delete(k); }, 60000).unref();
@@ -52,8 +56,8 @@ async function route(q, r) {
   const url = new URL(q.url, 'http://x'), at = decodeURI(url.pathname), M = q.method;
   if (M === 'GET' || M === 'HEAD') {
     if (/^\/(healthz?|health\/?|api\/health|v1\/health)$/.test(at)) { const t = Date.now(), d = await db.q('select count(*)::int as n from migration').then(x => x.rows[0].n, () => 0); return json(r, d ? 200 : 503, { ok: !!d, migrations: d, version: C.version, commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || undefined, up: Math.round((Date.now() - started) / 1000), ms: Date.now() - t }); }
-    if (LIVE && q.headers.host === 'www.biovibe.fun') return send(r, 301, { location: 'https://biovibe.fun' + q.url }); const f = files.get(at === '/index.html' ? '/' : at); if (f) return file(q, r, f, url);
-    let m = /^\/c\/(\w+)\/?$/.exec(at); if (m) { limit(q, 'c', 120, 60); const bot = /bot|crawl|preview|facebookexternalhit|whatsapp|slack|telegram/i.test(q.headers['user-agent'] || ''), c = await P.shared(m[1], !bot && M === 'GET'); return c ? send(r, 200, { 'content-type': TYPE['.html'], 'cache-control': 'public, max-age=60' }, Buffer.from(page(c, m[1])), q) : send(r, 302, { location: '/' }); }
+    if (LIVE && q.headers.host === 'www.biovibe.fun') return send(r, 301, { location: 'https://biovibe.fun' + q.url }); const name = at === '/index.html' ? '/' : at, f = tracked(q) && files.get('x:' + name) || files.get(name); if (f) return file(q, r, f, url);
+    let m = /^\/c\/(\w+)\/?$/.exec(at); if (m) { limit(q, 'c', 120, 60); const bot = /bot|crawl|preview|facebookexternalhit|whatsapp|slack|telegram/i.test(q.headers['user-agent'] || ''), c = await P.shared(m[1], !bot && M === 'GET'); const x = tracked(q), html = c && page(c, m[1]); return c ? send(r, 200, { 'content-type': TYPE['.html'], 'cache-control': 'private, max-age=60', ...(x ? { 'content-security-policy': pixel.csp(HEAD['content-security-policy']) } : {}) }, Buffer.from(x ? pixel.put(html) : html), q) : send(r, 302, { location: '/' }); }
     m = /^\/cards\/(\w+?)(-tall)?\.png$/.exec(at); if (m) { limit(q, 'png', 90, 60); const c = await P.shared(m[1]); if (!c) return send(r, 404, { 'content-type': 'text/plain' }, Buffer.from('No such card')); const b = await cards.png(m[1] + (m[2] || '') + hash(Buffer.from(JSON.stringify(c))), c, !!m[2]); return send(r, 200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' }, b, q); }
     if (at === '/share.png' || at === '/icon.png') { const b = await house(at); return send(r, 200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' }, b, q); }
   }
@@ -67,7 +71,7 @@ async function route(q, r) {
   if (M === 'DELETE') { const o = q.headers.origin; if (o && new URL(o).host !== q.headers.host) throw new P.Refused(403, 'Not from here.'); if (at === '/v1/standings') { await P.unpublish(who()); return json(r, 200, {}); } if (at === '/v1/me') { await P.forget(who()); return json(r, 200, {}, { 'set-cookie': cookie(q, 'bv', '', 0) }); } const m = /^\/v1\/companies\/([0-9a-f-]{36})$/.exec(at); if (m) { await P.close(who(), m[1]); return json(r, 200, {}); } }
   if (M !== 'POST') throw new P.Refused(404, 'Not here.'); const b = await body(q);
   switch (at) {
-    case '/v1/companies': { limit(q, 'found', 40, 3600); let id = pid, head = {}; if (!id) { id = await P.newPlayer(); head = { 'set-cookie': cookie(q, 'bv', await P.newSession(id)) }; } return json(r, 201, { company: await P.found(id, b) }, head); }
+    case '/v1/companies': { limit(q, 'found', 40, 3600); let id = pid, head = {}; if (!id) { id = await P.newPlayer(); head = { 'set-cookie': cookie(q, 'bv', await P.newSession(id)) }; } const company = await P.found(id, b); return json(r, 201, { company, x: !pid && tracked(q) ? pixel.founded(q, ip(q), b, HOME || `http://${q.headers.host}`) : undefined }, head); }
     case '/v1/commands': return json(r, 200, await P.commands(who(), b, tools, await gate()));
     case '/v1/events': await P.events(pid, b); return json(r, 200, {});
     case '/v1/cards': { limit(q, 'share', 60, 600); const code = await P.share(who(), b); return json(r, 200, { code, url: `${HOME || 'http://' + q.headers.host}/c/${code}`, image: `/cards/${code}.png`, tall: `/cards/${code}-tall.png` }); }
@@ -89,7 +93,7 @@ async function start() {
   for (let i = 0; ; i++) try { const d = await db.migrate(); console.log(d.length ? 'migrations applied: ' + d.join(', ') : 'database is up to date'); break; } catch (e) { if (i > 5 || !/connect|timeout|ECONN|starting/i.test(e.message)) throw e; console.log('waiting for the database:', e.message); await new Promise(ok => setTimeout(ok, 3000)); }
   server.listen(PORT, '0.0.0.0', () => console.log(`BioVibe ${C.version} on port ${PORT}`)); cards.load().catch(e => console.error('cards', e)); const every = (ms, what, f) => setInterval(() => f().catch(e => console.error(what, e.message)), ms).unref();
   every(864e5, 'tidy', P.tidy); every(36e5, 'auth', auth.tidy); every(9e5, 'store', store.tidy); every(push.every, 'push', push.round); P.backfill().catch(e => console.error('backfill', e.message));
-  console.log(`sign-in: ${auth.ways.join(', ') || 'off'} · store: ${await store.enabled ? store.where : 'off'} · analytics: ${stats.on ? 'on' : 'off, ANALYTICS_PIN is missing or shorter than 8 characters'}`);
+  console.log(`sign-in: ${auth.ways.join(', ') || 'off'} · store: ${await store.enabled ? store.where : 'off'} · analytics: ${stats.on ? 'on' : 'off, ANALYTICS_PIN is missing or shorter than 8 characters'} · x pixel: ${pixel.state}`);
   if (LIVE) store.checkup(HOME).then(t => t && console.log(t));
 }
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { server.close(() => db.pool.end().then(() => process.exit(0))); server.closeIdleConnections(); setTimeout(() => process.exit(0), 8000).unref(); });
