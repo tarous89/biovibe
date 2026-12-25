@@ -243,6 +243,20 @@ Stage rates in `balance.json` replace `labor`. They were set so that a job costs
 | Repaired on the way | The table in “The source” was broken, axes were invisible in the dark in two games, labels ran out of their boxes in “Trace it back”, white letters stood on pastel in two games. |
 | Four colors | Orange for hype, green for money, the soft text color and the red of the counter are a little darker, because they missed 4.5 to 1. |
 
+## One fee per stage, no surprise costs, 25 December 2026
+
+The owner played the hourly pay of the same morning and was shown "$2.04M an hour" for an expert in stage 1, a second price for somebody already hired, and a study price that first appeared after the choice. It replaces the section above where the two differ.
+
+| Point | What was done |
+| --- | --- |
+| Experts are usually CROs with a fee per study, not a salary. The owner chose one fee per stage | One fee covers every step left in the stage, repeats included. No pay by time, no signing fee, no debt. Fees are a share of the studies: service provider 20%, employee 12%, agent 5%, expert 40 to 60%, AGI 125%. The shares are ours |
+| Somebody already hired should just do it | "Included" on the booking screen, and the fastest one is picked already |
+| The study price came as a surprise | Every option names its full price. The button that starts a step names the total |
+| Review all similar logic | Shortcuts said "Saves" although the study is still paid: now "Costs X. Pays you Y back." A repeated step could show 25% more than it cost. A report offered during a job had no price |
+| Avoid it in future parts | DESIGN-RULES rules 33 to 35, each with a test |
+
+Companies that were running: everybody on the payroll that day is included until the end of the open stages, and unpaid pay is forgotten.
+
 ## Sound, 24 December 2026
 
 | Topic | Decision |

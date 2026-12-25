@@ -69,7 +69,7 @@ Object.entries(cfg.leads).forEach(([k,v])=>$('lead').add(new Option(v.label,k)))
 function span(s){return s<60?Math.round(s)+' s':s<3600?(s/60).toFixed(s<600?1:0)+' min':(s/3600).toFixed(1)+' h'}
 function time(){
 let s=cfg.stages.find(x=>x.id==$('stage').value),lead=cfg.leads[$('lead').value],n=+$('agents').value,solo=s.seconds.reduce((a,b)=>a+b)
-let f=Math.max(cfg.minTimeFactor,lead.time*cfg.agents.timeMultiplier[n]),fee=s.labor*s.seconds.length*(lead.fee+cfg.agents.feeEach*n)
+let f=Math.max(cfg.minTimeFactor,lead.time*cfg.agents.timeMultiplier[n]),who=Object.keys(cfg.leads).find(k=>cfg.leads[k]===lead),fee=s.studyCost.reduce((a,b)=>a+b)*((who==='founder'?0:who==='expert'?cfg.fees.expert[s.id-1]:cfg.fees[who])+cfg.fees.agent*n)
 $('amount').textContent=n+' AI agent'+(n===1?'':'s');$('remain').textContent=span(solo*f)
 $('fee').textContent=usd(Math.round(fee))+' labor';$('fill').style.width=f*100+'%'
 $('summary').textContent='Whole stage, one job after another. Alone it takes '+span(solo)+'.'

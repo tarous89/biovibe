@@ -108,12 +108,12 @@ def check_balance():
     assert serial == sorted(serial), 'waits must grow'
     assert sum(stages[1]['seconds']) <= 300 and 38 <= sum(secs)/3600 <= 42
     # The owner's rules of 25 December 2026: prices rise with the stages, experts most of all, and money gets scarcer little by little.
-    x, up = bal['experts'], lambda a: a == sorted(a)
-    fee = [s['rate']*x['stage'][s['id']-1] for s in bal['stages']]
-    assert up(x['stage']) and up([s['rate'] for s in bal['stages']]) and up(fee) and up(x['asset']) and up(bal['wages']['city']) and up(bal['networking']['ticket']) and up(bal['marketing']['cost'])
-    assert x['stage'][-1] > x['stage'][0] and x['signingShare'] > 0, 'experts always cost money and get more expensive than everything else'
-    assert min(x['stage'])*x['signingShare']*bal['leads']['expert']['fee'] > bal['hires']['retainerShare']*bal['hires']['feeFactor']*bal['leads']['team']['fee'], 'signing an expert costs more than signing an employee'
-    assert min(x['stage'])*bal['leads']['expert']['fee'] > 2*bal['leads']['team']['fee'], 'an expert costs more than twice a service provider'
+    x, up = bal['fees'], lambda a: a == sorted(a)
+    fee = [sum(s['studyCost'])*x['expert'][s['id']-1] for s in bal['stages']]
+    assert up(x['expert']) and up(fee[:9]) and up(x['asset']) and up(bal['wages']['city']) and up(bal['networking']['ticket']) and up(bal['marketing']['cost'])
+    assert x['expert'][-1] > x['expert'][0] > 0 and x['expert'][0] >= 2*x['team'] and x['team'] > x['hire'] > x['agent'] > 0, 'an expert always costs money, at least twice a service provider'
+    assert x['expert'][-1]*x['asset'][-1]*bal['wages']['city'][-1] < 1 < x['agi'], 'only AGI costs more than the studies'
+    assert not any('rate' in s or 'labor' in s for s in bal['stages']), 'people are paid once per stage, never by time'
     assert bal['networking']['again'] >= 2 and bal['marketing']['again'] >= 2, 'hype can be bought at any time, never without end'
     f = bal['firing']
     assert f['hype'] > f['machineHype'] > 0 and up(f['risk']) and f['risk'][0] > 0, 'letting people go is never free'

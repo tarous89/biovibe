@@ -54,6 +54,12 @@ What the owner decided about how the game must feel. They apply to every stage, 
 28. **Colors mean one thing.** Hype is orange, risk is red, money coming in is green, costs are black.
 29. **Money is short, and exact where it is close.** Amounts use K and M with three digits: $35K, $1.65M, $16.5M. The books, the end of the runway and every "not enough" message show the full amount, so nobody sees $1.3M next to a $1.3M price and is refused. `Say.usd` is short, `Say.full` is exact.
 
+## Costs
+
+33. **No surprise costs.** Every price is the full amount of that tap, shown before it: on the option, on the person and again as the total on the button. Never "more than" something the player has not seen, never "or so", never a rate such as "an hour". If it is too expensive, the option says so before it is picked.
+34. **Nothing is paid twice.** What is paid already says "Included". Hired people do their work without another price, and the fastest of them is picked already.
+35. **Help never leaves the player worse off than alone.** After hiring anybody the game allows, the founder can still do the next step. `app/check.js` tries everybody in every step and compares each price with what is charged. `tools/play/lib.js` reads the prices off the screens while it plays.
+
 ## Before the company exists
 
 31. **Never add a step before the company is founded.** Somebody who opens the game sees one page with one button that starts a company. No question, choice, extra screen or intro in front of it, also not as a test. A test of that page changes its words, its picture or its look. A change that adds a tap before the company is wrong even if it is fun.

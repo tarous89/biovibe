@@ -37,7 +37,6 @@ function journey(kind, seed, start = STARTS[seed % STARTS.length]) {
     // Nothing runs and nothing can be booked. Now the game has to offer a way on.
     if (E.active(s).some(k => E.seatLeft(s, k))) { let got = false; for (const k of E.active(s)) for (let q = 0; q < 8; q++) got = go('pitch', { n: k, seat: q, answer: 1, hits: 3 }) || got; assert(got, 'an open seat that takes no pitch'); continue; }
     if (s.keep) { go('keep', { on: 0 }); continue; }
-    if (!E.broke(s) && E.payroll(s)) { assert(go('fire', { who: Object.keys(s.crew).filter(id => id !== 'you').sort((a, b) => E.rate(s, b) - E.rate(s, a))[0] }), 'the payroll is too high and nobody can be let go'); continue; } // too many people for the next job
     assert(E.broke(s), `DEAD END: ${kind} ${seed}, stage ${E.active(s)}, cash ${s.cash}, ${JSON.stringify(s.st)}`);
     if (packs < 12 && rnd() < p.pays) { packs++; const P = E.packs(s)[1]; E.credit(s, t, P.sku, P.cash, P.rounds); continue; }
     if (E.canSell(s) && rnd() < p.sells) { assert(go('sell')); continue; } assert(go('fold'), 'could not even close the company');

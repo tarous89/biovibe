@@ -7,7 +7,7 @@ const PLAYER = { // chances: right choice, right answer, pitch, buys a report, t
 function play(kind, seed, o = {}) {
   const p = PLAYER[kind]; let x = E.hash('bot' + seed) % 4294967296; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }, roll = k => E.chance('server' + seed, k);
   let t = 1e12, log = [], n = 0, slept = 0; const s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || {}) }, t, 'seed' + seed);
-  const go = (name, args) => { t += o.act || 0; const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|could not pay|open|desk|closed|Nobody|starving|Not enough|spare|speed|another job|Late|late/.test(e.message)) throw e; return null; } };
+  const go = (name, args) => { t += o.act || 0; const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|open|desk|closed|Nobody|starving|Not enough|spare|speed|another job|Late|late/.test(e.message)) throw e; return null; } };
   if (!o.start) { const a = E.hash('a' + seed) % 7; if (B.start.asset[a][1] <= 140000) s.pick[2] = a; }
   while (!s.end && ++n < 900) {
     if (s.limbo) { const l = E.ideas(s), good = l.filter(i => E.sound(i.style)); go('next', { k: ((rnd() < p.fit && good[0]) || l[Math.floor(rnd() * l.length)]).key }); continue; }
@@ -23,8 +23,8 @@ function play(kind, seed, o = {}) {
       const any = a => a[Math.floor(rnd() * a.length)][0], c = st.redo ? st.choices[i].choice : cut && rnd() < p.cut ? cut[0] : any(rnd() < p.fit || !bad.length ? fit : bad);
       if (k > 1 && st.played[i] === undefined) go('game', { n: k, i, stars: o.stars ?? 0 });
       const team = () => { // the fastest people and agents the player can pay for today
-        if (o.expert && rnd() < o.expert) { if (!s.crew.weiss) may('hire', { who: 'weiss' }); if (s.crew.weiss && !E.busy(s, 'weiss') && may('book', { n: k, choice: c, who: 'weiss', help: [] })) return true; }
-        if (!o.rush) return false; for (const m of E.pool(s).filter(m => m.kind === 'agent' || m.good.includes(`${k}.${i + 1}`) || m.kind === 'expert' && !E.people(s).some(id => E.member(id).kind === 'expert'))) if (E.signing(s, m.id) < E.free(s) / 4) may('hire', { who: m.id });
+        if (o.expert && rnd() < o.expert) { if (!s.crew.weiss) may('hire', { who: 'weiss', n: k }); if (s.crew.weiss && !E.busy(s, 'weiss') && may('book', { n: k, choice: c, who: 'weiss', help: [] })) return true; }
+        if (!o.rush) return false; for (const m of E.pool(s).filter(m => m.kind === 'agent' || m.good.includes(`${k}.${i + 1}`) || m.kind === 'expert' && !E.people(s).some(id => E.member(id).kind === 'expert'))) if (E.fee(s, m.id, k) < E.free(s) / 2) may('hire', { who: m.id, n: k });
         const crew = E.people(s).filter(id => id !== 'you' && !E.busy(s, id)), bots = E.agents(s).filter(id => !E.busy(s, id)).slice(0, s.slots), plans = crew.concat('you').flatMap(id => [0, 1, 2, 3, 4, 5].filter(h => h <= bots.length).map(h => [E.quote(s, k, id, h, c).seconds, id, bots.slice(0, h)])).sort((a, b) => a[0] - b[0]);
         return plans.some(([, who, help]) => (who !== 'you' || help.length) && may('book', { n: k, choice: c, who, help })); };
       const tries = [c, ...all.map(q => q[0])], booked = () => team() || tries.some(c2 => { const q = E.quote(s, k, 'you', 0, c2); return q.study <= s.cash && may('book', { n: k, choice: c2, who: 'you', help: [] }); });
@@ -37,7 +37,6 @@ function play(kind, seed, o = {}) {
     if (s.grant) { t = Math.max(t, s.grant.due) + 1000; E.tick(s, t); continue; }
     if (E.broke(s)) { if (E.canApply(s) && o.grant !== false && kind !== 'fool') { go('apply'); continue; } if (E.canSell(s) && s.sold < p.sell) go('sell'); else go('fold'); continue; }
     if (E.active(s).some(k => s.st[k].ready)) continue;
-    { const dear = Object.keys(s.crew).filter(id => id !== 'you').sort((a, b) => E.rate(s, b) - E.rate(s, a))[0]; if (dear) { go('fire', { who: dear }); continue; } } // the payroll is too high for the next job
     throw Error(`Stuck at ${JSON.stringify({ at: E.active(s), cash: s.cash, st: s.st[E.focus(s)] })}`);
   }
   return { s, log, t, roll };

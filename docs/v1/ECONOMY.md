@@ -5,9 +5,10 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 ## How money moves
 
 - **Every job has a study cost.** It pays for materials, labs, clinics and overheads. The only free one is 1.1. Doing the work yourself does not save it.
-- **People are paid by the hour.** Everybody who signed is on the payroll until the player lets them go, whoever leads the job. The hourly rate stands for a monthly salary. Only the founder is free. See [TEAMS.md](TEAMS.md).
-- **Pay runs only while work runs.** Nothing is charged while no job is running, so a player who is away between jobs loses nothing, and hype stands still too. A job can only be booked when its study cost and the payroll for its whole length, a delay included, are in the bank. Pay that could not be paid is taken from the next money that comes in.
-- **Letting somebody go** stops their pay at once. It costs 3 hype, 1 for a machine, and they never come back. If the steps they are good at are still ahead in this stage or the next, risk rises by 4 points in stage 1 up to 9 in stage 10, and a later failure names the empty desk.
+- **People get one fee per stage.** Whoever is paid for a stage works on every step of it, repeats included, without another charge. Joining later costs less, because only the studies still to do count. The contract ends with the stage. Only the founder is free. See [TEAMS.md](TEAMS.md).
+- **Time costs nothing.** There is no pay by the hour or month, so waiting, a delay or being away never costs money.
+- **Every price is shown before the tap that spends it**, and it is the amount that is charged (DESIGN-RULES rule 33).
+- **Letting somebody go** gives no refund. It costs 3 hype, 1 for a machine, and they never come back. If the steps they are good at are still ahead in this stage or the next, risk rises by 4 points in stage 1 up to 9 in stage 10, and a later failure names the empty desk. It frees a desk or a place for another agent.
 - **Marketing and networking can be done at any time and always cost money.** The second time in the same stage costs double, the third four times as much. A new stage starts at the first price again.
 - **Optional spending is blocked when it would leave the stage's own study costs unpaid.** Nobody goes broke in the first ten minutes over a report.
 - **Reports cost money** and give a clue, 3 hype and 2 points less risk. A rough one gives 1 hype and 1 point more risk. The answer is still explained.
@@ -29,40 +30,38 @@ The last column is the squeeze. It falls a little with every stage from 2 on, an
 
 ## What people cost
 
-Reviewed on 25 December 2026 on the owner's request. The numbers are in `experts`, `wages`, `hires` and `leads` in [balance.json](balance.json).
+Reviewed on 25 December 2026 on the owner's request. The numbers are in `fees`, `wages` and `hires` in [balance.json](balance.json).
 
-| Who | To sign | Pay for an hour of running work, share of the stage's rate |
-| --- | --- | --- |
-| Freelancer or service provider | Nothing | 40% × city |
-| Employee | Half of their pay for an average job of the stage | 24% × city |
-| **Expert** | A quarter of their pay for an average job. Never free | 100% × city × technology × stage |
-| AI agent | Nothing | 10% |
-| AGI | Nothing | 300% |
+| Who | One fee for a whole stage, share of what its studies cost |
+| --- | --- |
+| Freelancer, service provider or CRO | 20% × city |
+| Employee | 12% × city |
+| **Expert** | 40% in stage 1, rising to 60% in stage 10, × city × technology |
+| AI agent | 5% |
+| AGI | 125% |
 
-Hype takes 5, 10 or 15% off for people who join at 25, 50 or 75 hype. The discount stays with them. Everybody's pay follows the stage the company is in, so the same person costs more later.
+Hype takes 5, 10 or 15% off for people who join at 25, 50 or 75 hype. The discount stays with them.
 
-| What changes an expert's price | Lowest | Others |
+| What changes an expert's fee | Lowest | Others |
 | --- | --- | --- |
 | City. The same for all people | Warsaw −15% | Berlin −5%, London +5%, Zurich and Boston +15%, San Francisco +25% |
 | Technology. Experts only | Small molecule 0% | Novel target +5%, antibody +10%, ADC +15%, RNA +20%, cell and gene therapy +30% |
-| Stage. Experts only, on top of the higher rate | Stage 1 0% | 5 points more in every stage, +45% in stage 10 |
+| Stage | 40% of the studies | 60% in stage 10 |
 
-| Stage | Expert, an hour | Expert, to sign | Freelancer, an hour | Employee, an hour | AI agent, an hour | Study cost, average job | Marketing, first time | Networking, first time |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | $2,000,000 | $6,667 | $800,000 | $480,000 | $200,000 | $18,000 | $2,000 | $4,000 |
-| 2 | $2,520,000 | $42,000 | $960,000 | $576,000 | $240,000 | $120,000 | $4,000 | $8,000 |
-| 3 | $3,080,000 | $256,667 | $1,120,000 | $672,000 | $280,000 | $400,000 | $8,000 | $15,000 |
-| 4 | $3,680,000 | $613,333 | $1,280,000 | $768,000 | $320,000 | $900,000 | $12,000 | $25,000 |
-| 5 | $3,960,000 | $660,000 | $1,320,000 | $792,000 | $330,000 | $950,000 | $15,000 | $30,000 |
-| 6 | $4,625,000 | $1,156,250 | $1,480,000 | $888,000 | $370,000 | $1,100,000 | $20,000 | $40,000 |
-| 7 | $5,980,000 | $2,242,500 | $1,840,000 | $1,104,000 | $460,000 | $2,833,333 | $30,000 | $60,000 |
-| 8 | $8,370,000 | $4,185,000 | $2,480,000 | $1,488,000 | $620,000 | $6,000,000 | $45,000 | $90,000 |
-| 9 | $11,480,000 | $8,610,000 | $3,280,000 | $1,968,000 | $820,000 | $14,000,000 | $70,000 | $140,000 |
-| 10 | $12,760,000 | $12,760,000 | $3,520,000 | $2,112,000 | $880,000 | $9,333,333 | $100,000 | $200,000 |
+| Stage | All studies | Expert | Share | Service provider | Employee | AI agent | AGI | Marketing, first time | Networking, first time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | $90,000 | $36,000 | 40% | $18,000 | $10,800 | $4,500 | $112,500 | $2,000 | $4,000 |
+| 2 | $600,000 | $252,000 | 42% | $120,000 | $72,000 | $30,000 | $750,000 | $4,000 | $8,000 |
+| 3 | $1,200,000 | $528,000 | 44% | $240,000 | $144,000 | $60,000 | $1,500,000 | $8,000 | $15,000 |
+| 4 | $2,700,000 | $1,242,000 | 46% | $540,000 | $324,000 | $135,000 | $3,375,000 | $12,000 | $25,000 |
+| 5 | $2,850,000 | $1,368,000 | 48% | $570,000 | $342,000 | $142,500 | $3,562,500 | $15,000 | $30,000 |
+| 6 | $3,300,000 | $1,650,000 | 50% | $660,000 | $396,000 | $165,000 | $4,125,000 | $20,000 | $40,000 |
+| 7 | $8,500,000 | $4,420,000 | 52% | $1,700,000 | $1,020,000 | $425,000 | $10,625,000 | $30,000 | $60,000 |
+| 8 | $18,000,000 | $9,720,000 | 54% | $3,600,000 | $2,160,000 | $900,000 | $22,500,000 | $45,000 | $90,000 |
+| 9 | $42,000,000 | $23,940,000 | 57% | $8,400,000 | $5,040,000 | $2,100,000 | $52,500,000 | $70,000 | $140,000 |
+| 10 | $28,000,000 | $16,800,000 | 60% | $5,600,000 | $3,360,000 | $1,400,000 | $35,000,000 | $100,000 | $200,000 |
 
-A small molecule in a city with average pay and no hype. An hour means an hour of waiting with work running. In stage 1 a job takes under a minute, so an expert costs about $12,000 for it. In Phase III a job takes hours.
-
-**What this changes for the player.** A big team is fast and expensive for every hour of work, also for the people who are not on the job. Keeping an expert from stage 3 through a stage where nothing fits them costs real money, so letting people go is a real choice. It replaces the fee per job that was charged until 25 December 2026.
+A small molecule in a city with average fees and no hype, joining at the first step. Stages 4 and 5 are two projects and cost two fees.
 
 ## Compared with real companies
 
@@ -74,11 +73,11 @@ The game is much cheaper than reality. What should be right is one cost next to 
 | Most expensive part | Phase III | Phase III. It used to be only 10% above approval |
 | Trial authorization | Mostly paperwork, less than the animal studies and the manufacturing before it | $3.3M against $5.55M. It used to be $4.5M |
 | Submission and launch | About a quarter of Phase III (Paul). The FDA fee alone is [$4.6 million](https://www.raps.org/resource/fda-unveils-fy-2027-user-fee-rates.html) | Two thirds of Phase III. More than in reality, so that the last stage is not the easiest |
-| Expert next to a mid-level consultant | $400 to $1,000 an hour against $200 to $400 ([NIH SEED](https://seed.nih.gov/sites/default/files/2024-12/Regulatory-and-Manufacturing-Consulting-for-Life-Sciences.pdf)), about 2 to 3 times | 2.5 times in stage 1, 3.6 times in stage 10 |
+| Expert next to a mid-level consultant | $400 to $1,000 an hour against $200 to $400 ([NIH SEED](https://seed.nih.gov/sites/default/files/2024-12/Regulatory-and-Manufacturing-Consulting-for-Life-Sciences.pdf)), about 2 to 3 times | Twice in stage 1, three times in stage 10 |
 | Rare technologies | Gene therapy and biologics specialists command premiums (same source) | Up to +30%. The size is our estimate |
 | City | Published pay differs widely between sources, with the US and Switzerland highest and Eastern Europe lowest | −15% to +25%. Much flatter than reality, so that no city is a mistake |
 
-One thing is not realistic on purpose: an expert costs about as much as the work itself, also in Phase III. The fee is the price of speed. If it were a small part of the trial, hurrying would be free in the late game.
+A fee per project is one of the ways CROs really charge: [one flat fee for a trial](https://vial.com/blog/articles/what-is-fixed-fee-pricing-and-how-does-it-benefit-sponsors/). Others bill [by the hour or per activity](https://intuitionlabs.ai/articles/evaluate-cro-cost-clinical-trial). The shares are our estimates. The fee is the price of speed: if it were small, hurrying would be free in the late game.
 
 ## Fundraising
 
@@ -134,8 +133,8 @@ A medium round is the lead investor plus two more with full checks. All four pac
 | Average, free, sells and restarts up to twice | 42% | 48 h | 5.0 | $0 |
 | Average, may buy one $9.99 pack when broke | 61% | 49 h | 5.0 | $7 |
 | Average, may buy three $9.99 packs when broke | 86% | 54 h | 5.3 | $11 |
-| Average, expert and 3 agents on every job | 91% | 18 h | 3.2 | $113 |
-| Average, AGI and 5 agents whenever allowed | 90% | 17 h | 3.1 | $189 |
+| Average, expert and 3 agents on every job | 90% | 18 h | 3.2 | $52 |
+| Average, AGI and 5 agents whenever allowed | 90% | 17 h | 3.1 | $102 |
 
 Days assume someone who checks the game all day, except in the row that says otherwise. Checking less often takes longer and costs nothing else.
 
@@ -159,7 +158,7 @@ Every skill counts for a careful player. Choosing well only 60% of the time lowe
 
 **It gets harder on purpose, a little at every stage.** A choice the evidence does not support costs 8 points of risk in stages 1 and 2 and 18 in stages 9 and 10. Waits grow from 15 seconds to 4.5 hours. Money covers less of each stage. Until 25 December 2026 it went up and down: a medium round paid for 1.37 times the work in stage 6, 1.63 times in Phase II and only 1.10 times at approval. Now it falls step by step from 2.75 to 1.20.
 
-**Hurrying is a choice, not a cheat code.** `node app/bot.js` can also play somebody who always books the fastest team they can pay for. With 300 companies, a careful player who always hurries reaches approval 13% of the time, against 49% for one who does the work. More than one in four is broke before the end of stage 3. Speed costs money at some point, and it can't go on forever. `app/check.js` fails if hurrying becomes as good as working.
+**Hurrying is a choice, not a cheat code.** `node app/bot.js` can also play somebody who always books the fastest team they can pay for. With 300 companies, a careful player who always hurries reaches approval 12% of the time, against 48% for one who does the work. More than one in four is broke before the end of stage 3. Speed costs money at some point, and it can't go on forever. `app/check.js` fails if hurrying becomes as good as working.
 
 | Alone | Starts after | Wait per step |
 | --- | ---: | ---: |
