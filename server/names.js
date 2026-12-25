@@ -16,7 +16,7 @@ async function loosen(c, k, now = Date.now()) {
   await c.query('delete from name_taken where key = $1', [k]); return async () => { if (!h.closed_at) await rename(c, h.id, G.load(h.state), now); };
 }
 async function claim(c, company, name) { // returns the name the company gets
-  const k = key(name); if (await put(c, k, 'company', company)) return name;
+  const k = key(name); if (await put(c, k, 'company', company) || (await c.query("select 1 from name_taken where key = $1 and kind = 'company' and company_id = $2", [k, company])).rowCount) return name; // it may have it already, when two starts work through the list at once
   const moved = await loosen(c, k); if (moved) { const ok = await put(c, k, 'company', company); await moved(); if (ok) return name; }
   for (const n of twists(name)) if (!G.badName(n) && await put(c, key(n), 'company', company)) return n;
   for (const n of await free(40, c)) if (await put(c, key(n), 'company', company)) return n; throw Error('no name left for ' + company);

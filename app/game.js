@@ -278,7 +278,7 @@ function action() {
 let view = null;
 function show(name, title, html, o = {}) {
   const y = o.keep ? $('.pmain')?.scrollTop || 0 : 0; view = name; root.inert = true; pg.hidden = false; pg.className = `v-${name} ${o.keep ? 'still' : ''}`;
-  pg.innerHTML = `<div class="pbar"><button class="x" data-act="${o.back || 'close'}" aria-label="Back">‹</button><h1 id="pageTitle">${title}</h1>${o.meters ? meters() : ''}</div><div class="pmain ${o.art ? 'arty' : ''}">${o.art ? `<div class="art">${o.art}</div>` : ''}<div class="pbody">${html}</div></div>${o.foot ? `<div class="foot">${o.foot}</div>` : ''}`;
+  pg.innerHTML = `<div class="pbar">${o.back === false ? '' : `<button class="x" data-act="${o.back || 'close'}" aria-label="Back">‹</button>`}<h1 id="pageTitle">${title}</h1>${o.meters ? meters() : ''}</div><div class="pmain ${o.art ? 'arty' : ''}">${o.art ? `<div class="art">${o.art}</div>` : ''}<div class="pbody">${html}</div></div>${o.foot ? `<div class="foot">${o.foot}</div>` : ''}`;
   $('.pmain').scrollTop = y; if (!o.keep) pg.focus({ preventScroll: true }); clock(); Stage.flush();
 }
 function close() { if (pg.hidden || view === 'renew') return; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; if (queue[0]?.card) rest(1500); render(); setTimeout(next, 200); }
@@ -742,7 +742,7 @@ document.addEventListener('click', e => {
   try { const p = act[b.dataset.act](b.dataset, b); p?.catch?.(bad); } catch (err) { bad(err); }
   save();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !Games.busy()) { if (!card.hidden) uncard(); else if (!pg.hidden) act.close(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !Games.busy()) { if (!card.hidden) uncard(); else if (!pg.hidden) view === 'signin' ? act.signlater() : act.close(); } });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'f_name' || t.id === 'f_me') { F[t.id === 'f_me' ? 'me' : 'name'] = t.value; if (t.id === 'f_name') F.typed = 1; Stage.set($('.art .scenec'), 'creator', preview()); $('#ferr').textContent = ''; } else if (t.id === 'fbtext') fb.text = t.value;

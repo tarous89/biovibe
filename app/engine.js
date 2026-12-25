@@ -129,11 +129,12 @@ const Engine = ((C, B, EV) => {
   };
   // On 25 December 2026 fixed rounds went away. Money that was raised stays, and whoever invested in an open stage counts for its five places.
   const loose = s => { if (s && !s.loose) { for (const r of Object.values(s.rounds || {})) { const had = (r.seats || []).map((x, i) => x && { ...x, ...(i ? {} : { lead: 1 }), old: 1 }).filter(Boolean); r.seats = [...Array(INV.length).fill(null), ...had]; r.k ??= 1; delete r.closed; delete r.total; } if (s.paid) s.paidR = s.paid / PART; s.loose = 1; } return s; };
+  const renamed = s => { for (const b of s?.books || []) if (b[0] === 'Foundation for Unlikely Medicines') b[0] = GIVER; return s; };
   const UNIT = 100, upgrade = s => {
-    if (!s || s.unit === UNIT) return loose(named(signed(s))); const up = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number') o[k] *= UNIT; };
+    if (!s || s.unit === UNIT) return renamed(loose(named(signed(s)))); const up = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number') o[k] *= UNIT; };
     up(s, 'cash', 'paid'); s.books.forEach(b => up(b, 1)); s.feed.forEach(f => up(f, 'cash', 'total', 'sum')); (s.closet || []).forEach(c => up(c, 'gift')); Object.values(s.crew || {}).forEach(c => up(c, 'paid'));
     Object.values(s.jobs || {}).forEach(j => up(j, 'spent', 'fee', 'cash')); Object.values(s.st || {}).forEach(x => (x.choices || []).forEach(c => up(c, 'cash'))); Object.values(s.rounds || {}).forEach(r => { up(r, 'total'); (r.seats || []).forEach(x => up(x, 'amount')); });
-    s.unit = UNIT; return loose(named(signed(s)));
+    s.unit = UNIT; return renamed(loose(named(signed(s))));
   }, load = text => upgrade(JSON.parse(text));
   const purse = s => s.cash - (s.keep ? s.paid || 0 : 0);
   const add = (s, label, x) => { s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
@@ -445,8 +446,9 @@ const Engine = ((C, B, EV) => {
   }
   // One grant for whoever signs up, from a foundation: the same amount in every stage, from the first minute on. The server checks the player, once each.
   // n: the stage it is for, the one that is short of money first. short: its next step costs more than there is. left: what stays after that step.
+  const GIVER = 'Foundation for Hopeless Molecules';
   const foundation = s => { const a = active(s); if (!a.length || s.foundation || s.end) return null; const poor = a.find(n => !s.jobs[n] && !s.st[n].ready && study(s, n, s.st[n].i) > purse(s)), n = poor || a[0], cash = B.grant.signup[n - 1]; return { n, cash, short: !!poor, left: poor ? purse(s) + cash - study(s, n, s.st[n].i) : null }; };
-  function signup(s, now) { const g = foundation(s); need(g, 'The foundation has nothing for you right now.'); s.foundation = 1; add(s, 'Foundation for Unlikely Medicines', g.cash); return [feed(s, now, 'grant', 'signup', { cash: g.cash, stage: g.n })]; }
+  function signup(s, now) { const g = foundation(s); need(g, 'The foundation has nothing for you right now.'); s.foundation = 1; add(s, GIVER, g.cash); return [feed(s, now, 'grant', 'signup', { cash: g.cash, stage: g.n })]; }
   function fold(s, now) { need(!s.end, 'It is already over.'); s.end = { kind: 'folded', at: now, years: Math.round(s.month / 12), drugs: s.drug.no }; s.jobs = {}; return [feed(s, now, 'ending', 'folded')]; }
   function clean(s, now, id) { // tell them before they find out
     const c = s.closet.find(x => x.id === id); need(c, 'That is not in your closet.'); const st = s.st[c.stage]; need(!(st && (st.ready || s.jobs[c.stage]?.last)), 'Too late. The results are on their way.');
@@ -580,6 +582,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { GIVER, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;
