@@ -26,7 +26,7 @@ async function start() {
   f.hook = (url, type, object, o = {}) => { const body = JSON.stringify({ id: o.id || 'evt_' + crypto.randomBytes(6).toString('hex'), type, data: { object } }), t = Math.floor(Date.now() / 1000) - (o.age || 0), sig = crypto.createHmac('sha256', o.secret || SECRET).update(`${t}.${body}`).digest('hex'); return fetch(url + '/v1/webhooks/stripe', { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': `t=${t},v1=${sig}` }, body }); };
   f.code = to => /\b(\d{6})\b/.exec([...f.mails].reverse().find(m => m.to[0] === to)?.text || '')?.[1];
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); f.url = `http://127.0.0.1:${srv.address().port}`; f.stop = () => { srv.closeAllConnections(); srv.close(); };
-  f.env = { RESEND_API_KEY: 're_test', RESEND_BASE: f.url, X_CLIENT_ID: 'xid', X_CLIENT_SECRET: 'xsecret', X_BASE: f.url, X_GO: f.url + '/i/oauth2/authorize', STRIPE_SECRET_KEY: 'sk_test', STRIPE_WEBHOOK_SECRET: SECRET, STRIPE_BASE: f.url, ANALYTICS_PIN: 'pin-for-tests', PUSH_BASE: f.url, PUSH_EVERY: '300', X_PIXEL_BASE: f.url, X_PIXEL_TOKEN: 'xpt_test', X_PIXEL_WHERE: 'all' };
+  f.env = { RESEND_API_KEY: 're_test', RESEND_BASE: f.url, X_CLIENT_ID: 'xid', X_CLIENT_SECRET: 'xsecret', X_BASE: f.url, X_GO: f.url + '/i/oauth2/authorize', STRIPE_SECRET_KEY: 'sk_test', STRIPE_WEBHOOK_SECRET: SECRET, STRIPE_BASE: f.url, ANALYTICS_PIN: 'pin-for-tests', PUSH_BASE: f.url, PUSH_EVERY: '300', X_PIXEL_BASE: f.url, X_PIXEL_TOKEN: 'xpt_test' };
   return f;
 }
 module.exports = { start };
