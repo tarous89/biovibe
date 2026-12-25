@@ -31,6 +31,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `index.js` | Files, routes, cookies, limits, health check, share pages |
 | `play.js` | Companies, actions, results, rankings, records, export, deletion |
 | `db.js`, `migrations/` | Connection and tables. Add a new numbered file, never change an old one |
+| `names.js`, `lists/` | Company and drug names nobody else has |
 | `cards.js`, `fonts/` | Draws share pictures with the same code as the browser |
 | `auth.js` | Sign-in by email code and X, two companies that meet, signing out |
 | `mail.js` | Sends one email through Resend |

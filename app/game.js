@@ -224,7 +224,7 @@ const TILE = [[17, 10], [50, 10], [83, 10], [69, 35], [31, 35], [17, 60], [50, 6
 const aim = v => { const t = G.target(v), d = G.disease(v); return t ? `${esc(t.n)}${d ? ` for ${esc(d.s)}` : ''}` : `${esc(G.asset(S).tech)}, target open`; };
 function roadmap() {
   const won = S.feed.find(f => f.kind === 'badge'), n = Object.values(S.badges).filter(b => !b.lost).length, all = G.sum(B.stages.map(s => s.months.length)), cleared = G.sum(C.stages.map((_, i) => stageState(i + 1) === 'ok' ? B.stages[i].months.length : S.st[i + 1]?.i || 0));
-  return `<div class="pad"><div class="row sec top"><h2>Roadmap</h2><span class="fix tally">${cleared} / ${all} cleared</span></div>${S.limbo ? '' : `<p class="drugline"><b>${G.drugName(S)}</b> ${aim(S)}</p>`}${S.old.length ? `<p class="s">${S.old.map(o => `${G.drugName(S, o.no)} ${o.end === 'sold' ? 'was sold' : 'ended'} in ${stName(o.stage)}`).join('. ')}.</p>` : ''}${todo()}
+  return `<div class="pad"><div class="row sec top"><h2>Roadmap</h2><span class="fix tally">${cleared} / ${all} cleared</span></div>${S.limbo ? '' : `<p class="drugline"><b>${G.drugName(S)}</b> ${aim(S)}${G.canName(S) ? ` <button class="link" data-act="rename">Another name</button>` : ''}</p>`}${S.old.length ? `<p class="s">${S.old.map(o => `${G.drugName(S, o.no)} ${o.end === 'sold' ? 'was sold' : 'ended'} in ${stName(o.stage)}`).join('. ')}.</p>` : ''}${todo()}
     <div class="world"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M17 10H83V26.500H31V35H69V26.500M50 35V51.500H17V60H83V85H39"/></svg><span class="both">4 + 5 together</span>
       ${C.stages.map((s, i) => { const q = stageState(i + 1); return `<button class="spot ${q}" style="left:${TILE[i][0]}%;top:${TILE[i][1]}%" data-act="stage" data-n="${i + 1}" aria-label="${i + 1}. ${s[0]}. In real life: ${s[1]}"><i>${q === 'ok' ? '✓' : i === 9 ? '★' : String(i + 1).padStart(2, '0')}</i><b>${s[6]}</b><small>${s[1]}</small></button>`; }).join('')}</div>
     <p class="real"><b>In real life</b> all of this takes 10 to 15 years. The times on the map are what real companies need.</p>
@@ -423,7 +423,7 @@ function riskPage() {
   show('risk', 'Risk', `${lanes()}<div class="storm" style="--r:${r / B.risk.max}">${ico('cloud', 120, 'bob')}<div><b>${r}%</b><span>${kind}</span></div></div><p>This is the chance that something goes wrong in ${stName(at)}. When it does, the event comes from this list.</p>
     <div class="book"><div><span>Biology. Nobody’s fault</span><b>${o.medium}%</b></div>${K.map(c => `<div><span>${esc(c[0])}</span><b class="${c[1] > 0 ? 'late' : 'calmer'}">${sign(c[1])}</b></div>`).join('')}</div>${K.length ? '' : '<p class="s">Your choices will show up here, good and bad.</p>'}${o.bad || o.kill ? `<p class="s">On top of that, every company here carries a ${o.bad}% chance of starting the stage again${o.kill ? ` and a ${o.kill}% chance of losing the drug` : ''}. No choice changes that.</p>` : ''}`);
 }
-const FICON = { open: 'home', badge: 'trophy', clear: 'trophy', memo: 'letter', mishap: 'phone', pitch: 'coin', round: 'coin', report: 'glass', hire: 'people', left: 'people', fired: 'people', network: 'badge', post: 'horn', medium: 'cloud', bad: 'cloud', kill: 'pill', bite: 'folder', windfall: 'star', find: 'star', ending: 'star', clean: 'folder', drug: 'flask', bought: 'coin', grant: 'papers' };
+const FICON = { open: 'home', badge: 'trophy', clear: 'trophy', memo: 'letter', mishap: 'phone', pitch: 'coin', round: 'coin', report: 'glass', hire: 'people', left: 'people', fired: 'people', network: 'badge', post: 'horn', medium: 'cloud', bad: 'cloud', kill: 'pill', bite: 'folder', windfall: 'star', find: 'star', ending: 'star', clean: 'folder', drug: 'flask', named: 'badge', bought: 'coin', grant: 'papers' };
 const ficon = f => f.kind === 'job' ? stepIcon(...f.key.split('.').map((x, i) => +x - i)) : f.kind === 'badge' ? G.event['achievement.' + f.key]?.icon || 'trophy' : FICON[f.kind];
 const feedItem = (f, cls = '') => { const c = Say.card(S, f); return `<button class="item ${f.seen || cls ? '' : 'new'}" data-act="story" data-id="${f.id}"><span class="face prop k-${f.kind}" style="--z:50px">${ico(ficon(f), 36)}</span><span><small>${c.kind} · Year ${Math.floor(f.month / 12) + 1}</small><b>${esc(c.title)}</b><small>${esc(c.copy)}</small></span></button>`; };
 let feedN = 40;
@@ -498,10 +498,10 @@ function away(out, ms) {
 }
 
 /* ---------- pop-up cards: events, achievements, updates ---------- */
-const LOOK = { open: '#8fd3ff', badge: '#ffcf47', clear: '#ffcf47', job: '#8fe3d0', memo: '#c9b6ff', mishap: '#ff9a85', medium: '#ff9a85', bad: '#ff7d6b', kill: '#93a4ba', bite: '#b3a0e8', windfall: '#a8e58f', find: '#ffcf47', ending: '#ffcf47', pitch: '#a8e58f', round: '#a8e58f', report: '#8fd3ff', hire: '#ffd08a', left: '#ffd08a', fired: '#ffd08a', network: '#ffb8d2', post: '#c9b6ff', clean: '#a8e58f', drug: '#8fe3d0', bought: '#a8e58f', grant: '#a8e58f' };
+const LOOK = { open: '#8fd3ff', badge: '#ffcf47', clear: '#ffcf47', job: '#8fe3d0', memo: '#c9b6ff', mishap: '#ff9a85', medium: '#ff9a85', bad: '#ff7d6b', kill: '#93a4ba', bite: '#b3a0e8', windfall: '#a8e58f', find: '#ffcf47', ending: '#ffcf47', pitch: '#a8e58f', round: '#a8e58f', report: '#8fd3ff', hire: '#ffd08a', left: '#ffd08a', fired: '#ffd08a', network: '#ffb8d2', post: '#c9b6ff', clean: '#a8e58f', drug: '#8fe3d0', named: '#8fe3d0', bought: '#a8e58f', grant: '#a8e58f' };
 // The tag on a card says what kind of news it is, in one look
 const TAG = { badge: 'Achievement!', clear: 'Stage cleared!', job: 'Task completed', medium: 'Setback', bad: 'Bad setback', bite: 'Caught!', mishap: 'Delay!', windfall: 'Good news!', find: 'Lucky find!', bought: 'Money arrived', grant: 'Money arrived' };
-const TONE = { badge: 'gold', clear: 'gold', ending: 'gold', job: 'good', windfall: 'good', find: 'gold', round: 'good', pitch: 'good', clean: 'good', bought: 'good', grant: 'good', hire: 'good', medium: 'bad', bad: 'bad', bite: 'bad', mishap: 'bad', kill: 'dark', left: 'dark', fired: 'dark', open: 'info', memo: 'info', report: 'info', network: 'info', post: 'info', drug: 'info' };
+const TONE = { badge: 'gold', clear: 'gold', ending: 'gold', job: 'good', windfall: 'good', find: 'gold', round: 'good', pitch: 'good', clean: 'good', bought: 'good', grant: 'good', hire: 'good', medium: 'bad', bad: 'bad', bite: 'bad', mishap: 'bad', kill: 'dark', left: 'dark', fired: 'dark', open: 'info', memo: 'info', report: 'info', network: 'info', post: 'info', drug: 'info', named: 'info' };
 let whacks = 0;
 const gag = f => ({ ...Say.gag(S, f), ...(f.kind === 'mishap' && !f.fixed ? { hit: whacks } : {}) }), seen = f => { if (!f.seen) quiet('seen', { ids: [f.id] }); };
 const jobFix = id => jobs().find(j => j.fix === id);
@@ -624,6 +624,10 @@ function pop() {
   if (!waiting.length || !card.hidden || Games.busy() || $('#toasts').children.length) return; const [t, c, f] = waiting.shift(), d = document.createElement('div'), b = document.createElement('b');
   d.className = 'toast'; b.textContent = t; d.append(b, c); if (f) { d.insertAdjacentHTML('afterbegin', ico(ficon(f), 30)); if (f.h || f.r) d.insertAdjacentHTML('beforeend', `<span class="chips">${chip(f.h, 'hype')}${chip(f.r, 'risk')}</span>`); beep(Sound.card(f)); } $('#toasts').append(d); setTimeout(() => { d.remove(); pop(); }, 2600);
 }
+// Names nobody has yet. The server sends a few at a time. Without a server the names in content.js do.
+let names = [];
+const moreNames = () => { if (!Net.local) Net.api('GET', '/v1/names').then(d => { names = [...new Set([...names, ...d.names])]; }, () => {}); };
+function fresh_() { if (names.length < 4) moreNames(); return names.length ? names.shift() : mix(C.names.filter(n => n !== F.name))[0]; }
 const badName = () => { const n = F.name.trim(); return n.length < 2 ? 'Give it at least two letters.' : G.badName(n) ? 'That name is taken, or should be. Try another.' : ''; };
 let founding_ = false;
 const office = Office({ run, $, esc, usd, ico, btn, show, close, push, toast, log, beep, save, books, settings, profile, present, refresh, get S() { return S; }, get F() { return F; }, get view() { return view; }, get opts() { return opts; }, reset() { try { localStorage.setItem(KEY, JSON.stringify({ opts, F: { ...F, step: 0 }, page: 'land' })); } catch (e) {} KEEP = false; } });
@@ -632,14 +636,15 @@ const act = {
   start() { agreed(); page = 'found'; F.step = 0; log('guest_started', { terms: TERMS, page: counted(), look: lookName() }); Net.sendEvents(); if (pg.hidden) render(); else close(); showLooks(); },
   terms() { log('terms_opened'); terms(); }, agree() { agreed(); Net.quiet = false; log('terms_agreed', { version: TERMS }); view = null; close(); welcome(); },
   face(d) { F.face = +d.i; beep(440 + d.i * 50); render(); },
-  roll() { F.name = mix(C.names.filter(n => n !== F.name))[0]; log('name_rolled'); beep(520, 620); render(); },
+  rename() { run('rename'); log('drug_named'); beep('paper'); render(); },
+  roll() { F.name = fresh_(); F.typed = 0; log('name_rolled'); beep(520, 620); render(); },
   picked(d) { F[d.k] = +d.i; beep(480 + d.i * 40); log('backstory', { [d.k]: +d.i }); render(); },
   fback() { if (F.step) F.step--; else page = 'land'; render(); },
   fnext() { if (!F.step && F.me.trim() && G.badName(F.me)) { $('#ferr').textContent = 'That name is taken, or should be. Try another.'; return; } if (F.step === 1) { const bad = badName(); if (bad) { $('#ferr').textContent = bad; return; } } F.step++; log('founding_step', { step: F.step }); render(); },
   async found(d, b) {
     if (founding_) return; founding_ = true; const o = { name: F.name.trim().replace(/\s+/g, ' '), me: F.me.trim().length > 1 ? F.me.trim().replace(/\s+/g, ' ') : '', face: F.face, background: F.background, city: F.city, asset: F.asset, past: F.past || [] }; b.disabled = true; b.textContent = 'Opening…';
     try { S = Net.local ? G.found(o, now(), Math.random().toString(36).slice(2), o.past) : await Net.found(o); } catch (e) { founding_ = false; b.disabled = false; b.textContent = 'Open the garage'; $('#ferr').textContent = e.status ? e.message : 'No connection. Check it and try again.'; return; }
-    founding_ = false; draft = null; queue = []; tab = 'hq'; shownCash = null; track = 0; fb = {}; log('company_founded', { background: F.background, city: F.city, asset: F.asset, face: F.face, ownName: !C.names.includes(o.name) }); render(); present([S.feed[0]]);
+    founding_ = false; draft = null; queue = []; tab = 'hq'; shownCash = null; track = 0; fb = {}; log('company_founded', { background: F.background, city: F.city, asset: F.asset, face: F.face, ownName: !!F.typed }); render(); if (S.name !== o.name) toast('That name was taken', `You are ${S.name} now.`); present([S.feed.at(-1)]);
   },
   tab(d) { tab = d.k; if (opts.tabs) opts.tabs[tab] = 1; log('tab', { tab }); root.dataset.tab = ''; render(); }, track(d) { track = +d.n; beep(480); if (view === 'research') research(); else if (view === 'risk') riskPage(); else render(); },
   decide(d) { // a result that is still waiting comes before the next decision, never after it
@@ -687,7 +692,7 @@ const act = {
   books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => { if (opts.nopush) toast('This browser can’t do that', office.callable() ? 'We can email you instead.' : ''); d.from === 'settings' ? settings() : running(runN, true); }); }, foundation() { const n = draft?.n || active()[0], f = () => { close(); office.claimGrant(() => decide(n)); }; log('grant_opened', { stage: n }); office.guest() ? office.signin('grant', '', f) : f(); }, mailme() { const n = runN; log('mail_asked', { stage: n }); office.signin('wait', '', () => running(n)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, theme(d) { setDark(d.k === 'dark'); }, close() { close(); back(); },
   rate(d) { fb[d.k] = d.v; fb.text = $('#fbtext')?.value; finale(1, true); },
   feedback() { fb.text = $('#fbtext').value.trim(); log('feedback', { laugh: fb.laugh, send: fb.send, more: fb.more, text: fb.text }); fb.sent = true; save(); finale(1, true); },
-  restart(d, b) { if (!b.dataset.sure && S && !S.end) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to close it for good'; return; } log('company_closed'); if (S?.end) F.past = [...(S.past || []), { name: S.name, kind: S.end.kind, years: S.end.years }].slice(-20); Net.sendEvents(); Net.retire(); S = null; draft = null; queue = []; ret = null; fb = {}; page = 'found'; shownCash = null; track = 0; F.step = 0; F.name = mix(C.names)[0]; log('new_company'); close(); },
+  restart(d, b) { if (!b.dataset.sure && S && !S.end) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to close it for good'; return; } log('company_closed'); if (S?.end) F.past = [...(S.past || []), { name: S.name, kind: S.end.kind, years: S.end.years }].slice(-20); Net.sendEvents(); Net.retire(); S = null; draft = null; queue = []; ret = null; fb = {}; page = 'found'; shownCash = null; track = 0; F.step = 0; F.name = fresh_(); F.typed = 0; log('new_company'); close(); },
   async tool(d) { try { await ask('tool', { k: d.k, n: focus() }); } catch (e) { return toast('Not possible', e.message); } log('tool', { tool: d.k }); close(); loop(); }
 };
 document.addEventListener('click', e => {
@@ -701,7 +706,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !Games.busy()) { if (!card.hidden) uncard(); else if (!pg.hidden) act.close(); } });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'f_name' || t.id === 'f_me') { F[t.id === 'f_me' ? 'me' : 'name'] = t.value; Stage.set($('.art .scenec'), 'creator', preview()); $('#ferr').textContent = ''; } else if (t.id === 'fbtext') fb.text = t.value;
+  if (t.id === 'f_name' || t.id === 'f_me') { F[t.id === 'f_me' ? 'me' : 'name'] = t.value; if (t.id === 'f_name') F.typed = 1; Stage.set($('.art .scenec'), 'creator', preview()); $('#ferr').textContent = ''; } else if (t.id === 'fbtext') fb.text = t.value;
   else if (t.id === 'adult') office.adult(t.checked); else if (t.id === 'agree') office.agree(t.checked); else if (t.id === 'o_keep') { run('keep', { on: +t.checked }); log('own_money', { on: t.checked }); }
   else if (t.id === 'o_mail') { const on = t.checked; log('mail', { on }); Net.api('POST', '/v1/mail', { on }).then(() => { Net.me.mail = on; }, e => { t.checked = !on; toast('Not saved', e.message); }); }
   else if (t.id.startsWith('o_n_')) { opts.note = { ...Note.kinds(), [t.id.slice(4)]: t.checked }; log('push', { step: 'kinds', ...opts.note }); Note.sync(); }
@@ -740,6 +745,7 @@ async function boot() {
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();
   const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
   log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), seen: !document.hidden, code, look: lookName(), page: S || b?.company ? undefined : counted(), ...office.origin() }); Net.sendEvents();
+  if (b?.names) { names = b.names; if (page === 'land' && !F.typed && !S) F.name = fresh_(); }
   if (b) { if (b.company) { if (!S || was !== b.company.id || !Net.waiting) S = b.company.state; } else if (S && was) { S = null; page = 'land'; } }
   else if (b === null && was && S && !Net.local) S = null;
   lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } showLooks(); setInterval(loop, 250); document.body.dataset.ready = 1;

@@ -97,7 +97,7 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 
 | Topic | Decision |
 | --- | --- |
-| Drug names | Every drug gets a code made from the company name, without a question in the onboarding. Placebo & Sons starts with PLS-101. The backup of the same idea is PLS-102, a new idea PLS-201. The code shows on the roadmap, the garage sign, cards, gravestones, the list of drugs and the end. |
+| Drug names | (Since 25 December the code is only the first name, see [below](#names-nobody-else-has-25-december-2026).) Every drug gets a code made from the company name, without a question in the onboarding. Placebo & Sons starts with PLS-101. The backup of the same idea is PLS-102, a new idea PLS-201. The code shows on the roadmap, the garage sign, cards, gravestones, the list of drugs and the end. |
 | Several drugs and diseases | The database holds any number of drugs per company (`asset`) and of diseases per drug (`program`) at the same time, each with its own stage, status and results. The rules still let the player develop one drug for one disease at a time. Playing several at once is a later decision about the game. |
 
 ## Realistic amounts, 24 December 2026
@@ -319,6 +319,20 @@ Asked by the owner after the analysis of every player's journey: "why would fund
 - **Bugs fixed:** a card read in the notifications opened again, old news came back after a return or a sign-in, the party of stage 1 came up to 2.5 minutes late, a result opened after the next step had begun, and browsers that cannot send notifications kept offering them.
 - **The Rich In-Laws are part of fundraising** (rule 14b). The figure at HQ is gone.
 - **One line at HQ** under the next step names one other thing to do while nothing runs: a report first, then a conference, a post, an investor, something free. Taps are recorded as `hint_tapped`.
+
+## Names nobody else has, 25 December 2026
+
+The owner asked for unique company and drug names, chosen at random, without numbers added.
+
+| Topic | Decision |
+| --- | --- |
+| Company names | 2,001 funny names: the 135 in `content.js` and 1,866 in `server/lists/company-names.txt`. The whole list was read once before it went in. The start screen shows one that is free. |
+| A name that is taken | It gets a twist, such as "of Basel" or "(No Relation)". Founding never stops for it and nothing is asked. |
+| Whose name it is | For good after stage 1. Before that it is free again when the company is closed, or after 14 days without a visit. |
+| Drug names | A drug starts as a code, PLS-101. When its disease is chosen it gets a name built like real generic names: domasiran. The ending tells the technology. "Another name" on the roadmap draws a new one until the first stage of the drug is done. |
+| Real drugs | A name that is one letter from a real drug, or starts the same way, is not given out (`server/lists/real-drug-words.txt`). |
+| One table | `name_taken` holds each name once in a plain spelling, so two people in the same second can't share one (`server/names.js`). |
+| Companies from before | The oldest keeps a shared name, the others got a twist. Running drugs got a name once. Both have a line in the notifications. |
 
 ## Accepted risks
 
