@@ -276,6 +276,7 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night .clue:disabled .out{color:inherit}
 .night #soon{background:#ffcf47;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .xb{background:var(--ink);color:#fff}
+.night .btn.gb{background:#2b3d5f;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--soft)}
 .night .pack{background:#fff7cf;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .pack.sel{background:#ffd84a;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .pricep{background:#16263f;color:#fff}
@@ -331,3 +332,5 @@ body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/2
 .night .wild.none{--text:#eaf2ff;--soft:#a9bad2;--dim: ;color:var(--text);border-color:#6f86b0}
 /* whoever is out of reach, or has invested already, steps back at night too */
 .night .lock1,.night .v-fund .done .item:disabled{background:#1a2740;border-color:#3a4c6e;--text:#c3d0e6;--soft:#97a8c4;--green:#5fd39a;--dim: ;color:var(--text)}.night .score u{border-left-color:#eaf2ff}
+/* Google's logo has to stand on white */
+.night .btn.gb{background:#fff;--text:#172e47;color:#1f1f1f}

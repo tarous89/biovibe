@@ -1,9 +1,8 @@
-// Sign-in with an email code or with X. A guest stays the same player and only gets a way back in.
+// Sign-in with an email code, with Google or with X. A guest stays the same player and only gets a way back in.
 // A way of signing in that has no key is switched off and the game shows no button for it.
 const { q, tx } = require('./db.js'), crypto = require('crypto'), P = require('./play.js'), M = require('./mail.js');
 const E = process.env, TEST = !E.RENDER && E.NODE_ENV !== 'production', base = (k, url) => (TEST && E[k]) || url; // other addresses only in tests
-const XAPI = base('X_BASE', 'https://api.x.com'), XGO = base('X_GO', 'https://x.com/i/oauth2/authorize');
-const ways = [E.RESEND_API_KEY && 'email', E.X_CLIENT_ID && E.X_CLIENT_SECRET && 'x'].filter(Boolean), sha = t => crypto.createHash('sha256').update(t).digest('hex'), token = n => crypto.randomBytes(n).toString('base64url');
+const ways = [E.RESEND_API_KEY && 'email', E.X_CLIENT_ID && E.X_CLIENT_SECRET && 'x', E.GOOGLE_CLIENT_ID && E.GOOGLE_CLIENT_SECRET && 'google'].filter(Boolean), sha = t => crypto.createHash('sha256').update(t).digest('hex'), token = n => crypto.randomBytes(n).toString('base64url');
 const no = (status, message, code) => { throw new P.Refused(status, message, code); }, post = (url, o) => fetch(url, { method: 'POST', signal: AbortSignal.timeout(10000), ...o });
 
 /* ---------- one identity, one player ---------- */
@@ -14,14 +13,22 @@ async function join(c, guest, id) {
   await c.query('delete from finish_result a using finish_result b where a.player_id in ($1, $2) and b.player_id in ($1, $2) and a.player_id <> b.player_id and a.season = b.season and a.paid = b.paid and (a.ms > b.ms or a.ms = b.ms and a.player_id = $1)', [guest, id]);
   await c.query('update finish_result set player_id = $2 where player_id = $1', [guest, id]); await c.query('update player a set created_at = least(a.created_at, b.created_at), staff = a.staff or b.staff from player b where a.id = $2 and b.id = $1', [guest, id]); await c.query('delete from player where id = $1', [guest]);
 }
-// The provider has confirmed who this is. Returns { player } or, when two companies meet, { choose, ticket }.
-async function confirmed(pid, provider, subject, label) {
+const HAS = { x: 'an X profile', google: 'a Google account', email: 'an email address' };
+// The provider has confirmed who this is. Returns { player } or, when two companies meet, { ticket }.
+// google: { address, sure }, the address Google has checked. One address is one account, whichever way somebody comes in, so the grant for signing up is paid once.
+// sure: Google runs that mailbox. Then it opens the account that signed up with the address. For any other mailbox the owner may have changed since, so the account asks for a code first.
+async function confirmed(pid, provider, subject, label, google) {
   return tx(async c => {
-    await c.query('select pg_advisory_xact_lock(hashtext($1))', [provider + subject]); const had = (await c.query('select player_id from identity where provider = $1 and subject = $2', [provider, subject])).rows[0]?.player_id;
+    await c.query('select pg_advisory_xact_lock(hashtext($1))', [provider + subject]); if (google) await c.query('select pg_advisory_xact_lock(hashtext($1))', ['email' + google.address]); let linked = false, had = (await c.query('select player_id from identity where provider = $1 and subject = $2', [provider, subject])).rows[0]?.player_id;
     if (had) await c.query('update identity set seen_at = now(), label = $3 where provider = $1 and subject = $2', [provider, subject, label]);
-    if (had === pid && pid) return { player: pid }; const signed = pid && (await c.query('select signed_at from player where id = $1 for update', [pid])).rows[0]?.signed_at;
-    if (!had) { const id = pid || (await c.query('insert into player default values returning id')).rows[0].id; if (signed && (await c.query('select 1 from identity where player_id = $1 and provider = $2', [id, provider])).rows[0]) no(409, provider === 'x' ? 'Your account already has an X profile.' : 'Your account already has an email address.');
-      await c.query('insert into identity (provider, subject, player_id, label) values ($1, $2, $3, $4)', [provider, subject, id, label]); await c.query("update player set signed_at = coalesce(signed_at, now()), signed_with = coalesce(signed_with, $2), mail = mail or $2 = 'email' where id = $1", [id, provider]); return { player: id, fresh: true }; }
+    if (!had && google) {
+      had = (await c.query("select player_id from identity where provider = 'email' and subject = $1", [google.address])).rows[0]?.player_id; if (had && had !== pid && !google.sure) no(409, 'This address has an account already. Sign in with a code first.', 'code_first');
+      if (had) { if ((await c.query("select 1 from identity where player_id = $1 and provider = 'google'", [had])).rows[0]) no(409, 'That account already has a Google account.', 'taken'); await c.query('insert into identity (provider, subject, player_id, label) values ($1, $2, $3, $4)', [provider, subject, had, label]); linked = true; }
+    } else if (!had && provider === 'email') had = (await c.query("select player_id from identity where provider = 'google' and label = $1", [subject])).rows[0]?.player_id;
+    if (had === pid && pid) return { player: pid, fresh: linked }; const signed = pid && (await c.query('select signed_at from player where id = $1 for update', [pid])).rows[0]?.signed_at;
+    if (!had) { const id = pid || (await c.query('insert into player default values returning id')).rows[0].id; if (signed && (await c.query('select 1 from identity where player_id = $1 and provider = $2', [id, provider])).rows[0]) no(409, `Your account already has ${HAS[provider]}.`, 'taken');
+      await c.query('insert into identity (provider, subject, player_id, label) values ($1, $2, $3, $4)', [provider, subject, id, label]); const wrote = google && !(await c.query("select 1 from identity where player_id = $1 and provider = 'email'", [id])).rows[0]; if (wrote) await c.query("insert into identity (provider, subject, player_id, label) values ('email', $1, $2, $1)", [google.address, id]);
+      await c.query("update player set signed_at = coalesce(signed_at, now()), signed_with = coalesce(signed_with, $2), mail = mail or $3 where id = $1", [id, provider, provider === 'email' || !!wrote]); return { player: id, fresh: true }; }
     if (!pid) return { player: had }; if (signed) no(409, 'That one already belongs to another account. Sign out first if you want to use it.', 'taken');
     const here = await open(c, pid), there = await open(c, had); if (!here || !there) { await join(c, pid, had); return { player: had }; }
     const ticket = token(24); await c.query('delete from merge_ticket where guest_id = $1 or expires_at < now()', [pid]); await c.query("insert into merge_ticket values ($1, $2, $3, $4, now() + interval '30 minutes')", [sha(ticket), pid, had, provider]); return { ticket };
@@ -46,17 +53,28 @@ async function checkCode(pid, address, text) {
   if (!(await q('delete from login_code where email = $1 and code_hash = $2 returning 1', [to, r.code_hash])).rows[0]) no(400, 'That code was used already.', 'code'); return confirmed(pid, 'email', to, to);
 }
 
-/* ---------- X: only who it is. Nothing is read, posted or kept beyond the number and the name ---------- */
-function goX(home) {
-  const state = token(18), verifier = token(48), u = new URL(XGO); for (const [k, v] of Object.entries({ response_type: 'code', client_id: E.X_CLIENT_ID, redirect_uri: home + '/v1/auth/x/callback', scope: 'users.read tweet.read', state, code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' })) u.searchParams.set(k, v);
+/* ---------- X and Google: only who it is. Nothing is read, posted or kept beyond the number and the name or address ---------- */
+const XAPI = base('X_BASE', 'https://api.x.com');
+const OUT = {
+  x: { id: E.X_CLIENT_ID, secret: E.X_CLIENT_SECRET, go: base('X_GO', 'https://x.com/i/oauth2/authorize'), token: XAPI + '/2/oauth2/token', scope: 'users.read tweet.read', async who(t) {
+    const b = await fetch(XAPI + '/2/users/me', { signal: AbortSignal.timeout(10000), headers: { authorization: `Bearer ${t.access_token}` } }), m = await b.json().catch(() => ({})); if (!b.ok || !/^\d{1,30}$/.test(m.data?.id || '')) { console.error('x profile', b.status, String(m.title || m.reason || '')); no(502, 'x', 'x'); }
+    return [m.data.id, '@' + String(m.data.username || '').replace(/\W/g, '').slice(0, 20)];
+  } },
+  // The answer comes straight from Google over TLS, in return for our secret. So its signature needs no second check.
+  google: { id: E.GOOGLE_CLIENT_ID, secret: E.GOOGLE_CLIENT_SECRET, go: base('GOOGLE_GO', 'https://accounts.google.com/o/oauth2/v2/auth'), token: base('GOOGLE_BASE', 'https://oauth2.googleapis.com') + '/token', scope: 'openid email', more: { prompt: 'select_account' }, who(t) {
+    let m = {}; try { m = JSON.parse(Buffer.from(String(t.id_token).split('.')[1], 'base64url')) || {}; } catch (e) {} if (!['https://accounts.google.com', 'accounts.google.com'].includes(m.iss) || m.aud !== E.GOOGLE_CLIENT_ID || !(m.exp * 1000 > Date.now()) || !/^[\x21-\x7e]{1,255}$/.test(m.sub || '')) { console.error('google answer', String(m.iss || 'empty')); no(502, 'google', 'google'); }
+    if (m.email_verified !== true) no(400, 'unverified', 'unverified'); const address = mail(m.email); return [m.sub, address, { address, sure: address.endsWith('@gmail.com') || !!m.hd }];
+  } }
+};
+function goOut(way, home) {
+  const o = OUT[way], state = token(18), verifier = token(48), u = new URL(o.go); for (const [k, v] of Object.entries({ response_type: 'code', client_id: o.id, redirect_uri: `${home}/v1/auth/${way}/callback`, scope: o.scope, state, code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', ...o.more })) u.searchParams.set(k, v);
   return { to: u.href, keep: `${state}.${verifier}` };
 }
-async function fromX(pid, home, url, kept) {
-  const [state, verifier] = String(kept || '').split('.'), got = url.searchParams.get('state') || ''; if (url.searchParams.get('error')) no(400, 'cancelled', 'cancelled'); if (!state || !verifier || got.length !== state.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(state)) || !url.searchParams.get('code')) no(400, 'state', 'expired');
-  const a = await post(XAPI + '/2/oauth2/token', { headers: { authorization: 'Basic ' + Buffer.from(`${encodeURIComponent(E.X_CLIENT_ID)}:${encodeURIComponent(E.X_CLIENT_SECRET)}`).toString('base64'), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', code: url.searchParams.get('code'), redirect_uri: home + '/v1/auth/x/callback', code_verifier: verifier }) }), t = await a.json().catch(() => ({}));
-  if (!a.ok || !t.access_token) { console.error('x token', a.status, String(t.error || '')); no(502, 'x', 'x'); }
-  const b = await fetch(XAPI + '/2/users/me', { signal: AbortSignal.timeout(10000), headers: { authorization: `Bearer ${t.access_token}` } }), m = await b.json().catch(() => ({})); if (!b.ok || !/^\d{1,30}$/.test(m.data?.id || '')) { console.error('x profile', b.status, String(m.title || m.reason || '')); no(502, 'x', 'x'); }
-  return confirmed(pid, 'x', m.data.id, '@' + String(m.data.username || '').replace(/\W/g, '').slice(0, 20));
+async function comeBack(way, pid, home, url, kept) {
+  const o = OUT[way], [state, verifier] = String(kept || '').split('.'), got = url.searchParams.get('state') || ''; if (url.searchParams.get('error')) no(400, 'cancelled', 'cancelled'); if (!state || !verifier || got.length !== state.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(state)) || !url.searchParams.get('code')) no(400, 'state', 'expired');
+  const a = await post(o.token, { headers: { authorization: 'Basic ' + Buffer.from(`${encodeURIComponent(o.id)}:${encodeURIComponent(o.secret)}`).toString('base64'), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', code: url.searchParams.get('code'), redirect_uri: `${home}/v1/auth/${way}/callback`, code_verifier: verifier }) }), t = await a.json().catch(() => ({}));
+  if (!a.ok || !t.access_token) { console.error(way + ' token', a.status, String(t.error || '')); no(502, way, way); }
+  const [subject, label, google] = await o.who(t); return confirmed(pid, way, subject, label, google);
 }
 
 /* ---------- routes ---------- */
@@ -68,8 +86,8 @@ async function handle(k, x) {
   switch (k) {
     case 'POST /v1/auth/email': { on('email'); limit('mail', 8, 900); limit('mailday', 30, 86400); await sendCode((await body()).email); return json(200, {}); }
     case 'POST /v1/auth/email/verify': { on('email'); limit('code', 20, 900); const b = await body(), r = await checkCode(pid, b.email, b.code); return json(200, { ticket: r.ticket, fresh: r.fresh }, await into(r)); }
-    case 'GET /v1/auth/x': { on('x'); limit('x', 20, 900); const g = goX(home); return redirect(g.to, { 'set-cookie': cookie('bvx', g.keep, 1 / 96) }); }
-    case 'GET /v1/auth/x/callback': { on('x'); limit('xback', 20, 900); const gone = cookie('bvx', '', 0); try { const r = await fromX(pid, home, url, jar.bvx), h = await into(r); return redirect(r.ticket ? '/?choose=' + r.ticket : '/?signed=x' + (r.fresh ? '&new=1' : ''), { 'set-cookie': [gone, h['set-cookie']].filter(Boolean) }); } catch (e) { if (!e.status) console.error('x', e.message); return redirect('/?signin=' + (e.code || 'x'), { 'set-cookie': gone }); } }
+    case 'GET /v1/auth/x': case 'GET /v1/auth/google': { const way = k.split('/').pop(); on(way); limit(way, 20, 900); const g = goOut(way, home); return redirect(g.to, { 'set-cookie': cookie('bv' + way[0], g.keep, 1 / 96) }); }
+    case 'GET /v1/auth/x/callback': case 'GET /v1/auth/google/callback': { const way = k.split('/')[3], jarred = 'bv' + way[0]; on(way); limit(way + 'back', 20, 900); const gone = cookie(jarred, '', 0); try { const r = await comeBack(way, pid, home, url, jar[jarred]), h = await into(r); return redirect(r.ticket ? '/?choose=' + r.ticket : `/?signed=${way}` + (r.fresh ? '&new=1' : ''), { 'set-cookie': [gone, h['set-cookie']].filter(Boolean) }); } catch (e) { if (!e.status) console.error(way, e.message); return redirect('/?signin=' + (e.code || way), { 'set-cookie': gone }); } }
     case 'POST /v1/auth/choice': { const b = await body(), m = await ticketOf({ query: q }, pid, b.ticket), side = async id => { const c = await open({ query: q }, id); return c && { name: c.name, stage: c.stage }; }; return json(200, { here: await side(m.guest_id), there: await side(m.player_id) }); }
     case 'POST /v1/auth/choose': { const b = await body(); if (!['here', 'there'].includes(b.keep)) no(400, 'Pick one.'); const id = await tx(async c => { const m = await ticketOf(c, pid, b.ticket), off = await open(c, b.keep === 'here' ? m.player_id : m.guest_id); if (off) await P.shut(c, b.keep === 'here' ? m.player_id : m.guest_id, off.id); await join(c, m.guest_id, m.player_id); return m.player_id; }); return json(200, {}, await into({ player: id })); }
     case 'POST /v1/auth/logout': { await body(); await P.dropSession(jar.bv); return json(200, {}, { 'set-cookie': cookie('bv', '', 0) }); }

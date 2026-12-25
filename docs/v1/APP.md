@@ -40,7 +40,7 @@ On return, show one summary: what finished, what went wrong, what needs a decisi
 | After 1.5 | Friendly offer: "Save Placebo Domingo before your browser forgets it" |
 | Before 3.1, a purchase or a public ranking | Required |
 
-Offer **email code** and **X**. A button without a key on the server is not shown. Signing up keeps the company, its cash and its cards. If the account already has a company, the player chooses which one stays active. The moment sign-up is required can be changed without a release.
+Offer **email code**, **Google** and **X**. A button without a key on the server is not shown. Signing up keeps the company, its cash and its cards. If the account already has a company, the player chooses which one stays active. The moment sign-up is required can be changed without a release.
 
 ## Decisions
 

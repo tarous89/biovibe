@@ -19,6 +19,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `MAIL_FROM` | Optional sender. `BioVibe <hello@biovibe.fun>` otherwise |
 | `MAIL_SAMPLE_TO` | Optional. Sends one sample of the job mail to this address at every new version. Remove it after looking |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | Sign-in with X. The callback is `https://biovibe.fun/v1/auth/x/callback` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign-in with Google, from the Google Auth Platform, type web application. The callback is `https://biovibe.fun/v1/auth/google/callback`. Without both there is no Google button |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | The store. It stays closed unless both are there |
 | `STORE_COUNTRIES` | Not set: the store sells everywhere. Country codes with commas limit it, `none` closes it |
 | `X_PIXEL_TOKEN` | Conversion API token of the X pixel, from Events Manager in X Ads. With it the server tells X about first companies. Without it only the browser does |
@@ -34,14 +35,14 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `names.js`, `lists/` | Company and drug names nobody else has |
 | `landscape.js` | The competition landscape of a disease, its switch, and hiding a typed name |
 | `cards.js`, `fonts/` | Draws share pictures with the same code as the browser |
-| `auth.js` | Sign-in by email code and X, two companies that meet, signing out |
+| `auth.js` | Sign-in by email code, Google and X, two companies that meet, signing out |
 | `mail.js` | Sends one email through Resend |
 | `push.js` | Notifications, and the round that looks every minute who has something waiting |
 | `remind.js` | The mail that a job is finished, its links and its switch |
 | `store.js` | Orders, Stripe Checkout, webhook, refunds and disputes |
 | `pixel.js` | The X pixel on the pages and the report of a first company to X |
 | `stats.js`, `analytics/` | The dashboard and its PIN |
-| `check.js`, `check2.js`, `testdb.js`, `fakes.js` | The tests. They start their own database and stand-ins for Resend, X and Stripe, and remove them |
+| `check.js`, `check2.js`, `testdb.js`, `fakes.js` | The tests. They start their own database and stand-ins for Resend, X, Google and Stripe, and remove them |
 
 ## How it stays fair
 

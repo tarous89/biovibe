@@ -13,7 +13,7 @@ The first server is smaller than the plan below and keeps its rules. The [server
 | Share cards | Built. Page, preview tags and picture per card, wide and tall |
 | Rankings | Built, one board |
 | Records, export, deletion | Built. Records are removed after 13 months |
-| Sign-in by email code and X, two companies that meet | Built, in `server/auth.js` |
+| Sign-in by email code, Google and X, two companies that meet | Built, in `server/auth.js` |
 | Store with Stripe Checkout, refunds, disputes | Built, in `server/store.js` |
 | Dashboard | Built, in `server/stats.js` |
 | Publishing tools, experiments, alerts, staging | Not built |
@@ -53,9 +53,9 @@ An early result could be read by someone who inspects traffic. The draw cannot b
 ## Identity
 
 - **Guests.** Starting creates a player, a company and a random key in a secure, HttpOnly cookie. Only a hash is stored. Limit new guests per address and check for bots without a puzzle.
-- **Sign-up.** Attach a verified provider identity to the same player. If that identity already owns a player, ask which company stays active, archive the other, mark the guest player merged and keep all purchases with the identity. Never match accounts by email text or X handle.
+- **Sign-up.** Attach a verified provider identity to the same player. If that identity already owns a player, ask which company stays active, archive the other, mark the guest player merged and keep all purchases with the identity. Never match accounts by a typed email or an X handle. An address counts only when a code or Google has just proved it. If Google does not run the mailbox itself, the account that has the address asks for a code before Google is added.
 - **Providers.** Use the authorization code flow with PKCE and state. Rotate the session on sign-in. Email codes are six digits, short-lived and single use, with the same answer for known and unknown addresses. An X handle is only a suggestion for a public name. Request no posting rights.
-- **X's browser.** Hide Google where embedded browsers block it. Offer "Open in browser" with a one-time code that carries the guest company over. Never put a login token in a link.
+- **X's browser.** Google is hidden where embedded browsers block it (`boxed` in `app/office.js`). Its address opens the same account there with a code. Offer "Open in browser" with a one-time code that carries the guest company over. Never put a login token in a link.
 
 ## API
 
