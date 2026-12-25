@@ -271,6 +271,12 @@ Companies that were running: everybody on the payroll that day is included until
 | Sound effects | The owner asked for sounds that fit the topic. The single beep is replaced by 28 short sounds in `app/sound.js`, made in code: things from the lab and the office, money, and a sound of their own for approval, a dead drug and an empty bank account. No music. The start page and the founding screens keep their old beeps while the start page test runs. |
 | Sound after another app | Phones stop the sound when the player opens another app or takes a call. The game now starts it again on return or at the next tap. |
 
+## A finished small game always counts, 25 December 2026
+
+- **Found in the records of real players:** when the last job of stage 1 ended while a player was in the post or the conference game, the game answered "Not now.", threw the result away and left an old page standing. Three of the last ten players who finished stage 1 were hit.
+- **Rule:** a small game that was open when its job or its stage ended counts, at the price shown before it started. This covers the post, the conference, a paid report and the player's own part of a job. The window is ten minutes.
+- If the rules still say no, the player reads why and the page is drawn again. Tests: `app/check.js` and `tools/play/late.js`.
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Since 25 December 2026 this includes the X pixel, which passes data to an ad network and stores X’s own identifiers without asking. EU and UK rules require consent for that, so the risk of complaints and fines is higher. The owner decided this knowingly. Revisit before public launch.

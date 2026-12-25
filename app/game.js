@@ -22,6 +22,8 @@ function run(name, args = {}) {
   const t = now(), copy = structuredClone(S), r = G.run(copy, t, name, args, undefined, Net.local); S = copy; Net.push(name, args, t, G.digest(S)); save();
   if (r.before.length) present(r.before); if (r.after.length) setTimeout(() => present(r.after)); return r.got;
 }
+// What a small game earned. If the rules say no, the player hears why and the page is drawn again: a finished game never ends in silence.
+const settle = (name, args) => { try { return run(name, args); } catch (e) { log('refused', { action: name, why: e.message }); toast('That did not count', e.message); render(); setTimeout(next, 100); return null; } };
 const quiet = (name, args) => { try { return run(name, args); } catch (e) { return null; } };
 // Results are drawn by the server. Without a server the company's own seed decides.
 async function ask(name, args) { if (Net.local) return run(name, args); const r = await Net.ask(name, args); S = r.state; save(); return r.got; }
@@ -518,18 +520,18 @@ function after(r, game, stars) { log('game', { game, stars, saved: Math.round(r.
 async function playJob(n) {
   const j = S.jobs[n], i = j?.i; if (!j || st(n).played[i] !== undefined || Games.busy()) return; const D = G.disease(S), g = G.steps(S, n)[i].game; log('game_opened', { game: g });
   const r = await Games[g]({ me: S.face, prize, noise: C.noise, need: D?.need, needs: D ? [D.need, ...C.needs] : C.needs, target: G.target(S)?.n || 'your target', illness: D?.s, young: G.young(S), marker: D ? `${D.marker[0].toUpperCase()}${D.marker.slice(1)}`.slice(0, 26) : undefined, name: G.asset(S).drug.replace(/^y/, 'Y'), icon: ['pill', 'pill', 'flask', 'flask', 'flask', 'flask', 'flask'][S.pick[2]] });
-  if (!r) return left_(g); const won = st(n)?.i === i && quiet('game', { n, i, stars: r.stars }); if (won) after(won, g, r.stars); /* the job can end in the same moment */ if (S.jobs[n]) running(n); else close(); loop(); setTimeout(next, 100);
+  if (!r) return left_(g); const won = quiet('game', { n, i, stars: r.stars }), over = S.jobs[n]?.i !== i; if (won) after(won, g, r.stars); if (over && !won?.wild) toast('The work was done before you were', 'Nothing left to speed up.'); /* the job can end while the game is open */ if (S.jobs[n]) running(n); else close(); loop(); setTimeout(next, 100);
 }
 async function pitch(n, i) {
   close(); track = n; const v = { ...G.investors(S, n)[i], ...G.question(S, n, i) }, d = G.disease(S), T = G.target(S); v.name = G.investors(S, n)[i].name; v.face = G.investors(S, n)[i].face; v.line = fill(G.investors(S, n)[i].line); v.ask = fill(v.ask); v.options = v.options.map(x => fill(x)); log('pitch_opened', { seat: i });
   const r = await Games.pitch({ me: S.face, inv: v, slides: n === 1 ? [d ? `We start with ${d.s}` : T ? `We go after ${T.n}` : `We have ${G.asset(S).tech}`, G.asset(S).what.split('. ')[0], `We need ${usd(G.seatValue(S, n, i))}`] : [`${G.asset(S).tech[0].toUpperCase()}${G.asset(S).tech.slice(1)} for ${d.s}`, `${stName(n - 1)} is done. ${stName(n)} is running`, `We need ${usd(G.seatValue(S, n, i))}`], prize: `Worth ${plus(G.seatValue(S, n, i))}` });
-  if (!r) return left_('pitch'); const o = run('pitch', { n, seat: i, answer: r.answer, hits: r.hits }); log('pitch_answered', { seat: i, answer: r.answer, hits: r.hits, ok: o.good, amount: o.amount }); render(); present(o.out);
+  if (!r) return left_('pitch'); const o = settle('pitch', { n, seat: i, answer: r.answer, hits: r.hits }); if (!o) return; log('pitch_answered', { seat: i, answer: r.answer, hits: r.hits, ok: o.good, amount: o.amount }); render(); present(o.out);
 }
 async function study(n, i) {
   const again = view === 'decide', r0 = G.reports(S, n)[i]; track = n; if (!st(n).reports[i] && office.dips(G.ST(n).reports[i][0], () => study(n, i))) return; if (!st(n).reports[i]) { run('buy', { n, i }); log('report_bought', { report: `${n}.${i}` }); } ret = view === 'run' ? () => S.jobs[n] && running(n) : null; close(); render();
   const D = G.disease(S), T = fill('{target}'), c = Say.report(S, n, i), r = n === 1 ? await Games[r0.game]({ me: S.face, target: T, fact: G.fact(S, 'repeated'), claims: C.claims.map(c => [c[0], fill(c[1])]), plan: `${G.asset(S).tech}, aimed at ${T}, for ${D ? D.s : 'a disease you will choose'}.` }) : await Games.report({ me: S.face, name: c.name, c, skin: n + i });
   if (!r) { toast('The report is paid', 'Finish it any time in Research.'); return left_('report'); }
-  if (!st(n) || st(n).done || st(n).ready) return toast('Too late', 'The stage has moved on.'); const o = run('file', { n, i, ok: !!r.ok }); log('report_filed', { report: `${n}.${i}`, ok: !!r.ok, stars: r.stars }); render(); present(o.out); if (again && !S.jobs[n]) push(() => decide(n)); else back();
+  const o = settle('file', { n, i, ok: !!r.ok }); if (!o) return; log('report_filed', { report: `${n}.${i}`, ok: !!r.ok, stars: r.stars }); render(); present(o.out); if (again && !S.jobs[n]) push(() => decide(n)); else back();
 }
 let hireN = 1;
 async function hiring(from) {
@@ -547,13 +549,13 @@ function references(r) {
 async function network() {
   const n = focus(), s = st(n); if (!s || s.ready) return; const cost = G.ticket(S, n); if (office.dips(cost, network)) return; if (cost > G.purse(S) || cost > G.free(S)) return toast('Not now', 'The steps in this stage need that money.'); if (view) close();
   log('conference_opened'); const key = n === 1 ? `1.${Math.min(5, s.i + 1)}` : n, A = mix(C.asks.filter(a => String(a[0]) === String(key))).slice(0, 3), r = await Games.badges({ me: S.face, asks: A, bystanders: C.bystanders, fill: t => fill(t), prize: 'Find two of three to win an introduction.' });
-  if (!r) return left_('badges'); const o = run('network', { n, score: r.score, last: Math.max(0, C.asks.findIndex(a => a[3] === r.last)) }); log('game', { game: 'badges', stars: r.score, intro: o.good }); render(); present(o.out);
+  if (!r) return left_('badges'); const o = settle('network', { n, score: r.score, last: Math.max(0, C.asks.findIndex(a => a[3] === r.last)) }); if (!o) return; log('game', { game: 'badges', stars: r.score, intro: o.good }); render(); present(o.out);
 }
 const HAVE = ['', ['an idea and a garage', 'a disease and a stack of papers', 'one experiment about to start'], 'a plate that glowed twice', 'one molecule, one backup and a freezer', 'animal studies that are still running', 'a small batch in a large fridge', 'an application in the mail', 'a few healthy volunteers', 'patients in a trial, and no result yet', 'a large trial that nobody may look into', 'a very long file and a deadline'];
 async function market() {
   const n = focus(), s = st(n); if (!s || s.ready) return; const cost = G.adCost(S, n); if (office.dips(cost, market)) return; if (cost > G.purse(S) || cost > G.free(S)) return toast('Not now', 'The steps in this stage need that money.'); if (view) close(); log('post_opened'); const d = Say.draft(S, n), r = await Games.legal({ me: S.face, draft: d.map(x => Array.isArray(x) ? x.map(w => fill(w)) : fill(x)), name: S.name, readers: C.readers, bots: C.bots, have: n === 1 ? HAVE[1][C.drafts.indexOf(d)] : HAVE[n] });
   if (!r) return left_('legal'); log('game', { game: 'legal', stars: r.stars, wrong: r.wrong });
-  present(run('post', { n, words: r.picks, wrong: r.wrong }).out); render();
+  const o = settle('post', { n, words: r.picks, wrong: r.wrong }); if (!o) return; render(); present(o.out);
 }
 
 /* ---------- sharing ---------- */

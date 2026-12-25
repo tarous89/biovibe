@@ -224,9 +224,15 @@ const Engine = ((C, B, EV) => {
     if (member(id).kind === 'agi') badge(s, now, 'agi'); if (j.help.length > 4) badge(s, now, 'ai_five');
     return q;
   }
+  // A small game that was open when its job or its stage ended still counts, at the price that was shown before it started.
+  const OPEN = 6e5, justOver = (s, now) => !!s.last && now - s.last < OPEN;
+  function spend(s, now, st, cost) {
+    const late = st?.done && justOver(s, now); need(st && (!st.done || late), 'Not now.');
+    need(cost <= purse(s) && (late || cost <= free(s)), 'That would leave the rest of the stage unpaid.');
+  }
   // The player's own part of a job. A good hand saves time and can win a wildcard. It never changes the science.
   function play(s, now, n, i, stars) {
-    const st = s.st[n]; need(st && !st.done && i === st.i, 'That step is over.'); if (st.played[i] !== undefined) return { saved: 0, wild: null, out: [] };
+    const st = s.st[n]; need(st && (!st.done && i === st.i || justOver(s, now) && (i === st.i || i === st.i - 1)), 'That step is over.'); if (st.played[i] !== undefined) return { saved: 0, wild: null, out: [] };
     stars = clamp(Math.round(+stars) || 0, 0, 3); st.played[i] = stars; if (stars === 3) s.gold++; let saved = 0; const j = s.jobs[n];
     if (j && j.i === i) { saved = Math.round(Math.min(Math.max(0, j.due - now), j.total * 1000 * C.play.cut[stars])); j.due -= saved; j.total -= saved / 1000; }
     return { saved, wild: stars === 3 ? wild(s) : null, out: stars < 3 ? [] : [n === 1 && i === 4 && badge(s, now, 'steady'), s.gold > 4 && badge(s, now, 'golden_hands')].filter(Boolean) };
@@ -440,14 +446,14 @@ const Engine = ((C, B, EV) => {
   // Networking and marketing are there at any time. Every time in the same stage costs twice as much as the time before.
   const ticket = (s, n = focus(s)) => B.networking.ticket[n - 1] * B.networking.again ** (s.st[n]?.meets || 0), adCost = (s, n = focus(s)) => B.marketing.cost[n - 1] * B.marketing.again ** (s.st[n]?.posts || 0);
   function network(s, now, n, score, last) {
-    const st = s.st[n]; need(st && !st.done, 'Not now.'); const cost = ticket(s, n); need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.'); st.meets = (st.meets || 0) + 1;
+    const st = s.st[n], cost = ticket(s, n); spend(s, now, st, cost); st.meets = (st.meets || 0) + 1;
     add(s, 'Conference ticket', -cost); st.met = clamp(Math.round(+score) || 0, 0, 3); const good_ = st.met >= 2; if (good_) wild(s, 'intro'); last = clamp(Math.round(+last) || 0, 0, C.asks.length - 1);
     const fx = move(s, n, good_ ? B.moves.networkOk : B.moves.networkNo, good_ ? 'You asked the right people' : 'You asked a brand strategist about biology');
     return { good: good_, out: [feed(s, now, 'network', good_ ? 'intro' : 'card', { ask: last, face: 12, stage: n, ...fx })] };
   }
   // wrong: how many false claims the player left in the post
   function post(s, now, n, quote_, wrong) {
-    const st = s.st[n]; need(st && !st.done, 'Not now.'); const cost = adCost(s, n); need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.'); add(s, 'Marketing', -cost); st.posts = (st.posts || 0) + 1; wrong = clamp(Math.round(+wrong) || 0, 0, 3); st.post = wrong; const [h, r] = B.moves.postFalse;
+    const st = s.st[n], cost = adCost(s, n); spend(s, now, st, cost); add(s, 'Marketing', -cost); st.posts = (st.posts || 0) + 1; wrong = clamp(Math.round(+wrong) || 0, 0, 3); st.post = wrong; const [h, r] = B.moves.postFalse;
     const fx = move(s, n, wrong ? [h * wrong + 1, r * wrong] : B.moves.postTrue, wrong ? `Your post had ${wrong} ${wrong === 1 ? 'claim' : 'claims'} you can’t prove` : 'Your post was true', wrong ? { step: 'the post', later: 'Somebody saved a screenshot and asked for the data.' } : null);
     s.true = wrong ? 0 : s.true + 1;
     return [wrong ? badge(s, now, 'screenshot') : s.true > 2 && badge(s, now, 'truthful'), feed(s, now, 'post', wrong ? 'boast.' + (wrong > 1 ? 1 : 0) : 'true.' + (n - 1) % C.posts.length, { words: (Array.isArray(quote_) ? quote_ : []).slice(0, 6).map(x => clamp(+x || 0, 0, 2)), d: n > 1 ? n + 1 : st.i < 2 ? 0 : st.i < 4 ? 1 : 2, stage: n, ...fx })].filter(Boolean).reverse();

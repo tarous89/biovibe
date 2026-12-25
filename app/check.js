@@ -98,6 +98,15 @@ if (bad.length) { console.log([...new Set(bad)].slice(0, 60).join('\n')); consol
   // Marketing and networking are there at any time, and cost twice as much each time in the same stage.
   const m = E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'ads'); m.books.push(['x', 1e6]); m.cash += 1e6; const pay = f => { const c = m.cash; f(); return c - m.cash; };
   assert.deepEqual([1, 2, 3].map(() => pay(() => E.run(m, 0, 'post', { n: 1, words: [2, 2, 2], wrong: 0 }))), [1, 2, 4].map(k => k * B.marketing.cost[0])); assert.deepEqual([1, 2, 3].map(() => pay(() => E.run(m, 0, 'network', { n: 1, score: 0, last: 0 }))), [1, 2, 4].map(k => k * B.networking.ticket[0])); assert(m.hype >= 6); }
+// A small game that is still open when the last job of stage 1 ends counts, at the price that was shown. Later it does not.
+{ const at = 29000, base = E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'late'); base.tests = base.seen = [[0], [0], [0]]; base.cash += 5e5; base.books.push(['x', 5e5]); let t = 0; E.run(base, 0, 'pitch', { n: 1, seat: 0, answer: 0 }); E.run(base, 0, 'buy', { n: 1, i: 0 });
+  while (base.st[1].i < 4) { E.run(base, t, 'book', { n: 1, choice: 'A', who: 'you' }); t = base.jobs[1].due + 60000; E.tick(base, t); } E.run(base, t, 'book', { n: 1, choice: 'A', who: 'you' });
+  const end = Math.max(base.jobs[1].due, base.jobs[1].hit) + 60000, after = f => { const s = structuredClone(base), c = structuredClone(base); E.tick(c, end + at); assert(c.st[1].done && c.st[2]); const got = f(s); return [s, c, got]; };
+  { const price = E.adCost(base, 1), [s, c] = after(s => E.run(s, end + at, 'post', { n: 1, words: [2, 2, 2], wrong: 0 })); assert.equal(c.cash - s.cash, price); assert(s.feed.some(f => f.kind === 'post')); }
+  { const price = E.ticket(base, 1), [s, c, r] = after(s => E.run(s, end + at, 'network', { n: 1, score: 2, last: 0 })); assert.equal(c.cash - s.cash, price); assert(r.got.good && s.wilds.includes('intro')); }
+  { const [s, c, r] = after(s => E.run(s, end + at, 'game', { n: 1, i: 4, stars: 3 })); assert(r.got.wild && r.got.saved === 0 && s.st[1].played[4] === 3 && s.cash === c.cash); }
+  { const [s] = after(s => E.run(s, end + at, 'file', { n: 1, i: 0, ok: true })); assert(s.st[1].reports[0].ok); }
+  for (const [k, a] of [['post', { n: 1, words: [], wrong: 0 }], ['network', { n: 1, score: 3, last: 0 }], ['game', { n: 1, i: 4, stars: 3 }]]) assert.throws(() => E.run(structuredClone(base), end + 36e5, k, a), /Not now|over/); }
 // Drug names come from the company name
 for (const [n, c] of [['Placebo & Sons', 'PLS'], ['Burn Rate Bio', 'BUR'], ['Fast Track To Nowhere', 'FTN'], ['Moderately', 'MDR'], ['Łódź Labs', 'LDZ'], ['東京', 'BVX']]) assert.equal(E.drugCode(n), c, n);
 for (const n of ['As Sad', 'Fat Gut', 'Sexton', 'Dick Kane', '1 2 3', '& Co']) assert(/^[A-Z]{3}$/.test(E.drugCode(n)) && !/^(ASS|FAG|SEX|DIK)$/.test(E.drugCode(n)), n + ' ' + E.drugCode(n));
