@@ -148,9 +148,9 @@ function savedAt(n, kind = 'careful', o = {}) {
 // Moves every time in a finished or prepared company so that it happened just now
 function fresh(s, ago = 0) { const d = Date.now() - ago - s.clock, move = x => { for (const q in x) if (typeof x[q] === 'number' && x[q] > 9e11) x[q] += d; else if (x[q] && typeof x[q] === 'object') move(x[q]); }; s = structuredClone(s); move(s); s.feed.forEach(f => { f.seen = true; }); return s; }
 // Plays companies without a screen until one ends, or stands, the way you want
-function wanted(kind, pick, during) {
+function wanted(kind, pick, during, more = {}) {
   const bot = require('../../app/bot.js');
-  for (let k = 0; k < 4000; k++) { let got = null; const o = { start: { background: 0, city: 0, asset: k % 7, name: 'Placebo & Sons', face: k % 6 }, stars: 2 }; if (during) o.step = s => { if (pick(s)) { got = structuredClone(s); throw Error('enough'); } }; try { const r = bot.play(kind, 'want' + k, o); if (!during && pick(r.s)) got = r.s; } catch (e) { if (e.message !== 'enough') throw e; } if (got) return fresh(got); }
+  for (let k = 0; k < 4000; k++) { let got = null; const o = { start: { background: 0, city: 0, asset: k % 7, name: 'Placebo & Sons', face: k % 6 }, stars: 2, ...more }; if (during) o.step = s => { if (pick(s)) { got = structuredClone(s); throw Error('enough'); } }; try { const r = bot.play(kind, 'want' + k, o); if (!during && pick(r.s)) got = r.s; } catch (e) { if (e.message !== 'enough') throw e; } if (got) return fresh(got); }
   throw Error('no such company');
 }
 module.exports = { savedAt, wanted, fresh, E, OUT, files, open, state, wait, shot, look, fits, game, where, click, need, found, play, raise, warp, chromium };
