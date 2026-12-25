@@ -140,6 +140,8 @@ if (bad.length) { console.log([...new Set(bad)].slice(0, 60).join('\n')); consol
   { const [s, c, r] = after(s => E.run(s, end + at, 'game', { n: 1, i: 4, stars: 3 })); assert(r.got.wild && r.got.saved === 0 && s.st[1].played[4] === 3 && s.cash === c.cash); }
   { const [s] = after(s => E.run(s, end + at, 'file', { n: 1, i: 0, ok: true })); assert(s.st[1].reports[0].ok); }
   for (const [k, a] of [['post', { n: 1, words: [], wrong: 0 }], ['network', { n: 1, score: 3, last: 0 }], ['game', { n: 1, i: 4, stars: 3 }]]) assert.throws(() => E.run(structuredClone(base), end + 36e5, k, a), /Not now|over/); }
+// Every kind of news has a name, an icon, a color and a tone. A missing one breaks the card in the browser.
+{ const page = require('fs').readFileSync(require('path').join(__dirname, 'game.js'), 'utf8'), has = (list, k) => new RegExp('\\b' + k + ':').test(new RegExp('const ' + list + ' = \\{[^}]*\\}').exec(page)[0]); for (const k of Object.keys(require('./say.js').KIND)) { assert(['job', 'badge'].includes(k) || has('FICON', k), 'icon of ' + k); assert(has('LOOK', k), 'color of ' + k); assert(has('TONE', k), 'tone of ' + k); } }
 // Drug names come from the company name
 for (const [n, c] of [['Placebo & Sons', 'PLS'], ['Burn Rate Bio', 'BUR'], ['Fast Track To Nowhere', 'FTN'], ['Moderately', 'MDR'], ['Łódź Labs', 'LDZ'], ['東京', 'BVX']]) assert.equal(E.drugCode(n), c, n);
 // Drug names: the ending fits the technology, asking again gives another one, and a company from before gets its name once.
