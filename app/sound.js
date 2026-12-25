@@ -50,7 +50,7 @@ const Sound = (() => {
   const LEVEL = { drop: .85, bubble: .63, spin: 1.3, stamp: 2.4, paper: .63, type: .8, buzz: 1.7, hello: .6, door: 1.2, coin: 1.2, register: .6, broke: 2.4, yes: 1.6, no: 2.5, up: 1.3, down: 1.95, danger: 2, safe: .58, setback: 2.1, crash: .85, caught: 1.55, envelope: .9, done: 1.5, badge: .85, clear: 1.65, fanfare: .78, trombone: 2.3 };
   const sound = (name, c, out, t0) => LIST[name](make(c, out, t0, LEVEL[name]));
   // Which card makes which sound. A card with its own key wins over its kind.
-  const CARD = { badge: 'badge', clear: 'clear', ending: 'fanfare', folded: 'broke', theranope: 'caught', sold: 'register', mishap: 'buzz', medium: 'setback', bad: 'crash', kill: 'trombone', bite: 'caught', job: 'done', pitch: 'coin', round: 'register', windfall: 'up', bought: 'register', grant: 'register', hire: 'hello', left: 'door', report: 'bubble', network: 'hello', post: 'type', clean: 'stamp', drug: 'bubble', open: 'drop' };
+  const CARD = { badge: 'badge', clear: 'clear', ending: 'fanfare', folded: 'broke', theranope: 'caught', sold: 'register', mishap: 'buzz', medium: 'setback', bad: 'crash', kill: 'trombone', bite: 'caught', job: 'done', pitch: 'coin', round: 'register', windfall: 'up', bought: 'register', grant: 'register', hire: 'hello', left: 'door', fired: 'door', report: 'bubble', network: 'hello', post: 'type', clean: 'stamp', drug: 'bubble', open: 'drop' };
   const card = f => (f.kind === 'ending' && CARD[f.key]) || (f.kind === 'pitch' && !f.good && 'no') || CARD[f.kind] || 'paper';
 
   let ctx, out;

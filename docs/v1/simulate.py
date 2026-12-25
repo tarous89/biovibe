@@ -52,8 +52,11 @@ def wage(stage, lead, city=0, asset=0):
     return B['wages']['city'][city] * (x['stage'][stage - 1] * x['asset'][asset] if lead == 'expert' else 1)
 
 
-def job_fee(stage, lead, agents, hype=0, city=0, asset=0):
-    lab = S[stage]['labor']
+def job_fee(stage, lead, agents, hype=0, city=0, asset=0, seconds=None):
+    """Pay for one job: everybody on it is paid by the hour while it runs. Without seconds, an average job of the stage."""
+    if seconds is None:
+        seconds = sum(S[stage]['seconds']) / len(S[stage]['seconds']) * lead_factor(lead, agents)
+    lab = S[stage]['rate'] * seconds / H
     # The game fixes the discount on the day somebody joins. The model uses today's hype.
     cut = max([c for need, c in B['hires']['hypeDiscount'] if hype >= need] or [0]) if lead in ('team', 'expert') else 0
     return lab * (B['leads'][lead]['fee'] * wage(stage, lead, city, asset) * (1 - cut / 100) + B['agents']['feeEach'] * agents)
@@ -186,21 +189,24 @@ class Run:
             lead, agents = 'team', 0
         if lead == 'agi' and (stage < B['agi']['fromStage'] or self.hype < B['agi']['hype']):
             lead = 'expert'
-        extra, base = 0, s['studyCost'][i] * self.city + job_fee(stage, lead, agents, self.hype, *self.where)
+        secs = s['seconds'][i] * lead_factor(lead, agents)
+        extra, base = 0, s['studyCost'][i] * self.city + job_fee(stage, lead, agents, self.hype, *self.where, seconds=secs * (1 + B['mishap']['delayShare']))
         if lead == 'expert' and not self.signed:    # experts are paid once to sign
             self.signed = True
-            base += B['experts']['signingShare'] * job_fee(stage, 'expert', 0, self.hype, *self.where)
+            base += B['experts']['signingShare'] * job_fee(stage, 'expert', 0, self.hype, *self.where) / lead_factor('expert', 0)
         if not rerun and self.r.random() < .35:     # a third of the supported options cost extra
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
             if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:
                 extra = 0                           # cannot afford it, so take the lean option and its risk
                 self.risk[max(2, stage)] += B['decisions']['weakRisk'][stage - 1]
         self.pay(base + extra, stage)
-        secs = s['seconds'][i] * lead_factor(lead, agents)
+        late = False
         if self.r.random() * 100 < B['leads'][lead]['mishap'] + (0 if B['leads'][lead]['supervises'] else B['agents']['mishapEach'] * agents):
-            secs *= 1 + B['mishap']['delayShare'] * (.5 if self.r.random() < .5 else 1)
+            late, secs = True, secs * (1 + B['mishap']['delayShare'] * (.5 if self.r.random() < .5 else 1))
             self.gain(-B['mishap']['hype'])
             self.log['mishap'] += 1
+        if not late:                                # the pay kept ready for a delay was not needed
+            self.cash += job_fee(stage, lead, agents, self.hype, *self.where, seconds=secs * B['mishap']['delayShare'])
         self.tick(secs)
         self.months += s['months'][i]
 
@@ -221,7 +227,9 @@ class Run:
                     ok = self.r.random() < self.p['quiz']
                     self.move(n, B['moves']['reportOk' if ok else 'reportRough'])
                     self.tick(120, False)
-            self.move(n, B['moves']['postTrue'])
+            if self.cash >= B['marketing']['cost'][n - 1] and self.cash + to_come - B['marketing']['cost'][n - 1] > need:
+                self.cash -= B['marketing']['cost'][n - 1]    # one honest post per stage, and it costs money now
+                self.move(n, B['moves']['postTrue'])
         for i in range(len(s['studyCost'])):
             took = False
             for e in ([] if repeat or self.luck is not None else [x for x in SHORT if x['decision'] == f'{n}.{i+1}']):

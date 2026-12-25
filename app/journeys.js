@@ -18,7 +18,7 @@ function journey(kind, seed, start = STARTS[seed % STARTS.length]) {
   const go = (name, args = {}) => { const was = JSON.stringify(s); try { E.run(s, t, name, args, roll); } catch (e) { if (e.name !== 'Error') throw e; assert.equal(JSON.stringify(s), was, `${name} was refused and still changed the company`); return false; } assert(s.cash >= 0 && s.hype >= 0 && s.hype <= 100, 'out of range after ' + name); assert.equal(s.cash, E.sum(s.books.map(b => b[1]))); return true; };
   const tap = () => { const k = pick(E.active(s)); if (!k) return; const st = s.st[k]; const [name, args] = pick([
     ['pitch', { n: k, seat: Math.floor(rnd() * 6), answer: Math.floor(rnd() * 3), hits: Math.floor(rnd() * 4) }], ['buy', { n: k, i: Math.floor(rnd() * 3) }], ['file', { n: k, i: Math.floor(rnd() * 3), ok: rnd() < .5 }], ['network', { n: k, score: Math.floor(rnd() * 4), last: 0 }], ['post', { n: k, words: [0, 1, 2], wrong: Math.floor(rnd() * 4) }],
-    ['hire', { who: pick(E.pool(s))?.id }], ['join', { n: k, who: pick(Object.keys(s.crew)) }], ['fix', { n: k }], ['game', { n: k, i: st.i, stars: Math.floor(rnd() * 4) }], ['wild', { n: k, k: pick(['night', 'press', 'second', 'intro']) }], ['close', { n: k }], ['clean', { id: pick(s.closet)?.id }], ['note', { n: k, k: pick(['A', 'B', 'C']) }], ['keep', { on: rnd() < .2 }]]);
+    ['hire', { who: pick(E.pool(s))?.id }], ['fire', { who: rnd() < .15 ? pick(Object.keys(s.crew)) : 'nobody' }], ['join', { n: k, who: pick(Object.keys(s.crew)) }], ['fix', { n: k }], ['game', { n: k, i: st.i, stars: Math.floor(rnd() * 4) }], ['wild', { n: k, k: pick(['night', 'press', 'second', 'intro']) }], ['close', { n: k }], ['clean', { id: pick(s.closet)?.id }], ['note', { n: k, k: pick(['A', 'B', 'C']) }], ['keep', { on: rnd() < .2 }]]);
     if (name !== 'hire' || args.who) go(name, args); };
   const lead = k => { const free = E.people(s).filter(id => !E.busy(s, id)), of = w => free.filter(id => E.member(id).kind === w); return p.crew === 'any' ? pick([...free, 'you']) : p.crew === 'you' ? 'you' : pick(p.crew === 'agi' && E.agiOk(s, k) && of('agi').length ? of('agi') : of('expert').length ? of('expert') : ['you']); };
   while (!s.end) {
@@ -37,6 +37,7 @@ function journey(kind, seed, start = STARTS[seed % STARTS.length]) {
     // Nothing runs and nothing can be booked. Now the game has to offer a way on.
     if (E.active(s).some(k => E.seatLeft(s, k))) { let got = false; for (const k of E.active(s)) for (let q = 0; q < 8; q++) got = go('pitch', { n: k, seat: q, answer: 1, hits: 3 }) || got; assert(got, 'an open seat that takes no pitch'); continue; }
     if (s.keep) { go('keep', { on: 0 }); continue; }
+    if (!E.broke(s) && E.payroll(s)) { assert(go('fire', { who: Object.keys(s.crew).filter(id => id !== 'you').sort((a, b) => E.rate(s, b) - E.rate(s, a))[0] }), 'the payroll is too high and nobody can be let go'); continue; } // too many people for the next job
     assert(E.broke(s), `DEAD END: ${kind} ${seed}, stage ${E.active(s)}, cash ${s.cash}, ${JSON.stringify(s.st)}`);
     if (packs < 12 && rnd() < p.pays) { packs++; const P = E.packs(s)[1]; E.credit(s, t, P.sku, P.cash, P.rounds); continue; }
     if (E.canSell(s) && rnd() < p.sells) { assert(go('sell')); continue; } assert(go('fold'), 'could not even close the company');

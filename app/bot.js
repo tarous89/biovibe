@@ -7,7 +7,7 @@ const PLAYER = { // chances: right choice, right answer, pitch, buys a report, t
 function play(kind, seed, o = {}) {
   const p = PLAYER[kind]; let x = E.hash('bot' + seed) % 4294967296; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }, roll = k => E.chance('server' + seed, k);
   let t = 1e12, log = [], n = 0, slept = 0; const s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || {}) }, t, 'seed' + seed);
-  const go = (name, args) => { t += o.act || 0; const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|open|desk|closed|Nobody|starving|Not enough|spare|speed|another job|Late|late/.test(e.message)) throw e; return null; } };
+  const go = (name, args) => { t += o.act || 0; const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|could not pay|open|desk|closed|Nobody|starving|Not enough|spare|speed|another job|Late|late/.test(e.message)) throw e; return null; } };
   if (!o.start) { const a = E.hash('a' + seed) % 7; if (B.start.asset[a][1] <= 140000) s.pick[2] = a; }
   while (!s.end && ++n < 900) {
     if (s.limbo) { const l = E.ideas(s), good = l.filter(i => E.sound(i.style)); go('next', { k: ((rnd() < p.fit && good[0]) || l[Math.floor(rnd() * l.length)]).key }); continue; }
@@ -16,7 +16,7 @@ function play(kind, seed, o = {}) {
     for (const k of E.active(s)) {
       const st = s.st[k]; if (s.jobs[k] || st.ready) continue; const i = st.i;
       const raise = () => { for (let q = 0; q < E.investors(s, k).length; q++) if (E.seatOpen(s, k, q)) { const ok = rnd() < p.pitch, Q = E.question(s, k, q); may('pitch', { n: k, seat: q, answer: ok ? Q.right : (Q.right + 1) % 3, hits: 3 }); } };
-      if (i === 0 && !st.redo) { if (k === 1) { may('test', { seen: [[0, 1, 2], [0, 1, 2], [0, 1, 2]], stars: 3 }); } if (st.post === null) go('post', { n: k, words: [2, 2, 2], wrong: 0 });
+      if (i === 0 && !st.redo) { if (k === 1) { may('test', { seen: [[0, 1, 2], [0, 1, 2], [0, 1, 2]], stars: 3 }); } if (st.post === null) may('post', { n: k, words: [2, 2, 2], wrong: 0 });
         E.ST(k).reports.forEach((r, q) => { if (!st.reports[q] && rnd() < p.reports) { if (s.cash < r[0] * 1.5) raise(); if (may('buy', { n: k, i: q })) go('file', { n: k, i: q, ok: rnd() < p.quiz }); } }); }
       if (k === 1 && i === 1 && !s.seen) go('test', { seen: [[0], [0], [0]], stars: 2 });
       const all = E.options(s, k, i), cut = all.find(q => q[4] === 'short'), fit = all.filter(q => E.sound(q[4])), bad = all.filter(q => !E.sound(q[4]) && q[4] !== 'short');
@@ -37,6 +37,7 @@ function play(kind, seed, o = {}) {
     if (s.grant) { t = Math.max(t, s.grant.due) + 1000; E.tick(s, t); continue; }
     if (E.broke(s)) { if (E.canApply(s) && o.grant !== false && kind !== 'fool') { go('apply'); continue; } if (E.canSell(s) && s.sold < p.sell) go('sell'); else go('fold'); continue; }
     if (E.active(s).some(k => s.st[k].ready)) continue;
+    { const dear = Object.keys(s.crew).filter(id => id !== 'you').sort((a, b) => E.rate(s, b) - E.rate(s, a))[0]; if (dear) { go('fire', { who: dear }); continue; } } // the payroll is too high for the next job
     throw Error(`Stuck at ${JSON.stringify({ at: E.active(s), cash: s.cash, st: s.st[E.focus(s)] })}`);
   }
   return { s, log, t, roll };

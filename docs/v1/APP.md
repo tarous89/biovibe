@@ -83,8 +83,8 @@ Every activity is a short game about the player's own drug, disease and next ste
 | Fundraising | A list of all investors, grouped by stage, with the hype each one wants. Pitch each open seat once: three slides, then one question |
 | Research | Paid reports, each a small case, with a clue and hype |
 | Hiring | Swipe through five CVs, keep or shred, check references, choose one. Freelancers, experts, partners, employees and AI agents are all recruited here |
-| Networking | Once per stage for 10% of that stage's labor. Finding two of three useful people wins an introduction. |
-| Marketing | One post per stage. A true post gives 2 hype and lowers risk by 1. Each false claim left in it adds 2 hype and 3 risk. Repeats are for fun. |
+| Networking | At any time, for a price that rises with the stage and doubles with every visit in the same stage. A conference, an investor dinner, a patient group meeting, an advisory board. Finding two of three useful people wins an introduction. |
+| Marketing | At any time, for a price that rises with the stage and doubles with every post in the same stage. A true post gives 2 hype and lowers risk by 1. Each false claim left in it adds 2 hype and 3 risk. |
 
 **Wildcards:** warm introduction (pitch one missed investor again), night shift (a fifth off the running step), second opinion (cross out one weak option), good press (3 hype and 1 risk).
 

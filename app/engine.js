@@ -14,7 +14,7 @@ const Engine = ((C, B, EV) => {
   const shuffle = (s, key, a) => a.map((x, i) => [draw(s, key + '.' + i), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 
   /* ---------- the company ---------- */
-  const fresh = () => ({ i: 0, tries: 0, rep: false, redo: false, ready: 0, done: 0, choices: [], played: [], notes: {}, reports: {}, met: null, post: null });
+  const fresh = () => ({ posts: 0, meets: 0, i: 0, tries: 0, rep: false, redo: false, ready: 0, done: 0, choices: [], played: [], notes: {}, reports: {}, met: null, post: null });
   function found(o, now, seed, past = []) {
     const pick = (k, i) => { need(B.start[k][i], 'Pick one of the options.'); return B.start[k][i]; };
     const b = pick('background', o.background), c = pick('city', o.city), a = pick('asset', o.asset), cost = b[1] + c[1] + a[1], name = String(o.name || '').trim().replace(/\s+/g, ' ').slice(0, 28);
@@ -104,15 +104,16 @@ const Engine = ((C, B, EV) => {
     Object.values(s.jobs || {}).forEach(j => up(j, 'spent', 'fee', 'cash')); Object.values(s.st || {}).forEach(x => (x.choices || []).forEach(c => up(c, 'cash'))); Object.values(s.rounds || {}).forEach(r => { up(r, 'total'); (r.seats || []).forEach(x => up(x, 'amount')); });
     s.unit = UNIT; return s;
   }, load = text => upgrade(JSON.parse(text));
-  const purse = s => s.cash - (s.keep ? s.paid || 0 : 0);
-  const add = (s, label, x) => { s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
+  // Payroll that could not be paid yet is a debt. It is taken from the next money that comes in.
+  const purse = s => s.cash - (s.keep ? s.paid || 0 : 0) - Math.floor(s.owe || 0);
+  const add = (s, label, x, merge) => { if (merge && s.books.at(-1)?.[0] === label) { s.cash += x; s.books.at(-1)[1] += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } return; } s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
   const gain = (s, x) => { s.hype = clamp(s.hype + x, 0, 100); };
   const lite = (s, n) => s.drug.lite && n === 3 ? B.backup.stage3 : 1;
   const study = (s, n, i, extra) => Math.ceil(ST(n).studyCost[i] * s.city * lite(s, n)) + (extra ? Math.ceil(ST(n).studyCost[i] * B.decisions.fundedShare) : 0);
   const funded = (s, n, i, k) => !(n === 1 && i < 2) && !!options(s, n, i).find(o => o[0] === k)?.[3];
   // What the steps left in the open stages still cost. Extras may not touch that money.
   // Between two drugs it is the whole stage the next one starts in, so nobody can hire themselves broke while choosing an idea.
-  const reserve = (s, skip) => s.limbo ? sum(ST(s.limbo.restart).studyCost.map(c => Math.ceil(c * s.city))) : sum(active(s).map(n => { const st = s.st[n], from = st.ready ? 99 : st.i + (s.jobs[n] || skip === n ? 1 : 0); return sum(steps(s, n).map((_, i) => i >= from ? study(s, n, i) : 0)); }));
+  const reserve = (s, skip) => s.limbo ? sum(ST(s.limbo.restart).studyCost.map(c => Math.ceil(c * s.city))) : toPay(s) + sum(active(s).map(n => { const st = s.st[n], from = st.ready ? 99 : st.i + (s.jobs[n] || skip === n ? 1 : 0); return sum(steps(s, n).map((_, i) => i >= from ? study(s, n, i) : 0)); }));
   const factor = (s, n) => roundAt(n) <= s.best && !s.rounds[roundAt(n)] ? B.rounds.repeatMilestone : s.rounds[roundAt(n)]?.k ?? 1;
   const terms = (s, n) => { const r = ST(roundAt(n)).round, k = factor(s, n); return { min: Math.round(r.min * k), max: Math.round(r.max * k), name: r.name }; };
   const early = (s, n) => roundAt(n) === 1 ? B.earlyInvestors.seats : roundAt(n) < LAST ? [B.earlyInvestors.later] : [];
@@ -155,27 +156,36 @@ const Engine = ((C, B, EV) => {
   const isTeam = id => !['agent', 'agi'].includes(member(id).kind), people = s => Object.keys(s.crew).filter(id => member(id).kind !== 'agent'), agents = s => Object.keys(s.crew).filter(id => member(id).kind === 'agent');
   const busy = (s, id) => Object.values(s.jobs).find(j => j.who === id || j.help.includes(id));
   const cut = s => (B.hires.hypeDiscount.filter(x => s.hype >= x[0]).pop() || [0, 0])[1];
-  // What somebody charges for one job, as a share of the stage's labor. Machines cost the same everywhere. People cost what the city costs.
+  // What somebody is paid for an hour of running work, as a share of the stage's rate. Machines cost the same everywhere. People cost what the city costs.
   // Experts also charge for the stage and for how rare the technology is. The hype discount is fixed on the day somebody joins.
   const wage = (s, m, n) => B.wages.city[s.pick[1]] * (m.kind === 'expert' ? B.experts.stage[n - 1] * B.experts.asset[s.pick[2]] : 1);
   const fee = (s, id, n, off = s.crew[id] ? s.crew[id].cut || 0 : cut(s)) => { const m = member(id); return m.kind === 'agent' ? B.agents.feeEach : m.kind === 'agi' ? B.leads.agi.fee : B.leads[m.kind].fee * (m.hire ? B.hires.feeFactor : 1) * wage(s, m, n) * (1 - off / 100); };
-  const now_ = s => focus(s) || s.limbo?.restart || 1, jobFee = (s, id, n = now_(s)) => Math.ceil(ST(n).labor * fee(s, id, n));
+  // Everybody who has signed is paid by the hour while work is running, whoever does the work. The rate follows the stage the company is in.
+  const now_ = s => Math.max(0, ...active(s)) || s.limbo?.restart || 1, rate = (s, id, n = now_(s)) => id === 'you' ? 0 : Math.ceil(ST(n).rate * fee(s, id, n));
+  const payroll = (s, n = now_(s)) => sum(Object.keys(s.crew).map(id => rate(s, id, n)));
+  // What the jobs that are running will still cost in pay.
+  // A delay makes a job a fifth longer, so that much more is kept ready until the job has had its trouble.
+  const spare = j => j.fix ? 0 : j.total * 1000 * B.mishap.delayShare, toPay = (s, per = payroll(s)) => { const left = Math.max(0, ...Object.values(s.jobs).map(j => j.due + spare(j) - s.clock)); return Math.ceil(per * left / H); };
+  // What somebody new would be paid while the jobs that are running go on. Nobody is taken on who can't be paid that long.
+  const carry = (s, id) => toPay(s, rate(s, id));
+  function settle(s) { const x = Math.min(Math.floor(s.owe || 0), Math.max(0, s.cash - (s.keep ? s.paid || 0 : 0))); if (x > 0) { s.owe -= x; add(s, 'Payroll', -x, true); } }
   const good = (s, n, i, m) => m.good.includes(`${n}.${i + 1}`), pace = (s, n, i, m) => B.leads[m.kind].time * (good(s, n, i, m) ? C.play.good : 1);
   const agiOk = (s, n) => n >= B.agi.fromStage && s.hype >= B.agi.hype;
   function quote(s, n, who, k, choice) {
     const i = s.st[n].i, m = member(who), l = B.leads[m.kind], fits = good(s, n, i, m), quick = steps(s, n)[i].fast && known(s, steps(s, n)[i].fast) ? C.play.asked : 1, p = s.st[n].played[i], done = p === undefined || s.st[n].redo ? 0 : C.play.cut[p];
-    return {
+    const q = {
       seconds: Math.round(ST(n).seconds[i] * lite(s, n) * quick * Math.max(B.minTimeFactor, pace(s, n, i, m) * B.agents.timeMultiplier[k] * (1 - done))),
-      study: study(s, n, i, !s.st[n].redo && funded(s, n, i, choice)), labor: jobFee(s, who, n) + Math.ceil(ST(n).labor * B.agents.feeEach) * k,
+      study: study(s, n, i, !s.st[n].redo && funded(s, n, i, choice)), labor: 0,
       risk: Math.round(l.mishap * (fits ? C.play.calm : 1)) + (l.supervises ? 0 : B.agents.mishapEach * k), good: fits
     };
+    q.labor = Math.ceil(payroll(s) * q.seconds * (1 + B.mishap.delayShare) / 3600); return q; // the most everybody on the payroll can cost while this job runs, a delay included
   }
   const isLast = (s, n, i = s.st[n].i) => i === steps(s, n).length - 1;
   // The round closes with the last booking of the stage. Series A waits for both stages 4 and 5.
   const closes = (s, n) => isLast(s, n) && !round(s, n).closed && !active(s).some(m => m !== n && roundAt(m) === roundAt(n) && !(s.st[m].ready || s.jobs[m]?.last));
   function book(s, now, n, choice, who, help = []) {
     const st = s.st[n]; need(active(s).includes(n) && !st.ready, 'That stage is not open.'); need(!s.jobs[n], 'One job at a time in each stage.');
-    const i = st.i, redo = st.redo, k = help.length, J = steps(s, n)[i], id = J.id, L = ST(n).labor;
+    const i = st.i, redo = st.redo, k = help.length, J = steps(s, n)[i], id = J.id;
     need(s.crew[who] && member(who).kind !== 'agent' && help.every(h => agents(s).includes(h)) && new Set(help).size === k, 'They do not work here yet.');
     need(!busy(s, who) && !help.some(h => busy(s, h)), 'They are on another job.'); need(k <= s.slots, 'You can’t supervise that many agents yet.'); need(member(who).kind !== 'agi' || agiOk(s, n), `AGI only answers companies with ${B.agi.hype} hype.`);
     if (redo) choice = st.choices[i].choice;
@@ -186,8 +196,7 @@ const Engine = ((C, B, EV) => {
     if (closes(s, n)) closeRound(s, now, n);
     if (n === 1 && i === 0) s.drug.tgt = ABC.indexOf(choice); if (n === 1 && i === 1) s.drug.ind = ABC.indexOf(choice);
     if (q.study) add(s, `${id} study cost`, -q.study);
-    const own = jobFee(s, who, n); if (own) { add(s, `${id} ${member(who).name}`, -own); s.crew[who].paid += own; }
-    help.forEach(h => { const f = Math.ceil(L * B.agents.feeEach); add(s, `${id} ${member(h).name}`, -f); s.crew[h].paid += f; });
+    const own = 0;
     let got = {}, ok = true, bill = 0;
     if (redo) ok = st.choices[i].ok;
     else if (o[4] === 'short') { // looks great, pays now, goes into the closet
@@ -206,10 +215,10 @@ const Engine = ((C, B, EV) => {
   // Resources can join while a job runs and cost only the share of the work that is left.
   function joinQuote(s, now, n, id) {
     const j = s.jobs[n]; if (!j || !s.crew[id] || id === j.who || busy(s, id)) return null;
-    const m = member(id), left = Math.max(0, j.due - now), share = Math.min(1, left / (j.total * 1000)), l = B.leads[member(j.who).kind], L = ST(n).labor;
-    if (m.kind === 'agent') return j.help.length >= s.slots ? null : { cost: Math.ceil(L * B.agents.feeEach * share), left: Math.round(left * B.agents.timeMultiplier[j.help.length + 1] / B.agents.timeMultiplier[j.help.length]), risk: l.supervises ? 0 : B.agents.mishapEach * share };
+    const m = member(id), left = Math.max(0, j.due - now), share = Math.min(1, left / (j.total * 1000)), l = B.leads[member(j.who).kind];
+    if (m.kind === 'agent') return j.help.length >= s.slots ? null : { cost: 0, left: Math.round(left * B.agents.timeMultiplier[j.help.length + 1] / B.agents.timeMultiplier[j.help.length]), risk: l.supervises ? 0 : B.agents.mishapEach * share };
     if (m.kind === 'agi' && !agiOk(s, n)) return null;
-    const speed = pace(s, n, j.i, m) / pace(s, n, j.i, member(j.who)); return speed >= 1 ? null : { cost: Math.ceil(L * fee(s, id, n) * share), left: Math.round(left * speed), risk: 0, lead: true };
+    const speed = pace(s, n, j.i, m) / pace(s, n, j.i, member(j.who)); return speed >= 1 ? null : { cost: 0, left: Math.round(left * speed), risk: 0, lead: true };
   }
   function join(s, now, n, id) {
     const q = joinQuote(s, now, n, id), j = s.jobs[n]; need(q, 'They can’t speed this one up.'); need(q.cost <= free(s) && q.cost <= purse(s), 'Not enough spare cash.');
@@ -231,7 +240,7 @@ const Engine = ((C, B, EV) => {
   /* ---------- time ---------- */
   // Hype fades only while work is running, and faster the higher it is.
   function pass(s, to) {
-    if (to <= s.clock) return; if (Object.keys(s.jobs).length) s.fade += to - s.clock; s.clock = to;
+    if (to <= s.clock) return; if (Object.keys(s.jobs).length) { const dt = to - s.clock, n = now_(s); s.fade += dt; for (const id of Object.keys(s.crew)) { const x = rate(s, id, n) * dt / H; if (x) { s.crew[id].paid += x; s.owe = (s.owe || 0) + x; } } } s.clock = to; settle(s);
     for (;;) { const per = B.hype.decay.filter(d => s.hype >= d.from).pop().hoursPerPoint * H; if (s.fade < per || s.hype <= 0) break; s.fade -= per; gain(s, -1); }
     if (s.hype <= 0) s.fade = 0;
   }
@@ -322,7 +331,7 @@ const Engine = ((C, B, EV) => {
   function setback(s, now, n, sev, kind, key, more) {
     const st = s.st[n], h = -B.setbacks[sev].hype, out = [feed(s, now, kind, key, { h, sev, stage: n, no: s.drug.no, ...more })]; gain(s, h); delete s.causes[at2(n)];
     if (sev === 'medium') { st.redo = true; st.rep = true; }
-    if (sev === 'bad') { s.st[n] = { ...fresh(), tries: st.tries, rep: true, reports: st.reports, met: st.met, post: st.post, notes: st.notes }; out.push(badge(s, now, 'back_to_start')); }
+    if (sev === 'bad') { s.st[n] = { ...fresh(), tries: st.tries, rep: true, reports: st.reports, met: st.met, post: st.post, posts: st.posts, meets: st.meets, notes: st.notes }; out.push(badge(s, now, 'back_to_start')); }
     if (sev === 'kill') { bury(s, now, 'dead', n, key); out.push(badge(s, now, 'buried')); } else out.push(badge(s, now, 'first_setback'));
     return out.filter(Boolean);
   }
@@ -419,23 +428,31 @@ const Engine = ((C, B, EV) => {
   const hiredNow = s => Object.keys(s.crew).filter(id => member(id).hire).length, desk = s => hiredNow(s) < s.desks;
   const pool = s => C.crew.filter(m => m.id !== 'you' && !s.crew[m.id] && !s.gone[m.id] && (m.from || 1) <= s.peak && (!m.hire || desk(s)) && (m.kind !== 'agent' || agents(s).length < s.slots) && (m.kind !== 'agi' || s.hype >= B.agi.hype));
   // Experts and employees are paid once for signing. Freelancers and service providers only charge per job.
-  const signing = (s, id) => member(id).kind === 'expert' ? Math.ceil(jobFee(s, id) * B.experts.signingShare) : member(id).hire ? Math.ceil(ST(now_(s)).labor * B.hires.retainerShareOfLabor * wage(s, member(id), now_(s)) * (1 - cut(s) / 100)) : 0;
+  const signing = (s, id) => { const n = now_(s), job = sum(ST(n).seconds) / ST(n).seconds.length / 3600; return member(id).kind === 'expert' ? Math.ceil(rate(s, id) * job * B.experts.signingShare) : member(id).hire ? Math.ceil(rate(s, id) * job * B.hires.retainerShare) : 0; }
   function hire(s, now, id) {
-    const m = member(id); need(m && !s.end && pool(s).includes(m), 'No desk for that yet.'); const cost = signing(s, id), n = focus(s) || s.limbo?.restart || 1; need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.');
+    const m = member(id); need(m && !s.end && pool(s).includes(m), 'No desk for that yet.'); const cost = signing(s, id), n = focus(s) || s.limbo?.restart || 1; need(cost <= purse(s) && cost + carry(s, id) <= free(s), 'You could not pay them while this job runs.');
     if (cost) add(s, `${m.name} signed`, -cost); s.crew[id] = { paid: cost, cut: isTeam(id) ? cut(s) : 0 }; const fx = move(s, n, m.fx, `${m.name} joined`);
     if (m.kind === 'agent') return [s.badges.first_ai ? feed(s, now, 'hire', id, { face: m.face, ...fx }) : badge(s, now, 'first_ai', fx)].filter(Boolean);
     return [feed(s, now, 'hire', id, { face: m.face, cash: -cost || undefined, ...fx }), badge(s, now, 'first_hire', { face: m.face }), hiredNow(s) > 2 && badge(s, now, 'full_desks')].filter(Boolean);
   }
-  const ticket = (s, n = focus(s)) => B.networking.ticket[n - 1];
+  // Letting somebody go ends their pay. People talk about it, and if the next steps were theirs, the work gets riskier. Nobody comes back.
+  const needed = (s, id) => { const a = active(s), next = a.length ? Math.max(...a) + 1 : s.limbo?.restart; return member(id).good.some(g => { const [n, i] = g.split('.').map(Number); return n === next || a.includes(n) && i - 1 >= s.st[n].i; }); };
+  function fire(s, now, id) {
+    const m = member(id); need(m && id !== 'you' && s.crew[id], 'They do not work here.'); need(!busy(s, id), 'Not in the middle of a job.'); const n = now_(s), machine = !isTeam(id), r = !machine && needed(s, id) ? B.firing.risk[n - 1] : 0;
+    delete s.crew[id]; s.gone[id] = 1; const fx = move(s, n, [-(machine ? B.firing.machineHype : B.firing.hype), r], `${m.name} was let go`, r ? { step: 'the team', later: `${m.name} knew how to do this. ${m.name} no longer works here.` } : null);
+    return [feed(s, now, 'fired', id, { face: m.face, ...fx })];
+  }
+  // Networking and marketing are there at any time. Every time in the same stage costs twice as much as the time before.
+  const ticket = (s, n = focus(s)) => B.networking.ticket[n - 1] * B.networking.again ** (s.st[n]?.meets || 0), adCost = (s, n = focus(s)) => B.marketing.cost[n - 1] * B.marketing.again ** (s.st[n]?.posts || 0);
   function network(s, now, n, score, last) {
-    const st = s.st[n]; need(st && !st.done && st.met === null, 'The conference is over.'); const cost = ticket(s, n); need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.');
+    const st = s.st[n]; need(st && !st.done, 'Not now.'); const cost = ticket(s, n); need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.'); st.meets = (st.meets || 0) + 1;
     add(s, 'Conference ticket', -cost); st.met = clamp(Math.round(+score) || 0, 0, 3); const good_ = st.met >= 2; if (good_) wild(s, 'intro'); last = clamp(Math.round(+last) || 0, 0, C.asks.length - 1);
     const fx = move(s, n, good_ ? B.moves.networkOk : B.moves.networkNo, good_ ? 'You asked the right people' : 'You asked a brand strategist about biology');
     return { good: good_, out: [feed(s, now, 'network', good_ ? 'intro' : 'card', { ask: last, face: 12, stage: n, ...fx })] };
   }
   // wrong: how many false claims the player left in the post
   function post(s, now, n, quote_, wrong) {
-    const st = s.st[n]; need(st && !st.done && st.post === null, 'One post counts per stage.'); wrong = clamp(Math.round(+wrong) || 0, 0, 3); st.post = wrong; const [h, r] = B.moves.postFalse;
+    const st = s.st[n]; need(st && !st.done, 'Not now.'); const cost = adCost(s, n); need(cost <= purse(s) && cost <= free(s), 'That would leave the rest of the stage unpaid.'); add(s, 'Marketing', -cost); st.posts = (st.posts || 0) + 1; wrong = clamp(Math.round(+wrong) || 0, 0, 3); st.post = wrong; const [h, r] = B.moves.postFalse;
     const fx = move(s, n, wrong ? [h * wrong + 1, r * wrong] : B.moves.postTrue, wrong ? `Your post had ${wrong} ${wrong === 1 ? 'claim' : 'claims'} you can’t prove` : 'Your post was true', wrong ? { step: 'the post', later: 'Somebody saved a screenshot and asked for the data.' } : null);
     s.true = wrong ? 0 : s.true + 1;
     return [wrong ? badge(s, now, 'screenshot') : s.true > 2 && badge(s, now, 'truthful'), feed(s, now, 'post', wrong ? 'boast.' + (wrong > 1 ? 1 : 0) : 'true.' + (n - 1) % C.posts.length, { words: (Array.isArray(quote_) ? quote_ : []).slice(0, 6).map(x => clamp(+x || 0, 0, 2)), d: n > 1 ? n + 1 : st.i < 2 ? 0 : st.i < 4 ? 1 : 2, stage: n, ...fx })].filter(Boolean).reverse();
@@ -463,7 +480,7 @@ const Engine = ((C, B, EV) => {
     game: (s, t, a) => play(s, t, int(a.n), int(a.i), a.stars), note: (s, t, a) => note(s, int(a.n), a.k), book: (s, t, a) => book(s, t, int(a.n), a.choice, a.who, Array.isArray(a.help) ? a.help : []), join: (s, t, a) => join(s, t, int(a.n), a.who),
     fix: (s, t, a) => fix(s, t, int(a.n)), pitch: (s, t, a) => pitch(s, t, int(a.n), int(a.seat), a.answer, a.hits), buy: (s, t, a) => buyReport(s, int(a.n), int(a.i)), file: (s, t, a) => report(s, t, int(a.n), int(a.i), a.ok),
     close(s, t, a) { const n = roundAt(int(a.n)); need(active(s).some(x => roundAt(x) === n) && s.rounds[n]?.seats[0], 'Talk to the first investor before you close.'); closeRound(s, t, n); return { out: [s.feed.find(f => f.kind === 'round')] }; },
-    hire: (s, t, a) => ({ out: hire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
+    hire: (s, t, a) => ({ out: hire(s, t, a.who) }), fire: (s, t, a) => ({ out: fire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
     seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
     keep(s, t, a) { s.keep = a.on ? 1 : 0; },
     apply: (s, t) => apply(s, t), sell: (s, t) => ({ out: sell(s, t) }), fold: (s, t) => ({ out: fold(s, t) }), next: (s, t, a) => restart(s, t, a.k), open: (s, t, a, roll) => open(s, t, int(a.n), roll),
@@ -475,10 +492,10 @@ const Engine = ((C, B, EV) => {
   // Returns what the action did. Throws a readable reason when it is not possible, and then nothing has changed.
   function run(s, now, name, args = {}, roll, tools) {
     need(Object.hasOwn(DO, name), 'Unknown action.'); need(!s.end || name === 'seen', 'This company has ended.'); const before = tick(s, now);
-    const got = DO[name](s, now, args, roll || (k => chance('local' + s.seed, k)), tools); const after = tick(s, now); return { got, before, after };
+    const got = DO[name](s, now, args, roll || (k => chance('local' + s.seed, k)), tools); settle(s); const after = tick(s, now); return { got, before, after };
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, jobFee, wage, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, rate, payroll, toPay, carry, fire, needed, adCost, wage, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, pool, signing, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

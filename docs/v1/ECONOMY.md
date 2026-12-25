@@ -4,9 +4,11 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 
 ## How money moves
 
-- **Every job has a study cost.** It pays for materials, labs, clinics and overheads. The only free one is 1.1. Doing the work yourself saves the labor fee, not the study cost.
-- **Labor is optional.** You, a scientist, an expert or AGI can lead, with up to five AI agents. See [TEAMS.md](TEAMS.md).
-- **Nothing is charged while the player is away.** No payroll timer, and hype stands still when no work is running. The cost of time appears when work has to be repeated.
+- **Every job has a study cost.** It pays for materials, labs, clinics and overheads. The only free one is 1.1. Doing the work yourself does not save it.
+- **People are paid by the hour.** Everybody who signed is on the payroll until the player lets them go, whoever leads the job. The hourly rate stands for a monthly salary. Only the founder is free. See [TEAMS.md](TEAMS.md).
+- **Pay runs only while work runs.** Nothing is charged while no job is running, so a player who is away between jobs loses nothing, and hype stands still too. A job can only be booked when its study cost and the payroll for its whole length, a delay included, are in the bank. Pay that could not be paid is taken from the next money that comes in.
+- **Letting somebody go** stops their pay at once. It costs 3 hype, 1 for a machine, and they never come back. If the steps they are good at are still ahead in this stage or the next, risk rises by 4 points in stage 1 up to 9 in stage 10, and a later failure names the empty desk.
+- **Marketing and networking can be done at any time and always cost money.** The second time in the same stage costs double, the third four times as much. A new stage starts at the first price again.
 - **Optional spending is blocked when it would leave the stage's own study costs unpaid.** Nobody goes broke in the first ten minutes over a report.
 - **Reports cost money** and give a clue, 3 hype and 2 points less risk. A rough one gives 1 hype and 1 point more risk. The answer is still explained.
 
@@ -29,38 +31,38 @@ The last column is the squeeze. It falls a little with every stage from 2 on, an
 
 Reviewed on 25 December 2026 on the owner's request. The numbers are in `experts`, `wages`, `hires` and `leads` in [balance.json](balance.json).
 
-| Who | To sign | Per job, share of the stage's labor |
+| Who | To sign | Pay for an hour of running work, share of the stage's rate |
 | --- | --- | --- |
 | Freelancer or service provider | Nothing | 40% × city |
-| Employee | Half of the stage's labor × city, once | 24% × city |
-| **Expert** | 60% of one job, once. Never free | 100% × city × technology × stage |
+| Employee | Half of their pay for an average job of the stage | 24% × city |
+| **Expert** | A quarter of their pay for an average job. Never free | 100% × city × technology × stage |
 | AI agent | Nothing | 10% |
 | AGI | Nothing | 300% |
 
-Hype takes 5, 10 or 15% off for people who join at 25, 50 or 75 hype. The discount stays with them.
+Hype takes 5, 10 or 15% off for people who join at 25, 50 or 75 hype. The discount stays with them. Everybody's pay follows the stage the company is in, so the same person costs more later.
 
 | What changes an expert's price | Lowest | Others |
 | --- | --- | --- |
 | City. The same for all people | Warsaw −15% | Berlin −5%, London +5%, Zurich and Boston +15%, San Francisco +25% |
 | Technology. Experts only | Small molecule 0% | Novel target +5%, antibody +10%, ADC +15%, RNA +20%, cell and gene therapy +30% |
-| Stage. Experts only, on top of the higher labor | Stage 1 0% | 5 points more in every stage, +45% in stage 10 |
+| Stage. Experts only, on top of the higher rate | Stage 1 0% | 5 points more in every stage, +45% in stage 10 |
 
-| Stage | Labor | Expert, one job | Expert, to sign | Freelancer, one job | Study cost, average job | Expert jobs a medium round can pay for after the work |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | $42,000 | $42,000 | $25,200 | $16,800 | $18,000 | 10.4 |
-| 2 | $120,000 | $126,000 | $75,600 | $48,000 | $120,000 | 8.3 |
-| 3 | $400,000 | $440,000 | $264,000 | $160,000 | $400,000 | 3.0 |
-| 4 | $900,000 | $1,035,000 | $621,000 | $360,000 | $900,000 | 3.5 |
-| 5 | $950,000 | $1,140,000 | $684,000 | $380,000 | $950,000 | shared with 4 |
-| 6 | $1,300,000 | $1,625,000 | $975,000 | $520,000 | $1,100,000 | 1.2 |
-| 7 | $2,800,000 | $3,640,000 | $2,184,000 | $1,120,000 | $2,833,333 | 1.2 |
-| 8 | $5,500,000 | $7,425,000 | $4,455,000 | $2,200,000 | $6,000,000 | 1.1 |
-| 9 | $11,000,000 | $15,400,000 | $9,240,000 | $4,400,000 | $14,000,000 | 1.0 |
-| 10 | $11,500,000 | $16,675,000 | $10,005,000 | $4,600,000 | $9,333,333 | 0.3 |
+| Stage | Expert, an hour | Expert, to sign | Freelancer, an hour | Employee, an hour | AI agent, an hour | Study cost, average job | Marketing, first time | Networking, first time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | $2,000,000 | $6,667 | $800,000 | $480,000 | $200,000 | $18,000 | $2,000 | $4,000 |
+| 2 | $2,520,000 | $42,000 | $960,000 | $576,000 | $240,000 | $120,000 | $4,000 | $8,000 |
+| 3 | $3,080,000 | $256,667 | $1,120,000 | $672,000 | $280,000 | $400,000 | $8,000 | $15,000 |
+| 4 | $3,680,000 | $613,333 | $1,280,000 | $768,000 | $320,000 | $900,000 | $12,000 | $25,000 |
+| 5 | $3,960,000 | $660,000 | $1,320,000 | $792,000 | $330,000 | $950,000 | $15,000 | $30,000 |
+| 6 | $4,625,000 | $1,156,250 | $1,480,000 | $888,000 | $370,000 | $1,100,000 | $20,000 | $40,000 |
+| 7 | $5,980,000 | $2,242,500 | $1,840,000 | $1,104,000 | $460,000 | $2,833,333 | $30,000 | $60,000 |
+| 8 | $8,370,000 | $4,185,000 | $2,480,000 | $1,488,000 | $620,000 | $6,000,000 | $45,000 | $90,000 |
+| 9 | $11,480,000 | $8,610,000 | $3,280,000 | $1,968,000 | $820,000 | $14,000,000 | $70,000 | $140,000 |
+| 10 | $12,760,000 | $12,760,000 | $3,520,000 | $2,112,000 | $880,000 | $9,333,333 | $100,000 | $200,000 |
 
-A small molecule in a city with average pay and no hype. Stage 1 includes the $300,000 the company starts with.
+A small molecule in a city with average pay and no hype. An hour means an hour of waiting with work running. In stage 1 a job takes under a minute, so an expert costs about $12,000 for it. In Phase III a job takes hours.
 
-**Conference tickets** used to cost 10% of labor, which made one conference in Phase III cost $1.1 million. They now go from $4,000 to $200,000, which is a ticket at first and a booth at the end.
+**What this changes for the player.** A big team is fast and expensive for every hour of work, also for the people who are not on the job. Keeping an expert from stage 3 through a stage where nothing fits them costs real money, so letting people go is a real choice. It replaces the fee per job that was charged until 25 December 2026.
 
 ## Compared with real companies
 

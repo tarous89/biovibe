@@ -219,6 +219,18 @@ Among the candidates there is now always an expert, as long as one is left to re
 
 The chance to win is about the same as before. Running companies keep the people they signed. No one had finished a company yet, so the ranking season stays the same.
 
+## Salaries, letting go, marketing at any time, 25 December 2026
+
+Three points from the owner, the same day. The rules are the owner's, the numbers are ours. Details in [ECONOMY.md](ECONOMY.md#how-money-moves) and [TEAMS.md](TEAMS.md).
+
+| Point | What was done |
+| --- | --- |
+| Resources were a payment per job. A monthly salary was planned, shown as an hourly rate | Everybody who signed is paid by the hour while work runs, whoever leads, until they are let go. The fee per job is gone. Pay stops when no job runs, so being away between jobs still costs nothing. Unpaid pay is taken from the next money |
+| Resources can be fired. It lowers hype, and raises risk if they mattered for the next stage | "Let go" on each person's page, with one confirmation. 3 hype, 1 for a machine. 4 to 9 points of risk if their steps are still ahead in this stage or the next, named when something fails later. Nobody comes back |
+| Marketing and networking at any time, for money | Both can be repeated. Marketing now costs $2,000 to $100,000, networking $4,000 to $200,000, and each repeat in the same stage costs double. Networking is a conference, an investor dinner, a patient group meeting or an advisory board, in turn |
+
+Stage rates in `balance.json` replace `labor`. They were set so that a job costs about what it did, and the win rates stayed: careful about half, average about a third. A job is only booked when the payroll for its length plus one delay is in the bank, and the unused part stays in the bank.
+
 ## Sound, 24 December 2026
 
 | Topic | Decision |
