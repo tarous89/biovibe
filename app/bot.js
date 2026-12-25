@@ -6,7 +6,7 @@ const PLAYER = { // chances: right choice, right answer, pitch, buys a report, t
 };
 function play(kind, seed, o = {}) {
   const p = PLAYER[kind]; let x = E.hash('bot' + seed) % 4294967296; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }, roll = k => E.chance('server' + seed, k);
-  let t = 1e12, log = [], n = 0, slept = 0; const s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || {}) }, t, 'seed' + seed);
+  let t = 1e12, log = [], n = 0, dry = 0, slept = 0; const s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || {}) }, t, 'seed' + seed);
   const go = (name, args) => { t += o.act || 0; const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|open|desk|closed|Nobody|starving|Not enough|spare|speed|another job|Late|late/.test(e.message)) throw e; return null; } };
   if (!o.start) { const a = E.hash('a' + seed) % 7; if (B.start.asset[a][1] <= 140000) s.pick[2] = a; }
   while (!s.end && ++n < 900) {
@@ -34,12 +34,13 @@ function play(kind, seed, o = {}) {
       if (o.rush || !E.busy(s, 'you')) { if (E.isLast(s, k)) raise(); let ok = booked(); if (!ok) { raise(); ok = booked(); } if (ok) acted = true; }
       if (s.end) break;
     }
-    if (acted) continue;
+    if (acted) { dry = 0; continue; }
     const next = Object.values(s.jobs).sort((a, b) => a.due - b.due)[0];
-    if (next) { t = Math.max(t, next.due) + 1000 * 60 * rnd() * (o.lag ?? 20); E.tick(s, t); n > 899 && 0; continue; }
+    if (next) { dry = 0; t = Math.max(t, next.due) + 1000 * 60 * rnd() * (o.lag ?? 20); E.tick(s, t); n > 899 && 0; continue; }
     if (s.grant) { t = Math.max(t, s.grant.due) + 1000; E.tick(s, t); continue; }
     if (E.broke(s)) { if (E.canApply(s) && o.grant !== false && kind !== 'fool') { go('apply'); continue; } if (E.canSell(s) && s.sold < p.sell) go('sell'); else go('fold'); continue; }
     if (E.active(s).some(k => s.st[k].ready)) continue;
+    if (++dry < 3) continue; // a job of the other stage can end while the bot is still trying things
     throw Error(`Stuck at ${JSON.stringify({ at: E.active(s), cash: s.cash, st: s.st[E.focus(s)] })}`);
   }
   return { s, log, t, roll };
