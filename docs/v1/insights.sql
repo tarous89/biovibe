@@ -1,6 +1,6 @@
 -- The whole picture in one read-only query. Claude runs it through the Render connector and proposes changes from it.
 -- Our own test games are left out. No names, addresses or X profiles. Player numbers only.
-with p as (select * from biovibe.player where not staff),
+with p as (select * from biovibe.player where not (staff or (no in (1002, 1011) and created_at < '2026-12-25'))),
   v as (select * from biovibe.visit where player_id is null or player_id in (select id from p)),
   c as (select * from biovibe.company where player_id in (select id from p)),
   e as (select * from biovibe.play_event where player_id is null or player_id in (select id from p)),
@@ -25,6 +25,8 @@ select json_build_object(
   'games', (select json_agg(t) from (select data->>'game' as game, count(*) filter (where name = 'game_opened') as opened, count(*) filter (where name = 'game') as finished, count(*) filter (where name = 'game_left') as left_early, round(avg((data->>'stars')::numeric) filter (where name = 'game'), 2) as stars from e where name in ('game', 'game_opened', 'game_left') and data ? 'game' group by 1 order by 2 desc) t),
   'actions', (select json_agg(t) from (select name, count(*) as n, count(distinct coalesce(player_id::text, sid)) as people from e group by 1 order by 2 desc limit 80) t),
   'store', (select json_agg(t) from (select data->>'from' as opened_from, count(*) as n, count(distinct player_id) as people from e where name = 'store_opened' group by 1 order by 2 desc) t),
+  'packs', (select json_agg(t) from (select data->>'pack' as pack, count(*) filter (where name = 'pack_picked') as taps, count(distinct player_id) filter (where name = 'pack_picked') as picked_by, count(distinct player_id) filter (where name = 'pay_tapped') as pay_tapped, count(distinct player_id) filter (where name = 'checkout') as reached_stripe, count(distinct player_id) filter (where name = 'paid') as paid from e where name in ('pack_picked', 'pay_tapped', 'checkout', 'paid') group by 1 order by 2 desc) t),
+  'store_looks', (select json_agg(t) from (select p.no, e.at, e.name, e.data->>'from' as opened_from, e.data->>'stage' as stage, e.data->>'cash' as cash, e.data->>'pack' as pack, coalesce(e.data->>'next', e.data->>'why', e.data->>'how') as then_ from e join p on p.id = e.player_id where e.name in ('store_opened', 'pack_picked', 'pay_tapped', 'pay_failed', 'pay_back', 'paid', 'payment_cancelled') order by e.at desc limit 60) t),
   'orders', (select json_agg(t) from (select pack, status, country, count(*) as n, sum(cents) as cents from biovibe.purchase where player_id in (select id from p) group by 1, 2, 3 order by 4 desc) t),
   'results', (select json_agg(t) from (select r.stage, r.result, count(*) as n, round(avg(r.risk), 1) as risk from biovibe.readout r where r.company_id in (select id from c) group by 1, 2 order by 1, 3 desc) t),
   'endings', (select json_agg(t) from (select coalesce(end_kind, 'none') as ending, count(*) as n from c group by 1 order by 2 desc) t),

@@ -277,6 +277,10 @@ Companies that were running: everybody on the payroll that day is included until
 - **Rule:** a small game that was open when its job or its stage ended counts, at the price shown before it started. This covers the post, the conference, a paid report and the player's own part of a job. The window is ten minutes.
 - If the rules still say no, the player reads why and the page is drawn again. Tests: `app/check.js` and `tools/play/late.js`.
 
+## Who looks at the packs, 25 December 2026
+
+The owner wants to see who checks the packs, when, and which pack they tap before going to Stripe. Opening the store, the pack and the order were recorded already. New: the tap on Pay with what stopped it, a payment page that did not open, and coming back from it. The dashboard has a Store page. The two test players from the first days, 1002 and 1011, are now left out like our own games. Nothing changes for the player.
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Since 25 December 2026 this includes the X pixel, which passes data to an ad network and stores X’s own identifiers without asking. EU and UK rules require consent for that, so the risk of complaints and fines is higher. The owner decided this knowingly. Revisit before public launch.

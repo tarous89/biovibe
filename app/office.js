@@ -49,9 +49,9 @@ const Office = T => {
     /* ---------- the store ---------- */
     store(d) { log('store_opened', { from: d?.from || T.view || 'root' }); till(false, true); }, purchases() { purchases(); }, pack(d) { pick = pick === d.k ? null : d.k; if (pick) log('pack_picked', { pack: pick }); beep(480); T.books(true); $('.pack.sel')?.scrollIntoView({ block: 'nearest' }); },
     async pay(d, b) {
-      const p = packs().find(x => x.sku === pick), say = t => { const e = $('#serr'); if (e) e.textContent = t; }; if (!p) return; if (!shop?.adult && !adult) return say('Please confirm your age first.'); if (!agree) return say('Please agree to the delivery first.');
+      const p = packs().find(x => x.sku === pick), say = t => { const e = $('#serr'); if (e) e.textContent = t; }; if (!p) return; const age = !shop?.adult && !adult; log('pay_tapped', { pack: p.sku, cents: p.cents, next: age ? 'age' : !agree ? 'agree' : guest() ? 'sign_in' : 'stripe' }); if (age) return say('Please confirm your age first.'); if (!agree) return say('Please agree to the delivery first.');
       const sign = () => { stash(); signin('store', '', () => till(true)); }; if (guest()) return sign();
-      b.disabled = true; b.textContent = 'Opening the payment page…'; try { await Net.flush(); const o = await Net.api('POST', '/v1/store/orders', { sku: p.sku, company: Net.company, cash: p.cash, adult: shop?.adult || adult, agree }, 25000); Net.sendEvents(true); T.save(); location.href = o.url; } catch (e) { if (e.code === 'sign_in') return sign(); if (T.view === 'books') { await till(true); say(e.message); } }
+      b.disabled = true; b.textContent = 'Opening the payment page…'; try { await Net.flush(); const o = await Net.api('POST', '/v1/store/orders', { sku: p.sku, company: Net.company, cash: p.cash, adult: shop?.adult || adult, agree }, 25000); Net.sendEvents(true); T.save(); location.href = o.url; } catch (e) { log('pay_failed', { pack: p.sku, why: e.code || 'offline' }); if (e.code === 'sign_in') return sign(); if (T.view === 'books') { await till(true); say(e.message); } }
     },
     async takekept(d, b) { b.disabled = true; try { await Net.flush(); await Net.api('POST', '/v1/store/take', {}); await arrived(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
     dipyes() { const f = again; again = null; T.opts.dip = Net.company; close(); f?.(); }, dipno() { again = null; close(); }
@@ -78,6 +78,7 @@ const Office = T => {
   async function arrived() { const had = new Set(T.S?.feed.map(f => f.id)); await T.refresh(); close(); const f = T.S?.feed.find(x => x.kind === 'bought' && !had.has(x.id)) || T.S?.feed.find(x => x.kind === 'bought' && !x.seen); if (f) { log('money_arrived'); T.present([f]); } else toast('It is waiting for you', 'Open your books.'); }
   // Back from the payment page. The address proves nothing, so the server is asked.
   async function order(id, backed) {
+    log('pay_back', { how: backed ? 'back' : 'done' });
     show('order', 'One moment', '<p>The bank is counting it. The bank counts everything twice.</p>', { art: Stage.scene('cashrain', { who: T.S?.face || 0, face: 7 }) });
     for (let i = 0; i < 20 && T.view === 'order'; i++) {
       let d; try { d = await Net.api('GET', '/v1/store/orders/' + id); } catch (e) { d = null; } if (T.view !== 'order') return;

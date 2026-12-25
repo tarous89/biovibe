@@ -21,7 +21,7 @@ The table below is the target. Scroll depth, buttons looked at, slow frames and 
 | Humor | card opened, reread, shared, share method, visits and new players from that card |
 | Learning | question, first answer, explanation opened, later question on the same idea |
 | Return | time away, alert that brought them back, unfinished work |
-| Sign-up and store | prompt shown, provider, error, completed, pack viewed, checkout, paid, refunded |
+| Sign-up and store | prompt shown, provider, error, completed, store opened, pack tapped, Pay tapped, checkout, back from the payment page, paid, refunded |
 | Quality | failed request, retry, save conflict, crash, slow frame |
 
 Every event carries company, drug, stage, cash, hype, release and experiment arm. No names, email, post content, payment details or typed text. Player identities stay out of the reporting tables.
@@ -29,6 +29,8 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 **The start page** is recorded more closely, because browsers inside other apps often close without telling the page. The arrival is sent as soon as the page is ready, and the first 30 seconds in steps of three. Before 24 December 2026 a short visit could show no time or be missing.
 
 **The start page test.** `landing_opened` and `guest_started` carry the words a visitor from an ad was given: `joke`, `garage`, `viagra` or `startup`. [insights.sql](insights.sql) counts them under `start_pages`. A link with `&try=viagra` shows one page and is not counted. Names with `-game` or `-lab` are from before the player could choose the look, and names that begin with `tell` or `ask` from the test that ended on 24 December 2026.
+
+**Store.** `store_opened` has where from (`hq`, `staff`, or the name of the screen with the button). `pack_picked` has the pack. `pay_tapped` has the pack and what came `next`: `age` or `agree` when a box was not ticked, `sign_in` for a guest, `stripe` when the payment page was asked for. `pay_failed` says why it did not open, `pay_back` whether the player came back with or without paying. Stage and cash are in each of them. The server adds `checkout`, `paid` and `payment_cancelled`, and only the server's word counts for money. The dashboard shows it under Store: the way from a look to a payment, each pack, and every look with player number, stage, cash and time.
 
 **Styles.** `landing_opened`, `returned` and `guest_started` carry `look`: `pixel`, `eyes` or `above`, then `-light` or `-dark`, such as `pixel-dark`. `style_changed` is recorded when the player switches, with the new look and where it happened (`start`, `founding`, `settings`). `screen` carries `look` too since 25 December 2026, so the playing time per look is known. The dashboard shows all of it under Choices, “Style and theme”; since 25 December 2026 the ads open the game in their own look (`?style=…&theme=…`), so read “Came in with”, “Founded” and “Changed it” for which look brings companies, and “Kept by choice” and time played for what people like. `looks_given` in `insights.sql` is the same by first look. Records without `look` come from pages loaded before 24 December, 22:39 UTC, or from a player only switching back to the tab. Nothing else in the records depends on the style. `docs/v1/insights.sql` reports it twice: `looks` counts each visitor under the look they had last, with how many chose it themselves, started and founded a company, and `look_switches` counts the switches by look and place.
 
@@ -43,6 +45,7 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 | Overview | Visitors, companies, sign-ups, time played, who came back, approvals, sales, sources, campaigns and devices, per day |
 | Drop-out | Every founding screen and all 34 steps: who got there, who finished, who is there now and who left |
 | Choices | Every option with how often it was taken and what it led to, plus the opening choices and endings |
+| Store | Players from a look at the packs to a payment, each pack, and every look by player |
 | Activities | Mini-games, time per screen, shares, feedback and everything else players did |
 | Players | One line per player, and on tap the full log |
 
