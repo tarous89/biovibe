@@ -54,7 +54,7 @@
     "kill": {"hype": 20, "restartStage": 3}
   },
   "sale": {"share": 0.7, "floor": 2500000, "restartStage": 2, "hype": 20, "maxPerCompany": 2},
-  "grant": {"hours": [0.25, 0.5, 1, 2, 2, 3], "hype": 4, "maxPerCompany": 0, "roundTo": 10000},
+  "grant": {"hours": [0.25, 0.5, 1, 2, 2, 3], "hype": 4, "maxPerCompany": 0, "roundTo": 10000, "signup": 0.3},
   "stages": [
     {"id": 1, "name": "Research strategy", "seconds": [15, 30, 45, 60, 90], "months": [1, 1, 1, 1, 2], "studyCost": [0, 10000, 15000, 25000, 40000], "reports": [[35000, 3], [45000, 3], [65000, 3]], "completionHype": 3, "odds": {"medium": 0, "bad": 0, "kill": 0}, "round": {"name": "Friends and family", "min": 150000, "max": 300000}},
     {"id": 2, "name": "Discovery", "seconds": [120, 180, 240, 300, 360], "months": [5, 6, 6, 5, 5], "studyCost": [80000, 100000, 120000, 140000, 160000], "reports": [[50000, 3], [50000, 3], [60000, 3]], "completionHype": 3, "odds": {"medium": 14, "bad": 0, "kill": 0}, "round": {"name": "Pre-seed", "min": 1100000, "max": 2200000}},

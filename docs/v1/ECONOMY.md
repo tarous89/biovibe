@@ -105,6 +105,8 @@ If the next study cost cannot be paid and the round is closed, the company is ou
 2. **Close the company.** Get the ending card and start a new one.
 3. **Find more runway.** Opens the store.
 
+**The grant for signing up.** Since 25 December 2026. From stage 2 on, when the next step costs more than there is, the Foundation for Unlikely Medicines offers 30% of a medium round ($500K in stage 2) to a founder with an account. At once, no hype, once per founder, checked by the server. It pays for a step and for help, and is less than any ordinary round. In 500 simulated games each it moves careful players from 45% to 48% approved and nobody else. `grant.signup` in `balance.json`.
+
 **Grants, switched off.** Built and live for half an hour on 24 December 2026, then kept for later by the owner. A grant pays the study costs left in this stage, rounded up to $10,000, and nothing more. The wait is 15 minutes in stage 1, 30 minutes in stage 2, 1 hour in stage 3, 2 hours in stages 4 and 5 and 3 hours in stage 6. It costs 4 hype. Two per company and none from Phase I on. `grant.maxPerCompany` in `balance.json` switches them on (2) or off (0). A grant already applied for is still paid.
 
 ## Packs
