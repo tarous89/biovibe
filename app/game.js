@@ -504,10 +504,8 @@ function uncard() { card.hidden = true; card.innerHTML = ''; pg.inert = false; r
 function present(out) {
   if (S) feel(out);
   for (const f of out) { push(() => { whacks = 0; log('card_shown', { card: f.kind, key: f.key }); full(f, true); }, true);
-    const m = /^stage_(\d+)$/.exec(f.key), n = m && +m[1]; if (n && ['badge', 'clear'].includes(f.kind)) { push(() => finale(n)); if (n === 1) push(() => office.offer('offer')); } if (f.kind === 'ending' && f.key !== 'sold') push(ending); if (f.kind === 'kill' || f.key === 'sold') setTimeout(() => push(() => { draft = null; nextDrug(); })); }
-  if (out.some(good1)) push(() => office.offer('first'));
+    const m = /^stage_(\d+)$/.exec(f.key), n = m && +m[1]; if (n && ['badge', 'clear'].includes(f.kind)) push(() => finale(n)); if (f.kind === 'ending' && f.key !== 'sold') push(ending); if (f.kind === 'kill' || f.key === 'sold') setTimeout(() => push(() => { draft = null; nextDrug(); })); }
 }
-const good1 = f => f.kind === 'job' && f.ok; // the first one of these is the moment to ask who owns all this
 
 /* ---------- games ---------- */
 const prize = 'Up to 15% faster. Three stars win a wildcard.';
@@ -682,7 +680,7 @@ function loop() {
   office.clock(place()); if (!S) return; watchJobs(); if (!roomAsked && document.body.classList.contains('s3d')) room(); const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), out = G.tick(S, now()), ended = ran !== Object.keys(S.jobs).join();
   if (out.length) {
     out.forEach(f => log('event', { kind: f.kind, key: f.key })); save();
-    if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) push(() => finale(1)); if (n || out.some(good1)) push(() => office.offer(n ? 'offer' : 'first')); }
+    if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) push(() => finale(1)); }
     else { present(out); if (!Games.busy() && card.hidden) { if (view === 'run') S.jobs[runN] ? running(runN, true) : close(); else if (view === 'person' || view === 'runway') close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); } }
   } else if (ended) { save(); if (view === 'person' || view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); }
   else if (view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close();

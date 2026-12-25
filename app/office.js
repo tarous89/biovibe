@@ -7,8 +7,6 @@ const Office = T => {
 
   /* ---------- account ---------- */
   const TEXT = {
-    offer: () => ['Save your company', `${esc(G.drugName(T.S))} has no owner on file. Investors have noticed.`, 'Leave an address and the company is still yours when this phone falls into a lab sink.'],
-    first: () => ['Your first good result', `${esc(G.drugName(T.S))} has something to lose now. Write down whose it is.`, 'With an account you can play on from any phone, and we write when a finished job waits for you.'],
     wait: () => ['We tell you when it is done', 'The lab works without you. It does not know who to call.', 'Leave an address and we write if the result has waited 30 minutes for you. Your company is saved too.'],
     grant: () => ['A grant, if somebody signs', `The Foundation for Unlikely Medicines likes ${esc(G.drugName(T.S))}. It can’t pay a company without an owner.`, `Sign up and ${usd(G.foundation(T.S)?.cash || 0)} is in your account right away. No shares, no repayment. Once per founder.`],
     gate: () => ['Who owns this?', `From here on, ${esc(G.drugName(T.S))} gets a patent. The form has a box for the owner. The box is empty.`, 'Sign up and everything you have built is yours on any phone. We also write when a finished job waits for you.'],
@@ -19,7 +17,7 @@ const Office = T => {
   };
   const xlogo = '<svg class="xl" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.200 2.500h3.300l-7.300 8.300L22.800 21.500h-6.700l-5.300-6.900-6 6.900H1.500l7.800-8.900L1.100 2.500H8l4.800 6.300zm-1.200 17h1.800L7 4.300H5z"/></svg>';
   function signin(reason = why, err = '', next = then) {
-    why = reason; then = next; const [title, joke, text] = TEXT[why](), soft = why === 'grant' || why === 'offer' || why === 'first' || why === 'wait', w = ways(), has = k => me()?.ways?.some(x => x.way === k); if (!err) log('signin_shown', { why });
+    why = reason; then = next; const [title, joke, text] = TEXT[why](), soft = why === 'grant' || why === 'wait', w = ways(), has = k => me()?.ways?.some(x => x.way === k); if (!err) log('signin_shown', { why });
     show('signin', title, `<p class="lead">${joke}</p>${text ? `<p>${text}</p>` : ''}${w.includes('email') && !has('email') ? `<div class="field"><label for="mail">Email</label><input id="mail" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(address)}"></div><p class="err" id="merr" role="alert">${esc(err)}</p>${btn('mailcode', 'Send me a code', 'go')}` : `<p class="err" role="alert">${esc(err)}</p>`}
       ${w.includes('x') && !has('x') ? btn('viax', xlogo + 'Continue with X', 'xb') : ''}<p class="s">${w.includes('email') && !has('email') ? 'We use your email to let you in, and to write once when a finished job has waited 30 minutes for you. You can switch that off. No newsletter.' : 'We use it to let you in and for nothing else.'} We never post for you.</p>`, { art: Stage.scene(why === 'have' ? 'door' : why === 'gate' ? 'folders' : 'desk', { who: T.S?.face ?? T.F.face }), foot: soft ? btn('signlater', 'Later') : why === 'gate' ? btn('close', 'Back to HQ') : '' });
   }
@@ -99,13 +97,12 @@ const Office = T => {
   const door = () => sells() ? `<button class="item inlaw" data-act="store">${Stage.face(7, 46)}<span><b>Rich In-Laws</b><small>${C.inlaws.line}</small></span><i class="chev"></i></button>` : '';
   const account = () => { if (Net.local || !ways().length) return ''; const m = me(), more = ways().filter(w => !m?.ways?.some(x => x.way === w)); return `<h2>Account</h2>${m?.signed ? `<div class="book">${m.ways.map(w => `<div><span>${w.way === 'x' ? 'X' : 'Email'}</span><b class="wrapb">${esc(w.label)}</b></div>`).join('')}</div>${more.length ? btn('signin', more[0] === 'x' ? 'Add X' : 'Add an email address', '', 'data-k="settings"') : ''}${btn('purchases', 'Purchases')}${btn('signout', 'Sign out')}` : btn('signin', 'Save your company', 'go', 'data-k="settings"')}`; };
   const thrift = () => T.S.paid > 0 ? `<label class="check">Spend only my own money <input type="checkbox" id="o_keep" ${T.S.keep ? 'checked' : ''}></label>` : '';
-  // A quiet offer, once: after the first good result, or after stage 1 if there was none. During a wait there is only a button.
+  // No pop-up asks for an account. There is a button on a running job and the foundation's grant.
   const callable = () => guest() && ways().includes('email'), told = () => !Net.local && !!me()?.mail;
   // The grant for signing up: only when the next step costs more than there is, and once per founder. The server checks both.
   const foundation = () => { const g = !Net.local && ways().length && !me()?.granted && G.foundation(T.S); return g ? `<button class="item" data-act="foundation">${ico('papers', 46)}<span><b>${guest() ? 'Sign up and get a grant' : 'Take the grant'}</b><small>From a foundation. ${g.left > 0 ? `Pays this step and leaves ${usd(g.left)} for help` : 'It goes towards this step'}</small></span><b class="in">+${usd(g.cash)}</b></button>` : ''; };
   // Runs after the sign-in too. Without an account by then, the player is back where they were.
   function claimGrant(then_) { if (guest() || me()?.granted || !G.foundation(T.S)) return then_(); const o = T.run('signup'); me().granted = true; log('grant_taken', { cash: o.out[0].cash }); T.present(o.out); push(then_); }
-  function offer(kind) { if (!guest() || !T.S || T.S.end || T.opts.asked_offer || T.opts.asked_first) return false; T.opts['asked_' + kind] = 1; T.save(); signin(kind, '', null); return true; }
   // What the address says after X or the payment page
   function arrivals() {
     const u = new URLSearchParams(location.search), keys = ['signed', 'new', 'choose', 'signin', 'order', 'back']; if (!keys.some(k => u.has(k))) return; const v = Object.fromEntries(keys.map(k => [k, u.get(k)])); keys.forEach(k => u.delete(k)); history.replaceState(null, '', location.pathname + (u.size ? '?' + u : ''));
@@ -119,5 +116,5 @@ const Office = T => {
   const out = () => { if (on && ms > 300) Net.event('screen', { s: on, ms: Math.round(ms), look: `${T.opts.style}-${T.opts.dark ? 'dark' : 'light'}` }); ms = 0; };
   function clock(name) { const t = Date.now(), gap = t - last; last = t; if (name !== on) { out(); on = name; } if (!document.hidden && gap < 2000 && t - touched < 90000) ms += gap; if (ms > 60000) out(); else if (name === 'land' && ms >= (steps ? 3000 : 1000) && steps < 11) { steps++; out(); Net.sendEvents(); } }
   const origin = () => { let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {} if (ref === location.hostname || ref === 'checkout.stripe.com') ref = ''; const s = Math.min(screen.width, screen.height), touch = matchMedia('(pointer: coarse)').matches; return { first: 1, device: !touch ? 'computer' : s < 600 ? 'phone' : 'tablet', ref: ref.slice(0, 60) || undefined, ...Object.fromEntries([['utm', 'utm_source'], ['campaign', 'utm_campaign'], ['ad', 'utm_content']].map(([k, u]) => [k, new URLSearchParams(location.search).get(u)?.slice(0, 40) || undefined])) }; };
-  return { act, seen, signin, needs, guest, offer, callable, told, foundation, claimGrant, till, shelf, counter, dips, door, sells, visit, account, thrift, arrivals, clock, out, origin, adult: v => { adult = v; $('#serr').textContent = ''; }, agree: v => { agree = v; $('#serr').textContent = ''; } };
+  return { act, seen, signin, needs, guest, callable, told, foundation, claimGrant, till, shelf, counter, dips, door, sells, visit, account, thrift, arrivals, clock, out, origin, adult: v => { adult = v; $('#serr').textContent = ''; }, agree: v => { agree = v; $('#serr').textContent = ''; } };
 };
