@@ -57,9 +57,20 @@ const Engine = ((C, B, EV) => {
       return kind === 'gene' ? `${name} ${pick('f', CON)}${pick('g', VOW)}${pick('h', CON)}avec` : kind === 'adc' ? name + ' vedotin' : name;
     }
   }
-  // A drug keeps its code until Phase I is done. Then it gets its name, once and for good.
+  // A drug keeps its code until Phase I is done. From then on the player can name it, once and for good.
   const PHASE1 = 7, christened = s => !!s.st[PHASE1]?.done || Object.keys(s.st).some(n => n > PHASE1);
-  function christen(s, now) { s.drug.name = generic(s); return feed(s, now, 'named', 'drug', { was: s.drug.code }); }
+  const nameless = s => !s.end && !s.limbo && s.drug.name === s.drug.code && christened(s), TRIES = 60;
+  // The shorter the front of a name, the easier it is to say: 0 catchy, 1 all right, 2 a mouthful
+  const mouthful = name => { const n = name.split(' ')[0].replace(new RegExp(`(${Object.values(ENDING).join('|')})$`), '').length; return n < 5 ? 0 : n < 6 ? 1 : 2; };
+  // Three names to pick from, one of each kind if possible. free: which names nobody has, known to the server.
+  function nameIdeas(s, free = () => true) {
+    const all = Array.from({ length: TRIES }, (_, roll) => ({ roll, name: generic(s, roll) })).filter((o, i, a) => free(o.name) && a.findIndex(x => x.name.split(' ')[0] === o.name.split(' ')[0]) === i), one = all.filter((o, i) => all.findIndex(x => mouthful(x.name) === mouthful(o.name)) === i);
+    return [...one, ...all.filter(o => !one.includes(o))].slice(0, 3).sort((a, b) => a.roll - b.roll);
+  }
+  function christen(s, now, roll) {
+    need(nameless(s), 'This drug can’t get a name now.'); need(Number.isInteger(roll) && roll >= 0 && roll < TRIES, 'Pick one of the names.'); s.drug.roll = roll; s.drug.name = generic(s); const k = mouthful(s.drug.name), h = B.naming.hype[k]; gain(s, h);
+    return { h, r: 0, out: [feed(s, now, 'named', 'drug', { was: s.drug.code, k, h })] };
+  }
   const asset = s => C.assets[s.pick[2]], tech = s => C.tech[s.pick[2]], story = s => (s.drug.no - 1) % 3;
   const target = s => s.drug.tgt === null ? null : asset(s).targets[s.drug.tgt];
   const illness = ([id, score, text, style]) => { const d = C.diseases[id], m = C.measures[id]; return { id, n: d[0], s: d[1], need: d[2], r: [[score, text], d[3], d[4], d[5]], style, feel: m[0], marker: m[1], std: m[2], cancer: m[3] === 'c', who: m[4] }; };
@@ -119,11 +130,10 @@ const Engine = ((C, B, EV) => {
   // Until 24 December 2026 every amount was a hundredth of what it is now. Companies from before are converted once, when they are opened.
   // On 25 December 2026 pay by the hour became one fee per stage. Whoever was on the payroll that day works on in the open stages without paying again.
   const signed = s => { if (s && !s.deals) { for (const c of Object.values(s.crew || {})) { c.paid = Math.round(c.paid || 0); c.deal = {}; for (const n of s.limbo ? [s.limbo.restart] : active(s)) c.deal[n] = 1; } delete s.owe; s.deals = 1; } return s; };
-  // For two hours on 25 December 2026 drugs got their names with the disease. Those go back to their code, and a drug past Phase I that still had a code gets its name.
+  // For two hours on 25 December 2026 drugs got their names with the disease. Those go back to their code.
   const named = s => {
     if (!s) return s; const code = /-\d+$/; s.drug.code ||= codeOf(s); s.prefix ||= s.drug.code.replace(code, '');
     if (!christened(s)) { if (s.drug.name !== s.drug.code) { s.drug.name = s.drug.code; delete s.drug.roll; s.feed = s.feed.filter(f => f.kind !== 'named' || f.key !== 'drug' || f.no !== s.drug.no); } }
-    else if (s.drug.name === s.drug.code && !s.end && !s.limbo) christen(s, s.clock);
     for (const o of s.old) if (o.stage <= PHASE1 && !code.test(o.name || '')) { o.name = o.no === s.drug.no ? s.drug.code : `${prefix(s)}-${o.no}01`; s.feed = s.feed.filter(f => f.kind !== 'named' || f.key !== 'drug' || f.no !== o.no); }
     return s;
   };
@@ -321,7 +331,7 @@ const Engine = ((C, B, EV) => {
     const st = s.st[n], out = [], h = ST(n).completionHype; for (const c of Object.values(s.crew)) if (c.deal) delete c.deal[n]; st.done = at; st.ready = 0; delete s.causes[at2(n) === n ? n : 0]; gain(s, h);
     if (n === LAST) return win(s, at, h);
     const key = 'stage_' + n; out.push(s.badges[key] && !s.badges[key].lost ? feed(s, at, 'clear', key, { h, stage: n }) : badge(s, at, key, { h, stage: n }));
-    if (n === PHASE1) out.push(christen(s, at)); if (n === 4 && s.drug.no > 1) out.push(badge(s, at, 'phoenix'));
+    if (n === 4 && s.drug.no > 1) out.push(badge(s, at, 'phoenix'));
     if (n === 3) { openStage(s, 4); openStage(s, 5); } else if (n === 4 || n === 5) { if (s.st[4].done && s.st[5].done) openStage(s, 6); } else openStage(s, n + 1);
     return out.filter(Boolean);
   }
@@ -545,7 +555,7 @@ const Engine = ((C, B, EV) => {
     close(s, t, a) { const n = roundAt(int(a.n)); need(active(s).some(x => roundAt(x) === n) && s.rounds[n]?.seats[0], 'Talk to the first investor before you close.'); closeRound(s, t, n); return { out: [s.feed.find(f => f.kind === 'round')] }; },
     hire: (s, t, a) => ({ out: hire(s, t, a.who, a.n) }), fire: (s, t, a) => ({ out: fire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), side: (s, t, a) => side(s, t, int(a.n), a.k, a.stars), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
     seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
-    keep(s, t, a) { s.keep = a.on ? 1 : 0; },
+    christen: (s, t, a) => christen(s, t, a.roll), keep(s, t, a) { s.keep = a.on ? 1 : 0; },
     apply: (s, t) => apply(s, t), signup: (s, t) => ({ out: signup(s, t) }), sell: (s, t) => ({ out: sell(s, t) }), fold: (s, t) => ({ out: fold(s, t) }), next: (s, t, a) => restart(s, t, a.k), open: (s, t, a, roll) => open(s, t, int(a.n), roll),
     tool(s, t, a, roll, on) { // playtest only, and the company leaves the rankings
       need(on, 'Not in this version.'); s.tool = 1; const j = s.jobs[a.n] || Object.values(s.jobs)[0];
@@ -559,6 +569,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatGain, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatGain, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

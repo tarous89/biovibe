@@ -14,6 +14,7 @@ function play(kind, seed, o = {}) {
     const ready = E.active(s).find(k => s.st[k].ready); if (ready) { go('open', { n: ready }); continue; }
     let acted = false;
     if (o.signup !== false && E.foundation(s)) go('signup');
+    if (E.nameless(s) && rnd() < p.pitch) go('christen', { roll: E.nameIdeas(s)[0].roll });
     for (const k of E.active(s)) {
       const st = s.st[k]; if (s.jobs[k] || st.ready) continue; const i = st.i;
       const raise = () => { for (let q = 0; q < E.investors(s, k).length; q++) if (E.seatOpen(s, k, q)) { const ok = rnd() < p.pitch, Q = E.question(s, k, q); may('pitch', { n: k, seat: q, answer: ok ? Q.right : (Q.right + 1) % 3, hits: 3 }); } };
