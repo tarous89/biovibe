@@ -328,3 +328,5 @@ body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/2
 .night .w.dust{animation-name:blkn}@keyframes blkn{50%{background:#3ddc7b}}
 /* the empty hand is only an outline, so its words sit on the dark page */
 .night .wild.none{--text:#eaf2ff;--soft:#a9bad2;--dim: ;color:var(--text);border-color:#6f86b0}
+/* whoever is out of reach, or has invested already, steps back at night too */
+.night .lock1,.night .v-fund .done .item:disabled{background:#1a2740;border-color:#3a4c6e;--text:#c3d0e6;--soft:#97a8c4;--green:#5fd39a;--dim: ;color:var(--text)}.night .score u{border-left-color:#eaf2ff}
