@@ -94,7 +94,7 @@ const Office = T => {
   }
   const sells = () => !Net.local && !!Net.flags.store && !!T.S && !T.S.end;
   const visit = () => sells() ? `<button class="rich" data-act="store" data-from="hq" aria-label="Rich In-Laws, more money">${Stage.face(7, 52)}<b>+</b><span class="tag">In-Laws</span></button>` : '';
-  const door = () => sells() ? `<button class="item inlaw" data-act="store">${Stage.face(7, 46)}<span><b>Rich In-Laws</b><small>${C.inlaws.line}</small></span><i class="chev"></i></button>` : '';
+  const door = () => { if (!sells()) return ''; const p = packs()[0]; return `<button class="item inlaw" data-act="store">${Stage.face(7, 46)}<span><b>Rich In-Laws</b><small>${C.inlaws.line}</small></span><span class="end"><b class="in">+${usd(p.cash)}</b><small>from ${price(p.cents)}</small></span></button>`; };
   const account = () => { if (Net.local || !ways().length) return ''; const m = me(), more = ways().filter(w => !m?.ways?.some(x => x.way === w)); return `<h2>Account</h2>${m?.signed ? `<div class="book">${m.ways.map(w => `<div><span>${w.way === 'x' ? 'X' : 'Email'}</span><b class="wrapb">${esc(w.label)}</b></div>`).join('')}</div>${more.length ? btn('signin', more[0] === 'x' ? 'Add X' : 'Add an email address', '', 'data-k="settings"') : ''}${btn('purchases', 'Purchases')}${btn('signout', 'Sign out')}` : btn('signin', 'Save your company', 'go', 'data-k="settings"')}`; };
   const thrift = () => T.S.paid > 0 ? `<label class="check">Spend only my own money <input type="checkbox" id="o_keep" ${T.S.keep ? 'checked' : ''}></label>` : '';
   // No pop-up asks for an account. There is a button on a running job and the foundation's grant.

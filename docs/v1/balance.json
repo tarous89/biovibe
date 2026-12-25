@@ -16,6 +16,8 @@
   },
   "wages": {"city": [0.85, 0.95, 1.05, 1.15, 1.15, 1.25]},
   "fees": {"team": 0.20, "hire": 0.12, "agent": 0.05, "agi": 1.25, "expert": [0.40, 0.42, 0.44, 0.46, 0.48, 0.50, 0.52, 0.54, 0.57, 0.60], "asset": [1.00, 1.05, 1.10, 1.15, 1.20, 1.30, 1.30], "roundTo": 100},
+  "heavy": {"time": [0.20, 0.20, 0.15, 0.12, 0.12, 0.10, 0.10, 0.10, 0.08, 0.08], "fee": [0.45, 0.45, 0.45, 0.45, 0.45, 0.42, 0.42, 0.40, 0.38, 0.38], "minSeconds": 3},
+  "side": {"fromStage": 2, "waitSeconds": 100, "hype": 1, "hypePerStage": 5, "stars": 2, "findChance": 30, "sureAfter": 3, "findsPerStage": 3, "waitCut": 0.15, "extraChance": 20},
   "agents": {"max": 5, "timeMultiplier": [1, 0.85, 0.76, 0.71, 0.68, 0.66], "mishapEach": 2, "slotsAfter": ["1.1", "1.5", "2.5", "3.3", "6.3"]},
   "hires": {"slotsAfter": ["1.1", "1.5", "3.3"], "hypeDiscount": [[25, 5], [50, 10], [75, 15]], "leaveChancePerStage": 10},
   "networking": {"perStage": 1, "ticket": [4000, 8000, 15000, 25000, 30000, 40000, 60000, 90000, 140000, 200000], "again": 2, "introChance": 50, "redosPerRound": 1},

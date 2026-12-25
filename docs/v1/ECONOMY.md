@@ -97,6 +97,13 @@ Hype runs from 0 to 100. It brings investors, access to AGI and a small [discoun
 
 It fades only while work is running, and faster the higher it is: one point every 4 hours below 50, every 2 hours from 50, and every hour from 75. Faster teams therefore keep more hype. Every choice changes it. Decisions give −3 to +4, reports 1 to 3, a pitch −1 or +1, one in-game post per stage 2 or more, and finishing a stage 3 to 8. In the simulation, careful players enter most rounds from Series A extension onward with 40 to 50 hype. That means about three investors. The fifth almost always takes a lucky event or a shortcut, which is the joke.
 
+## Short of money, and lucky
+
+- **An investor first.** If the next step cannot be paid and an investor would pick up, "Pitch an investor" is the big button at HQ, in the decision and on the staff screen.
+- **Nobody picks up?** The investor screen says so, says at how much hype the next one calls, shows what can be done for free, and below that the Rich In-Laws with their smallest pack and its real price.
+- **Free things to do** from stage 2: coffee with somebody, the bench, a paper. Each is a small game, rests for 100 seconds and gives 1 hype, at most 5 in a stage.
+- **Lucky finds.** Two stars or more bring one in 30% of the cases, and the third good game in a row without one always does. At most three in a stage. A find takes 15% off the longest wait or brings a wildcard. A well read report and a conference bring one in 20% of the cases. Numbers: `side` in `balance.json`. Texts: `find` in `events.json`, each with a true story.
+
 ## Running out
 
 If the next study cost cannot be paid and the round is closed, the company is out of runway. No timer runs. The screen lists three choices in this order:
@@ -174,6 +181,10 @@ Every skill counts for a careful player. Choosing well only 60% of the time lowe
 | Stage 10 | 31 h | 4 h |
 
 These are middle values for an average player who needs 29 seconds for each action.
+
+### With heavy help, 25 December 2026
+
+`app/bot.js`, 200 to 300 companies each, nobody buys packs. Somebody who signs the big house in every stage it can pay for finishes in about 14 hours instead of about 43, setbacks included, and wins about 30% of the time with careful decisions instead of about 50%. Speed costs safety, so the choice stays a choice.
 
 ## Opening choices
 

@@ -114,6 +114,25 @@ const CONTENT = {
 
   // Everybody and everything that can work for the company. Nobody appears before you hire them.
   // good: jobs they are made for. fx: hype and risk when they join. says: when kept, when passed.
+  // One big house for each stage. The player can sign it for any step, and it takes most of the wait away. Times and fees: balance.json, heavy.
+  heavy: [
+    { name: 'Institute of Knowing', type: 'World experts, by the dozen', icon: 'book', does: 'Sixty professors read everything tonight', line: 'We wrote the book. Then we wrote the review of the book.' },
+    { name: 'Forty Arms', type: 'Robot lab', icon: 'robot', does: 'Robots test all night, without lunch', line: 'The robots do not get tired. They do get stuck.' },
+    { name: 'Moonlight Chemistry', type: 'Chemistry CRO, three time zones', icon: 'flask', does: 'Two hundred chemists take turns', line: 'When you wake up, somebody has made it. Or made it worse.' },
+    { name: 'Noah and Daughters', type: 'Full-service safety CRO', icon: 'scope', does: 'Every safety study in one building', line: 'We have a room for that. We have a building for that.' },
+    { name: 'Stainless', type: 'Drug factory with a free line', icon: 'truck', does: 'A whole production line, only for you', line: 'You can see your face in it. Please do not touch it.' },
+    { name: 'Comma and Partners', type: 'Regulatory house', icon: 'folder', does: 'Eighty writers and one very fast printer', line: 'We have filed four hundred of these. We miss trees.' },
+    { name: 'Hotel Phase One', type: 'Clinic with 120 beds', icon: 'home', does: 'Volunteers check in tomorrow', line: 'Breakfast is at seven. So is the blood test.' },
+    { name: 'Everywhere Clinical', type: 'Global CRO', icon: 'map', does: 'Opens eighty hospitals at once', line: 'We are in your time zone. We are in all of them.' },
+    { name: 'The Whole Army', type: 'The largest CRO there is', icon: 'team', does: 'Nine thousand people know your drug’s name', line: 'You will meet a new project manager every Tuesday.' },
+    { name: 'The War Room', type: 'Filing team, 60 people', icon: 'trophy', does: 'Answers the agency before it has asked', line: 'We rented the hotel. All of it.' }
+  ],
+  // Free things to do while something runs. games: which small games stand for it. luck: which lucky finds it can bring.
+  side: {
+    coffee: { name: 'Have coffee with somebody', icon: 'cup', luck: 'people', text: 'Free. You never know who sits next to you', games: ['listen', 'badges', 'memory'] },
+    bench: { name: 'Try something at the bench', icon: 'flask', luck: 'lab', text: 'Free. There are leftovers in the fridge', games: ['pipette', 'plates', 'lock', 'impostor', 'repeat', 'sliders', 'slides', 'shells', 'balance'] },
+    paper: { name: 'Work on a paper', icon: 'papers', luck: 'lab', text: 'Free. One more figure and it is done', games: ['claims', 'sums', 'pages', 'noise', 'sort'] }
+  },
   crew: [
     { id: 'you', name: 'You', type: 'Founder', kind: 'founder', face: -1, good: [], line: 'Free. You were going to worry about it anyway.', idle: 'Refreshing the inbox' },
     { id: 'enzo', name: 'Enzo', type: 'Freelancer, Tony’s cousin', kind: 'team', face: 10, good: [], fx: [1, 2], line: 'Tony said you need a guy. I am the guy. You do not know a Tony.', idle: 'On the phone. Possibly with Tony', cv: 'Does lab work. Also does kitchens.', ref: 'Two labs, reluctantly. And Tony.', joined: 'He brought his own gloves. One is an oven glove.', says: ['Tony says congratulations.', 'Fine. Tony will hear about this.'] },

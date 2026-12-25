@@ -24,8 +24,31 @@ AI agents all cost the same, 5% of the studies each. Each one helps less than th
 - **An expert alone beats a scientist with five agents.** An expert with agents is the best normal team.
 - **Agents need supervision.** Each one adds 2 points of everyday trouble unless an expert or AGI leads.
 - **AGI beats everyone and costs two to three experts.** It never changes the biology.
-- **Nothing goes below 10% of the time.** With AGI and five agents wherever allowed, a full run still takes about 12 to 15 hours of waiting.
+- **Without heavy help nothing goes below 10% of the time.** With AGI and five agents wherever allowed, a full run still takes about 12 to 15 hours of waiting.
 - Agents unlock one at a time after 1.1, 1.5, 2.5, 3.3 and 6.3. Each one is **recruited** like a person and gets a fee per stage like a person. Nobody joins by themselves.
+
+## Heavy help
+
+Asked by the owner on 25 December 2026: players had money but no way to use it against a wait, and most of them left during one. So every stage has one big house that can be signed for any step, before it starts or while it runs. It works under whoever leads, on top of agents, needs no slot and changes neither the risk nor the science.
+
+| Stage | House | Time left of a step | Fee, share of the studies still to do |
+| ---: | --- | ---: | ---: |
+| 1 | Institute of Knowing, world experts | 20% | 45% |
+| 2 | Forty Arms, robot lab | 20% | 45% |
+| 3 | Moonlight Chemistry, chemistry CRO | 15% | 45% |
+| 4 | Noah and Daughters, safety CRO | 12% | 45% |
+| 5 | Stainless, drug factory | 12% | 45% |
+| 6 | Comma and Partners, regulatory house | 10% | 42% |
+| 7 | Hotel Phase One, clinic | 10% | 42% |
+| 8 | Everywhere Clinical, global CRO | 10% | 40% |
+| 9 | The Whole Army, largest CRO | 8% | 38% |
+| 10 | The War Room, filing team | 8% | 38% |
+
+- A founder with heavy help waits 3 to 18 seconds a step in stage 1, 24 to 72 seconds in stage 2, 1.5 to 4.5 minutes in stage 3 and 17 to 22 minutes in stage 10. With an expert it is less than half of that.
+- One fee for the rest of the stage, repeats included, multiplied by the city like every person. A new drug signs again.
+- **Paying to finish at once does not exist.** The help is somebody who does the work.
+- Every person, agent and house shows the time it saves next to its price.
+- The share falls in late stages because there the studies eat most of a round. With the same share all the way, nobody could pay for help where the waits are longest.
 
 ## Rules
 
@@ -36,7 +59,7 @@ AI agents all cost the same, 5% of the studies each. Each one helps less than th
 5. The lead changes speed, price and everyday trouble. The lead never changes a readout.
 
 ```text
-time = solo time × max(0.10, lead × agents)
+time = solo time × max(0.10, lead × agents) × heavy help, never less than 3 seconds
 fee for a stage = studies still to do in the stage × share × city × (1 − hype discount), for an expert also × technology
 a step costs  = its study + the fees of people who are not paid for this stage yet
 ```

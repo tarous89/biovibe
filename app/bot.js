@@ -24,10 +24,12 @@ function play(kind, seed, o = {}) {
       const any = a => a[Math.floor(rnd() * a.length)][0], c = st.redo ? st.choices[i].choice : cut && rnd() < p.cut ? cut[0] : any(rnd() < p.fit || !bad.length ? fit : bad);
       if (k > 1 && st.played[i] === undefined) go('game', { n: k, i, stars: o.stars ?? 0 });
       const team = () => { // the fastest people and agents the player can pay for today
+        // heavy: signs the big house whenever that leaves this share of the bank account
+        if (o.heavy !== undefined && !s.st[k].heavy && !E.busy(s, 'you') && s.cash - E.study(s, k, i) - E.heavyFee(s, k) >= s.cash * o.heavy && may('book', { n: k, choice: c, who: 'you', help: [], heavy: true })) return true;
         if (o.expert && rnd() < o.expert) { if (!s.crew.weiss) may('hire', { who: 'weiss', n: k }); if (s.crew.weiss && !E.busy(s, 'weiss') && may('book', { n: k, choice: c, who: 'weiss', help: [] })) return true; }
         if (!o.rush) return false; for (const m of E.pool(s).filter(m => m.kind === 'agent' || m.good.includes(`${k}.${i + 1}`) || m.kind === 'expert' && !E.people(s).some(id => E.member(id).kind === 'expert'))) if (E.fee(s, m.id, k) < E.free(s) / 2) may('hire', { who: m.id, n: k });
         const crew = E.people(s).filter(id => id !== 'you' && !E.busy(s, id)), bots = E.agents(s).filter(id => !E.busy(s, id)).slice(0, s.slots), plans = crew.concat('you').flatMap(id => [0, 1, 2, 3, 4, 5].filter(h => h <= bots.length).map(h => [E.quote(s, k, id, h, c).seconds, id, bots.slice(0, h)])).sort((a, b) => a[0] - b[0]);
-        return plans.some(([, who, help]) => (who !== 'you' || help.length) && may('book', { n: k, choice: c, who, help })); };
+        return plans.some(([, who, help]) => (who !== 'you' || help.length) && (may('book', { n: k, choice: c, who, help, heavy: true }) || may('book', { n: k, choice: c, who, help }))); };
       const tries = [c, ...all.map(q => q[0])], booked = () => team() || tries.some(c2 => { const q = E.quote(s, k, 'you', 0, c2); return q.study <= s.cash && may('book', { n: k, choice: c2, who: 'you', help: [] }); });
       if (o.rush || !E.busy(s, 'you')) { if (E.isLast(s, k)) raise(); let ok = booked(); if (!ok) { raise(); ok = booked(); } if (ok) acted = true; }
       if (s.end) break;

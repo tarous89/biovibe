@@ -289,6 +289,7 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night nav .dot{background:var(--red)}
 .night .m-spill .puddle{background:#7a4a22}
 .night .askn .link{background:none;color:var(--soft)}
+.night .saves{background:#d9f5ea;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--ink)}
 /* ---- written by hand: themes.hand.css ---- */
 /* What the tool cannot know: pictures, and places where the dark theme needs its own answer. */
 body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/22px 22px}

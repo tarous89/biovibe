@@ -23,7 +23,9 @@ What the owner decided about how the game must feel. They apply to every stage, 
 11. **On a card the picture leads.** The text covers the bottom 30 to 40%, and never much more than half on the smallest phones.
 12. **Tabs are static and quiet.** One color, no motion. The header shows the founder, cash, risk, hype and settings. The founder’s face opens the profile: the company, the account and the achievements. The gear opens the settings of the game. Notifications are in the footer, with the number of new ones.
 13. **The roadmap is the board from the owner's prototype.** Green board, dashed route, numbered tiles. No trees or houses. Times are what real companies need, never the waiting time in the game.
-14. **A running task has its own full screen**, where the player can add people, agents and wildcards at any time.
+14. **A running task has its own full screen**, where the player can add people, agents, heavy help and wildcards at any time. Everybody shows the time they save.
+14a. **There is always something to do.** While work runs, HQ and the running task list up to three things. At least one of them is free from stage 2 on.
+14b. **Money short means an investor.** If one would pick up, pitching is the big button. The Rich In-Laws are shown on the investor screen only when nobody picks up, with the real price, below the free ways.
 
 ## Pictures and motion
 
