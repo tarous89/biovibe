@@ -32,7 +32,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `play.js` | Companies, actions, results, rankings, records, export, deletion |
 | `db.js`, `migrations/` | Connection and tables. Add a new numbered file, never change an old one |
 | `names.js`, `lists/` | Company and drug names nobody else has |
-| `landscape.js` | The competition landscape of a disease, its switch, and the typed names to check |
+| `landscape.js` | The competition landscape of a disease, its switch, and hiding a typed name |
 | `cards.js`, `fonts/` | Draws share pictures with the same code as the browser |
 | `auth.js` | Sign-in by email code and X, two companies that meet, signing out |
 | `mail.js` | Sends one email through Resend |
