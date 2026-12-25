@@ -124,7 +124,8 @@ const Engine = ((C, B, EV) => {
   const seatNeed = (s, n, i) => i < 5 ? B.hype.seatThresholds[i] : early(s, n)[i - 5][0];
   const seatValue = (s, n, i) => { const t = terms(s, n); return i === 0 ? t.min : i < 5 ? Math.round((t.max - t.min) / 4) : roundAt(n) === 1 ? early(s, n)[i - 5][1] : Math.round((t.max - t.min) * early(s, n)[0][1]); };
   const seatOpen = (s, n, i) => active(s).some(a => roundAt(a) === roundAt(n)) && !round(s, n).closed && !round(s, n).seats[i] && s.hype >= seatNeed(s, n, i);
-  const mediumRound = n => { const r = ST(roundAt(n)).round; return r.min + (r.max - r.min) / 2; };
+  // What a pack, a grant and a sale are measured in: an ordinary round with everybody in.
+  const mediumRound = n => ST(roundAt(n)).round.max;
   function openRound(s, n) { n = roundAt(n); return s.rounds[n] ||= { seats: [], closed: false, k: factor(s, n) }; }
 
   /* ---------- risk ---------- */
@@ -414,11 +415,12 @@ const Engine = ((C, B, EV) => {
   const focusOf = (s, n) => active(s).find(a => roundAt(a) === roundAt(n)) || n;
   // Investors who already funded this milestone for an earlier drug ask a different question.
   const question = (s, n, seat) => { const inv = investors(s, n)[seat]; return s.drug.no > 1 && n > 1 && (s.rounds[n]?.k ?? factor(s, n)) < 1 ? { ...C.again[(n * 5 + seat + s.drug.no) % C.again.length], again: (n * 5 + seat + s.drug.no) % C.again.length } : inv; };
-  const seatCost = n => n > 1 ? B.hype.laterSeatCost : B.hype.seatCost;
+  // Closing a round is news. The more investors, the bigger the news.
+  const seatGain = n => n > 1 ? B.hype.laterSeatGain : B.hype.seatGain;
   function closeRound(s, now, n) {
     n = roundAt(n); const r = openRound(s, n); if (r.closed) return;
     if (!r.seats[0]) { const v = seatValue(s, n, 0); r.seats[0] = { good: true, amount: v, auto: true }; add(s, investors(s, n)[0].name, v); s.best = Math.max(s.best, n); if (n === 1) badge(s, now, 'first_check', { face: 7, sum: v }); }
-    r.closed = true; s.wilds = s.wilds.filter(w => w !== 'intro'); const all = r.seats.filter(Boolean), extra = all.length - 1, total = sum(all.map(x => x.amount)); r.total = total; const h = -seatCost(n) * extra; gain(s, h);
+    r.closed = true; s.wilds = s.wilds.filter(w => w !== 'intro'); const all = r.seats.filter(Boolean), extra = all.length - 1, total = sum(all.map(x => x.amount)); r.total = total; const h = seatGain(n) * extra; gain(s, h);
     feed(s, now, 'round', 'round.' + n, { total, h: h || undefined }); if (n === 9) badge(s, now, 'ipo');
   }
   function buyReport(s, n, i) {
@@ -523,6 +525,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatCost, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatGain, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

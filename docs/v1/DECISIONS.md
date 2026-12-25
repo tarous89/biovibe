@@ -181,7 +181,7 @@ Nobody was asked about these. Change any of them.
 | Step cards | Show the task ("Search for a drug"), not the joke title, because the joke gave the answer away. |
 | Options | Shown in a different order for each company. |
 | Next drug | Always three different ideas, and at least one the evidence supports. If no idea without a weakness is left, the best one on a target the technology can reach counts as supported. |
-| Hype and rounds | Closing a round costs 9 hype per extra investor from stage 2 on, 5 in stage 1 (`seatCost`, `laterSeatCost`). |
+| Hype and rounds | Until 25 December 2026 closing a round cost 9 hype per extra investor, 5 in stage 1. Now it adds hype, see [below](#funding-raises-hype-and-calmer-updates-25-december-2026). |
 | Balance check | Whole games in `app/check.js`: a careful player should be approved in 42 to 64% of companies, an average one in 25 to 46%. Today it is 57% and 40%. |
 | Investors | Every round has its own invented investors. Stages 4 and 5 share one round, as in [ECONOMY.md](ECONOMY.md). |
 | People | More recruits with their own faces and robots for the AI agents. |
@@ -305,6 +305,19 @@ Asked by the owner after the analysis of why players stop: 10 of 12 funded playe
 - **Decided while building:** fees of 45% falling to 38% of the studies. In late stages this is less than an expert, because otherwise nobody could pay for help where the waits are longest.
 - **Several tasks at once** was a question, not a decision. Stages 4 and 5 already run side by side, as in real companies.
 - New pictures are pixel only, since the 3D styles are being retired.
+
+## Funding raises hype and calmer updates, 25 December 2026
+
+Asked by the owner after the analysis of every player's journey: "why would funding cost hype, it should increase hype."
+
+- **Closing a round adds hype**, 2 per extra investor in stage 1 and 3 later (`seatGain`, `laterSeatGain`). Turning the cost around and nothing else would let careful players win 93% of the time.
+- **So two things pay for it.** Extra investors write checks half as big, and hype fades five times faster while work runs. Careful players stay at about 52%, average ones at about 35%, reckless ones at 10%.
+- **Packs, grants and sales are worth the same.** They are measured in a full round, and a full round is now what a medium one was.
+- **A second drug pays 52% in a round you raised before** (was 50%), so one dead drug stays as survivable as it was. **AGI answers from 90 hype** (was 60), because hype is easier to get now and AGI would otherwise run every stage.
+- **At most one card for a finished step** (rules 10, 26, 27). In 21 journeys, 238 of 421 cards were achievements, everyday papers, new people and filed reports. They are now a note at the top or a line on the result. A cleared stage opens its party at once.
+- **Bugs fixed:** a card read in the notifications opened again, old news came back after a return or a sign-in, the party of stage 1 came up to 2.5 minutes late, a result opened after the next step had begun, and browsers that cannot send notifications kept offering them.
+- **The Rich In-Laws are part of fundraising** (rule 14b). The figure at HQ is gone.
+- **One line at HQ** under the next step names one other thing to do while nothing runs: a report first, then a conference, a post, an investor, something free. Taps are recorded as `hint_tapped`.
 
 ## Accepted risks
 

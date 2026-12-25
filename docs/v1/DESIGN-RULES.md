@@ -19,13 +19,13 @@ What the owner decided about how the game must feel. They apply to every stage, 
 ## Screens
 
 9. **Screens are full screens.** Decisions, staffing, running tasks, lists, settings and games fill the phone.
-10. **Pop-ups are only for events, achievements and updates.** They cover most of the screen.
+10. **A pop-up card is only for news that matters:** the result of a step, a setback, a delay, a lucky find, or the answer to something the player just did. Achievements, new people, filed reports and everyday papers are a short note at the top or a line on the next result.
 11. **On a card the picture leads.** The text covers the bottom 30 to 40%, and never much more than half on the smallest phones.
 12. **Tabs are static and quiet.** One color, no motion. The header shows the founder, cash, risk, hype and settings. The founder’s face opens the profile: the company, the account and the achievements. The gear opens the settings of the game. Notifications are in the footer, with the number of new ones.
 13. **The roadmap is the board from the owner's prototype.** Green board, dashed route, numbered tiles. No trees or houses. Times are what real companies need, never the waiting time in the game.
 14. **A running task has its own full screen**, where the player can add people, agents, heavy help and wildcards at any time. Everybody shows the time they save.
 14a. **There is always something to do.** While work runs, HQ and the running task list up to three things. At least one of them is free from stage 2 on.
-14b. **Money short means an investor.** If one would pick up, pitching is the big button. The Rich In-Laws are shown on the investor screen only when nobody picks up, with the real price, below the free ways.
+14b. **Money short means an investor.** If one would pick up, pitching is the big button. The Rich In-Laws are the last row of the investor list, marked as real money, with the real price. When nobody picks up they stand below the free ways. They have no button of their own at HQ, and no other screen leads straight to the packs except the books.
 
 ## Pictures and motion
 
@@ -51,8 +51,8 @@ What the owner decided about how the game must feel. They apply to every stage, 
 23. **Company names must be funny.** Suggest one, let the player edit it, and offer another with "Generate randomly". Never a list.
 24. **Private companies get invented names.** Universities and public agencies may be named, without logos.
 25. **Investors are shown as a map** of everyone, grouped by stage and hype. Enough hype lets an early company reach a later investor.
-26. **One update at a time.** After a card the player is back at HQ. The next one waits about three seconds, and a small pill says how many are left.
-27. **Every card says what it is** in a large label with an icon: Task completed, Achievement!, Setback.
+26. **One update at a time.** After a card the player is back at HQ. The next one waits about three seconds, and a small pill says how many are left. A result that waits opens before the next decision, never after it.
+27. **Every card says what it is** in a large label with an icon: Task completed, Achievement!, Setback. Whatever happens together shares one card: the most important news has it, the rest are lines on it. A finished stage goes straight to its party. Nothing is shown twice.
 28. **Colors mean one thing.** Hype is orange, risk is red, money coming in is green, costs are black.
 29. **Money is short, and exact where it is close.** Amounts use K and M with three digits: $35K, $1.65M, $16.5M. The books, the end of the runway and every "not enough" message show the full amount, so nobody sees $1.3M next to a $1.3M price and is refused. `Say.usd` is short, `Say.full` is exact.
 

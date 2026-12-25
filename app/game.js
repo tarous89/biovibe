@@ -13,14 +13,14 @@ const now = () => Math.round(Net.now());
 
 /* ---------- records and saving ---------- */
 const log = (name, more = {}) => { Net.event(name, { ...(S ? { cash: S.cash, hype: Math.round(S.hype), stage: focus(), drug: S.drug.no } : {}), ...more }); save(); };
-let KEEP = true;
-function save() { if (KEEP) try { localStorage.setItem(KEY, JSON.stringify({ S, opts, F, page, fb, at: Date.now(), net: Net.pack() })); } catch (e) {} }
+let KEEP = true, told = []; // told: the news this phone has shown already, see untold()
+function save() { if (KEEP) try { localStorage.setItem(KEY, JSON.stringify({ S, opts, F, page, fb, told, at: Date.now(), net: Net.pack() })); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (document.hidden) office.out(); log(document.hidden ? 'left' : 'returned'); if (document.hidden) Net.sendEvents(true); else { Net.send(); loop(); office.seen(); } });
 addEventListener('pagehide', () => { office.out(); Net.sendEvents(true); });
 // Every action goes through here: first the shared rules on a copy, then the queue to the server.
 function run(name, args = {}) {
   const t = now(), copy = structuredClone(S), r = G.run(copy, t, name, args, undefined, Net.local); S = copy; Net.push(name, args, t, G.digest(S)); save();
-  if (r.before.length) present(r.before); if (r.after.length) setTimeout(() => present(r.after)); return r.got;
+  { const news = untold(r.before); if (news.length) present(news); } if (r.after.length) setTimeout(() => present(r.after)); return r.got;
 }
 // What a small game earned. If the rules say no, the player hears why and the page is drawn again: a finished game never ends in silence.
 const settle = (name, args) => { try { return run(name, args); } catch (e) { log('refused', { action: name, why: e.message }); toast('That did not count', e.message); render(); setTimeout(next, 100); return null; } };
@@ -174,7 +174,7 @@ function feel(out) { // the events of the game, turned into what people at HQ do
 }
 function yard() {
   Stage.sign = G.drugName(S); const ids = Object.keys(S.crew), chatty = ids[Math.floor(now() / 9000) % ids.length], done = n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n];
-  return `<div class="scene f${S.face}"><button class="shed" data-act="garage" aria-label="Into the garage, see everything that is going on"></button><button class="sign" data-act="garage">${esc(S.name)}<small>${jobs().length ? `${jobs().length} running` : 'Nothing running'} ›</small></button>${office.visit()}${Object.entries(YARD).filter(([n]) => done(+n)).map(([n, [x, y]]) => `<span class="prop2 live" style="left:${x}%;top:${y}%;z-index:${y}">${Stage.pic('yard' + n, 62)}</span>`).join('')}${ids.map((id, i) => { const m = G.member(id), [x, y, dx] = SPOTS[i % SPOTS.length], j = jobOf(id), md = moodOf(id), idle = IDLE[(i * 3 + Math.floor(Date.now() / 26000)) % IDLE.length], t = md ? (Date.now() - md.at) / 1000 : Date.now() % 60000 / 1000; return `<button class="mover ${md ? 'm-' + md.k : j ? 'busy' : 'i-' + idle}" style="left:${x}%;top:${y}%;--dx:${dx * 2}px;--wx:${x > 60 ? -44 : 44}px;--d:${5 + dx % 5}s;--t:-${t.toFixed(2)}s;z-index:${y}" data-act="person" data-id="${id}" aria-label="${m.name}${j ? ', working' : ''}">${j ? `<span class="work">${ico(stepIcon(j.n, j.i), 24)}</span>` : id === chatty && !md ? `<span class="bub">${m.idle}</span>` : ''}${md ? FX[md.k]() : ''}${Stage.pawn(who(m.face), !!j && !md, 66)}<span class="tag">${short(m)}</span></button>`; }).join('')}</div>`;
+  return `<div class="scene f${S.face}"><button class="shed" data-act="garage" aria-label="Into the garage, see everything that is going on"></button><button class="sign" data-act="garage">${esc(S.name)}<small>${jobs().length ? `${jobs().length} running` : 'Nothing running'} ›</small></button>${Object.entries(YARD).filter(([n]) => done(+n)).map(([n, [x, y]]) => `<span class="prop2 live" style="left:${x}%;top:${y}%;z-index:${y}">${Stage.pic('yard' + n, 62)}</span>`).join('')}${ids.map((id, i) => { const m = G.member(id), [x, y, dx] = SPOTS[i % SPOTS.length], j = jobOf(id), md = moodOf(id), idle = IDLE[(i * 3 + Math.floor(Date.now() / 26000)) % IDLE.length], t = md ? (Date.now() - md.at) / 1000 : Date.now() % 60000 / 1000; return `<button class="mover ${md ? 'm-' + md.k : j ? 'busy' : 'i-' + idle}" style="left:${x}%;top:${y}%;--dx:${dx * 2}px;--wx:${x > 60 ? -44 : 44}px;--d:${5 + dx % 5}s;--t:-${t.toFixed(2)}s;z-index:${y}" data-act="person" data-id="${id}" aria-label="${m.name}${j ? ', working' : ''}">${j ? `<span class="work">${ico(stepIcon(j.n, j.i), 24)}</span>` : id === chatty && !md ? `<span class="bub">${m.idle}</span>` : ''}${md ? FX[md.k]() : ''}${Stage.pawn(who(m.face), !!j && !md, 66)}<span class="tag">${short(m)}</span></button>`; }).join('')}</div>`;
 }
 // Every price on a screen is the full amount of that tap, and what is paid already is never priced again (DESIGN-RULES rule 33). The amounts are the engine’s.
 const lane = n => C.stages[n - 1][6], owed = c => c ? pay(c) : '<b>Included</b>', contract = id => { const on = active().filter(n => G.hasDeal(S, id, n)); return id === 'you' ? ['<b>Free</b>', 'the founder'] : on.length ? ['<b>Paid</b>', on.map(lane).join(', ')] : [pay(G.fee(S, id)), `for ${lane(focus() || S.limbo?.restart || 1)}`]; };
@@ -202,7 +202,13 @@ function todo() {
   if (broke()) return big('coin', 'End of the runway', 'The next step costs more than you have, and nobody else will take your call.', 'runway', 'See the options');
   const a = active(); return a.map(n => (a.length > 1 ? `<small class="lane">Stage ${n} · ${stName(n)}</small>` : '') + jobCard(n, a.length > 1)).join('');
 }
-const hq = () => { const a = active(), idle = !S.end && !S.limbo && a.length && a.every(n => S.jobs[n]); return yard() + `<div class="pad">${todo()}${idle ? pastime(meanwhile(focus())) : ''}</div>`; };
+const hq = () => { const a = active(), idle = !S.end && !S.limbo && a.length && a.every(n => S.jobs[n]); return yard() + `<div class="pad">${todo()}${idle ? pastime(meanwhile(focus())) : hint()}</div>`; };
+// While nothing runs, one line under the next step says what else could be done. Always one, always the same height. It changes when something was used.
+const HINTS = ['study', 'network', 'market', 'fund', 'aside'];
+function hint() {
+  const n = focus(); if (!n || S.end || S.limbo || broke() || jobs().length || st(n).ready || n === 1 && !st(1).i) return '';
+  const x = meanwhile(n, true).filter(m => HINTS.includes(m[0]) && !/disabled/.test(m[4])).sort((a, b) => HINTS.indexOf(a[0]) - HINTS.indexOf(b[0]))[0]; return x ? `<button class="item hint" data-act="${x[0]}" data-hint="${n}" ${x[4]}>${ico(x[1], 34)}<span><b>${x[2]}</b><small>${x[3]}</small></span><i class="chev"></i></button>` : '';
+}
 
 /* Roadmap: a board with ten numbered tiles and one dashed route */
 const TILE = [[17, 10], [50, 10], [83, 10], [69, 35], [31, 35], [17, 60], [50, 60], [83, 60], [83, 85], [39, 85]], stageState = n => S.end?.kind === 'approved' || S.st[n]?.done || !S.st[n] && active()[0] > n || S.limbo && n < S.limbo.restart ? 'ok' : S.st[n] ? 'on' : '';
@@ -264,17 +270,19 @@ function show(name, title, html, o = {}) {
   $('.pmain').scrollTop = y; if (!o.keep) pg.focus({ preventScroll: true }); clock(); Stage.flush();
 }
 function close() { if (pg.hidden || view === 'renew') return; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; if (queue[0]?.card) rest(1500); render(); setTimeout(next, 200); }
+// Queued news that was read somewhere else in the meantime, or a delay in a job that is over, does not open any more.
+const trim = () => { queue = queue.filter(q => !q.f || !live(q.f).seen && !(q.f.kind === 'mishap' && !jobFix(live(q.f).id))); };
 const busy = () => !pg.hidden && view !== 'run' || !card.hidden || Games.busy();
 // Updates come one at a time. After each card the player is back at HQ for a moment before the next one opens.
 const REST = 2800; let restUntil = 0, restTimer = 0;
 const rest = ms => { restUntil = Math.max(restUntil, Date.now() + ms); };
 function next() {
-  if (busy()) return; if (!queue.length) { soon(); return pop(); } const q = queue[0], wait = restUntil - Date.now();
+  if (busy()) return; trim(); if (!queue.length) { soon(); return pop(); } const q = queue[0], wait = restUntil - Date.now();
   if (q.card && wait > 0) { soon(); clearTimeout(restTimer); restTimer = setTimeout(next, wait + 30); return; } queue.shift(); soon(); q();
 }
 const push = (f, isCard) => { if (isCard) f.card = 1; queue.push(f); setTimeout(next, 60); };
 // The small sign that says another update is on its way. Tapping it opens the update at once.
-function soon() { const n = queue.filter(q => q.card).length, e = $('#soon'), on = n && !busy() && restUntil > Date.now(); e.hidden = !on; if (on) e.innerHTML = `${ico('bell', 24)}<b>${n === 1 ? 'One more update' : `${n} more updates`}</b>`; }
+function soon() { trim(); const n = queue.filter(q => q.card).length, e = $('#soon'), on = n && !busy() && restUntil > Date.now(); e.hidden = !on; if (on) e.innerHTML = `${ico('bell', 24)}<b>${n === 1 ? 'One more update' : `${n} more updates`}</b>`; }
 
 /* ---------- decisions ---------- */
 function decide(n) {
@@ -308,13 +316,13 @@ function staff(keep) {
   show('staff', redo ? `Repeat step ${J.id}` : 'Who does it?', `${redo ? `<p>Same plan, done again. ${esc(optOf(n, i, choice)[1])}.</p>` : ''}<div class="stack">${[...G.people(S), ...G.agents(S)].map(row).join('')}</div><h2>Bring in the big ones</h2><div class="stack">${house}${recruit('staff')}</div>${closes ? `<p class="blurb">Starting this closes your ${r.closed ? '' : G.terms(S, n).name} round for good. ${r.seats[0] ? '' : `${lead.name} will sign automatically.`}</p>` : ''}`,
     { keep, back: redo ? 'close' : 'back', art: w ? Stage.scene('work', { job: (n - 1 + i) % 5, ic: stepIcon(n, i), lead: who(G.member(w).face), help: help.map(h => G.member(h).face) }) : Stage.scene('think', { who: S.face, job: (n - 1 + i) % 5, icons: ['people', 'robot', 'coin'] }),
       foot: `<div class="sumup"><span>Study <b class="out">${money(base)}</b></span><span>People <b class="out">${money(fees)}</b></span><span>You have <b>${money(G.purse(S))}</b></span></div>
-    ${!no ? '' : !alone ? `<p class="err">${no === 'poor' ? 'Not enough for that fee.' : 'That fee would leave the rest of this stage unpaid.'} You can do it yourself, or pick somebody you already paid.</p>` : `<p class="err">${no === 'tight' ? 'That would leave the rest of this stage unpaid. ' : 'Not enough. '}${!redo && base > G.study(S, n, i) ? `Pick a cheaper option${seat ? ' or pitch an investor' : ''}.` : seat ? n === 1 && !r.seats[0] ? 'Pitch your parents first.' : 'Pitch an investor first.' : 'Pick a cheaper option.'}</p>`}${no && seat ? btn('fund', 'Pitch an investor', alone ? 'go' : '') : ''}${no === 'poor' && office.door() ? btn('store', 'Ask the rich in-laws') : ''}${alone && no ? '' : btn('book', w ? `Start${cost ? ` for ${money(cost)}` : ''} · ${span(q.seconds * 1000)}` : 'Pick who leads', 'go', !w || no ? 'disabled' : '')}` });
+    ${!no ? '' : !alone ? `<p class="err">${no === 'poor' ? 'Not enough for that fee.' : 'That fee would leave the rest of this stage unpaid.'} You can do it yourself, or pick somebody you already paid.</p>` : `<p class="err">${no === 'tight' ? 'That would leave the rest of this stage unpaid. ' : 'Not enough. '}${!redo && base > G.study(S, n, i) ? `Pick a cheaper option${seat ? ' or pitch an investor' : ''}.` : seat ? n === 1 && !r.seats[0] ? 'Pitch your parents first.' : 'Pitch an investor first.' : 'Pick a cheaper option.'}</p>`}${no && seat ? btn('fund', 'Pitch an investor', alone ? 'go' : '') : ''}${no === 'poor' && !seat && office.door() ? btn('fund', 'See who else has money') : ''}${alone && no ? '' : btn('book', w ? `Start${cost ? ` for ${money(cost)}` : ''} · ${span(q.seconds * 1000)}` : 'Pick who leads', 'go', !w || no ? 'disabled' : '')}` });
 }
 let runN = 0;
-const meanwhile = n => { const s = st(n), o = active().find(m => m !== n && !S.jobs[m]), rep = G.reports(S, n).findIndex((_, i) => s.reports[i]?.ok === undefined && G.ST(n).reports[i][0] <= Math.min(G.purse(S), G.free(S))), L = []; if (o) L.push(['decide', stepIcon(o, st(o).i), `Step ${stepOf(o).id} is waiting`, fill(stepOf(o).task), `data-n="${o}"`]); if (G.seatLeft(S, n)) L.push(['fund', 'coin', 'An investor would pick up', 'Pitch before the round closes', '']); if (rep >= 0) L.push(['study', 'glass', fill(G.reports(S, n)[rep].name), `A report for the next decision, ${usd(G.ST(n).reports[rep][0])}`, `data-n="${n}" data-i="${rep}"`]); if (!s.meets && G.ticket(S, n) <= Math.min(G.purse(S), G.free(S))) L.push(['network', 'badge', 'There is a conference', `${usd(G.ticket(S, n))} and a lot of badges`, '']); if (!s.posts && G.adCost(S, n) <= Math.min(G.purse(S), G.free(S))) L.push(['market', 'horn', 'Nobody knows what you do', `One honest post, ${usd(G.adCost(S, n))} to promote it`, '']); 
+const meanwhile = (n, all) => { const s = st(n), o = active().find(m => m !== n && !S.jobs[m]), rep = G.reports(S, n).findIndex((_, i) => s.reports[i]?.ok === undefined && G.ST(n).reports[i][0] <= Math.min(G.purse(S), G.free(S))), L = []; if (o) L.push(['decide', stepIcon(o, st(o).i), `Step ${stepOf(o).id} is waiting`, fill(stepOf(o).task), `data-n="${o}"`]); if (G.seatLeft(S, n)) L.push(['fund', 'coin', 'An investor would pick up', 'Pitch before the round closes', '']); if (rep >= 0) L.push(['study', 'glass', fill(G.reports(S, n)[rep].name), `A report for the next decision, ${usd(G.ST(n).reports[rep][0])}`, `data-n="${n}" data-i="${rep}"`]); if (!s.meets && G.ticket(S, n) <= Math.min(G.purse(S), G.free(S))) L.push(['network', 'badge', 'There is a conference', `${usd(G.ticket(S, n))} and a lot of badges`, '']); if (!s.posts && G.adCost(S, n) <= Math.min(G.purse(S), G.free(S))) L.push(['market', 'horn', 'Nobody knows what you do', `One honest post, ${usd(G.adCost(S, n))} to promote it`, '']); 
   // Something free is always open. It keeps one of the three places, so that a player without money has something to do as well.
   const F = Object.entries(C.side).filter(([k]) => G.sideOk(S, n, k)).map(([k, x]) => [G.sideAt(S, k), k, x]).sort((a, b) => a[0] - b[0]), open_ = F.filter(x => x[0] <= now()), late = F[0];
-  const free = open_.map(([, k, x]) => ['aside', x.icon, x.name, x.text, `data-k="${k}" data-n="${n}"`]), top = L.slice(0, free.length ? 2 : 3); return [...top, ...free.slice(0, 3 - top.length), ...(top.length + free.length || !late ? [] : [['', late[2].icon, late[2].name, `Again in ${span(late[0] - now())}`, 'disabled']])]; };
+  const free = open_.map(([, k, x]) => ['aside', x.icon, x.name, x.text, `data-k="${k}" data-n="${n}"`]), top = L.slice(0, free.length ? 2 : 3); if (all) return [...L, ...free]; return [...top, ...free.slice(0, 3 - top.length), ...(top.length + free.length || !late ? [] : [['', late[2].icon, late[2].name, `Again in ${span(late[0] - now())}`, 'disabled']])]; };
 const pastime = M => M.length ? `<h2 class="sec">While you wait</h2><div class="stack">${M.map(([a, ic, t, x, d]) => `<button class="item" data-act="${a}" ${d}>${ico(ic, 42)}<span><b>${t}</b><small>${x}</small></span><i class="chev"></i></button>`).join('')}</div>` : '';
 const saves = s => s >= 1 ? `<span class="saves">${ico('clock', 18)}Saves ${span(s * 1000)}</span>` : '';
 function running(n, keep) {
@@ -352,7 +360,7 @@ function runway() {
     ${!G.round(S, n).closed && G.adCost(S, n) <= Math.min(G.purse(S), G.free(S)) ? `<button class="item" data-act="market">${ico('horn', 46)}<span><b>Say something in public</b><small>A little more hype may open one more door</small></span>${pay(G.adCost(S, n))}</button>` : ''}
     ${S.grant ? grantCard() : g ? `<button class="item" data-act="apply">${ico('papers', 46)}<span><b>Apply for a grant</b><small>Ninety-four pages, then ${g.ms < 36e5 ? g.ms / 6e4 + ' minutes' : g.ms === 36e5 ? 'an hour' : g.ms / 36e5 + ' hours'} of waiting. Pays the rest of this stage, costs ${B.grant.hype} hype</small></span>${plus(g.cash)}</button>` : !B.grant.maxPerCompany ? '' : `<div class="item later">${ico('papers', 46)}<span><b>Apply for a grant</b><small>${late ? 'Grants are for early companies. You have grown out of being poor' : `You have had ${S.grants} already. They know your handwriting`}</small></span></div>`}
     ${sell ? `<button class="item" data-act="sell">${ico('folder', 46)}<span><b>Sell the drug</b><small>AsterZenica will take it and keep it very safe. You restart in Discovery with a new one</small></span>${plus(G.price(S))}</button>` : `<div class="item later">${ico('folder', 46)}<span><b>Sell the drug</b><small>You have sold ${S.sold} already. The market has noticed</small></span></div>`}
-    ${office.foundation()}${office.door()}
+    ${office.foundation()}${office.door() ? `<button class="item" data-act="fund">${ico('coin', 46)}<span><b>Go through the investors again</b><small>One family in that list never says no. They want real money for it</small></span><i class="chev"></i></button>` : ''}
     <button class="item" data-act="fold">${ico('home', 46)}<span><b>Close the company</b><small>You keep the achievements and the story</small></span><i class="chev"></i></button></div>
     <p class="real"><b>In real life</b> running out of money ends more programs than bad science does.</p>`, { art: Stage.scene('runway', { who: S.face }) });
 }
@@ -367,15 +375,15 @@ function person(id, sure) {
     <div class="book"><div><span>Working on</span><b>${j ? fill(J.task) : m.idle}</b></div>${j ? `<div class="clock" data-n="${j.n}"><span>Time left</span><b class="leftx">…</b></div>` : ''}<div><span>${id === 'you' ? 'Fee' : contract(id)[0].includes('Paid') ? 'Paid until the end of' : 'Fee'}</span><b>${id === 'you' ? 'Nothing' : contract(id)[0].includes('Paid') ? contract(id)[1] : `${usd(G.fee(S, id))} ${contract(id)[1]}`}</b></div><div><span>Paid so far</span><b class="out">${usd(Math.round(S.crew[id]?.paid || 0))}</b></div>${S.crew[id]?.cut ? `<div><span>Hype discount</span><b class="hot">${S.crew[id]?.cut}% off</b></div>` : ''}${good.length ? `<div><span>Good at</span><b>${good.join(', ')}</b></div>` : ''}</div>`,
     { foot: `${run_ && !j ? btn('run', 'See the running job', 'go', `data-n="${run_.n}"`) : ''}${id === 'you' ? '' : sure ? `<p class="err">${m.kind === 'agent' || m.kind === 'agi' ? 'It will not come back. Neither will the fee.' : `${m.name} will not come back. Neither will the fee.`}</p>${btn('fire', m.kind === 'agent' || m.kind === 'agi' ? 'Yes, switch it off' : 'Yes, let them go', 'go', `data-id="${id}" data-sure="1"`)}${btn('person', 'Keep', '', `data-id="${id}"`)}` : btn('fire', j ? 'Busy until the job is done' : m.kind === 'agent' || m.kind === 'agi' ? 'Switch off' : 'Let go', '', `data-id="${id}" ${j ? 'disabled' : ''}`)}` });
 }
-// Nobody picks up today. What helps for free or for little stands first, the in-laws with their real price below it.
-const nobody = (n, r) => { const near = r.closed ? null : G.investors(S, n).map((v, i) => [v.name, G.seatNeed(S, n, i), r.seats[i]]).filter(x => !x[2] && x[1] > S.hype).sort((a, b) => a[1] - b[1])[0], F = near && meanwhile(n).filter(x => x[0] !== 'fund' && x[0] !== 'decide'); return `<h2>Nobody will take your call right now</h2><p>${near ? `${near[0]} calls back at ${near[1]} hype. You have ${Math.round(S.hype)}.` : 'Everyone in this round has answered. The next round opens with the next stage.'}</p><div class="stack">${(F || []).map(([a, ic, t, x, d]) => `<button class="item" data-act="${a}" ${d}>${ico(ic, 42)}<span><b>${t}</b><small>${x}</small></span><i class="chev"></i></button>`).join('')}${office.door('fund')}</div>`; };
+// Nobody picks up today. What helps for free or for little stands first, the in-laws with their real price below it. As long as somebody picks up, the in-laws are the last row of the round.
+const nobody = (n, r) => { const near = r.closed ? null : G.investors(S, n).map((v, i) => [v.name, G.seatNeed(S, n, i), r.seats[i]]).filter(x => !x[2] && x[1] > S.hype).sort((a, b) => a[1] - b[1])[0], F = near && meanwhile(n).filter(x => x[0] !== 'fund' && x[0] !== 'decide'); return `<h2>Nobody will take your call right now</h2><p>${near ? `${near[0]} calls back at ${near[1]} hype. You have ${Math.round(S.hype)}.` : 'Everyone in this round has answered. The next round opens with the next stage.'}</p><div class="stack">${(F || []).map(([a, ic, t, x, d]) => `<button class="item" data-act="${a}" ${d}>${ico(ic, 42)}<span><b>${t}</b><small>${x}</small></span><i class="chev"></i></button>`).join('')}${office.door()}</div>`; };
 const heat = () => `<div class="hot-m"><i style="width:${S.hype}%"></i><b>${Math.round(S.hype)} hype</b></div>`;
 function fund() {
   const n = focus(), rn = n && G.roundAt(n), r = n && G.round(S, n), T = n && G.terms(S, n);
   const seat = (v, i) => { const s = r.seats[i], need = G.seatNeed(S, n, i), locked = S.hype < need && !s, redo = s && !s.good && i && S.wilds.includes('intro') && !r.closed;
     return `<button class="item" data-act="pitch" data-n="${n}" data-i="${i}" ${(s && !redo) || locked || r.closed ? 'disabled' : ''}>${face(v.face, 60)}<span><b>${v.name}</b><small>${s ? (redo ? 'Your introduction gets you a second meeting' : s.good || !i ? 'Signed' : 'Wrote half a check') : r.closed ? 'Did not invest' : locked ? `Calls back at ${need} hype` : i > 4 ? 'Heard about you. Calls early' : 'Has nine minutes for you'}</small></span>${s ? plus(redo ? G.seatValue(S, n, i) - s.amount : s.amount) : plus(G.seatValue(S, n, i))}</button>`; };
-  const group = g => { const x = S.rounds[g.stage]; if (g.stage === rn) return `<div class="row sec"><h2>${g.name}</h2><span class="fix s">${T.name}</span></div><div class="stack">${G.investors(S, n).map(seat).join('')}</div>${r.seats[0] && !r.closed ? btn('closeround', 'Close this round now', '', `data-n="${n}"`) : ''}`; return `<div class="row sec"><h2>${g.name}</h2><span class="fix s">Stage ${g.stage} · ${g.round}</span></div>${x?.closed ? `<p class="s">${x.seats.filter(Boolean).length} of them invested <b class="in">${usd(x.total)}</b>.</p>` : `<div class="mapfaces">${C.rounds[g.stage].slice(0, 5).map(v => `<span>${Stage.face(v.face, 46, 'shade')}<small>${v.name}</small></span>`).join('')}</div>`}`; };
-  show('fund', 'Everyone with money', `${heat()}<p>Hype decides who picks up. Enough of it and investors from later rounds call early. ${!n ? 'You need a drug before anyone picks up at all.' : r.closed ? 'This round is closed.' : `Your round closes when you start the last step of ${rn === 4 ? 'stages 4 and 5' : 'this stage'}. Every extra investor uses up some hype.`}</p>${n && !G.seatLeft(S, n) ? nobody(n, r) : ''}${T && T.max && G.round(S, n).k < 1 ? '<p class="blurb">You have raised this round before with another drug. They pay half and ask a new question.</p>' : ''}
+  const group = g => { const x = S.rounds[g.stage]; if (g.stage === rn) return `<div class="row sec"><h2>${g.name}</h2><span class="fix s">${T.name}</span></div><div class="stack">${G.investors(S, n).map(seat).join('')}${G.seatLeft(S, n) ? office.door() : ''}</div>${r.seats[0] && !r.closed ? btn('closeround', 'Close this round now', '', `data-n="${n}"`) : ''}`; return `<div class="row sec"><h2>${g.name}</h2><span class="fix s">Stage ${g.stage} · ${g.round}</span></div>${x?.closed ? `<p class="s">${x.seats.filter(Boolean).length} of them invested <b class="in">${usd(x.total)}</b>.</p>` : `<div class="mapfaces">${C.rounds[g.stage].slice(0, 5).map(v => `<span>${Stage.face(v.face, 46, 'shade')}<small>${v.name}</small></span>`).join('')}</div>`}`; };
+  show('fund', 'Everyone with money', `${heat()}<p>Hype decides who picks up. Enough of it and investors from later rounds call early. ${!n ? 'You need a drug before anyone picks up at all.' : r.closed ? 'This round is closed.' : `Your round closes when you start the last step of ${rn === 4 ? 'stages 4 and 5' : 'this stage'}. Closing it is news: every extra investor adds hype. Spend the attention soon, because people forget while you work.`}</p>${n && !G.seatLeft(S, n) ? nobody(n, r) : ''}${T && T.max && G.round(S, n).k < 1 ? '<p class="blurb">You have raised this round before with another drug. They pay half and ask a new question.</p>' : ''}${n ? '' : `<div class="stack">${office.door()}</div>`}
     ${C.groups.filter(g => g.stage === rn).map(group).join('')}${C.groups.filter(g => g.stage !== rn).map(group).join('')}`);
 }
 function research() {
@@ -424,8 +432,9 @@ const NOTES = [['job', 'When a job is done'], ['event', 'When something happens'
 const Note = {
   can: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !Net.local && !!Net.company,
   kinds: () => ({ job: true, event: true, offer: true, ...opts.note }),
-  state() { return !Note.can() ? 'none' : Notification.permission === 'denied' ? 'blocked' : Notification.permission === 'granted' && opts.push ? 'on' : 'off'; },
-  async sub() { const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return await reg.pushManager.getSubscription() || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: (await Net.api('GET', '/v1/push')).key }); },
+  state() { return !Note.can() || opts.nopush ? 'none' : Notification.permission === 'denied' ? 'blocked' : Notification.permission === 'granted' && opts.push ? 'on' : 'off'; },
+  async sub() { const key = (await Net.api('GET', '/v1/push')).key; try { return await Note.reg(key); } catch (e) { opts.nopush = 1; save(); throw e; } }, // some browsers offer it and then can't: they are asked once
+  async reg(key) { const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return await reg.pushManager.getSubscription() || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }); },
   async tell() { const s = await Note.sub(); await Net.api('POST', '/v1/push', { sub: s.toJSON(), kinds: Note.kinds() }); },
   async on(where) { log('push', { step: 'asked', where }); try { const p = await Notification.requestPermission(); if (p !== 'granted') { log('push', { step: p, where }); return false; } await Note.tell(); opts.push = 1; save(); log('push', { step: 'on', where }); return true; } catch (e) { log('push', { step: 'failed', where, why: String(e.message).slice(0, 80) }); return false; } },
   sync() { if (Note.state() === 'on') Note.tell().catch(() => {}); },
@@ -446,14 +455,14 @@ function terms() { show('terms', 'Terms and privacy', `<p>We record your moves t
 const TERMS = '2026-12-25a', TKEY = 'biovibe.terms', agreed = () => { try { localStorage.setItem(TKEY, TERMS); } catch {} }, outdated = () => { try { return !Net.local && localStorage.getItem(TKEY) !== TERMS; } catch { return false; } };
 function renew() { show('renew', 'The terms changed', `<p class="lead">We now record how you play, and playing without that is no longer possible.</p><p>That means what you open, choose and skip, how long you take, and which link brought you here. Your name, your company’s name and your address are not in those records.</p><p>Our pages also load a script from X, so we can see which of our ads bring players. X learns that you visited and that you founded a company.</p><p>Game cash is a fictional token with no value outside the game. Purchases are final and cannot be refunded.</p><p class="legal">Read the <a href="/terms">Terms</a> and the <a href="/privacy">Privacy Policy</a>.</p>${btn('forget', 'No. Delete everything about me')}`, { foot: btn('agree', 'Agree and play', 'go') }); }
 function finale(n, keep) {
-  const x = st(n); if (!x) return; const CH = x.choices, good = CH.filter(c => c.ok).length, f = S.feed.find(q => q.key === 'stage_' + n), a = active().filter(m => m !== n), next_ = a.length > 1 ? 'Two stages at once' : a[0] ? `${stName(a[0])} is next` : 'What now';
+  const x = st(n); if (!x) return; const CH = x.choices, good = CH.filter(c => c.ok).length, f = S.feed.find(q => q.key === 'stage_' + n), a = active().filter(m => m !== n), c_ = f && Say.card(S, f), next_ = a.length > 1 ? 'Two stages at once' : a[0] ? `${stName(a[0])} is next` : 'What now';
   const rate = (k, q, v) => `<div class="field"><b>${q}</b><div class="rate" role="group" aria-label="${q}">${v.map(y => `<button data-act="rate" data-k="${k}" data-v="${y}" aria-pressed="${fb[k] === y}">${y}</button>`).join('')}</div></div>`;
-  show('finale', next_, `<div class="facts three"><div><b>${good}/${CH.length}</b><small>supported by evidence</small></div><div><b>${usd(S.cash)}</b><small>left</small></div><div><b>${a[0] ? risk(a[0]) : 0}%</b><small>risk ahead</small></div></div>
+  show('finale', next_, `${c_ ? `<h2 class="won">${esc(c_.title)}</h2><p>${esc(c_.copy)}</p>` : ''}<div class="facts three"><div><b>${good}/${CH.length}</b><small>supported by evidence</small></div><div><b>${usd(S.cash)}</b><small>left</small></div><div><b>${a[0] ? risk(a[0]) : 0}%</b><small>risk ahead</small></div></div>
     <ol class="steps">${CH.map((c, i) => { const nm = k => esc(optOf(n, i, k)[1]); return `<li class="${c.ok ? 'ok' : 'bad'}"><i>${c.ok ? '✓' : c.closet ? '?' : '!'}</i><span><b>${nm(c.choice)}</b><small>${c.closet ? 'In the closet' : c.ok ? 'The evidence supports it' : `Better: ${nm(G.best(S, n, i))}`} · <b class="hot">${sign(c.h)} hype</b>${c.r ? `, <b class="late">${sign(c.r)} risk</b>` : ''}</small></span></li>`; }).join('')}</ol>
     ${a[0] ? `<p class="blurb">${a.length > 1 ? 'The safety studies and the factory run side by side now. Both have to finish before you can ask for a trial.' : `You enter ${stName(a[0])} with a ${risk(a[0])}% chance of trouble. Biology alone would give you ${G.ST(Math.max(2, a[0])).odds.medium}%.`} ${good === CH.length ? 'You did your homework.' : 'Some of that has your signature on it.'}</p>` : ''}
     ${f ? btn('share', n === 1 ? 'Share the front page' : 'Share it', '', `data-id="${f.id}"`) : ''}
     ${n > 1 ? '' : `<h2>Three questions before stage 2</h2>${fb.sent ? '<p>Thank you. We read everything, including the pauses.</p>' : `${rate('laugh', 'Did it make you laugh?', ['No', 'A little', 'Yes'])}${rate('send', 'Would you send a card to someone?', ['No', 'Maybe', 'Yes'])}${rate('more', 'Will you go on?', ['No', 'Maybe', 'Now'])}
-    <div class="field"><label for="fbtext">What should change?</label><textarea id="fbtext" maxlength="600">${esc(fb.text || '')}</textarea></div>${btn('feedback', 'Send', '', fb.laugh && fb.send && fb.more ? '' : 'disabled')}`}`}`, { keep, art: Stage.scene('trophy', { who: S.face }), foot: btn('close', a.length ? 'Go on' : 'Back', 'go') });
+    <div class="field"><label for="fbtext">What should change?</label><textarea id="fbtext" maxlength="600">${esc(fb.text || '')}</textarea></div>${btn('feedback', 'Send', '', fb.laugh && fb.send && fb.more ? '' : 'disabled')}`}`}`, { keep, art: `${Stage.scene(c_ ? c_.scene : 'trophy', c_ ? gag(f) : { who: S.face })}<span class="ribbon t-gold">${ico('trophy', 34)}<b>Stage cleared!</b></span>${f?.h ? `<span class="chips stick">${chip(f.h, 'hype')}</span>` : ''}`, foot: btn('close', a.length ? 'Go on' : 'Back', 'go') });
 }
 function ending() {
   const e = S.end; if (!e) return; const f = S.feed.find(x => x.kind === 'ending' && x.key !== 'sold'), c = f && Say.card(S, f), ok = e.kind === 'approved', took = e.at - S.born, D = [...S.old, { no: S.drug.no, end: e.kind, stage: Math.max(...Object.keys(S.st).map(Number), S.limbo?.stage || 1), tgt: S.drug.tgt, ind: S.drug.ind }];
@@ -487,12 +496,12 @@ const TONE = { badge: 'gold', clear: 'gold', ending: 'gold', job: 'good', windfa
 let whacks = 0;
 const gag = f => ({ ...Say.gag(S, f), ...(f.kind === 'mishap' && !f.fixed ? { hit: whacks } : {}) }), seen = f => { if (!f.seen) quiet('seen', { ids: [f.id] }); };
 const jobFix = id => jobs().find(j => j.fix === id);
-function full(f, fresh) {
-  seen(f); f = S.feed.find(x => x.id === f.id) || f; const c = Say.card(S, f), trouble = f.kind === 'mishap' && !f.fixed && jobFix(f.id), job = f.kind === 'job';
+function full(f, fresh, more = []) {
+  seen(f); f = S.feed.find(x => x.id === f.id) || f; more = more.map(live).filter(x => !x.seen).slice(0, 2); more.forEach(seen); const c = Say.card(S, f), trouble = f.kind === 'mishap' && !f.fixed && jobFix(f.id), job = f.kind === 'job';
   const chips = [f.cash ? f.cash > 0 ? plus(f.cash) : `<b class="out">${usd(f.cash)}</b>` : '', ...(job ? [] : [chip(f.h, 'hype'), chip(f.r, 'risk')]), f.extra ? `<b class="late">+${span(f.extra)}</b>` : '', f.saved ? `<b class="in">−${span(f.saved)}</b>` : '', f.wild ? `<b class="in">${ico(C.wilds[f.wild].icon, 24)}${C.wilds[f.wild].name}</b>` : ''].join('');
   root.inert = pg.inert = true; card.hidden = false; $('#soon').hidden = true; card.className = `k-${f.kind} ${trouble ? 'trouble' : ''}`; card.style.setProperty('--c', LOOK[f.kind]);
   card.innerHTML = `<div class="pop"><${trouble ? `button data-act="whack" aria-label="${c.fix}"` : 'div'} class="pict">${Stage.scene(c.scene, gag(f))}<span class="ribbon t-${TONE[f.kind]}">${ico(ficon(f), 34)}<b>${TAG[f.kind] || c.kind}</b></span>${job ? `<span class="callx">Your call: ${esc(c.call)}</span>` : ''}${chips ? `<span class="chips stick">${chips}</span>` : ''}</${trouble ? 'button' : 'div'}>
-    <div class="tell"><h2 id="cardTitle">${esc(c.title)}</h2>${c.quote ? `<p class="quote">“${esc(c.quote)}”</p>` : ''}<p class="joke">${esc(c.copy)}</p>
+    ${more.length ? `<div class="alsos"><div>${more.map(x => `<button class="also" data-act="story" data-id="${x.id}">${ico(ficon(x), 24)}<b>${x.kind === 'badge' ? 'Achievement: ' : 'Also: '}${esc(Say.card(S, x).title)}</b>${chip(x.h, 'hype')}${chip(x.r, 'risk')}</button>`).join('')}</div></div>` : ''}<div class="tell"><h2 id="cardTitle">${esc(c.title)}</h2>${c.quote ? `<p class="quote">“${esc(c.quote)}”</p>` : ''}<p class="joke">${esc(c.copy)}</p>
       ${trouble ? `<div class="whack"><span>${c.fix}</span><div class="bar"><i id="wh" style="width:0"></i></div></div>` : ''}
       ${c.blame ? `<p class="real no">${esc(c.blame)}${f.kind === 'medium' ? ' The last step has to be repeated.' : f.kind === 'bad' ? ' The stage starts again.' : ''}</p>` : ''}${job ? `<p class="real ${c.good ? 'yes' : 'no'}">${esc(c.real)}</p>` : ''}${c.fact && !(job && f.closet) ? `<p class="real"><b>In real life</b> ${esc(c.fact)}</p>` : ''}
       <div class="row">${btn('share', 'Share', 'fix', `data-id="${f.id}"`)}${btn('uncard', trouble ? 'Live with it' : 'Continue', trouble ? '' : 'go')}</div></div></div>`;
@@ -500,11 +509,26 @@ function full(f, fresh) {
   Stage.flush(); card.querySelector('.row .btn:last-child')?.focus({ preventScroll: true });
 }
 function uncard() { card.hidden = true; card.innerHTML = ''; pg.inert = false; root.inert = !pg.hidden; rest(REST); if (view === 'run' && queue[0]?.card) { tab = 'hq'; pg.hidden = true; pg.innerHTML = ''; view = null; root.inert = false; render(); } else if (view === 'run') running(runN, true); else if (view === 'feed') feedPage(true); else if (pg.hidden) render(); setTimeout(next, 160); setTimeout(maybeTour, 700); }
-// Cards wait their turn. Some of them open a screen afterwards.
+// The same news can reach a phone twice: the server's copy of the company is a little older and lives through the last minutes again.
+// News is recognized by what it says, not by its number, and never told twice.
+const same = f => [S.born, f.kind, f.key, f.no, f.month].join('|'), live = f => S.feed.find(x => x.id === f.id && same(x) === same(f)) || S.feed.find(x => same(x) === same(f)) || f;
+const tell = f => { const k = same(f); if (!told.includes(k)) { told.push(k); if (told.length > 80) told.shift(); } };
+function untold(out) { const old = out.filter(f => told.includes(same(f))); if (old.length) quiet('seen', { ids: old.map(f => f.id) }); return out.filter(f => !old.includes(f) && !queue.some(q => q.f && same(q.f) === same(f))); }
+// One card at a time and at most one for everything that happened together (DESIGN-RULES rule 27). The most important news gets the card, the rest are lines on it.
+// Quiet news never opens a card: a short note at the top, or a line on the next result. All of it is in the notifications.
+const LOUD = ['ending', 'kill', 'bad', 'medium', 'bite', 'mishap', 'windfall', 'find', 'grant', 'bought', 'open', 'left', 'drug', 'clean', 'pitch', 'network', 'post', 'job'];
+let held = [];
+function note(f) { const c = Say.card(S, f); tell(f); toast(`${f.kind === 'badge' ? 'Achievement: ' : ''}${c.title}`, f.kind === 'badge' ? '' : f.kind === 'round' ? `${usd(f.total)} raised` : c.kind, f); }
 function present(out) {
-  if (S) feel(out);
-  for (const f of out) { push(() => { whacks = 0; log('card_shown', { card: f.kind, key: f.key }); full(f, true); }, true);
-    const m = /^stage_(\d+)$/.exec(f.key), n = m && +m[1]; if (n && ['badge', 'clear'].includes(f.kind)) push(() => finale(n)); if (f.kind === 'ending' && f.key !== 'sold') push(ending); if (f.kind === 'kill' || f.key === 'sold') setTimeout(() => push(() => { draft = null; nextDrug(); })); }
+  if (S) feel(out); const party = out.find(f => ['badge', 'clear'].includes(f.kind) && /^stage_\d+$/.test(f.key)), n = party && +party.key.slice(6), rest_ = out.filter(f => f !== party && !(party && f.kind === 'job'));
+  const f = LOUD.map(k => rest_.find(x => x.kind === k)).find(Boolean), quiet_ = rest_.filter(x => x !== f), memos = quiet_.filter(x => x.kind === 'memo'), lines = quiet_.filter(x => x.kind !== 'memo');
+  if (party) { held = []; tell(party); const q = () => { const now_ = live(party); seen(now_); out.filter(x => x.kind === 'job').forEach(x => seen(live(x))); finale(n); beep('fanfare'); }; q.key = party.key; queue.unshift(q); setTimeout(next, 60); } // the party goes first
+  if (f) {
+    if (f.kind === 'job') queue = queue.filter(q => q.f?.kind !== 'job'); // an older result nobody opened stays in the notifications
+    const more = [...lines, ...(f.kind === 'job' ? held.splice(0) : [])], q = () => { whacks = 0; log('card_shown', { card: f.kind, key: f.key, lines: more.length }); tell(f); more.forEach(tell); full(live(f), true, more); }; q.f = f; push(q, true);
+  } else lines.forEach(note);
+  held = [...held, ...memos].slice(-2);
+  if (f?.kind === 'ending' && f.key !== 'sold') push(ending); if (f?.kind === 'kill' || f?.key === 'sold') setTimeout(() => push(() => { draft = null; nextDrug(); }));
 }
 
 /* ---------- games ---------- */
@@ -586,10 +610,10 @@ async function sharePage(f, tall = false) {
 
 /* ---------- actions ---------- */
 const waiting = [];
-function toast(t, c = '') { waiting.push([t, c]); if (waiting.length > 3) waiting.shift(); pop(); }
+function toast(t, c = '', f) { waiting.push([t, c, f]); if (waiting.length > 3) waiting.shift(); pop(); }
 function pop() {
-  if (!waiting.length || busy() || $('#toasts').children.length) return; const [t, c] = waiting.shift(), d = document.createElement('div'), b = document.createElement('b');
-  d.className = 'toast'; b.textContent = t; d.append(b, c); $('#toasts').append(d); setTimeout(() => { d.remove(); pop(); }, 2600);
+  if (!waiting.length || !card.hidden || Games.busy() || $('#toasts').children.length) return; const [t, c, f] = waiting.shift(), d = document.createElement('div'), b = document.createElement('b');
+  d.className = 'toast'; b.textContent = t; d.append(b, c); if (f) { d.insertAdjacentHTML('afterbegin', ico(ficon(f), 30)); if (f.h || f.r) d.insertAdjacentHTML('beforeend', `<span class="chips">${chip(f.h, 'hype')}${chip(f.r, 'risk')}</span>`); beep(Sound.card(f)); } $('#toasts').append(d); setTimeout(() => { d.remove(); pop(); }, 2600);
 }
 const badName = () => { const n = F.name.trim(); return n.length < 2 ? 'Give it at least two letters.' : G.badName(n) ? 'That name is taken, or should be. Try another.' : ''; };
 let founding_ = false;
@@ -609,7 +633,9 @@ const act = {
     founding_ = false; draft = null; queue = []; tab = 'hq'; shownCash = null; track = 0; fb = {}; log('company_founded', { background: F.background, city: F.city, asset: F.asset, face: F.face, ownName: !C.names.includes(o.name) }); render(); present([S.feed[0]]);
   },
   tab(d) { tab = d.k; if (opts.tabs) opts.tabs[tab] = 1; log('tab', { tab }); root.dataset.tab = ''; render(); }, track(d) { track = +d.n; beep(480); if (view === 'research') research(); else if (view === 'risk') riskPage(); else render(); },
-  decide(d) { const n = +d.n || focus(); draft = null; decide(n); }, envelope(d) { log('envelope_opened', { stage: +d.n }); envelope(+d.n || focus()); }, open(d, b) { openResult(+d.n, b); },
+  decide(d) { // a result that is still waiting comes before the next decision, never after it
+    const n = +d.n || focus(); draft = null; trim(); if (!queue.length) return decide(n); push(() => decide(n)); close(); restUntil = 0; next();
+  }, envelope(d) { log('envelope_opened', { stage: +d.n }); envelope(+d.n || focus()); }, open(d, b) { openResult(+d.n, b); },
   choose(d) { draft.choice = d.k; draft.q = d.q === undefined ? undefined : +d.q; log('option', { job: G.steps(S, draft.n)[draft.i].id, option: d.k }); beep(480); choose(true); },
   note(d) { run('note', { n: draft.n, k: d.k }); log('asked', { job: G.steps(S, draft.n)[draft.i].id, option: d.k }); beep('paper'); choose(true); },
   go() { staff(); }, back() { choose(); },
@@ -638,7 +664,7 @@ const act = {
   boardk(d) { boardK = d.k; standings(); },
   async publish(d, b) { if (office.guest()) return office.signin('board', '', standings); b.disabled = true; try { await Net.flush(); await Net.api('POST', '/v1/standings', { company: Net.company, alias: $('#alias').value.trim() }); log('published'); standings(); } catch (e) { b.disabled = false; $('#aerr').textContent = e.message; } }, async unpublish() { try { await Net.api('DELETE', '/v1/standings'); } catch (e) { toast('Not possible', e.message); } standings(); },
   async forget(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to delete it all'; return; } b.disabled = true; try { await Net.api('DELETE', '/v1/me'); Net.drop(); S = null; page = 'land'; F.step = 0; fb = {}; localStorage.removeItem(KEY); localStorage.removeItem(TKEY); location.reload(); } catch (e) { b.disabled = false; toast('Not possible', e.message); } },
-  feed() { log('feed_opened'); feedN = 40; feedPage(); }, morefeed() { feedN += 60; feedPage(true); }, allseen() { run('seen', { all: true }); feedPage(true); },
+  feed() { log('feed_opened'); feedN = 40; feedPage(); }, morefeed() { feedN += 60; feedPage(true); }, allseen() { run('seen', { all: true }); trim(); feedPage(true); },
   story(d) { const f = S.feed.find(x => x.id === +d.id); if (!f) return; log('card_opened', { card: f.kind, key: f.key }); whacks = 0; full(f); },
   uncard() { uncard(); }, soon() { restUntil = 0; next(); },
   whack() { whacks++; const id = +card.querySelector('[data-act=share]').dataset.id, f = S.feed.find(x => x.id === id), j = f && jobFix(id); if (!j) return uncard(); beep(whacks >= 8 ? 'yes' : 300 + whacks * 60); $('#wh').style.width = whacks / 8 * 100 + '%'; Stage.set(card.querySelector('.scenec'), Say.card(S, f).scene, gag(f)); const a = card.querySelector('.pict'); a.classList.remove('jolt'); void a.offsetWidth; a.classList.add('jolt'); if (whacks >= 8) { const b = run('fix', { n: j.n }); log('trouble_handled', { saved: Math.round(b / 1000) }); uncard(); toast('Fixed', `${span(b)} saved.`); } },
@@ -649,7 +675,7 @@ const act = {
   async sendpic() { log('share_send', { key: shot.f.key, code: shot.link?.code }); try { const b = await (await fetch(shot.src)).blob(), file = new File([b], shot.name, { type: 'image/png' }); if (!navigator.canShare?.({ files: [file] })) throw 0; await navigator.share({ files: [file], text: shot.link ? `${shot.text} ${shot.link.url}` : shot.text }); } catch (e) { if (e?.name !== 'AbortError') $('#shareNote').textContent = 'This browser can’t send pictures. Save it and add it to your message.'; } },
   savepic() { log('share_save', { key: shot.f.key }); },
   garage() { log('garage_opened', { jobs: jobs().length }); garage(); }, side(d) { track = +d.n; act[d.k](d); }, ledger() { ledger = true; books(true); },
-  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => d.from === 'settings' ? settings() : running(runN, true)); }, foundation() { const n = draft?.n || active()[0], f = () => { close(); office.claimGrant(() => decide(n)); }; log('grant_opened', { stage: n }); office.guest() ? office.signin('grant', '', f) : f(); }, mailme() { const n = runN; log('mail_asked', { stage: n }); office.signin('wait', '', () => running(n)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, theme(d) { setDark(d.k === 'dark'); }, close() { close(); back(); },
+  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => { if (opts.nopush) toast('This browser can’t do that', office.callable() ? 'We can email you instead.' : ''); d.from === 'settings' ? settings() : running(runN, true); }); }, foundation() { const n = draft?.n || active()[0], f = () => { close(); office.claimGrant(() => decide(n)); }; log('grant_opened', { stage: n }); office.guest() ? office.signin('grant', '', f) : f(); }, mailme() { const n = runN; log('mail_asked', { stage: n }); office.signin('wait', '', () => running(n)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, theme(d) { setDark(d.k === 'dark'); }, close() { close(); back(); },
   rate(d) { fb[d.k] = d.v; fb.text = $('#fbtext')?.value; finale(1, true); },
   feedback() { fb.text = $('#fbtext').value.trim(); log('feedback', { laugh: fb.laugh, send: fb.send, more: fb.more, text: fb.text }); fb.sent = true; save(); finale(1, true); },
   restart(d, b) { if (!b.dataset.sure && S && !S.end) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to close it for good'; return; } log('company_closed'); if (S?.end) F.past = [...(S.past || []), { name: S.name, kind: S.end.kind, years: S.end.years }].slice(-20); Net.sendEvents(); Net.retire(); S = null; draft = null; queue = []; ret = null; fb = {}; page = 'found'; shownCash = null; track = 0; F.step = 0; F.name = mix(C.names)[0]; log('new_company'); close(); },
@@ -659,6 +685,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   if (!['x', 'savepic'].includes(b.dataset.act)) e.preventDefault();
   const bad = err => { if (!(err instanceof TypeError)) toast('Not possible', err.message); else console.error(err); log('refused', { act: b.dataset.act, why: String(err.message).slice(0, 120) }); };
+  if (b.dataset.hint) log('hint_tapped', { to: b.dataset.act });
   try { const p = act[b.dataset.act](b.dataset, b); p?.catch?.(bad); } catch (err) { bad(err); }
   save();
 });
@@ -684,12 +711,12 @@ function clock() {
 }
 let lastLoop = Date.now();
 function loop() {
-  office.clock(place()); if (!S) return; watchJobs(); const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), out = G.tick(S, now()), ended = ran !== Object.keys(S.jobs).join();
+  office.clock(place()); if (!S) return; watchJobs(); const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), all = G.tick(S, now()), out = untold(all), ended = ran !== Object.keys(S.jobs).join();
   if (out.length) {
     out.forEach(f => log('event', { kind: f.kind, key: f.key })); save();
-    if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) push(() => finale(1)); }
+    if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; out.forEach(tell); const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) push(() => finale(1)); }
     else { present(out); if (!Games.busy() && card.hidden) { if (view === 'run') S.jobs[runN] ? running(runN, true) : close(); else if (view === 'person' || view === 'runway') close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); } }
-  } else if (ended) { save(); if (view === 'person' || view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); }
+  } else if (ended || all.length) { save(); if (view === 'person' || view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); }
   else if (view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close();
   clock();
 }
@@ -698,7 +725,7 @@ function loop() {
 let welcome = () => {};
 async function boot() {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (d && d.S && d.S.v !== 4) d = null; if (d?.S) G.upgrade(d.S);
-  known = !!d; if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; }
+  known = !!d; if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; told = d.told || []; }
   // A link can set light or dark. Old links with a style, and players who had a 3D style, get Pixel in the light or dark they had.
   { const th = new URLSearchParams(location.search).get('theme'); delete opts.style; delete opts.room; if (!opts.chose && (th === 'dark' || th === 'light')) opts.dark = th === 'dark'; applyLook(); }
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();

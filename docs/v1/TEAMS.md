@@ -9,7 +9,7 @@ Every job has one lead and up to five AI agents. Everybody but the founder gets 
 | You | 100% | Free | 6% | From the start |
 | Scientist or service provider | 70% | 20% | 16% | From the start |
 | Expert | 45% | 40% to 60% | 7% | From the start |
-| AGI | 15% | 125% | 3% | After 3.3, with at least 60 hype when booking |
+| AGI | 15% | 125% | 3% | After 3.3, with at least 90 hype when booking |
 
 AI agents all cost the same, 5% of the studies each. Each one helps less than the one before.
 
@@ -24,7 +24,7 @@ AI agents all cost the same, 5% of the studies each. Each one helps less than th
 - **An expert alone beats a scientist with five agents.** An expert with agents is the best normal team.
 - **Agents need supervision.** Each one adds 2 points of everyday trouble unless an expert or AGI leads.
 - **AGI beats everyone and costs two to three experts.** It never changes the biology.
-- **Without heavy help nothing goes below 10% of the time.** With AGI and five agents wherever allowed, a full run still takes about 12 to 15 hours of waiting.
+- **Without heavy help nothing goes below 10% of the time.** With AGI and five agents wherever allowed, a full run still takes about 9 hours of waiting.
 - Agents unlock one at a time after 1.1, 1.5, 2.5, 3.3 and 6.3. Each one is **recruited** like a person and gets a fee per stage like a person. Nobody joins by themselves.
 
 ## Heavy help

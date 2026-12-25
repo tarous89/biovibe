@@ -33,7 +33,7 @@ PROFILES = {
 
 def medium_round(stage):
     r = S[stage]['round']
-    return r['min'] + (r['max'] - r['min']) * 2 / 4
+    return r['max']
 
 
 def round_name_stage(stage):  # stages 4 and 5 share one round
@@ -151,8 +151,8 @@ class Run:
             return
         while self.raise_round(stage):
             pass
-        self.closed.add(key)                            # attention is spent when the round closes
-        self.gain(-B['hype']['seatCost' if n == 1 else 'laterSeatCost'] * sum(k == key for k, _ in self.seats))
+        self.closed.add(key)                            # closing is news, so it adds hype
+        self.gain(B['hype']['seatGain' if n == 1 else 'laterSeatGain'] * sum(k == key for k, _ in self.seats))
 
     def pay(self, amount, stage):
         while self.cash < amount:
