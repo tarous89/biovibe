@@ -26,7 +26,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 14. **A running task has its own full screen**, where the player can add people, agents, big help and wildcards at any time. Everybody shows the time they save.
 14c. **Big spending is real and visible.** Whatever is sold for speed must exist in real life, serve the goal of its stage, be offered only at the steps where it helps, and have a source. It must not contradict what a decision teaches. It shows its full price and the time it saves before the tap, and then stands at HQ as an object ([TEAMS](TEAMS.md#other-big-ways-to-spend)).
 14a. **There is always something to do.** While work runs, HQ and the running task list up to three things. At least one of them is free from stage 2 on.
-14b. **Money short means an investor.** If one would pick up, pitching is the big button. The Rich In-Laws are the last row of the investor list, marked as real money, with the real price. When nobody picks up they stand below the free ways. They have no button of their own at HQ, and no other screen leads straight to the packs except the books.
+14b. **Money short means an investor.** If one would invest, “Raise money” is the big button. The Rich In-Laws are one glowing yellow button on the investor page, below “Might invest now”, with the words “Buy from $4.99”. Behind it stand the five packs, each with its exact amount and price. The same button stands at the bottom of the books. There is none at HQ, and no other screen leads to the packs.
 
 ## Pictures and motion
 
@@ -51,7 +51,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 22. **Every decision and card has an "In real life" line.** One or two plain sentences, accurate.
 23. **Company names must be funny.** Suggest one, let the player edit it, and offer another with "Generate randomly". Never a list.
 24. **Private companies get invented names.** Universities and public agencies may be named, without logos.
-25. **Investors are shown as a map** of everyone, grouped by stage and hype. Enough hype lets an early company reach a later investor.
+25. **The investor page has three lists**: Might invest now (the grant on top in light green), the Rich In-Laws, and Out of reach with everybody else and the stock market. Above them stands the score, the average of evidence (10 per finished stage) and hype. Everybody says at which score they unlock. No names of rounds and no empty seats.
 26. **One update at a time.** After a card the player is back at HQ. The next one waits about three seconds, and a small pill says how many are left. A result that waits opens before the next decision, never after it.
 27. **Every card says what it is** in a large label with an icon: Task completed, Achievement!, Setback. Whatever happens together shares one card: the most important news has it, the rest are lines on it. A finished stage goes straight to its party. Nothing is shown twice.
 28. **Colors mean one thing.** Hype is orange, risk is red, money coming in is green, costs are black.

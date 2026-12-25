@@ -146,9 +146,9 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Grant for signing up, 25 December 2026 | The owner: “offer some resource for signing up … wait till they are short on money and offer grant from non-profit if they sign up … at a level where they have a task and they see that more money can buy important stuff”. Shown under the options of a decision, and at the end of the runway, only when the step costs more than the player has. The amount and what it buys are there before the tap. Also for players who signed up before. Migration 011. |
 | The grant is $200K everywhere and easy to see, 25 December 2026 | The owner: “for non signed up players give a grant for signing up (only once per account) … make this grant 200K everywhere in the game”, and a yes to: first on the investor page from stage 1, the big button whenever a player can’t pay for the next step, money not tightened yet. Reason: of four players who stayed 10 minutes or more without an account, two never saw the offer and one saw only a small row. Who already took a grant gets no second one. `grant_shown` records where it was seen. Look again after about 10 more players reach stage 2. |
 | Sign-in | By email code or with X. From X we store the account number and the username, nothing else. Google is not planned for now. |
-| When sign-up is asked | No pop-up asks for it any more: 15 players saw the one after stage 1, 1 signed up, and players leave on pop-ups. Offered with the foundation’s grant when the next step is too expensive, and with a button on every job that runs a minute or more. Required before stage 3, for the rankings and for buying. The owner confirmed on 25 December 2026: optional first, then mandatory after stage 2. The `signin_from` setting moves or removes that limit. |
-| Store | The four packs are sold for real money through Stripe Checkout. |
-| Way to the packs | In the books, right under the balance. This replaces the separate store page. |
+| When sign-up is asked | No pop-up asks for it any more: 15 players saw the one after stage 1, 1 signed up, and players leave on pop-ups. Offered with the foundation’s grant when the next step is too expensive, and with a button on every job that runs a minute or more. Required for the rankings and for buying. Until 26 December 2026 also before stage 3; then the owner: “lets remove mandatory signup it from stage 3 instead increase grant to 500K at stage 3”. The `signin_from` setting brings the limit back (3) or keeps it off (0). |
+| Store | The packs, four and since 26 December 2026 five, are sold for real money through Stripe Checkout. |
+| Way to the packs | One button on the investor page and in the books, since 26 December 2026. Before that in the books. |
 | While a new version goes live | Two servers answer for a few seconds. A page that gets a file of the other version loads again by itself, and the browser never keeps such a file. |
 | Packs on sale | All four packs can be bought from the first minute, nothing is locked. The owner decided this on 24 December 2026. Early buyers are told that the same pack brings more in later stages. |
 | The garage opens | A tap on the garage at HQ lists everything that is going on. |
@@ -353,6 +353,18 @@ The owner asked for a list of ten companies for each exact disease, drawn like t
 | Typed names | A typed company name is shown by default, because nobody else has it (the owner, 25 December 2026). The filter for bad words still works at founding, and the dashboard can hide a name under Names. Others then see "A company in stealth mode". A typed founder name shows only if the player wants it. |
 | Terms | The terms and the privacy page changed in the same release. Players from before read about it first and can stay out with one tap. |
 | Not in it | Moving companies of the game, messages about rivals, buying a drug from another player. |
+
+## Raising money without rounds, 26 December 2026
+
+Asked by the owner: "in reality you can raise as many times as you want and ipo at any point. this is usually driven by combination of hype and evidence". Drawn four times, agreed on 25 December 2026. Rules: [ECONOMY](ECONOMY.md#fundraising).
+
+- **Three lists** (rule 25): Might invest now, Rich In-Laws, Out of reach. The grant stands on top in light green. The owner's words.
+- **The score** is the average of evidence, 10 per finished stage, and hype. The owner named 90 as an example for going public. In the simulation nobody ever reached 90, so it is 70 for half of the next stage's money and 80 for all of it.
+- **Levels come from simulations.** Careful players win 50%, average ones 38%, as before. Going public as early as possible lowers that to about 41%, going public only when money is short does not change it, so it is a real choice.
+- **Packs have fixed amounts** set by the owner: $1M, $3M, $8M, $25M, $80M, the last one new at $99.99. In early stages they are worth more than before, in late ones less.
+- **Invented names** for in-laws and investors, such as Beff Jezos and Barren Wuffett, stay inside the game. Payment page, receipt and ads use the plain pack names.
+- **Running companies** got the page at once. Money raised stays, investors of an open stage count for its five places, and rounds that were closed in an open stage are open again, so nobody has less than before.
+- **A second grant for notifications** was built and taken out again the same evening, on the owner's word: most players come through the X app, where browsers cannot send any.
 
 ## Accepted risks
 

@@ -4,7 +4,7 @@ Aim: see exactly where players laugh, stop, fail and pay, change one thing, and 
 
 ## What is recorded
 
-**From the first screen, for everyone.** The server needs these records to run the game: company created, job booked, answer given, round closed, setback drawn, card opened, purchase made. They cover almost everything we need.
+**From the first screen, for everyone.** The server needs these records to run the game: company created, job booked, answer given, investor signed, setback drawn, card opened, purchase made. They cover almost everything we need.
 
 **Screen detail:** every screen opened and how long it was in use, choices, skips, scores, device and source. On for everyone in every country, as part of the terms. There is no question and no switch. This is the owner's decision of 23 and 24 December 2026. See the [accepted risks](DECISIONS.md#accepted-risks).
 
@@ -16,7 +16,7 @@ The table below is the target. Scroll depth, buttons looked at, slow frames and 
 | Start | guest started, name rolled, name typed, opening choices, first job |
 | Decisions | shown, read time, clue available, option, supported or not, shortcut offered, taken, confessed |
 | Work | booking opened, lead and agents compared, booked, agents added, paused, finished, collected |
-| Money | round opened, hype at pitch, seat answered, round closed, shortfall, out of runway, choice made |
+| Money | investor page opened, score, pitch answered, going public, shortfall, out of runway, choice made |
 | Setbacks | kind, event, cause, time to read, next action, left the game within 10 minutes |
 | Humor | card opened, reread, shared, share method, visits and new players from that card |
 | Learning | question, first answer, explanation opened, later question on the same idea |
@@ -30,7 +30,9 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 **The start page test.** `landing_opened` and `guest_started` carry the words a visitor from an ad was given: `joke`, `garage`, `viagra` or `startup`. [insights.sql](insights.sql) counts them under `start_pages`. A link with `&try=viagra` shows one page and is not counted. Names with `-game` or `-lab` are from before the player could choose the look, and names that begin with `tell` or `ask` from the test that ended on 24 December 2026.
 
-**Store.** `store_opened` has where from (`hq`, `staff`, or the name of the screen with the button). `pack_picked` has the pack. `pay_tapped` has the pack and what came `next`: `age` or `agree` when a box was not ticked, `sign_in` for a guest, `stripe` when the payment page was asked for. `pay_failed` says why it did not open, `pay_back` whether the player came back with or without paying. Stage and cash are in each of them. The server adds `checkout`, `paid` and `payment_cancelled`, and only the server's word counts for money. The dashboard shows it under Store: the way from a look to a payment, each pack, and every look with player number, stage, cash and time.
+**Raising money.** Since full-v14. `fund_opened` has where from, the `score` and `evidence`, who is `open` (a list of names such as `a15z`), and whether the `ipo`, the wedding `gift` and the `inlaws` were there. `pitch_opened` and `pitch_answered` have `who`, whether they are the `lead`, and what it was `worth` or the `amount`; `pitch_left` means closed before the end. `locked_tapped` is a tap on somebody out of reach, with their `level` and the player's `score`. `gift_taken`, `ipo_opened`, `ipo_later` and `ipo_done` are the other buttons. `round_closed` ends with full-v13. The time on the pages is in `screen` as `fund`, `inlaws` and `ipo`.
+
+**Store.** `store_opened` has where from (`hq`, `staff`, or the name of the screen with the button). `pack_picked` has the pack, `store_left` the one that was picked when the player went away. From full-v14 on `store_opened` also has `need`, what the next step still lacks. `pay_tapped` has the pack and what came `next`: `age` or `agree` when a box was not ticked, `sign_in` for a guest, `stripe` when the payment page was asked for. `pay_failed` says why it did not open, `pay_back` whether the player came back with or without paying. Stage and cash are in each of them. The server adds `checkout`, `paid` and `payment_cancelled`, and only the server's word counts for money. The dashboard shows it under Store: the way from a look to a payment, each pack, and every look with player number, stage, cash and time.
 
 **Light and dark.** Since the two 3D styles were retired on 25 December 2026, new records only carry `pixel-light` or `pixel-dark`. `eyes` and `above` stay in the reports for the days before. `landing_opened`, `returned` and `guest_started` carry `look`: `pixel`, `eyes` or `above`, then `-light` or `-dark`, such as `pixel-dark`. `style_changed` is recorded when the player switches between light and dark, with the new look and where it happened (`start`, `founding`, `settings`). `screen` carries `look` too since 25 December 2026, so the playing time per look is known. The dashboard shows all of it under Choices, “Style and theme”; since 25 December 2026 the ads open the game in their own look (`?style=…&theme=…`), so read “Came in with”, “Founded” and “Changed it” for which look brings companies, and “Kept by choice” and time played for what people like. `looks_given` in `insights.sql` is the same by first look. Records without `look` come from pages loaded before 24 December, 22:39 UTC, or from a player only switching back to the tab. Nothing else in the records depends on the style. `docs/v1/insights.sql` reports it twice: `looks` counts each visitor under the look they had last, with how many chose it themselves, started and founded a company, and `look_switches` counts the switches by look and place.
 
@@ -45,6 +47,7 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 | Overview | Visitors, companies, sign-ups, time played, who came back, approvals, sales, sources, campaigns and devices, per day |
 | Drop-out | Every founding screen and all 34 steps: who got there, who finished, who is there now and who left |
 | Choices | Every option with how often it was taken and what it led to, plus the opening choices and endings |
+| Investors | Every button on the investor page, where players came from with which score, and every investor: who saw, tapped, convinced and could not reach them |
 | Store | Players from a look at the packs to a payment, each pack, and every look by player |
 | Activities | Mini-games, time per screen, shares, feedback and everything else players did |
 | Players | One line per player, and on tap the full log |

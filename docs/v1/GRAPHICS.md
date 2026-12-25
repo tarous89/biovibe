@@ -27,7 +27,7 @@ The game has one style, Pixel, in light and dark. There were two 3D styles as we
 | Pictures | Source |
 | --- | --- |
 | 30 icons | drawn in `app/art.js` |
-| 86 people and animals | `actors.webp`, `actors2.webp`, made by `tools/faces.py` |
+| 107 people and animals (86 to 106 are the investors and in-laws, drawn by `tools/investors.py`) | `actors.webp`, `actors2.webp`, made by `tools/faces.py` |
 | Small people (twins, badges, the door) | drawn in `app/art.js` |
 | 98 scenes, 29 choice pictures and 19 big objects for the yard | `app/stage.js`, `app/gags.js` |
 | Headquarters and the start page | `garage.webp`, at night the same picture under a blue evening (`app/themes.hand.css`) |

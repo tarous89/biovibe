@@ -13,7 +13,7 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 - **Optional spending is blocked when it would leave the stage's own study costs unpaid.** Nobody goes broke in the first ten minutes over a report.
 - **Reports cost money** and give a clue, 3 hype and 2 points less risk. A rough one gives 1 hype and 1 point more risk. The answer is still explained.
 
-| Stage | Waiting, alone | Study cost | Reports | Round | Minimum | Full round | Full round pays for |
+| Stage | Waiting, alone | Study cost | Reports | Comparable round | First investor | Everybody | Everybody pays for |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $150,000 | $225,000 | 2.50 × the work |
 | 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $1,100,000 | $1,650,000 | 2.75 × the work |
@@ -81,13 +81,17 @@ A fee per project is one of the ways CROs really charge: [one flat fee for a tri
 
 ## Fundraising
 
-1. **A round opens when you reach a milestone and closes for good.** It stays open until you close it or book the last job of the stage, and then closes by itself. Series A stays open until stages 4 and 5 are both done. Players can read reports first to raise hype, then pitch.
-2. **The milestone guarantees the lead investor.** That check is the minimum. A bad pitch costs pride, not the round.
-3. **Hype adds seats.** A second investor joins at 20 hype, then at 40, 60 and 75. Each one adds a quarter of the gap between the minimum and a full round.
-4. **One pitch per seat.** A good pitch gets the full check. A missed one gets half. A networking introduction lets the player redo one missed pitch per round.
-5. **Closing is news.** Each extra investor signed adds 2 hype in stage 1 and 3 hype from stage 2 on. After venture money arrives, media coverage of a startup rises by 26% ([Harvard Business School](https://www.library.hbs.edu/working-knowledge/baik-investor-media-2025)). Until 25 December 2026 closing cost hype, which the owner found wrong.
-6. **Early calls.** In stage 1, an angel calls at 35 hype for $50,000, a seed fund at 45 for $75,000 and a tier-one fund at 55 for $150,000. They expect fast news in return, which adds 1, 2 and 5 points of risk. In later rounds one investor of the next round calls early at 88 hype and offers a quarter of what the four extra seats bring together, for 3 points of risk.
-7. **A second drug raises less.** A milestone the company already raised on pays 52%. A new milestone pays in full.
+There are no rounds since 26 December 2026. The names in the table above only show where the amounts come from. Numbers: `investors` and `ipo` in `balance.json`, `C.investors` in `app/content.js`.
+
+1. **The score** is the average of evidence and hype. Evidence is 10 points for every finished stage. A company in Phase I (evidence 60) with 40 hype has 50.
+2. **Every investor unlocks at a score:** parents 0, Gwynna Paltry 3, Cathie Would 5, Satoshi Nakamaybe 9, Why Combinator 13, Anna Windfall 19, SoftBonk 25, a15z 30, Sequel Capital 37, Impatient Capital 45, Crossover & Out 52, Melinda Gives 59, Enormous Pharma AG 66, the stock market 70, Barren Wuffett 73, Sovereign Dune Fund 80. Whoever is too small for the company has left: their level is below half of the evidence.
+3. **Five investments per stage, each investor once per stage.** The same investor can come back in the next one. Stages 4 and 5 count as one.
+4. **One investor always says yes**, whatever the hype, and writes the big check, the minimum in the table. A bad pitch costs pride there, not money. If the player never asks, this check arrives with the last step of the stage.
+5. **Every further investor writes 28% of the gap** between the two amounts in the table, half of it after a missed pitch. A networking introduction lets the player redo one missed pitch.
+6. **Funding is news.** Every further yes adds 1 hype on top of the pitch. After venture money arrives, media coverage of a startup rises by 26% ([Harvard Business School](https://www.library.hbs.edu/working-knowledge/baik-investor-media-2025)).
+7. **Going public** is possible once, from stage 2 on and from a score of 70. It pays 50% of the next stage's money at 70 and all of it at 80, today. That stage then brings no new money. In the last stage it pays a quarter of the full amount as an extra. Afterwards the stock market is always the first investor. Below 25 hype it pays 20% less, and setbacks cost 1.5 times the hype.
+8. **A second drug raises less.** A milestone the company already raised on pays 52%. A new milestone pays in full.
+9. **The wedding gift**, $18,750, is there once while stage 1 runs.
 
 There is no other repeatable source of cash. Grants would pay only what is missing, but they are switched off for now. See [Running out](#running-out).
 
@@ -95,71 +99,72 @@ There is no other repeatable source of cash. Grants would pay only what is missi
 
 Hype runs from 0 to 100. It brings investors, access to AGI and a small [discount on new people](TEAMS.md#rules).
 
-It fades only while work is running, and faster the higher it is: one point every 48 minutes below 50, every 24 minutes from 50, and every 12 minutes from 75. News gets old: that is the brake on hype, now that raising money adds to it. Faster teams therefore keep more hype. Every choice changes it. Decisions give −3 to +4, reports 1 to 3, a pitch −1 or +1, one in-game post per stage 2 or more, and finishing a stage 3 to 8. In the simulation, careful players sign four to five investors in most rounds. Each extra check is half as big as it was before 25 December 2026, so the money is about the same.
+It fades only while work is running, and faster the higher it is: one point every 48 minutes below 50, every 24 minutes from 50, and every 12 minutes from 75. News gets old: that is the brake on hype, now that raising money adds to it. Faster teams therefore keep more hype. Every choice changes it. Decisions give −3 to +4, reports 1 to 3, a pitch −1 or +1, one in-game post per stage 2 or more, and finishing a stage 3 to 8. In the simulation, careful players sign four to five investors in most stages.
 
 ## Short of money, and lucky
 
-- **The grant, then an investor.** Somebody who has not taken the [grant for signing up](#running-out) sees it as the big button, with the investors below. Otherwise: if the next step cannot be paid and an investor would pick up, "Pitch an investor" is the big button at HQ, in the decision and on the staff screen.
-- **Nobody picks up?** The investor screen says so, says at how much hype the next one calls, shows what can be done for free, and below that the Rich In-Laws with their smallest pack and its real price.
+- **The grant, then an investor.** Somebody who has not taken the [grant for signing up](#running-out) sees it as the big button, with the investors below. Otherwise: if the next step cannot be paid and an investor would pick up, "Raise money" is the big button at HQ, in the decision and on the staff screen.
+- **Nobody left?** The investor page says so and shows what can be done for free. Below stand the Rich In-Laws and everybody out of reach with their score.
 - **Free things to do** from stage 2: coffee with somebody, the bench, a paper. Each is a small game, rests for 100 seconds and gives 1 hype, at most 5 in a stage.
 - **Lucky finds.** Two stars or more bring one in 30% of the cases, and the third good game in a row without one always does. At most three in a stage. A find takes 15% off the longest wait or brings a wildcard. A well read report and a conference bring one in 20% of the cases. Numbers: `side` in `balance.json`. Texts: `find` in `events.json`, each with a true story.
 
 ## Running out
 
-If the next study cost cannot be paid and the round is closed, the company is out of runway. No timer runs. The screen lists three choices in this order:
+If the next study cost cannot be paid, nobody would invest any more and going public is not possible, the company is out of runway. No timer runs. The screen lists three choices in this order:
 
-1. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of a medium round, at least $2,500,000, and the sale costs 20 hype. Two sales per company. After that this option is gone.
+1. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of all the money of the stage, at least $2,500,000, and the sale costs 20 hype. Two sales per company. After that this option is gone.
 2. **Close the company.** Get the ending card and start a new one.
 3. **Find more runway.** Opens the store.
 
-**The grant for signing up.** Since 25 December 2026. The Foundation for Unlikely Medicines pays $200,000 to a founder with an account, in every stage and from the first minute on. At once, no hype, once per founder, checked by the server. It stands first on the investor page, and it is the big button at HQ, in the decision, on the staff screen and at the end of the runway whenever it is enough for the step that is too expensive. In 600 simulated games each, careful players win 50% and average ones 36%, within the noise of the 52% and 36% before. Until 21:30 UTC that day it was 30% of a medium round ($500K in stage 2), from stage 2 on and only when short of money. `grant.signup` in `balance.json`.
+**The grant for signing up.** Since 25 December 2026. The Foundation for Unlikely Medicines pays a founder with an account $200,000 in stages 1 and 2 and $500,000 from stage 3 on, from the first minute on. The bigger amount replaced the required sign-up before stage 3 on 26 December 2026. In 1,000 simulated games each, careful players win 52% with the grant in stage 1, 53% when they wait for stage 3 and 52% without it. At once, no hype, once per founder, checked by the server. It stands first on the investor page, and it is the big button at HQ, in the decision, on the staff screen and at the end of the runway whenever it is enough for the step that is too expensive. In 600 simulated games each, careful players win 50% and average ones 36%, within the noise of the 52% and 36% before. Until 21:30 UTC that day it was 30% of a medium round ($500K in stage 2), from stage 2 on and only when short of money. `grant.signup` in `balance.json`.
 
 **Grants, switched off.** Built and live for half an hour on 24 December 2026, then kept for later by the owner. A grant pays the study costs left in this stage, rounded up to $10,000, and nothing more. The wait is 15 minutes in stage 1, 30 minutes in stage 2, 1 hour in stage 3, 2 hours in stages 4 and 5 and 3 hours in stage 6. It costs 4 hype. Two per company and none from Phase I on. `grant.maxPerCompany` in `balance.json` switches them on (2) or off (0). A grant already applied for is still paid.
 
 ## Packs
 
-| Pack | Price | Gives | At Pre-seed | At Series B | At IPO |
-| --- | ---: | --- | ---: | ---: | ---: |
-| Wedding Envelope | $4.99 | 45% of a medium round | $742,500 | $5,850,000 | $25,650,000 |
-| Family Office | $9.99 | One medium round | $1,650,000 | $13,000,000 | $57,000,000 |
-| The Favorite Child | $19.99 | 2.2 medium rounds | $3,630,000 | $28,600,000 | $125,400,000 |
-| Early Inheritance | $49.99 | 6 medium rounds | $9,900,000 | $78,000,000 | $342,000,000 |
+| Pack | In the game | Price | Gives | Careful, one pack when broke | Average, one pack when broke |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Wedding Envelope | Kris Jenerous | $4.99 | $1,000,000 | 53% | 48% |
+| Family Office | The Family Office | $9.99 | $3,000,000 | 55% | 50% |
+| The Favorite Child | Park Zuckerberg | $19.99 | $8,000,000 | 63% | 58% |
+| Early Inheritance | Marie Antoinetworth | $49.99 | $25,000,000 | 81% | 75% |
+| The Whole Estate | Beff Jezos | $99.99 | $80,000,000 | 98% | 88% |
 
-A medium round is a full one: the lead investor and four more with full checks. It is worth the same as before 25 December 2026, when it was the lead and two more. All four packs are for sale from the start. Stage 5 uses Series A. A pack bought before stage 1 is finished uses Friends and family. The amount follows the current milestone, so a pack is never worthless late in the game. Before Series A the store says that the same pack brings more later. The exact dollar and game amounts are fixed before payment.
+The amounts are the owner's and the same at every stage. The two last columns are the share of companies that reach approval, 300 each through the real rules; the same companies without a pack reach 51% and 45%. All five packs are for sale from the start. The funny names stand only in the game, never on the payment page, the receipt or in an ad. What is left from a closed company moves on with the same amount.
 
 ## Simulation results
 
-5,000 runs each. The model includes the hype and risk of every decision, report, pitch and post. *Careful* picks the supported option 92% of the time, reads every report and takes no shortcuts. *Average* picks it 72% of the time, reads 60% of reports and takes some shortcuts. *Reckless* guesses and takes most shortcuts.
+1,500 runs each, with the rules of 26 December 2026. The model includes the hype and risk of every decision, report, pitch and post. *Careful* picks the supported option 92% of the time, reads every report and takes no shortcuts. *Average* picks it 72% of the time, reads 60% of reports and takes some shortcuts. *Reckless* guesses and takes most shortcuts.
 
 | Player | Approved | Waiting | Days | Average spend |
 | --- | ---: | ---: | ---: | ---: |
-| Careful, free | 44% | 42 h | 2.6 | $0 |
-| Average, free | 29% | 45 h | 4.5 | $0 |
-| Reckless, free | 11% | 53 h | 5.3 | $0 |
-| Careful, free, checks a few times a day | 44% | 42 h | 8.0 | $0 |
-| Careful, free, takes every shortcut and confesses in time | 28% | 48 h | 3.0 | $0 |
-| Careful, free, sells and restarts up to twice | 68% | 44 h | 3.0 | $0 |
-| Average, free, sells and restarts up to twice | 47% | 49 h | 5.2 | $0 |
-| Average, may buy one $9.99 pack when broke | 63% | 50 h | 5.0 | $7 |
-| Average, may buy three $9.99 packs when broke | 88% | 55 h | 5.4 | $11 |
-| Average, expert and 3 agents on every job | 90% | 18 h | 3.2 | $48 |
-| Average, AGI and 5 agents whenever allowed | 90% | 9 h | 2.3 | $123 |
+| Careful, free | 51% | 43 h | 3.0 | $0 |
+| Average, free | 39% | 46 h | 5.0 | $0 |
+| Reckless, free | 10% | 54 h | 5.3 | $0 |
+| Careful, free, checks a few times a day | 51% | 43 h | 8.0 | $0 |
+| Careful, free, takes every shortcut and confesses in time | 32% | 50 h | 3.2 | $0 |
+| Careful, free, sells and restarts up to twice | 65% | 44 h | 3.0 | $0 |
+| Average, free, sells and restarts up to twice | 53% | 49 h | 5.2 | $0 |
+| Average, may buy one $9.99 pack when broke | 46% | 47 h | 5.0 | $5 |
+| Average, may buy three $9.99 packs when broke | 55% | 48 h | 5.0 | $14 |
+| Average, expert and 3 agents on every job | 91% | 18 h | 3.1 | $196 |
+| Average, AGI and 5 agents whenever allowed | 89% | 10 h | 2.4 | $402 |
 
 Days assume someone who checks the game all day, except in the row that says otherwise. Checking less often takes longer and costs nothing else.
 
-What one bad event does, with the number of setbacks fixed in advance (5,000 runs each):
+What one bad event does, with the number of setbacks fixed in advance (750 runs each):
 
 | What went wrong | Careful, free | Average, free | Average with one $9.99 pack |
 | --- | ---: | ---: | ---: |
 | Nothing | 100% | 100% | 100% |
-| 1 medium | 98% | 95% | 100% |
-| 2 medium | 92% | 84% | 100% |
-| 3 medium | 81% | 66% | 100% |
-| 1 bad | 47% | 38% | 100% |
-| 1 bad and 1 medium | 38% | 24% | 98% |
-| 2 bad | 4% | 1% | 69% |
-| 1 dead drug | 49% | 47% | 98% |
-| 1 dead drug and 1 bad | 6% | 6% | 73% |
+| 1 medium | 100% | 100% | 100% |
+| 2 medium | 98% | 97% | 99% |
+| 3 medium | 94% | 89% | 94% |
+| 1 bad | 47% | 48% | 63% |
+| 1 bad and 1 medium | 43% | 45% | 56% |
+| 2 bad | 5% | 7% | 22% |
+| 1 dead drug | 66% | 59% | 60% |
+| 1 dead drug and 1 bad | 25% | 19% | 23% |
 
 The next two paragraphs were measured before funding began to raise hype on 25 December 2026. The directions still hold, the exact figures do not.
 
