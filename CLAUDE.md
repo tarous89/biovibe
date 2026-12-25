@@ -11,10 +11,11 @@ A funny, educational mobile web game about taking a drug to approval. The owner'
 - After changing `app/style.css` run `python3 tools/build-themes.py`. A style or theme changes the look only, never rules, texts or records (DESIGN-RULES rule 32). `LOOK='theme=dark'` in front of a browser test runs it in the dark theme.
 - `game/`, `campaigns/` and the workbook in `docs/` are older material.
 
-Run all six before committing:
+Run all seven before committing:
 
 ```sh
 node app/check.js                # rules, content and 4,000 random companies
+node app/journeys.js             # odd players from every opening to an ending, looks for dead ends
 node app/scenes.js               # draws every scene through its whole length
 node server/check.js             # the server with its own throwaway database
 node server/check2.js            # accounts, the store and the dashboard, against stand-ins

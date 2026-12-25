@@ -44,11 +44,19 @@ def lead_factor(lead, agents):
     return max(B['minTimeFactor'], B['leads'][lead]['time'] * B['agents']['timeMultiplier'][agents])
 
 
-def job_fee(stage, lead, agents, hype=0):
+def wage(stage, lead, city=0, asset=0):
+    """People cost what their city costs. Experts also charge for the stage and the technology."""
+    if lead not in ('team', 'expert'):
+        return 1
+    x = B['experts']
+    return B['wages']['city'][city] * (x['stage'][stage - 1] * x['asset'][asset] if lead == 'expert' else 1)
+
+
+def job_fee(stage, lead, agents, hype=0, city=0, asset=0):
     lab = S[stage]['labor']
     # The game fixes the discount on the day somebody joins. The model uses today's hype.
     cut = max([c for need, c in B['hires']['hypeDiscount'] if hype >= need] or [0]) if lead in ('team', 'expert') else 0
-    return lab * (B['leads'][lead]['fee'] * (1 - cut / 100) + B['agents']['feeEach'] * agents)
+    return lab * (B['leads'][lead]['fee'] * wage(stage, lead, city, asset) * (1 - cut / 100) + B['agents']['feeEach'] * agents)
 
 
 class Broke(Exception):
@@ -62,6 +70,7 @@ class Run:
         picks = [B['start'][k][i] for k, i in zip(('background', 'city', 'asset'), start)]
         self.cash, self.hype = B['openingGrant'] - sum(x[1] for x in picks), float(sum(x[2] for x in picks))
         assert self.cash >= 0
+        self.where, self.signed = (start[1], start[2]), False   # city and technology set what people charge
         self.city = picks[1][3]             # expensive cities raise every study cost
         self.clock = self.work = 0.0
         self.spent_usd, self.buys = 0.0, 0
@@ -177,7 +186,10 @@ class Run:
             lead, agents = 'team', 0
         if lead == 'agi' and (stage < B['agi']['fromStage'] or self.hype < B['agi']['hype']):
             lead = 'expert'
-        extra, base = 0, s['studyCost'][i] * self.city + job_fee(stage, lead, agents, self.hype)
+        extra, base = 0, s['studyCost'][i] * self.city + job_fee(stage, lead, agents, self.hype, *self.where)
+        if lead == 'expert' and not self.signed:    # experts are paid once to sign
+            self.signed = True
+            base += B['experts']['signingShare'] * job_fee(stage, 'expert', 0, self.hype, *self.where)
         if not rerun and self.r.random() < .35:     # a third of the supported options cost extra
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
             if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:

@@ -107,6 +107,17 @@ def check_balance():
     serial = [x for s in bal['stages'] if s['id'] != 5 for x in s['seconds']]
     assert serial == sorted(serial), 'waits must grow'
     assert sum(stages[1]['seconds']) <= 300 and 38 <= sum(secs)/3600 <= 42
+    # The owner's rules of 25 December 2026: prices rise with the stages, experts most of all, and money gets scarcer little by little.
+    x, up = bal['experts'], lambda a: a == sorted(a)
+    fee = [s['labor']*x['stage'][s['id']-1] for s in bal['stages']]
+    assert up(x['stage']) and up([s['labor'] for s in bal['stages']]) and up(fee) and up(x['asset']) and up(bal['wages']['city']) and up(bal['networking']['ticket'])
+    assert x['stage'][-1] > x['stage'][0] and x['signingShare'] > 0, 'experts always cost money and get more expensive than everything else'
+    assert min(x['stage'])*x['signingShare']*bal['leads']['expert']['fee'] > bal['hires']['retainerShareOfLabor'], 'signing an expert costs more than signing an employee'
+    assert min(x['stage'])*bal['leads']['expert']['fee'] > 2*bal['leads']['team']['fee'], 'an expert costs more than twice a service provider'
+    per_job = [sum(stages[n]['studyCost'])/3 for n in (3, 4, 5, 6, 7, 8, 9)]
+    assert per_job == sorted(per_job) and sum(stages[10]['studyCost']) < sum(stages[9]['studyCost']), 'work costs more every stage, and Phase III is the most expensive part'
+    cover = [(r['min']+r['max'])/2/sum(sum(stages[k]['studyCost']) for k in ks) for ks in ((2,), (3,), (4, 5), (6,), (7,), (8,), (9,), (10,)) for r in [stages[ks[0]]['round']]]
+    assert cover == sorted(cover, reverse=True) and cover[-1] > 1 and all(a-b < .2 for a, b in zip(cover[2:], cover[3:])), ('money gets scarcer step by step', cover)
     lead, mult = bal['leads'], bal['agents']['timeMultiplier']
     cuts = [mult[i]-mult[i+1] for i in range(5)]
     assert cuts == sorted(cuts, reverse=True) and cuts[-1] > 0, 'each agent helps less than the last'

@@ -203,6 +203,22 @@ The owner asked for two checks: is everything a player does and reads believable
 | LPA is now a weak target, and hypothalamic obesity has an approved treatment | Both changed in 2026 |
 | Company calendar: discovery and candidate take longer, trial authorization shorter. The total stays 12.5 years | The roadmap in the game already said so |
 
+## Rules and prices reviewed, 25 December 2026
+
+The owner asked for a review of all rules and prices. The five points are the owner's. The numbers are ours and may be tuned. Details in [ECONOMY.md](ECONOMY.md#what-people-cost).
+
+| Point | What was done |
+| --- | --- |
+| Hiring an expert always requires money and is usually the most expensive option. The price varies with location, modality, hype and stage | Experts are paid to sign and then for every job. They used to sign for free. City, technology, hype and stage all change the price, and the list of candidates says why. Only AGI costs more |
+| Resources get more expensive as the game goes on, above all experts | Labor and tickets now rise in every stage. Experts rise faster than everybody else |
+| Money becomes scarce and waits get longer in later stages, very gradually | Rounds were re-cut so that the squeeze grows step by step instead of up and down. Waits already grew evenly from 15 seconds to 4.5 hours. Only the jump into stage 3 was softened, from 12 to 10 minutes, and its last job made longer |
+| Simulations until win, failure or bankruptcy, with no blockers | `app/journeys.js` is new. No dead end was found. Two smaller faults were fixed: while choosing the next drug, people could be hired at stage 1 prices and with the money of the next stage, and a refused pitch left an empty round behind |
+| Costs realistic next to each other | Phase III is now clearly the most expensive part, trial authorization cheaper than the work before it, and a conference no longer costs a million |
+
+Among the candidates there is now always an expert, as long as one is left to recruit. In some steps, such as 2.1, none could ever turn up. Browser test: `node tools/play/hiring.js`.
+
+The chance to win is about the same as before. Running companies keep the people they signed. No one had finished a company yet, so the ranking season stays the same.
+
 ## Sound, 24 December 2026
 
 | Topic | Decision |
