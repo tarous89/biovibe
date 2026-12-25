@@ -21,7 +21,7 @@ async function confirmed(pid, provider, subject, label) {
     if (had) await c.query('update identity set seen_at = now(), label = $3 where provider = $1 and subject = $2', [provider, subject, label]);
     if (had === pid && pid) return { player: pid }; const signed = pid && (await c.query('select signed_at from player where id = $1 for update', [pid])).rows[0]?.signed_at;
     if (!had) { const id = pid || (await c.query('insert into player default values returning id')).rows[0].id; if (signed && (await c.query('select 1 from identity where player_id = $1 and provider = $2', [id, provider])).rows[0]) no(409, provider === 'x' ? 'Your account already has an X profile.' : 'Your account already has an email address.');
-      await c.query('insert into identity (provider, subject, player_id, label) values ($1, $2, $3, $4)', [provider, subject, id, label]); await c.query('update player set signed_at = coalesce(signed_at, now()), signed_with = coalesce(signed_with, $2) where id = $1', [id, provider]); return { player: id, fresh: true }; }
+      await c.query('insert into identity (provider, subject, player_id, label) values ($1, $2, $3, $4)', [provider, subject, id, label]); await c.query("update player set signed_at = coalesce(signed_at, now()), signed_with = coalesce(signed_with, $2), mail = mail or $2 = 'email' where id = $1", [id, provider]); return { player: id, fresh: true }; }
     if (!pid) return { player: had }; if (signed) no(409, 'That one already belongs to another account. Sign out first if you want to use it.', 'taken');
     const here = await open(c, pid), there = await open(c, had); if (!here || !there) { await join(c, pid, had); return { player: had }; }
     const ticket = token(24); await c.query('delete from merge_ticket where guest_id = $1 or expires_at < now()', [pid]); await c.query("insert into merge_ticket values ($1, $2, $3, $4, now() + interval '30 minutes')", [sha(ticket), pid, had, provider]); return { ticket };
@@ -77,4 +77,4 @@ async function handle(k, x) {
   no(404, 'Not here.');
 }
 const tidy = async () => { await q("delete from login_code where sent_at < now() - interval '1 day'"); await q('delete from merge_ticket where expires_at < now()'); };
-module.exports = { ways, routes, handle, tidy };
+module.exports = { ways, routes, handle, tidy, confirmed };

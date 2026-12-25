@@ -428,8 +428,9 @@ const Note = {
   async tell() { const s = await Note.sub(); await Net.api('POST', '/v1/push', { sub: s.toJSON(), kinds: Note.kinds() }); },
   async on(where) { log('push', { step: 'asked', where }); try { const p = await Notification.requestPermission(); if (p !== 'granted') { log('push', { step: p, where }); return false; } await Note.tell(); opts.push = 1; save(); log('push', { step: 'on', where }); return true; } catch (e) { log('push', { step: 'failed', where, why: String(e.message).slice(0, 80) }); return false; } },
   sync() { if (Note.state() === 'on') Note.tell().catch(() => {}); },
-  ask: j => Note.state() === 'off' && !opts.noteNo && j.due - now() > 12e4 ? `<div class="askn">${btn('notify', 'Tell me when it is done', 'small', 'data-from="job"')}<button class="link" data-act="notno">No thanks</button></div>` : '',
-  page() { const st = Note.state(), k = Note.kinds(); return `<h2>Notifications</h2><p class="s">${{ on: 'On for this phone. You hear from us when something has waited 30 minutes for you.', off: 'Off on this phone. Turn them on and you hear from us when something has waited 30 minutes for you.', blocked: 'Blocked in this browser. Allow notifications for this site in the browser’s settings.', none: Net.local || !Net.company ? 'They work once your company is saved online.' : 'This browser cannot do them. On an iPhone, add BioVibe to the home screen first.' }[st]}</p>${NOTES.map(([id, t]) => `<label class="check">${t} <input type="checkbox" id="o_n_${id}" ${k[id] ? 'checked' : ''}></label>`).join('')}${st === 'off' ? btn('notify', 'Turn on notifications', '', 'data-from="settings"') : ''}`; },
+  // A guest can leave an address, which also works inside other apps. Who has an account is written to already.
+  ask: j => j.due - now() > 6e4 && office.told() ? '<p class="s">We email you if the result has waited 30 minutes for you.</p>' : j.due - now() > 6e4 && office.callable() ? opts.noteNo ? '' : `<div class="askn">${btn('mailme', 'Email me when it is done', 'small')}<button class="link" data-act="notno">No thanks</button></div>` : Note.state() === 'off' && !opts.noteNo && j.due - now() > 12e4 ? `<div class="askn">${btn('notify', 'Tell me when it is done', 'small', 'data-from="job"')}<button class="link" data-act="notno">No thanks</button></div>` : '',
+  page() { const st = Note.state(), k = Note.kinds(); return `<h2>Notifications</h2><p class="s">${{ on: 'On for this phone. You hear from us when something has waited 30 minutes for you.', off: 'Off on this phone. Turn them on and you hear from us when something has waited 30 minutes for you.', blocked: 'Blocked in this browser. Allow notifications for this site in the browser’s settings.', none: Net.local || !Net.company ? 'They work once your company is saved online.' : 'This browser cannot do them. On an iPhone, add BioVibe to the home screen first.' }[st]}</p>${Net.me?.ways?.some(w => w.way === 'email') ? `<label class="check">Email me when a finished job has waited 30 minutes <input type="checkbox" id="o_mail" ${office.told() ? 'checked' : ''}></label>` : ''}${NOTES.map(([id, t]) => `<label class="check">${t} <input type="checkbox" id="o_n_${id}" ${k[id] ? 'checked' : ''}></label>`).join('')}${st === 'off' ? btn('notify', 'Turn on notifications', '', 'data-from="settings"') : ''}`; },
 };
 function settings() {
   show('settings', 'Settings', `<h2>Style</h2><div class="lookpick">${lookPicker()}</div>
@@ -503,7 +504,9 @@ function present(out) {
   if (S) feel(out);
   for (const f of out) { push(() => { whacks = 0; log('card_shown', { card: f.kind, key: f.key }); full(f, true); }, true);
     const m = /^stage_(\d+)$/.exec(f.key), n = m && +m[1]; if (n && ['badge', 'clear'].includes(f.kind)) { push(() => finale(n)); if (n === 1) push(() => office.offer('offer')); } if (f.kind === 'ending' && f.key !== 'sold') push(ending); if (f.kind === 'kill' || f.key === 'sold') setTimeout(() => push(() => { draft = null; nextDrug(); })); }
+  if (out.some(good1)) push(() => office.offer('first'));
 }
+const good1 = f => f.kind === 'job' && f.ok; // the first one of these is the moment to ask who owns all this
 
 /* ---------- games ---------- */
 const prize = 'Up to 15% faster. Three stars win a wildcard.';
@@ -612,7 +615,6 @@ const act = {
     log('booked', { job: id, option: j.choice, ok: j.ok, h: j.h, r: j.r, lead: j.who, help: j.help, cost: j.spent, seconds: j.total }); draft = null; tab = 'hq';
     running(n); if (!redo) reveal(j, 'Decision made'); shownCash = null; setTimeout(() => beep(n < 6 ? 'spin' : 'type'), redo ? 0 : 950);
     const news = S.feed.filter(f => f.id > top).reverse(), game = !(n === 1 && i < 2) && st(n).played[i] === undefined; setTimeout(() => { if (game) push(() => playJob(n)); present(news); }, game || news.length ? 1900 : 0);
-    if (j.total >= 1200 && S.peak > 1) push(() => office.offer('wait'));
   },
   run(d) { log('run_opened'); running(+d.n || jobs()[0]?.n); }, playjob() { playJob(runN); },
   join(d) { const Q = G.joinQuote(S, now(), runN, d.id); if (Q && office.dips(Q.cost, () => act.join(d))) return; const q = run('join', { n: runN, who: d.id }); log('joined', { who: d.id, cost: q.cost }); beep('hello'); toast(`${G.member(d.id).name} is on it`); running(runN, true); },
@@ -641,7 +643,7 @@ const act = {
   async sendpic() { log('share_send', { key: shot.f.key, code: shot.link?.code }); try { const b = await (await fetch(shot.src)).blob(), file = new File([b], shot.name, { type: 'image/png' }); if (!navigator.canShare?.({ files: [file] })) throw 0; await navigator.share({ files: [file], text: shot.link ? `${shot.text} ${shot.link.url}` : shot.text }); } catch (e) { if (e?.name !== 'AbortError') $('#shareNote').textContent = 'This browser can’t send pictures. Save it and add it to your message.'; } },
   savepic() { log('share_save', { key: shot.f.key }); },
   garage() { log('garage_opened', { jobs: jobs().length }); garage(); }, side(d) { track = +d.n; act[d.k](d); }, ledger() { ledger = true; books(true); },
-  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => d.from === 'settings' ? settings() : running(runN, true)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, look(d) { setLook(d.k, !!opts.dark); }, theme(d) { setLook(opts.style, d.k === 'dark'); }, close() { close(); back(); },
+  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => d.from === 'settings' ? settings() : running(runN, true)); }, mailme() { const n = runN; log('mail_asked', { stage: n }); office.signin('wait', '', () => running(n)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, look(d) { setLook(d.k, !!opts.dark); }, theme(d) { setLook(opts.style, d.k === 'dark'); }, close() { close(); back(); },
   rate(d) { fb[d.k] = d.v; fb.text = $('#fbtext')?.value; finale(1, true); },
   feedback() { fb.text = $('#fbtext').value.trim(); log('feedback', { laugh: fb.laugh, send: fb.send, more: fb.more, text: fb.text }); fb.sent = true; save(); finale(1, true); },
   restart(d, b) { if (!b.dataset.sure && S && !S.end) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to close it for good'; return; } log('company_closed'); if (S?.end) F.past = [...(S.past || []), { name: S.name, kind: S.end.kind, years: S.end.years }].slice(-20); Net.sendEvents(); Net.retire(); S = null; draft = null; queue = []; ret = null; fb = {}; page = 'found'; shownCash = null; track = 0; F.step = 0; F.name = mix(C.names)[0]; log('new_company'); close(); },
@@ -659,6 +661,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'f_name' || t.id === 'f_me') { F[t.id === 'f_me' ? 'me' : 'name'] = t.value; Stage.set($('.art .scenec'), 'creator', preview()); $('#ferr').textContent = ''; } else if (t.id === 'fbtext') fb.text = t.value;
   else if (t.id === 'adult') office.adult(t.checked); else if (t.id === 'agree') office.agree(t.checked); else if (t.id === 'o_keep') { run('keep', { on: +t.checked }); log('own_money', { on: t.checked }); }
+  else if (t.id === 'o_mail') { const on = t.checked; log('mail', { on }); Net.api('POST', '/v1/mail', { on }).then(() => { Net.me.mail = on; }, e => { t.checked = !on; toast('Not saved', e.message); }); }
   else if (t.id.startsWith('o_n_')) { opts.note = { ...Note.kinds(), [t.id.slice(4)]: t.checked }; log('push', { step: 'kinds', ...opts.note }); Note.sync(); }
   else if (t.id === 'o_sound') opts.sound = t.checked; else if (t.id === 'o_calm') { opts.calm = t.checked; document.body.classList.toggle('calm', t.checked); }
   save();
@@ -678,7 +681,7 @@ function loop() {
   office.clock(place()); if (!S) return; watchJobs(); if (!roomAsked && document.body.classList.contains('s3d')) room(); const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), out = G.tick(S, now()), ended = ran !== Object.keys(S.jobs).join();
   if (out.length) {
     out.forEach(f => log('event', { kind: f.kind, key: f.key })); save();
-    if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) { push(() => finale(1)); push(() => office.offer('offer')); } }
+    if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) push(() => finale(1)); if (n || out.some(good1)) push(() => office.offer(n ? 'offer' : 'first')); }
     else { present(out); if (!Games.busy() && card.hidden) { if (view === 'run') S.jobs[runN] ? running(runN, true) : close(); else if (view === 'person' || view === 'runway') close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); } }
   } else if (ended) { save(); if (view === 'person' || view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close(); else if (view === 'garage') garage(true); else if (pg.hidden) render(); }
   else if (view === 'run' && !S.jobs[runN] && !Games.busy() && card.hidden) close();

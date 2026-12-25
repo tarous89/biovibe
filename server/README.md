@@ -17,6 +17,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `PLAYTEST_KEY` | Optional. Opening `/?tools=KEY` once shows the playtest tools in that browser for 30 days. Companies that use them stay out of the rankings |
 | `RESEND_API_KEY` | Sends the sign-in codes and the order confirmations. Without it there is no email button and no confirmation |
 | `MAIL_FROM` | Optional sender. `BioVibe <hello@biovibe.fun>` otherwise |
+| `MAIL_SAMPLE_TO` | Optional. Sends one sample of the job mail to this address at every new version. Remove it after looking |
 | `X_CLIENT_ID`, `X_CLIENT_SECRET` | Sign-in with X. The callback is `https://biovibe.fun/v1/auth/x/callback` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | The store. It stays closed unless both are there |
 | `STORE_COUNTRIES` | Not set: the store sells everywhere. Country codes with commas limit it, `none` closes it |
@@ -33,6 +34,8 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `cards.js`, `fonts/` | Draws share pictures with the same code as the browser |
 | `auth.js` | Sign-in by email code and X, two companies that meet, signing out |
 | `mail.js` | Sends one email through Resend |
+| `push.js` | Notifications, and the round that looks every minute who has something waiting |
+| `remind.js` | The mail that a job is finished, its links and its switch |
 | `store.js` | Orders, Stripe Checkout, webhook, refunds and disputes |
 | `pixel.js` | The X pixel on the pages and the report of a first company to X |
 | `stats.js`, `analytics/` | The dashboard and its PIN |
