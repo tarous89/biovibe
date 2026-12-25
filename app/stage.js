@@ -17,7 +17,7 @@ const Stage = (() => {
   const tag = (s, x, y, c = '#fff', z = 15, f = INK) => { g.font = `400 ${z}px "Jersey 15",monospace`; const w = g.measureText(s).width + 8; B(x - w / 2, y - z / 2 - 1, w, z + 2, c); T(s, x, y, f, z); };
   const say = (s, x, y, dx = 0) => { tag(s, x, y); R(x + dx - 2, y + 9, 5, 2, '#fff'); R(x + dx - 1, y + 11, 3, 2, '#fff'); R(x + dx, y + 13, 1, 2, INK); };
   // an actor stands on y with the middle of the sprite at x
-  const A = (i, x, y, o = {}) => { const im = softNow && i < 6 && six.width ? six : i < 29 ? sheet : more; if (!im.width) return; g.save(); g.translate(Math.round(x), Math.round(y)); if (o.r) g.rotate(o.r); g.scale((o.flip ? -1 : 1) * (o.s || 1) * (o.sx || 1), (o.s || 1) * (o.sy || 1)); g.drawImage(im, (o.f || 0) * N, (i < 29 ? i : i - 29) * N, N, N, -N / 2, -N, N, N); g.restore(); };
+  const A = (i, x, y, o = {}) => { const im = softNow && six.width ? six : i < 29 ? sheet : more; if (!im.width) return; g.save(); g.translate(Math.round(x), Math.round(y)); if (o.r) g.rotate(o.r); g.scale((o.flip ? -1 : 1) * (o.s || 1) * (o.sx || 1), (o.s || 1) * (o.sy || 1)); g.drawImage(im, (o.f || 0) * N, (im === six || i < 29 ? i : i - 29) * N, N, N, -N / 2, -N, N, N); g.restore(); };
   const talk = t => fl(t * 7) % 2 ? 2 : 0, wink = (t, k = 0) => (t + k) % 2.9 < .15 ? 1 : 0, bob = (t, k = 1, s = 5) => sin(t * s) * k;
   const icon = (n, x, y, z = 24, r = 0, fr = 0) => { const raw = Art.raw[n]; if (!raw) return; at(x, y, r, () => g.drawImage(pic(n, fr % raw.length), -z / 2, -z / 2, z, z)); };
   const pics = {}; const pic = (n, f) => pics[n + f] ??= Art.grid(Art.raw[n][f].trim().split('\n').map(r => r.padEnd(16, '.')), Art.P);
@@ -231,7 +231,7 @@ const Stage = (() => {
   function draw(ctx, name, t, o) { g = ctx; g.imageSmoothingEnabled = false; g.save(); g.clearRect(0, 0, W, H); const c = name.indexOf(':'), key = c < 0 ? name : name.slice(0, c), a = c < 0 ? [] : name.slice(c + 1).split('~'); (S[key] || S.think)(t, { who: 0, ...o }, a); g.restore(); }
   const peak = n => PEAK[n.split(':')[0]] || 1;
   // One head on somebody else’s canvas, for the small games
-  const head = (c, i, f, x, y, z) => { const im = softNow && i < 6 && six.width ? six : i < 29 ? sheet : more; if (im.width) c.drawImage(im, f * N, (i < 29 ? i : i - 29) * N, N, N, x, y, z, z); };
+  const head = (c, i, f, x, y, z) => { const im = softNow && six.width ? six : i < 29 ? sheet : more; if (im.width) c.drawImage(im, f * N, (im === six || i < 29 ? i : i - 29) * N, N, N, x, y, z, z); };
   // app/gags.js adds its scenes here
   function add(make, peaks, pics) { if (pics) Object.assign(P, pics({ R, B, O, L, at, T, bob, icon, INK, sin, fl, ctx: () => g })); Object.assign(S, make({ ctx: () => g, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
   const starts = {}; // a scene that is drawn again keeps its place in the joke
