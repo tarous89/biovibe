@@ -7,8 +7,8 @@ function load() {
     const images = {}; for (const f of fs.readdirSync(path.join(app, 'assets'))) if (f.endsWith('.webp')) images['assets/' + f] = await loadImage(path.join(app, 'assets', f));
     class Picture { set src(s) { return images[s]; } } // replaced below, a canvas needs the real image object
     const document = { createElement: () => createCanvas(1, 1), querySelectorAll: () => [], body: { classList: { contains: () => false } }, hidden: true };
-    const box = { document, matchMedia: () => ({ matches: false }), requestAnimationFrame: () => 0, performance, console, setTimeout, clearTimeout, module: undefined }; box.window = box; void Picture;
-    box.Image = function () { return new Proxy({}, { set: (o, k, v) => { if (k === 'src') o.im = images[v]; return true; }, get: (o, k) => k === 'im' ? o.im : k === 'decode' ? async () => {} : o.im?.[k] }); };
+    const box = { SHEETS: require('../app/data.js').SHEETS, document, matchMedia: () => ({ matches: false }), requestAnimationFrame: () => 0, performance, console, setTimeout, clearTimeout, module: undefined }; box.window = box; void Picture;
+    box.Image = function () { return new Proxy({}, { set: (o, k, v) => { if (k === 'src') o.im = images[v.split('?')[0]]; return true; }, get: (o, k) => k === 'im' ? o.im : k === 'decode' ? async () => {} : o.im?.[k] }); };
     const real = createCanvas(1, 1).getContext('2d').constructor.prototype; if (!real.__plain) { const draw = real.drawImage; real.drawImage = function (im, ...a) { return draw.call(this, im?.im || im, ...a); }; real.__plain = true; }
     vm.createContext(box); const src = f => fs.readFileSync(path.join(app, f), 'utf8'); vm.runInContext(['art.js', 'stage.js', 'gags.js', 'cards.js'].map(src).join('\n') + '\n;window.Cards = Cards; window.Stage = Stage;', box, { filename: 'cards' }); return box;
   })();
