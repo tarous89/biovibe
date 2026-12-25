@@ -307,3 +307,5 @@ body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/2
 .night .cells,.night .dock,.night .cups{background:#22324f}.night .cups{background:linear-gradient(#22324f 60%,#060c1a 60% 61%,#5a3a22 61%)}.night .line{background:#1b2941}.night .belt{border-color:#0a1120}
 .night .w,.night .well,.night .glass,.night .tip,.night .plate,.night .graph,.night .tv{border-color:#6f86b0}.night .tip{border-color:transparent;border-top-color:#6f86b0}.night .stairs div{background:#2f7d68}.night .w{background:#1b2941}.night .w.on{background:#3ddc7b}.night .w.yes{background:#13783f}.night .w.no{background:#f4573f}
 .night .w.dust{animation-name:blkn}@keyframes blkn{50%{background:#3ddc7b}}
+/* the empty hand is only an outline, so its words sit on the dark page */
+.night .wild.none{--text:#eaf2ff;--soft:#a9bad2;--dim: ;color:var(--text);border-color:#6f86b0}

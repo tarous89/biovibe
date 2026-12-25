@@ -249,7 +249,9 @@ textarea{width:100%;min-height:80px;border:2.5px solid var(--ink);border-radius:
 /* Setbacks explain their cause, so they get a little more room */
 .k-medium .tell,.k-bad .tell,.k-kill .tell,.k-bite .tell{max-height:53%;gap:7px}.k-medium .tell h2,.k-bad .tell h2,.k-kill .tell h2,.k-bite .tell h2{font-size:30px}
 @media(max-height:680px){.k-medium .tell h2,.k-bad .tell h2,.k-kill .tell h2,.k-bite .tell h2{font-size:25px}.k-medium .tell,.k-bad .tell,.k-kill .tell,.k-bite .tell{gap:6px;max-height:53%}}
-@media(max-width:350px){.colh{font-size:11px;letter-spacing:-.045em}}
+/* Long disease names stay inside their box. Only a word that still does not fit breaks. */
+.colh{overflow-wrap:break-word}@media(max-width:399px){.colh{font-size:12px;letter-spacing:-.045em;padding-inline:1px}}@media(max-width:374px){.colh{font-size:11.5px}}
+@media(max-width:350px){.colh{font-size:11px;letter-spacing:-.045em}}@media(max-width:330px){.colh{font-size:10px;letter-spacing:-.06em}}
 .drugline{font-size:15px}.drugline b{font-family:var(--px);font-size:24px;font-weight:400;margin-right:6px}
 .clue:disabled{background:#eee6cd;border-color:#a99f82;color:#5f5a4b}.clue:disabled .ico{filter:grayscale(1);opacity:.6}.clue:disabled .out{color:inherit}.clue small{display:block;font-weight:500}
 #soon{position:absolute;right:10px;top:calc(64px + env(safe-area-inset-top,0px));z-index:12;display:flex;align-items:center;gap:8px;background:#ffcf47;border:2.5px solid var(--ink);border-radius:99px;padding:6px 16px 6px 10px;min-height:44px;box-shadow:0 4px 0 var(--ink);animation:up .25s;white-space:nowrap}#soon[hidden]{display:none}
