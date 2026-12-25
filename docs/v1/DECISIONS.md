@@ -266,6 +266,18 @@ Companies that were running: everybody on the payroll that day is included until
 | --- | --- |
 | Change the picture people see when the game is shared, to something proven in the X campaign, and make clear it is a biotech simulation game | `docs/brand/share.png`, drawn by `tools/share/build.js`: the 8% picture that opens the Pixel carousel, in the light theme, with “The biotech simulation game” next to the logo and cash, hype and risk as in the game. The title of the link says the same. The pictures of players’ own cards stay as they are |
 
+## 3D retired, Pixel only, 25 December 2026
+
+This replaces every earlier line on this page about “Your eyes”, “From above”, 3D figures, the living room and a choice of styles. They stay as history.
+
+| Topic | Decision |
+| --- | --- |
+| The two 3D styles (owner) | Retired. Pixel is the only style, in light and dark. The owner asked whether players show interest and whether it would speed up the work. They did not (35 visits and no company in 3D, 225 and 19 in Pixel, see [GROWTH.md](GROWTH.md)), and it does, above all for pictures |
+| Keep the work (owner) | “Lets keep it in branch so we can always get back to add it if needed.” The branch `keep-3d-styles` is the last complete game with 3D: code, pictures, tools and tests. Never delete it. [GRAPHICS.md](GRAPHICS.md) says how to bring it back |
+| Players who used 3D | They go on in Pixel with the same company and the light or dark they had. Old links with `?style=eyes`, `?style=above` or `?room=` open Pixel |
+| The gear | It offers light or dark only, on the start page, while founding and in settings |
+| Records | `look` stays `pixel-light` or `pixel-dark`, so days before and after compare. The dashboard still shows the 3D days |
+
 ## Sound, 24 December 2026
 
 | Topic | Decision |

@@ -33,7 +33,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 16. **Every choice with a picture reacts** when the player points at it and when they select it. The scene above the options changes with the selection.
 17. **Keeping and passing must be fun.** A kept CV cheers. A rejected one goes through the shredder. Both say something.
 18. **Portraits share one quality**, that of the six founders. The founders' faces are never used for anyone else.
-33. **Every graphic meets [the graphics standards](GRAPHICS.md)**: a pixel version and a real 3D version, readable in light and in dark, checked by the tests. A picture that exists in one style only is not finished.
+33. **Every graphic meets [the graphics standards](GRAPHICS.md)**: pixel art, readable in light and in dark, checked by the tests. There is no 3D version to make.
 
 ## Sound
 
@@ -65,4 +65,4 @@ What the owner decided about how the game must feel. They apply to every stage, 
 ## Before the company exists
 
 31. **Never add a step before the company is founded.** Somebody who opens the game sees one page with one button that starts a company. No question, choice, extra screen or intro in front of it, also not as a test. A test of that page changes its words, its picture or its look. A change that adds a tap before the company is wrong even if it is fun.
-32. **A style changes the look and nothing else.** Rules, texts, saved companies and the records of play are the same in every style and in light and dark. The player chooses in settings. Before the company exists, the same gear opens a small menu that shows itself once on each of the first two screens, never covers the start button and never asks for a tap. A link can set the starting style (`?style=…&theme=dark`). The player’s own choice wins over the link.
+32. **Light or dark changes the look and nothing else.** Rules, texts, saved companies and the records of play are the same in both. Pixel is the only style. The player chooses light or dark in settings. Before the company exists, the same gear opens a small menu that shows itself once on each of the first two screens, never covers the start button and never asks for a tap. A link can set where it starts (`?theme=dark`). Old links with `?style=` open Pixel. The player’s own choice wins over the link.

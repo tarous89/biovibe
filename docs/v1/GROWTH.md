@@ -381,3 +381,19 @@ Five hours after the start, 18:22 UTC. Measure: cost per company.
 | Idea | Why | When to try it |
 | --- | --- | --- |
 | A free grant for players who run out of money: wait 15 minutes to 3 hours, at most twice per company | Gives patient players a way out and a reason to come back. It could also replace some early purchases | When enough players run out of money to compare returning and buying with and without it. It is built and tested. `grant.maxPerCompany` in `balance.json` switches it on |
+
+### 18. 3D is retired, 25 December 2026
+
+Everything recorded since the ads restarted, read at 18:21 UTC, just before the decision.
+
+| | Pixel | 3D |
+| --- | --- | --- |
+| Visits | 225 | 35 |
+| Saw the start page | 173 | 22 |
+| Stayed 10 seconds | 46 | 1 |
+| Companies | 19 | 0 |
+
+- **Players did not want it either.** Only two players with a company switched to 3D. One went back to Pixel or left within seconds, after 17 minutes in Pixel.
+- **The owner’s decision.** Retire 3D and work on Pixel only, in light and dark. Every new picture, character and room needed a 3D version, and full tests covered six looks instead of two.
+- **What we do not know.** 35 visits are few, and all came from ads. The result says that 3D did not help here, not that no 3D game would.
+- **For later ads.** Only Pixel pictures, and links with `theme=light` or `theme=dark`. The 3D ad pictures are not used.
