@@ -79,7 +79,7 @@ def check_schema():
     reject('card marked ready without a picture', 'share_card', code='x', company_id='coa', source_key='k', event_key='e', template_version=2, state='ready', created_ms=1)
 
     pk = bal['packages'][1]
-    add('store_pack', sku=pk['sku'], label=pk['name'], stripe_price='p', currency='usd', price_minor=pk['priceMinor'], medium_round_bps=int(pk['mediumRounds']*10000))
+    add('store_pack', sku=pk['sku'], label=pk['name'], stripe_price='p', currency='usd', price_minor=pk['priceMinor'], game_cash=pk['cash'])
     add('purchase', id='p', player_id='a', origin_company='coa', request_id='r', round_key='seed', country='US', sku=pk['sku'], stripe_price='p',
         currency='usd', price_minor=999, game_cash=15, mode='test', status='paid', created_ms=1)
     credit = dict(player_id='a', balance_id='wa', kind='purchase_credit', purchase_id='p', delta=15, at_ms=2)
@@ -127,8 +127,8 @@ def check_balance():
     t = lambda who, n: max(bal['minTimeFactor'], lead[who]['time']*mult[n])
     assert lead['expert']['time'] < t('team', 5) < t('founder', 5), 'an expert alone beats a scientist with five agents'
     assert t('expert', 5) < lead['expert']['time'] and lead['agi']['time'] < t('expert', 5) and t('agi', 5) == bal['minTimeFactor']
-    assert [p['priceMinor'] for p in bal['packages']] == [499, 999, 1999, 4999] and bal['packages'][1]['mediumRounds'] == 1
-    value = [p['mediumRounds']/p['priceMinor'] for p in bal['packages']]
+    assert [p['priceMinor'] for p in bal['packages']] == [499, 999, 1999, 4999, 9999]
+    value = [p['cash']/p['priceMinor'] for p in bal['packages']]
     assert value == sorted(value)
     for s in bal['stages']:
         assert 'sharedWith' in s['round'] or 1.3 < s['round']['max']/s['round']['min'] <= 1.5
@@ -193,8 +193,7 @@ def check_documents():
         row = next(x for x in eco.splitlines() if x.startswith(f'| {n} '))
         assert all(w in row for w in want), ('amounts in ECONOMY.md', n)
     for p in bal['packages']:
-        value = p['mediumRounds']*stages[7]['round']['max']
-        assert f'${round(value):,}' in eco, ('pack in ECONOMY.md', p['sku'])
+        assert f"${p['cash']:,}" in eco, ('pack in ECONOMY.md', p['sku'])
     for v in bal['leads'].values():
         row = ' | '.join(f"{int(100*max(bal['minTimeFactor'], v['time']*m)+.5)}%" for m in bal['agents']['timeMultiplier'])
         assert row in team, ('times in TEAMS.md', row)
@@ -207,7 +206,7 @@ def check_money():
     assert c('nothing goes wrong') >= .97 and c('1 medium') >= .95 and c('2 medium') >= .8
     assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .88
     assert c('2 bad') <= .16 and c('1 dead drug + 1 bad') <= .28
-    assert c('1 bad', 'average') < .45 and c('1 bad', 'average + $9.99') > .9
+    assert c('1 bad', 'average') < .56 and c('1 bad', 'average + $9.99') > c('1 bad', 'average') + .06, 'a small pack helps, it does not save'
     s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
     assert .4 <= s['careful, free']['approved'] <= .57 and .2 <= s['average, free']['approved'] <= .4
     assert s['reckless, free']['approved'] < .16

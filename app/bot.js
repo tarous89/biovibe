@@ -16,7 +16,9 @@ function play(kind, seed, o = {}) {
     if (o.signup !== false && E.foundation(s)) go('signup');
     for (const k of E.active(s)) {
       const st = s.st[k]; if (s.jobs[k] || st.ready) continue; const i = st.i;
-      const raise = () => { for (let q = 0; q < E.investors(s, k).length; q++) if (E.seatOpen(s, k, q)) { const ok = rnd() < p.pitch, Q = E.question(s, k, q); may('pitch', { n: k, seat: q, answer: ok ? Q.right : (Q.right + 1) % 3, hits: 3 }); } };
+      // Everybody who would invest, the biggest check first. Every yes can unlock somebody else.
+      const raise = () => { if (E.gift(s)) go('gift'); for (let g = 0; g < 9; g++) { const q = E.table(s, k)[0]; if (q === undefined) break; const ok = rnd() < p.pitch, Q = E.question(s, k, q); if (!may('pitch', { n: k, seat: q, answer: ok ? Q.right : (Q.right + 1) % 3, hits: 3 })) break; } };
+      if (E.canList(s) && k === E.focus(s) && (o.ipo ?? 'broke') !== 'never' && (o.ipo === 'asap' || k >= +o.ipo || !E.seatLeft(s, k) && E.study(s, k, i) > E.purse(s))) go('ipo');
       if (i === 0 && !st.redo) { if (k === 1) { may('test', { seen: [[0, 1, 2], [0, 1, 2], [0, 1, 2]], stars: 3 }); } if (st.post === null) may('post', { n: k, words: [2, 2, 2], wrong: 0 });
         E.ST(k).reports.forEach((r, q) => { if (!st.reports[q] && rnd() < p.reports) { if (s.cash < r[0] * 1.5) raise(); if (may('buy', { n: k, i: q })) go('file', { n: k, i: q, ok: rnd() < p.quiz }); } }); }
       if (k === 1 && i === 1 && !s.seen) go('test', { seen: [[0], [0], [0]], stars: 2 });
@@ -39,8 +41,10 @@ function play(kind, seed, o = {}) {
     const next = Object.values(s.jobs).sort((a, b) => a.due - b.due)[0];
     if (next) { dry = 0; t = Math.max(t, next.due) + 1000 * 60 * rnd() * (o.lag ?? 20); E.tick(s, t); n > 899 && 0; continue; }
     if (s.grant) { t = Math.max(t, s.grant.due) + 1000; E.tick(s, t); continue; }
+    if (o.pack && E.broke(s) && !s.paidR && !s.paidUsed) { const p = E.packs(s).find(p => p.sku === o.pack); E.credit(s, t, p.sku, p.cash, p.rounds); continue; } // buys one pack when nothing else is left
     if (E.broke(s)) { if (E.canApply(s) && o.grant !== false && kind !== 'fool') { go('apply'); continue; } if (E.canSell(s) && s.sold < p.sell) go('sell'); else go('fold'); continue; }
     if (E.active(s).some(k => s.st[k].ready)) continue;
+    if (o.ipo === 'never' && dry > 1 && E.canList(s)) { go('fold'); continue; }
     if (++dry < 3) continue; // a job of the other stage can end while the bot is still trying things
     throw Error(`Stuck at ${JSON.stringify({ at: E.active(s), cash: s.cash, st: s.st[E.focus(s)] })}`);
   }

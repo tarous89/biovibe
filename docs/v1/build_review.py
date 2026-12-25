@@ -74,9 +74,9 @@ $('amount').textContent=n+' AI agent'+(n===1?'':'s');$('remain').textContent=spa
 $('fee').textContent=usd(Math.round(fee))+' labor';$('fill').style.width=f*100+'%'
 $('summary').textContent='Whole stage, one job after another. Alone it takes '+span(solo)+'.'
 $('team').textContent='Study cost '+usd(s.studyCost.reduce((a,b)=>a+b))+' in every case. Everyday trouble '+(lead.mishap+(lead.supervises?0:cfg.agents.mishapEach*n))+'% per job.'
-let h=+$('hype').value,m=s.id===5?cfg.stages[3].round:s.round,seats=cfg.hype.seatThresholds.filter(x=>h>=x).length
-$('hypeText').textContent='Hype '+h;$('round').textContent=m.name+': '+usd(m.min)+' guaranteed, up to '+usd(m.min+(m.max-m.min)/4*(seats-1))+' with '+seats+(seats===1?' investor':' investors')+'.'
-$('packs').replaceChildren(...cfg.packages.map(v=>{let d=document.createElement('div');d.className='price';for(const x of [v.name+' · $'+(v.priceMinor/100).toFixed(2),usd(Math.round(v.mediumRounds*m.max))]){let e=document.createElement('span');e.textContent=x;d.append(e)}return d}))}
+let h=+$('hype').value,m=s.id===5?cfg.stages[3].round:s.round,score=((s.id-1)*10+h)/2
+$('hypeText').textContent='Hype '+h;$('round').textContent=m.name+': '+usd(m.min)+' guaranteed, up to '+usd(m.min+(m.max-m.min)*cfg.investors.share*(cfg.investors.perStage-1))+' with '+cfg.investors.perStage+' investors. Score '+score+(score>=cfg.ipo.level?', high enough to go public.':'.')
+$('packs').replaceChildren(...cfg.packages.map(v=>{let d=document.createElement('div');d.className='price';for(const x of [v.name+' · $'+(v.priceMinor/100).toFixed(2),usd(v.cash)]){let e=document.createElement('span');e.textContent=x;d.append(e)}return d}))}
 for(let id of ['stage','lead','agents','hype'])$(id).oninput=time
 $('funds').onchange=()=>$('rank').textContent=$('funds').selectedIndex===2?'Open only':'Bootstrapped + Open'
 $('download').onclick=()=>{let t=['BioVibe v1 review',...rows.map((r,i)=>r[0]+' — '+state.items[i].status+'\\n'+state.items[i].notes)].join('\\n\\n')

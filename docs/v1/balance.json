@@ -26,7 +26,7 @@
   "windfalls": {"fromStage": 2, "chancePerStage": 20, "maxPerStages": 2, "hype": [3, 6], "waitCut": 0.5},
   "agi": {"fromStage": 4, "hype": 90},
   "mishap": {"delayShare": 0.20, "hype": 1},
-  "hype": {"decay": [{"from": 0, "hoursPerPoint": 0.8}, {"from": 50, "hoursPerPoint": 0.4}, {"from": 75, "hoursPerPoint": 0.2}], "fadesOnlyWhileWorking": true, "seatThresholds": [0, 20, 40, 60, 75], "seatGain": 2, "laterSeatGain": 3},
+  "hype": {"decay": [{"from": 0, "hoursPerPoint": 0.8}, {"from": 50, "hoursPerPoint": 0.4}, {"from": 75, "hoursPerPoint": 0.2}], "fadesOnlyWhileWorking": true, "investor": 1},
   "backup": {"stage3": 0.5},
   "rounds": {"missedPitch": 0.5, "repeatMilestone": 0.52},
   "decisions": {
@@ -47,7 +47,8 @@
     "done": [3, 0], "press": [3, 1]
   },
   "risk": {"floorShare": 0.5, "max": 60},
-  "earlyInvestors": {"stage": 1, "seats": [[35, 50000, 1], [45, 75000, 2], [55, 150000, 5]], "later": [88, 0.25, 3]},
+  "investors": {"perStage": 5, "share": 0.28, "gift": 18750},
+  "ipo": {"level": 70, "full": 80, "least": 0.5, "last": 0.25, "cold": 25, "coldPays": 0.8, "fall": 1.5},
   "shortcuts": {"hype": 8, "saves": 1.5, "biteOdds": 35, "theranopeBites": 3, "confessHype": 10, "confessRepay": 2.0},
   "setbacks": {
     "repeatOdds": 0.5,
@@ -70,10 +71,11 @@
     {"id": 10, "name": "Approval", "seconds": [12600, 14400, 16200], "months": [3, 4, 5], "studyCost": [8500000, 9500000, 10000000], "reports": [[2200000, 3], [2400000, 3]], "completionHype": 8, "odds": {"medium": 10, "bad": 12, "kill": 0}, "round": {"name": "Follow-on", "min": 24500000, "max": 33600000}}
   ],
   "packages": [
-    {"sku": "envelope", "name": "Wedding Envelope", "priceMinor": 499, "mediumRounds": 0.45},
-    {"sku": "office", "name": "Family Office", "priceMinor": 999, "mediumRounds": 1.0},
-    {"sku": "favorite", "name": "The Favorite Child", "priceMinor": 1999, "mediumRounds": 2.2},
-    {"sku": "inheritance", "name": "Early Inheritance", "priceMinor": 4999, "mediumRounds": 6.0}
+    {"sku": "envelope", "name": "Wedding Envelope", "priceMinor": 499, "cash": 1000000},
+    {"sku": "office", "name": "Family Office", "priceMinor": 999, "cash": 3000000},
+    {"sku": "favorite", "name": "The Favorite Child", "priceMinor": 1999, "cash": 8000000},
+    {"sku": "inheritance", "name": "Early Inheritance", "priceMinor": 4999, "cash": 25000000},
+    {"sku": "estate", "name": "The Whole Estate", "priceMinor": 9999, "cash": 80000000}
   ],
   "boardTracks": ["bootstrapped", "open"],
   "maxBoardRows": 100

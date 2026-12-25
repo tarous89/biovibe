@@ -1,4 +1,4 @@
-// The Rich In-Laws: game cash for real money, with Stripe Checkout. Four packs, one-time payments, no card data here.
+// The Rich In-Laws: game cash for real money, with Stripe Checkout. Five packs, one-time payments, each a fixed amount of game cash, no card data here.
 // The card is only authorised at first. Money is taken after the order, the amount and any country limit have been checked.
 // Cash arrives in the game when Stripe confirms the payment to this server. The page the player comes back to proves nothing.
 const { q, tx } = require('./db.js'), crypto = require('crypto'), P = require('./play.js'), M = require('./mail.js'), G = require('../app/engine.js'), C = require('../app/content.js'), { BALANCE: B } = require('../app/data.js');
@@ -21,7 +21,7 @@ const note = (c, pid, id, name, data) => c.query("insert into play_event (player
 async function shop(pid, country, tools) {
   const here = buys(country), r = pid && await company({ query: q }, pid), s = r && G.load(r.state), me = pid && (await q('select signed_at, adult_at, kept_rounds::float8 as kept from player where id = $1', [pid])).rows[0], show = await open() && (here || tools);
   const orders = pid ? (await q("select id, pack, cents, currency, cash, status, created_at from purchase where player_id = $1 and status not in ('new', 'expired') order by created_at desc limit 50", [pid])).rows : [];
-  return { open: !!show, here, country: country || null, preview: show && !here || undefined, signed: !!me?.signed_at, adult: !!me?.adult_at, packs: show && s && !s.end ? G.packs(s) : [], kept: me?.kept > 0.001 && s && !s.end ? { rounds: me.kept, cash: Math.round(me.kept * G.mediumRound(G.worthAt(s))) } : null, orders };
+  return { open: !!show, here, country: country || null, preview: show && !here || undefined, signed: !!me?.signed_at, adult: !!me?.adult_at, packs: show && s && !s.end ? G.packs(s) : [], kept: me?.kept > 0.001 && s && !s.end ? { rounds: me.kept, cash: Math.round(me.kept * G.PART) } : null, orders };
 }
 // Managed Payments is off: we are the seller, as the terms say, and not Stripe. It is on by default in the account and does not allow the fields below.
 const page = (id, o, home) => ({ mode: 'payment', client_reference_id: id, metadata: { order: id }, managed_payments: { enabled: false }, allowed_payment_method_types: ['card'], billing_address_collection: 'required', expires_at: Math.floor(Date.now() / 1000) + 3600,
@@ -78,7 +78,7 @@ async function takeBack(intent, share, status) {
 }
 const giveBack = intent => tx(async c => { const o = (await c.query("select * from purchase where intent_id = $1 and status = 'disputed' for update", [intent])).rows[0]; if (!o) return; await c.query("update purchase set status = 'paid', reversed = 0, taken = 0, updated_at = now() where id = $1", [o.id]); if (o.player_id) await c.query('update player set kept_rounds = kept_rounds + $2 where id = $1', [o.player_id, o.taken]); });
 // What is left from an earlier company, whenever the player wants it
-const take = pid => tx(async c => { const r = await company(c, pid, null, true), s = r && G.load(r.state), kept = +(await c.query('select kept_rounds from player where id = $1 for update', [pid])).rows[0].kept_rounds; if (!s || s.end || kept < 0.001) no(400, 'There is nothing to pick up.'); const cash = Math.round(kept * G.mediumRound(G.worthAt(s))); G.credit(s, Math.max(s.clock, Date.now()), 'kept', cash, kept); await put(c, r, s); await c.query('update player set kept_rounds = 0 where id = $1', [pid]); return { cash }; });
+const take = pid => tx(async c => { const r = await company(c, pid, null, true), s = r && G.load(r.state), kept = +(await c.query('select kept_rounds from player where id = $1 for update', [pid])).rows[0].kept_rounds; if (!s || s.end || kept < 0.001) no(400, 'There is nothing to pick up.'); const cash = Math.round(kept * G.PART); G.credit(s, Math.max(s.clock, Date.now()), 'kept', cash, kept); await put(c, r, s); await c.query('update player set kept_rounds = 0 where id = $1', [pid]); return { cash }; });
 
 /* ---------- Stripe calls ---------- */
 function signed(raw, head) {

@@ -174,7 +174,7 @@ CREATE TABLE share_card (
 -- Commercial data is independent from campaign releases. A paid balance survives a restart.
 CREATE TABLE store_pack (
  sku TEXT PRIMARY KEY, label TEXT NOT NULL, stripe_price TEXT UNIQUE NOT NULL, currency TEXT NOT NULL,
- price_minor BIGINT NOT NULL CHECK(price_minor>0), medium_round_bps INTEGER NOT NULL CHECK(medium_round_bps>0),
+ price_minor BIGINT NOT NULL CHECK(price_minor>0), game_cash BIGINT NOT NULL CHECK(game_cash>0),
  active BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE TABLE purchase (

@@ -199,6 +199,11 @@ FACES = {
 }
 
 
+# 86 to 106: the investors and the in-laws, drawn from scratch in tools/investors.py
+import investors
+FACES.update({86 + i: investors.frames(n) for i, n in enumerate(investors.ORDER)})
+
+
 def build():
     out = Image.new('RGBA', (N * 3, N * len(FACES)))
     for k, fs in FACES.items():

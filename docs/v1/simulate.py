@@ -3,7 +3,7 @@
 Usage: python3 docs/v1/simulate.py [--runs 3000] [--json out.json]
 It models rules, not people. Player profiles are assumptions to be replaced by live data.
 """
-import argparse, json, random, statistics as st
+import argparse, json, random, re, statistics as st
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -12,13 +12,15 @@ B = json.loads((Path(__file__).parent / 'balance.json').read_text())
 S = {s['id']: s for s in B['stages']}
 SHORT = [e for e in json.loads((Path(__file__).parent / 'events.json').read_text())['events'] if e['kind'] == 'shortcut']
 LAST = max(S)
+# The scores at which the investors unlock, smallest first. The stock market is not one of them.
+LEVELS = [int(x) for x in re.findall(r"\{ id: '\w+', level: (\d+), name", (Path(__file__).parent / '../../app/content.js').read_text())]
 # How often the written decisions use each style: flashy and dull among the weak options, smart and careful among the sound ones.
 _d = [st for x in json.loads((Path(__file__).parent / 'decisions.json').read_text())['decisions'] for o in x['options'] for st in o['styles']]
 STYLES = {True: (_d.count('smart'), _d.count('careful')), False: (_d.count('flashy'), _d.count('dull'))}
 H = 3600
 
 PROFILES = {
-    # fit = picks the option the evidence supports, quiz = first-try answers, pitch = closes a seat,
+    # fit = picks the option the evidence supports, quiz = first-try answers, pitch = convinces an investor,
     # reports = share of studies bought, shortcuts = chance of taking an offered shortcut,
     # lag = minutes before a finished job is noticed while awake, awake = hours available per day
     'careful': dict(fit=.92, quiz=.90, pitch=.90, reports=1.0, shortcuts=0, lag=15, awake=16),
@@ -72,7 +74,8 @@ class Run:
         self.closet = []          # shortcut ids waiting to bite
         self.risk = defaultdict(float)   # avoidable medium risk per readout stage
         self.done_rounds, self.asset, self.months = set(), 1, 0
-        self.closed, self.seats, self.factor = set(), set(), {}
+        self.seats, self.signed, self.factor = {}, {}, {}
+        self.listed, self.ahead = False, 0
         self.first_hits = []
         self.reached = 1
         self.best_round = 0
@@ -116,47 +119,61 @@ class Run:
             left -= step
         self.clock = end
 
-    def raise_round(self, stage):
-        """Like the game: the leading investor signs first, the others when money is needed or the round is about to close."""
+    def score(self, stage):
+        return (10 * (stage - 1) + round(self.hype)) / 2
+
+    def raise_money(self, stage):
+        """Like the game: the next investor who would sign now, the biggest check first. At most five in a stage."""
         n = round_name_stage(stage)
         r, key = S[n]['round'], (self.asset, n)
-        if key in self.closed:
+        if self.ahead == n:                                 # the stock market has paid for this stage already
             return False
-        if key not in self.done_rounds:
+        k = self.factor.setdefault(key, (B['rounds']['repeatMilestone'] if n <= self.best_round else 1)
+                                   * (B['ipo']['coldPays'] if self.listed and self.hype < B['ipo']['cold'] else 1))
+        first = key not in self.done_rounds
+        if first:
             self.done_rounds.add(key)
             self.hype_at.setdefault(stage, self.hype)
-            self.factor[key] = B['rounds']['repeatMilestone'] if n <= self.best_round else 1    # funded this milestone before
             self.best_round = max(self.best_round, n)
-            self.cash += r['min'] * self.factor[key]
-            self.move(stage, B['moves']['pitchYes'])
-            return True
-        early = B['earlyInvestors']
-        seats = [(need, (r['max'] - r['min']) / 4 * self.factor[key], 0) for need in B['hype']['seatThresholds'][1:]]
-        seats += [tuple(x) for x in early['seats']] if n == 1 else [(early['later'][0], early['later'][1] * (r['max'] - r['min']) * self.factor[key], early['later'][2])] if n < LAST else []
-        got = False
-        for i, (need, check, risk) in enumerate(seats):
-            if (key, i) not in self.seats and self.hype >= need:
-                self.seats.add((key, i))
-                ok = self.r.random() < self.p['pitch']
-                got = True
-                self.cash += check * (1 if ok else B['rounds']['missedPitch'])
-                self.move(stage, B['moves']['pitchYes' if ok else 'pitchNo'])
-                self.risk[max(2, stage)] += risk
-        return got
+            self.cash += r['min'] * k                       # one investor always says yes
+            self.signed[key] = 1
+            self.seats[key] = {max([v for v in LEVELS if v <= self.score(stage)] or [0])}
+        else:
+            low = max(v for v in LEVELS if v <= 5 * (n - 1))   # those who are too small for the company have left
+            open_ = [v for v in LEVELS if low <= v <= self.score(stage) and v not in self.seats[key]]
+            if not open_ or self.signed[key] >= B['investors']['perStage']:
+                return False
+            self.seats[key].add(open_[-1])
+            self.signed[key] += 1
+        ok = self.r.random() < self.p['pitch']
+        if not first:
+            self.cash += (r['max'] - r['min']) * k * B['investors']['share'] * (1 if ok else B['rounds']['missedPitch'])
+        self.move(stage, B['moves']['pitchYes' if ok else 'pitchNo'])
+        if ok and not first:
+            self.gain(B['hype']['investor'])
+        return True
 
-    def close_round(self, stage):
-        n = round_name_stage(stage)
-        key = (self.asset, n)
-        if key in self.closed or stage == 4:            # stages 4 and 5 share one round, it closes with 5
-            return
-        while self.raise_round(stage):
+    def go_public(self, stage):
+        """Pays the next stage's money today. The model does it only when nothing else is left."""
+        n, x = round_name_stage(stage), B['ipo']
+        if self.listed or stage < 2 or self.score(stage) < x['level']:
+            return False
+        self.listed, m = True, 6 if n == 4 else n + 1
+        share = min(1, x['least'] + (self.score(stage) - x['level']) / (x['full'] - x['level']) * (1 - x['least']))
+        if n >= LAST:
+            self.cash += S[LAST]['round']['max'] * x['last']
+        else:
+            self.ahead = m
+            self.cash += S[m]['round']['max'] * (B['rounds']['repeatMilestone'] if m <= self.best_round else 1) * share
+        return True
+
+    def raise_all(self, stage):
+        while self.raise_money(stage):
             pass
-        self.closed.add(key)                            # closing is news, so it adds hype
-        self.gain(B['hype']['seatGain' if n == 1 else 'laterSeatGain'] * sum(k == key for k, _ in self.seats))
 
     def pay(self, amount, stage):
         while self.cash < amount:
-            if self.raise_round(stage):
+            if self.raise_money(stage) or self.go_public(stage):
                 continue
             if self.buyer is None and self.grants < B['grant']['maxPerCompany'] and stage <= len(B['grant']['hours']):
                 self.grants += 1                        # slow way out: hours of waiting for the steps left in this stage
@@ -168,7 +185,7 @@ class Run:
             if self.buyer is None or self.buys >= self.max_buys:
                 raise Broke
             pack = next(p for p in B['packages'] if p['sku'] == self.buyer)
-            self.cash += pack['mediumRounds'] * medium_round(round_name_stage(stage))
+            self.cash += pack['cash']
             self.spent_usd += pack['priceMinor'] / 100
             self.buys += 1
         self.cash -= amount
@@ -208,7 +225,7 @@ class Run:
             need = 1.15 * self.city * (sum(s['studyCost']) + (sum(S[5]['studyCost']) if n == 4 else 0))
             for cost, hype in s['reports']:
                 if self.cash < cost and self.cash + to_come - cost > need:
-                    self.raise_round(n)
+                    self.raise_money(n)
                     to_come = 0
                 if self.r.random() < self.p['reports'] and self.cash >= cost and self.cash + to_come - cost > need:
                     self.cash -= cost
@@ -240,7 +257,7 @@ class Run:
                         self.gain(-B['shortcuts']['confessHype'])
                         self.closet.remove(c)
             if i == len(s['studyCost']) - 1:
-                self.close_round(n)
+                self.raise_all(n)
             self.job(n, i, rerun=repeat)
         # readout
         while True:

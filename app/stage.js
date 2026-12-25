@@ -7,6 +7,7 @@ const Stage = (() => {
   const font = z => `400 ${z}px "Jersey 15",monospace`;
   const tint = ['#4aa8f5', '#55e0a6', '#ff8fc7', '#b9a0f5', '#ffa24d', '#5fe0b8', '#ffe063', '#ffa467', '#ff7d72', '#9fd6ff', '#ffd27a', '#a8e7d4', '#8fd0ff', '#ffc4b0', '#d8c9ff', '#8fe3d0', '#ffb8d2', '#ffe08a', '#c3b2ff', '#ffd07a', '#ffb36b', '#9be08a', '#d6c4a8', '#ffd9a8', '#c9f08a', '#cfd6e2', '#bfe3ff', '#ffd9a0', '#ffc2ec'];
   for (let i = 29; i < 86; i++) tint.push(['#ffd27a', '#9fd6ff', '#ffc4b0', '#a8e7d4', '#ffe08a', '#c3b2ff', '#ffb8d2', '#8fd0ff', '#c9f08a', '#ffb36b', '#bfe3ff'][i * 7 % 11]);
+  tint.push('#ffb35c', '#b7ecd6', '#a9d8ff', '#c9b6ff', '#ffd98a', '#ff9ec4', '#ffc4e4', '#ffd36b', '#8fd3ff', '#ffb7a0', '#cde8b0', '#ffd9c2', '#b9c8ff', '#a8e58f', '#d8e6a8', '#8fe3d0', '#ffe27a', '#c8ef9a', '#d3d9e6', '#d9c4ff', '#8fc7ff'); // 86 to 106: the investors and the in-laws, tools/investors.py
   let g; const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ph = (t, a, b) => clamp((t - a) / (b - a)), sin = Math.sin, fl = Math.floor;
   const soft = x => x * x * (3 - 2 * x), drop = x => x * x, bounce = x => x < .6 ? (x / .6) ** 2 : 1 - .25 * sin((x - .6) / .4 * Math.PI);
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };

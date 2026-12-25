@@ -28,7 +28,7 @@ async function found(pid, o) {
     await where(c, r.id, s); await pipeline(c, r.id, s); await c.query("insert into play_event (player_id, company_id, name, source, version, data) values ($1, $2, 'founded', 'server', $3, $4)", [pid, r.id, String(C.version), { background: start.background, city: start.city, asset: start.asset, companies: past.length }]); return view(r);
   });
 }
-// Closing a company keeps bought cash that was not spent. It waits for the next company, counted in rounds.
+// Closing a company keeps bought cash that was not spent. It waits for the next company, counted in millions (kept_rounds).
 async function shut(c, pid, id) {
   const r = (await c.query('select state from company where id = $1 and player_id = $2 and closed_at is null for update', [id, pid])).rows[0]; if (!r) return; const s = G.load(r.state), left = s.paid > 0 ? s.paidR : 0; if (left) { G.debit(s, s.paid); await c.query('update player set kept_rounds = kept_rounds + $2 where id = $1', [pid, left]); }
   await c.query('update company set closed_at = now(), state = $2 where id = $1', [id, JSON.stringify(s)]);

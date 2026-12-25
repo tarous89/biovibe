@@ -23,7 +23,7 @@ const Engine = ((C, B, EV) => {
     const s = {
       v: 4, unit: UNIT, seed, name, ...(me ? { me } : {}), face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: B.openingGrant - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
       drug: { no: 1, code: `${drugCode(name)}-101`, name: `${drugCode(name)}-101`, tgt: null, ind: null, from: 1, at: now, month: 0, backup: false, lite: false }, old: [], limbo: null, end: null, st: { 1: fresh() }, jobs: {}, rounds: {}, best: 0, slots: 0, desks: 0, peak: 1,
-      causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: { paid: 0 } }, gone: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0, deals: 1
+      causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: { paid: 0 } }, gone: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0, deals: 1, loose: 1
     };
     s.books.push(['Your savings', B.openingGrant]); if (cost) s.books.push(['Your backstory', -cost]);
     feed(s, now, 'open', 'opening');
@@ -84,7 +84,7 @@ const Engine = ((C, B, EV) => {
   /* ---------- stages and steps ---------- */
   const steps = (s, n) => n === 1 ? C.jobs : C.stories[story(s)][n], reports = (s, n) => n === 1 ? C.reports : C.cases[story(s)][n];
   const active = s => s.end || s.limbo ? [] : Object.keys(s.st).map(Number).filter(n => !s.st[n].done), focus = s => active(s)[0] || 0;
-  const step = (s, n) => steps(s, n)[s.st[n].i], roundAt = n => n === 5 ? 4 : n, round = (s, n) => s.rounds[roundAt(n)] || { seats: [], closed: false };
+  const step = (s, n) => steps(s, n)[s.st[n].i], roundAt = n => n === 5 ? 4 : n, round = (s, n) => s.rounds[roundAt(n)] || { seats: [] };
   const everyone = s => sum(Object.keys(s.st).map(n => s.st[n].done ? steps(s, +n).length : s.st[n].i));
   // One option: key, name, line, paid, style, scene, ratings, note, what it can cause later
   function options(s, n, i) {
@@ -112,18 +112,20 @@ const Engine = ((C, B, EV) => {
   }
 
   /* ---------- money ---------- */
-  // Bought cash (paid) is part of cash and is spent last. paidR is what is left of it in medium rounds, so it keeps its worth in the next company.
-  const dip = (s, left) => { s.paidR = s.paid ? s.paidR * left / s.paid : 0; s.paid = left; };
+  // Bought cash (paid) is part of cash and is spent last. paidR is the same money in millions, for the next company and for refunds.
+  const PART = 1e6, dip = (s, left) => { s.paidR = s.paid ? s.paidR * left / s.paid : 0; s.paid = left; };
   // Until 24 December 2026 every amount was a hundredth of what it is now. Companies from before are converted once, when they are opened.
   // On 25 December 2026 pay by the hour became one fee per stage. Whoever was on the payroll that day works on in the open stages without paying again.
   const signed = s => { if (s && !s.deals) { for (const c of Object.values(s.crew || {})) { c.paid = Math.round(c.paid || 0); c.deal = {}; for (const n of s.limbo ? [s.limbo.restart] : active(s)) c.deal[n] = 1; } delete s.owe; s.deals = 1; } return s; };
   // On 25 December 2026 drugs got names of their own. A drug that was running that day changes from its code to a name once, with a line in the notifications.
   const named = s => { if (s && !s.drug.code) { s.drug.code = codeOf(s); if (s.drug.ind !== null && !s.end && !s.limbo) christen(s, s.clock); } return s; };
+  // On 25 December 2026 fixed rounds went away. Money that was raised stays, and whoever invested in an open stage counts for its five places.
+  const loose = s => { if (s && !s.loose) { for (const r of Object.values(s.rounds || {})) { const had = (r.seats || []).map((x, i) => x && { ...x, ...(i ? {} : { lead: 1 }), old: 1 }).filter(Boolean); r.seats = [...Array(INV.length).fill(null), ...had]; r.k ??= 1; delete r.closed; delete r.total; } if (s.paid) s.paidR = s.paid / PART; s.loose = 1; } return s; };
   const UNIT = 100, upgrade = s => {
-    if (!s || s.unit === UNIT) return named(signed(s)); const up = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number') o[k] *= UNIT; };
+    if (!s || s.unit === UNIT) return loose(named(signed(s))); const up = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number') o[k] *= UNIT; };
     up(s, 'cash', 'paid'); s.books.forEach(b => up(b, 1)); s.feed.forEach(f => up(f, 'cash', 'total', 'sum')); (s.closet || []).forEach(c => up(c, 'gift')); Object.values(s.crew || {}).forEach(c => up(c, 'paid'));
     Object.values(s.jobs || {}).forEach(j => up(j, 'spent', 'fee', 'cash')); Object.values(s.st || {}).forEach(x => (x.choices || []).forEach(c => up(c, 'cash'))); Object.values(s.rounds || {}).forEach(r => { up(r, 'total'); (r.seats || []).forEach(x => up(x, 'amount')); });
-    s.unit = UNIT; return named(signed(s));
+    s.unit = UNIT; return loose(named(signed(s)));
   }, load = text => upgrade(JSON.parse(text));
   const purse = s => s.cash - (s.keep ? s.paid || 0 : 0);
   const add = (s, label, x) => { s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
@@ -134,18 +136,42 @@ const Engine = ((C, B, EV) => {
   // What the steps left in the open stages still cost. Extras may not touch that money.
   // Between two drugs it is the whole stage the next one starts in, so nobody can hire themselves broke while choosing an idea.
   const reserve = (s, skip) => s.limbo ? sum(ST(s.limbo.restart).studyCost.map(c => Math.ceil(c * s.city))) : sum(active(s).map(n => { const st = s.st[n], from = st.ready ? 99 : st.i + (s.jobs[n] || skip === n ? 1 : 0); return sum(steps(s, n).map((_, i) => i >= from ? study(s, n, i) : 0)); }));
-  const factor = (s, n) => roundAt(n) <= s.best && !s.rounds[roundAt(n)] ? B.rounds.repeatMilestone : s.rounds[roundAt(n)]?.k ?? 1;
-  const terms = (s, n) => { const r = ST(roundAt(n)).round, k = factor(s, n); return { min: Math.round(r.min * k), max: Math.round(r.max * k), name: r.name }; };
-  const early = (s, n) => roundAt(n) === 1 ? B.earlyInvestors.seats : roundAt(n) < LAST ? [B.earlyInvestors.later] : [];
-  const coming = (s, not) => s.limbo ? terms(s, s.limbo.restart).min : sum([...new Set(active(s).map(roundAt))].filter(n => n !== not && !round(s, n).closed && !round(s, n).seats[0]).map(n => terms(s, n).min)); // the lead investor is guaranteed
+  /* ---------- investors ---------- */
+  // Evidence is 10 for every finished stage. The score is the average of evidence and hype, and every investor has a level where they unlock.
+  const INV = C.investors, MARKET = INV.findIndex(i => i.market), finished = s => { if (s.end?.kind === 'approved') return LAST; const a = active(s), top = Math.max(1, s.limbo?.restart || 1, ...a); let k = 0; for (let n = 1; n < top; n++) if (!a.includes(n)) k++; return k; };
+  const evidence = s => 10 * finished(s), score = s => (evidence(s) + Math.round(s.hype)) / 2, level = i => INV[i].level;
+  // What a stage is worth to investors: the first one brings min, each further one the same share of the rest. No new money for a stage the stock market has paid in advance.
+  const factor = (s, n) => s.rounds[roundAt(n)]?.k ?? (s.ahead === roundAt(n) ? 0 : (roundAt(n) <= s.best ? B.rounds.repeatMilestone : 1) * (s.ipo && s.hype < B.ipo.cold ? B.ipo.coldPays : 1));
+  const terms = (s, n) => { const r = ST(roundAt(n)).round, k = factor(s, n); return { min: Math.round(r.min * k), max: Math.round(r.max * k) }; };
+  const taken = (s, n) => round(s, n).seats.filter(Boolean).length, led = (s, n) => round(s, n).seats.some(x => x?.lead);
+  // Everybody who would invest now, the first one with the big check: never more than five in a stage. Those who are too small for the company have left, but one investor always says yes, whatever the hype.
+  function table(s, n) {
+    if (!n || !active(s).some(a => roundAt(a) === roundAt(n)) || factor(s, n) === 0) return []; const r = round(s, n), free_ = i => i !== MARKET && !r.seats[i], base = INV.reduce((b, v, i) => i !== MARKET && v.level <= 5 * (roundAt(n) - 1) ? i : b, 0);
+    const near = INV.map((_, i) => i).filter(i => i >= base && free_(i)), open_ = near.filter(i => level(i) <= score(s)).reverse(), lead = led(s, n) ? null : s.ipo && !r.seats[MARKET] ? MARKET : roundAt(n) === 1 && !r.seats[0] ? 0 : open_[0] ?? near[0] ?? null;
+    return [...(lead === null ? [] : [lead]), ...open_.filter(i => i !== lead).slice(0, Math.max(0, B.investors.perStage - taken(s, n) - (lead === null ? 0 : 1)))];
+  }
+  const isLead = (s, n, i) => !led(s, n) && table(s, n)[0] === i;
+  const coming = s => s.limbo ? terms(s, s.limbo.restart).min : sum([...new Set(active(s).map(roundAt))].filter(n => !led(s, n)).map(n => terms(s, n).min)); // the first investor is guaranteed
   const free = s => purse(s) - Math.max(0, reserve(s) - coming(s));
-  const investors = (s, n) => C.rounds[roundAt(n)];
-  const seatNeed = (s, n, i) => i < 5 ? B.hype.seatThresholds[i] : early(s, n)[i - 5][0];
-  const seatValue = (s, n, i) => { const t = terms(s, n); return i === 0 ? t.min : i < 5 ? Math.round((t.max - t.min) / 4) : roundAt(n) === 1 ? early(s, n)[i - 5][1] : Math.round((t.max - t.min) * early(s, n)[0][1]); };
-  const seatOpen = (s, n, i) => active(s).some(a => roundAt(a) === roundAt(n)) && !round(s, n).closed && !round(s, n).seats[i] && s.hype >= seatNeed(s, n, i);
-  // What a pack, a grant and a sale are measured in: an ordinary round with everybody in.
+  const seatValue = (s, n, i) => { const t = terms(s, n), x = round(s, n).seats[i]; return x ? x.lead ? t.min : Math.round((t.max - t.min) * B.investors.share) : isLead(s, n, i) ? t.min : Math.round((t.max - t.min) * B.investors.share); };
+  const seatOpen = (s, n, i) => table(s, n).includes(i);
+  // What a grant and a sale are measured in.
   const mediumRound = n => ST(roundAt(n)).round.max;
-  function openRound(s, n) { n = roundAt(n); return s.rounds[n] ||= { seats: [], closed: false, k: factor(s, n) }; }
+  function openRound(s, n) { n = roundAt(n); return s.rounds[n] ||= { seats: [], k: factor(s, n) }; }
+  // Going public: possible from a score, at any stage after the first. It pays the next stage's money today, all of it from B.ipo.full on, and that stage brings no new money. In the last stage it is a smaller extra.
+  const nextRound = n => roundAt(n) === 4 ? 6 : roundAt(n) + 1;
+  function offer(s, at = score(s)) {
+    const n = focus(s); if (!n || n < 2 || s.ipo || s.end) return null; const last = roundAt(n) >= LAST, m = nextRound(n), share = clamp(B.ipo.least + (at - B.ipo.level) / (B.ipo.full - B.ipo.level) * (1 - B.ipo.least), B.ipo.least, 1);
+    return { n, last, cash: Math.round(last ? ST(LAST).round.max * B.ipo.last : ST(m).round.max * (m <= s.best ? B.rounds.repeatMilestone : 1) * share) };
+  }
+  const canList = s => !!offer(s) && score(s) >= B.ipo.level;
+  function goPublic(s, now) {
+    need(canList(s), `The stock market wants a score of ${B.ipo.level}.`); const o = offer(s); s.ipo = { n: o.n, cash: o.cash }; if (!o.last) s.ahead = nextRound(o.n); add(s, 'Going public', o.cash);
+    return [feed(s, now, 'listed', 'listed', { cash: o.cash, stage: o.n, last: o.last || undefined }), badge(s, now, 'ipo')].filter(Boolean);
+  }
+  // The wedding gift: once, while the company is in its first stage.
+  const gift = s => !s.gift && !!s.st[1] && !s.st[1].done && active(s).includes(1) && !s.end ? B.investors.gift : 0;
+  function wedding(s, now) { const cash = gift(s); need(cash, 'They gave already.'); s.gift = 1; add(s, 'Your in-laws', cash); return [feed(s, now, 'gift', 'gift', { cash })]; }
 
   /* ---------- risk ---------- */
   const at2 = n => Math.max(2, n), causes = (s, n) => s.causes[at2(n)] || [], cause = (s, n, label, r, more) => { if (r) (s.causes[at2(n)] ||= []).push([label, r, ...(more ? [more] : [])]); };
@@ -208,8 +234,8 @@ const Engine = ((C, B, EV) => {
     };
   }
   const isLast = (s, n, i = s.st[n].i) => i === steps(s, n).length - 1;
-  // The round closes with the last booking of the stage. Series A waits for both stages 4 and 5.
-  const closes = (s, n) => isLast(s, n) && !round(s, n).closed && !active(s).some(m => m !== n && roundAt(m) === roundAt(n) && !(s.st[m].ready || s.jobs[m]?.last));
+  // Whoever never asked gets the first check with the last booking of the stage, so no company loses it. Stages 4 and 5 share their investors.
+  const closes = (s, n) => isLast(s, n) && !led(s, n) && terms(s, n).min > 0 && !active(s).some(m => m !== n && roundAt(m) === roundAt(n) && !(s.st[m].ready || s.jobs[m]?.last));
   function book(s, now, n, choice, who, help = [], big = []) {
     const st = s.st[n]; need(active(s).includes(n) && !st.ready, 'That stage is not open.'); need(!s.jobs[n], 'One job at a time in each stage.');
     const i = st.i, redo = st.redo, k = help.length, J = steps(s, n)[i], id = J.id;
@@ -219,8 +245,8 @@ const Engine = ((C, B, EV) => {
     if (n === 1 && i === 0) need(s.tests, 'Look at the tests first.'); if (n === 1 && i === 1) need(s.seen, 'Meet them first.');
     const o = options(s, n, i).find(x => x[0] === choice); need(o, 'Pick one of the options.');
     need(picked(big).every(id => fitsBig(n, i, id)), 'They can’t help with this step.'); const on = bigOn(s, n, big), q = quote(s, n, who, help, choice, big), cost = q.study + q.fee; need(cost <= purse(s), 'Not enough cash.');
-    need(cost <= study(s, n, i) || purse(s) - cost >= reserve(s, n) - coming(s, closes(s, n) ? roundAt(n) : 0), 'That would leave the rest of the stage unpaid.');
-    if (closes(s, n)) closeRound(s, now, n);
+    need(cost <= study(s, n, i) || purse(s) - cost >= reserve(s, n) - coming(s), 'That would leave the rest of the stage unpaid.');
+    if (closes(s, n)) unasked(s, now, n);
     if (n === 1 && i === 0) s.drug.tgt = ABC.indexOf(choice); if (n === 1 && i === 1) { s.drug.ind = ABC.indexOf(choice); christen(s, now); }
     if (q.study) add(s, `${id} study cost`, -q.study);
     const own = sum([who, ...help].map(id => sign(s, id, n))) + sum(on.map(id => signBig(s, n, id)));
@@ -362,7 +388,7 @@ const Engine = ((C, B, EV) => {
     return out;
   }
   function setback(s, now, n, sev, kind, key, more) {
-    const st = s.st[n], h = -B.setbacks[sev].hype, out = [feed(s, now, kind, key, { h, sev, stage: n, no: s.drug.no, ...more })]; gain(s, h); delete s.causes[at2(n)];
+    const st = s.st[n], h = -Math.round(B.setbacks[sev].hype * (s.ipo ? B.ipo.fall : 1)), out = [feed(s, now, kind, key, { h, sev, stage: n, no: s.drug.no, ...more })]; gain(s, h); delete s.causes[at2(n)];
     if (sev === 'medium') { st.redo = true; st.rep = true; }
     if (sev === 'bad') { s.st[n] = { ...fresh(), tries: st.tries, rep: true, reports: st.reports, met: st.met, post: st.post, posts: st.posts, meets: st.meets, notes: st.notes, ...(st.heavy ? { heavy: 1 } : {}), ...(st.big ? { big: st.big } : {}), side: st.side, finds: st.finds }; out.push(badge(s, now, 'back_to_start')); }
     if (sev === 'kill') { bury(s, now, 'dead', n, key); out.push(badge(s, now, 'buried')); } else out.push(badge(s, now, 'first_setback'));
@@ -373,7 +399,7 @@ const Engine = ((C, B, EV) => {
     s.old.push({ no: s.drug.no, name: drugName(s), end: how, stage: n, tgt: s.drug.tgt, ind: s.drug.ind, year: Math.round(s.month / 12), from: Math.round(s.drug.month / 12), key });
     for (const k of Object.keys(s.badges)) if (/^stage_[2-9]$/.test(k)) s.badges[k].lost = true;
     s.limbo = { how, stage: n, restart: how === 'sold' ? B.sale.restartStage : B.setbacks.kill.restartStage, idea: !!event[key]?.idea };
-    for (const c of Object.values(s.crew)) c.deal = {}; s.jobs = {}; s.st = {}; delete s.grant; s.closet = []; s.causes = {}; s.rounds = {};
+    for (const c of Object.values(s.crew)) c.deal = {}; s.jobs = {}; s.st = {}; delete s.grant; delete s.ahead; s.closet = []; s.causes = {}; s.rounds = {};
   }
   // After a dead or sold drug: three new ideas for the same technology, and the backup if there is one.
   function ideas(s) {
@@ -395,8 +421,8 @@ const Engine = ((C, B, EV) => {
   }
 
   /* ---------- running out ---------- */
-  const seatLeft = (s, n) => investors(s, n).some((_, i) => seatOpen(s, n, i));
-  const broke = s => { const a = active(s); return !!a.length && !Object.keys(s.jobs).length && a.every(n => !s.st[n].ready && study(s, n, s.st[n].i) > purse(s) && !seatLeft(s, n)); };
+  const seatLeft = (s, n) => table(s, n).length > 0, canRaise = (s, n) => seatLeft(s, n) || canList(s) || gift(s) > 0;
+  const broke = s => { const a = active(s); return !!a.length && !Object.keys(s.jobs).length && a.every(n => !s.st[n].ready && study(s, n, s.st[n].i) > purse(s) && !canRaise(s, n)); };
   const price = s => Math.round(Math.max(B.sale.floor, B.sale.share * mediumRound(Math.max(2, ...active(s))))), canSell = s => broke(s) && s.sold < B.sale.maxPerCompany;
   function sell(s, now) {
     need(canSell(s), 'Nobody is buying today.'); const got = price(s), n = Math.max(...active(s)); s.sold++; add(s, `Sold drug ${s.drug.no}`, got); gain(s, -B.sale.hype); bury(s, now, 'sold', n);
@@ -423,31 +449,25 @@ const Engine = ((C, B, EV) => {
 
   /* ---------- activities ---------- */
   function pitch(s, now, n, seat, answer, hits = 3) {
-    n = roundAt(n); const inv = investors(s, n)[seat]; need(inv, 'Nobody sits there.'); const r = round(s, n), old = r.seats[seat], q = question(s, n, seat), right = answer === q.right, good_ = right && hits > 0, again = s.wilds.indexOf('intro');
-    need(!r.closed && active(s).some(a => roundAt(a) === n), 'The round is closed.'); need(old ? again >= 0 && !old.good && seat : seatOpen(s, n, seat), 'That seat is not open.');
-    openRound(s, n); return pitched(s, now, n, seat, inv, s.rounds[n], old, q, right, good_, again);
+    n = roundAt(n); const inv = INV[seat]; need(inv, 'Nobody sits there.'); const old = round(s, n).seats[seat], q = question(s, n, seat), right = answer === q.right, good_ = right && hits > 0, again = s.wilds.indexOf('intro');
+    need(active(s).some(a => roundAt(a) === n), 'That stage is over.'); need(old ? again >= 0 && canRetry(s, n, seat) : seatOpen(s, n, seat), 'That investor is not open to you now.');
+    const lead = !old && isLead(s, n, seat), full = seatValue(s, n, seat), amount = !lead && !good_ ? Math.round(full * B.rounds.missedPitch) : full, r = openRound(s, n); let got = amount;
+    if (old) { s.wilds.splice(again, 1); got = good_ ? full - old.amount : 0; if (good_) badge(s, now, 'second_meeting'); if (got) add(s, `${inv.name}, second meeting`, got); r.seats[seat] = { ...old, good: good_, amount: good_ ? full : old.amount, again: true }; }
+    else { r.seats[seat] = { good: good_, amount, q: taken(s, n), ...(lead ? { lead: 1 } : {}) }; for (let i = 0; i < seat; i++) r.seats[i] ??= null; add(s, inv.name, amount); s.best = Math.max(s.best, n); if (!lead) gain(s, B.hype.investor); }
+    const fx = move(s, focusOf(s, n), good_ ? B.moves.pitchYes : B.moves.pitchNo, good_ ? `Honest answer to ${seat ? inv.name : 'your parents'}` : `A question left open: ${inv.name}`), back = (s.met ||= {})[seat] || 0; if (!old) s.met[seat] = back + 1; if (!old && !lead) fx.h = (fx.h || 0) + B.hype.investor;
+    const out = [feed(s, now, 'pitch', `${n}.${seat}`, { by: inv.id, q: r.seats[seat].q, lead: r.seats[seat].lead, back, good: good_, right, face: inv.face, cash: got, again: q.again, ...fx })];
+    if (n === 1 && !seat) { out.push(badge(s, now, 'first_check', { face: inv.face, sum: got })); if (s.hype < 2) out.push(badge(s, now, 'no_hype')); }
+    if (!good_) out.push(badge(s, now, 'first_no', { face: inv.face })); if (taken(s, n) >= B.investors.perStage) out.push(badge(s, now, 'full_table'));
+    return { good: good_, right, amount: got, lead, out: out.filter(Boolean) };
   }
-  function pitched(s, now, n, seat, inv, r, old, q, right, good_, again) {
-    const full = seatValue(s, n, seat), amount = seat && !good_ ? Math.round(full * B.rounds.missedPitch) : full; let got = amount;
-    if (old) { s.wilds.splice(again, 1); got = good_ ? full - old.amount : 0; if (good_) badge(s, now, 'second_meeting'); if (got) add(s, `${inv.name}, second meeting`, got); r.seats[seat] = { good: good_, amount: good_ ? full : old.amount, again: true }; }
-    else { r.seats[seat] = { good: good_, amount }; add(s, inv.name, amount); s.best = Math.max(s.best, n); }
-    const fx = move(s, focusOf(s, n), good_ ? B.moves.pitchYes : B.moves.pitchNo, good_ ? `Honest answer to ${n === 1 && !seat ? 'your parents' : inv.name}` : `A question left open: ${inv.name}`);
-    if (seat > 4 && !old) { const e = early(s, n)[seat - 5][2]; cause(s, focusOf(s, n), `Big news owed to ${inv.name} every quarter`, e); fx.r += e; }
-    const out = [feed(s, now, 'pitch', `${n}.${seat}`, { good: good_, right, face: inv.face, cash: got, again: q.again, ...fx })];
-    if (n === 1 && !seat) { out.push(badge(s, now, 'first_check', { face: 7, sum: got })); if (s.hype < 2) out.push(badge(s, now, 'no_hype')); }
-    if (!good_) out.push(badge(s, now, 'first_no', { face: inv.face })); if ([0, 1, 2, 3, 4].every(i => r.seats[i])) out.push(badge(s, now, 'full_table'));
-    return { good: good_, right, amount: got, out: out.filter(Boolean) };
-  }
+  // An introduction gets a second meeting with somebody who paid half.
+  const canRetry = (s, n, i) => { const x = round(s, n).seats[i]; return i < INV.length && !!x && !x.good && !x.lead && !x.old && active(s).some(a => roundAt(a) === roundAt(n)); };
   const focusOf = (s, n) => active(s).find(a => roundAt(a) === roundAt(n)) || n;
-  // Investors who already funded this milestone for an earlier drug ask a different question.
-  const question = (s, n, seat) => { const inv = investors(s, n)[seat]; return s.drug.no > 1 && n > 1 && (s.rounds[n]?.k ?? factor(s, n)) < 1 ? { ...C.again[(n * 5 + seat + s.drug.no) % C.again.length], again: (n * 5 + seat + s.drug.no) % C.again.length } : inv; };
-  // Closing a round is news. The more investors, the bigger the news.
-  const seatGain = n => n > 1 ? B.hype.laterSeatGain : B.hype.seatGain;
-  function closeRound(s, now, n) {
-    n = roundAt(n); const r = openRound(s, n); if (r.closed) return;
-    if (!r.seats[0]) { const v = seatValue(s, n, 0); r.seats[0] = { good: true, amount: v, auto: true }; add(s, investors(s, n)[0].name, v); s.best = Math.max(s.best, n); if (n === 1) badge(s, now, 'first_check', { face: 7, sum: v }); }
-    r.closed = true; s.wilds = s.wilds.filter(w => w !== 'intro'); const all = r.seats.filter(Boolean), extra = all.length - 1, total = sum(all.map(x => x.amount)); r.total = total; const h = seatGain(n) * extra; gain(s, h);
-    feed(s, now, 'round', 'round.' + n, { total, h: h || undefined }); if (n === 9) badge(s, now, 'ipo');
+  // Every stage has its questions, asked in order. After a dead drug the same stage brings a different question.
+  const question = (s, n, seat) => { n = roundAt(n); const L = C.rounds[n], x = round(s, n).seats[seat]?.q ?? taken(s, n), k = x && 1 + (x - 1 + hash(s.seed + 'ask' + n) % (L.length - 1)) % (L.length - 1); return s.drug.no > 1 && n > 1 && (s.rounds[n]?.k ?? factor(s, n)) < 1 && n <= (s.old.at(-1)?.stage || 0) ? { ...C.again[(n * 5 + k + s.drug.no) % C.again.length], again: (n * 5 + k + s.drug.no) % C.again.length } : L[k % L.length]; };
+  function unasked(s, now, n) {
+    n = roundAt(n); const i = table(s, n)[0], v = seatValue(s, n, i), r = openRound(s, n); r.seats[i] = { good: true, amount: v, auto: true, lead: 1, q: taken(s, n) }; for (let k = 0; k < i; k++) r.seats[k] ??= null;
+    add(s, INV[i].name, v); s.best = Math.max(s.best, n); feed(s, now, 'sent', `${n}.${i}`, { by: INV[i].id, face: INV[i].face, cash: v }); if (n === 1) badge(s, now, 'first_check', { face: INV[i].face, sum: v });
   }
   function buyReport(s, n, i) {
     const st = s.st[n], c = ST(n).reports[i]; need(st && !st.done && !st.ready && c, 'Not for sale now.'); if (st.reports[i]) return;
@@ -525,7 +545,8 @@ const Engine = ((C, B, EV) => {
   const worthAt = s => Math.max(0, ...active(s)) || s.limbo?.restart || 1;
   // From this stage on a company needs an account: asked once, before the first decision of a stage.
   const gated = (s, n, from) => from > 0 && n >= from && !!s.st[n] && s.st[n].i === 0 && !s.st[n].tries && !s.jobs[n];
-  const packs = s => B.packages.map(p => ({ sku: p.sku, name: p.name, cents: p.priceMinor, rounds: p.mediumRounds, cash: Math.round(p.mediumRounds * mediumRound(worthAt(s))), round: ST(roundAt(worthAt(s))).round.name }));
+  // What is left of bought cash is counted in millions (paidR, kept_rounds in the database), so a company or a refund can take its part.
+  const packs = s => B.packages.map(p => ({ sku: p.sku, name: p.name, cents: p.priceMinor, cash: p.cash, rounds: p.cash / PART }));
   const credit = (s, now, key, cash, rounds) => { add(s, 'Rich In-Laws', cash); s.paid = (s.paid || 0) + cash; s.paidR = (s.paidR || 0) + rounds; return feed(s, now, 'bought', key, { cash }); };
   const debit = (s, cash) => { const x = Math.min(s.paid || 0, Math.max(0, Math.round(cash))); if (x) { dip(s, s.paid - x); add(s, 'Back to the in-laws', -x); } return x; };
 
@@ -534,7 +555,7 @@ const Engine = ((C, B, EV) => {
     test(s, t, a) { need(s.st[1] && !s.jobs[1] && s.st[1].i < 2, 'Not now.'); const seen = [0, 1, 2].map(k => (Array.isArray(a.seen?.[k]) ? a.seen[k] : []).filter(q => [0, 1, 2, 3].includes(q))); if (s.st[1].i === 0) s.tests = seen; else s.seen = seen; return play(s, t, 1, s.st[1].i, a.stars); },
     game: (s, t, a) => play(s, t, int(a.n), int(a.i), a.stars), note: (s, t, a) => note(s, int(a.n), a.k), book: (s, t, a) => book(s, t, int(a.n), a.choice, a.who, Array.isArray(a.help) ? a.help : [], [...(a.heavy === true ? ['heavy'] : []), ...(Array.isArray(a.big) ? a.big : [])]), join: (s, t, a) => join(s, t, int(a.n), a.who),
     fix: (s, t, a) => fix(s, t, int(a.n)), pitch: (s, t, a) => pitch(s, t, int(a.n), int(a.seat), a.answer, a.hits), buy: (s, t, a) => buyReport(s, int(a.n), int(a.i)), file: (s, t, a) => report(s, t, int(a.n), int(a.i), a.ok),
-    close(s, t, a) { const n = roundAt(int(a.n)); need(active(s).some(x => roundAt(x) === n) && s.rounds[n]?.seats[0], 'Talk to the first investor before you close.'); closeRound(s, t, n); return { out: [s.feed.find(f => f.kind === 'round')] }; },
+    ipo: (s, t) => ({ out: goPublic(s, t) }), gift: (s, t) => ({ out: wedding(s, t) }),
     hire: (s, t, a) => ({ out: hire(s, t, a.who, a.n) }), fire: (s, t, a) => ({ out: fire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), side: (s, t, a) => side(s, t, int(a.n), a.k, a.stars), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
     seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
     rename: s => rename(s), keep(s, t, a) { s.keep = a.on ? 1 : 0; },
@@ -551,6 +572,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, worthAt, drugCode, drugName, nextName, generic, canName, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, seatGain, investors, question, seatNeed, seatValue, seatOpen, seatLeft, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, canName, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;
