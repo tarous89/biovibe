@@ -286,6 +286,55 @@ Each visit records its look. Looks are compared by the companies their ads bring
 - **Metric.** Share of new companies that finish stage 1, before and after. Also `tour` ended `done` against `skipped`, and how many players open each tab in the first session.
 - **Goal.** No drop in stage 1 completion, and more first sessions that open Roadmap and Resources. Remove the tour if stage 1 completion falls.
 
+### 15. What the first day of ads taught us, 25 December 2026
+
+9 real companies, about 500 ad clicks. Every group is far below the 10 companies we need for a verdict, so these are leads to test, not results.
+
+**Format**
+
+| Ads | Share of spend | Clicks | Companies | Learning |
+| --- | --- | --- | --- | --- |
+| Carousel of three images | 17% | 191 | 4 | Best so far. All four finished stage 1 and two finished stage 2 |
+| Single images | 6% | 18 | 1 | Hardly shown, because X gave the carousel almost all views in the same ad group. Not a fair test |
+| Square videos | 32% | 232 | 2 | Clicks are cheap, companies are not |
+| Vertical videos | 17% | 30 | 1 | Few clicks |
+| Square videos, biotech audience | 28% | 35 | 0 | Did not work yet. Tried with videos only, so the audience is not ruled out |
+
+One more company came without a label.
+
+**Message**, single ads in all formats, without the biotech audience
+
+| Message | Share of spend | Clicks | Companies | Learning |
+| --- | --- | --- | --- | --- |
+| Theranope: “This shortcut saves you $75,000. Nobody is checking. Take it?” | 10% | 42 | 3 | Most companies for the spend. But two of the three stopped in the first minutes |
+| 8 percent: “About 8% of drugs that enter trials get approved. Think yours would?” | 18% | 111 | 1 | Most clicks, few companies |
+| CRO reply | 12% | 70 | 0 | Gets clicks, no company |
+| Lab life | 8% | 36 | 0 | |
+| P-value | 8% | 21 | 0 | Few clicks |
+
+The carousel shows 8 percent, CRO reply and Theranope, in that order, under “Drug development, in three pictures.” We cannot tell which picture brought its four companies.
+
+**Conclusions**
+
+- Clicks do not predict companies. 8 percent wins on clicks, Theranope on companies.
+- A decision the reader has to make may beat a fact or an inside joke. This is a guess from three companies.
+- Two ads in one ad group are not a fair comparison, because X picks a favorite early. Each side of a test gets its own ad group and the same budget.
+
+**The game and the start page**
+
+| Seen | Conclusion |
+| --- | --- |
+| 7 of 9 companies finished stage 1, 3 finished stage 2. Median about 20 minutes | Those who start seem to like it |
+| Of visitors with the page on screen, 20 of 116 stayed 10 seconds before the start page changed on 24 December at 21:10 UTC, and 4 of 86 after | The new page may hold fewer people. Late evening and another mix of ads may explain part of it. Look again in the daytime |
+| 7 saw the offer to sign in after stage 1, none signed in there | The offer gives no reason to say yes. An email when a job is done could be one |
+| 4 players came back after an hour or more, 1 played on | Nothing calls players back |
+
+**Suggested for the next campaign.** Square images only. The same carousel twice, each in its own ad group with the same budget: once in Pixel, opening the game in Pixel, and once in a 3D style, opening the game in that style. Same words, same audience, so only the style differs. After that, test the carousel with Theranope first against 8 percent first.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Pause all ads until all styles are ready, 25 December 2026 | Paused since 00:00 UTC |
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
