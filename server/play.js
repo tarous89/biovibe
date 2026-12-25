@@ -7,7 +7,7 @@ const no = (status, message, code) => { throw new Refused(status, message, code)
 /* ---------- players ---------- */
 async function player(key) {
   if (!key || key.length > 100) return null; const h = sha(key), r = (await q('select player_id, seen_at from session where key_hash = $1', [h])).rows[0]; if (!r) return null;
-  if (Date.now() - r.seen_at > 36e5) await q('with a as (update session set seen_at = now() where key_hash = $1) update player set seen_at = now() where id = $2', [h, r.player_id]); return r.player_id;
+  if (Date.now() - r.seen_at > 3e5) await q('with a as (update session set seen_at = now() where key_hash = $1) update player set seen_at = now() where id = $2', [h, r.player_id]); return r.player_id;
 }
 async function newSession(id) { const key = token(32); await q('insert into session (key_hash, player_id) values ($1, $2)', [sha(key), id]); return key; }
 const dropSession = key => key && q('delete from session where key_hash = $1', [sha(key)]);
@@ -65,7 +65,7 @@ async function pipeline(c, company, s) {
       on conflict (asset_id, no) do update set indication = excluded.indication, status = excluded.status, stage = greatest(program.stage, excluded.stage), ended_at = case when excluded.status = 'active' then null else coalesce(program.ended_at, excluded.ended_at) end`, [company, JSON.stringify(rows)]);
 }
 // The step a company is at and how long it has to wait, for the dashboard
-function where(c, id, s) { const n = Math.max(0, ...G.active(s)), due = Object.values(s.jobs).concat(s.grant || []).map(j => j.due); return c.query('update company set step_at = case when step is distinct from $2 then now() else step_at end, step = $2, wait_until = to_timestamp($3::float8 / 1000), paid = $4 where id = $1', [id, s.end ? 'end' : n ? `${n}.${Math.min(s.st[n].i, G.steps(s, n).length - 1) + 1}` : 'next', due.length ? Math.max(...due) : null, !!s.paidUsed]); }
+function where(c, id, s) { const n = Math.max(0, ...G.active(s)), due = Object.values(s.jobs).concat(s.grant || []).map(j => j.due), soon = s.end ? [] : Object.values(s.jobs).flatMap(j => [j.card, j.hit, j.due]).concat(s.grant ? [s.grant.due] : []).filter(Boolean); return c.query('update company set due_at = to_timestamp($5::float8 / 1000), nudges = 0, step_at = case when step is distinct from $2 then now() else step_at end, step = $2, wait_until = to_timestamp($3::float8 / 1000), paid = $4 where id = $1', [id, s.end ? 'end' : n ? `${n}.${Math.min(s.st[n].i, G.steps(s, n).length - 1) + 1}` : 'next', due.length ? Math.max(...due) : null, !!s.paidUsed, soon.length ? Math.min(...soon) : null]); }
 async function store(c, pid, row, s, news) {
   const stage = Math.max(1, ...Object.keys(s.st).map(Number)); await c.query('update company set state = $2, updated_at = now(), stage = greatest(stage, $3), drug = $4, tool = $5, end_kind = $6, years = $7, ended_at = coalesce(ended_at, to_timestamp($8::float8 / 1000)), content_version = $9 where id = $1', [row.id, JSON.stringify(s), stage, s.drug.no, !!s.tool, s.end?.kind || null, s.end?.years ?? null, s.end?.at ?? null, String(C.version)]);
   await where(c, row.id, s); await pipeline(c, row.id, s);

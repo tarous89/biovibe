@@ -302,7 +302,7 @@ const meanwhile = n => { const s = st(n), o = active().find(m => m !== n && !S.j
 function running(n, keep) {
   const j = S.jobs[n]; if (!j) return close(); runN = n; const J = G.steps(S, n)[j.i], bad = S.feed.find(f => f.id === j.fix && !f.fixed), O = optOf(n, j.i, j.choice);
   const extra = Object.keys(S.crew).map(id => [G.member(id), G.joinQuote(S, now(), n, id)]).filter(x => x[1]), M = meanwhile(n), can = !(n === 1 && j.i < 2) && st(n).played[j.i] === undefined;
-  show('run', fill(J.task), `<div class="clock" data-n="${n}"><div class="bar"><i class="fillx"></i></div><b class="leftx">…</b></div><p class="s"><b>${esc(O[1])}.</b> ${staffed(j)}.</p>
+  show('run', fill(J.task), `<div class="clock" data-n="${n}"><div class="bar"><i class="fillx"></i></div><b class="leftx">…</b></div><p class="s"><b>${esc(O[1])}.</b> ${staffed(j)}.</p>${Note.ask(j)}
     ${bad ? btn('story', Say.card(S, bad).title, 'warn', `data-id="${bad.id}"`) : ''}
     <h2>Add resources</h2><p class="s">More people, less waiting. Everybody costs money.</p><div class="stack">${extra.map(([m, q]) => { const no = q.cost > G.free(S) || q.cost > G.purse(S); return `<button class="item" data-act="join" data-id="${m.id}" ${no ? 'disabled' : ''}>${face(m.face, 60)}<span><b>${m.name}</b><small>${no ? 'The steps in this stage need that money' : q.lead ? 'Takes over the lead' : 'Helps from here on'}</small></span><span class="end">${pay(q.cost)}<small>${span(q.left)} left</small></span></button>`; }).join('')}
     ${S.wilds.includes('night') ? `<button class="item" data-act="wild" data-k="night">${ico('cup', 44)}<span><b>Night shift</b><small>Cuts a fifth of the time left</small></span><b class="out">Wildcard</b></button>` : ''}${recruit('run')}${extra.length ? '' : '<p class="s">Nobody else on your payroll can speed this one up.</p>'}</div>
@@ -399,9 +399,22 @@ function profile() {
     <h2 id="won">Achievements <small>${got} of ${SHELF.length}</small></h2><div class="shelf">${SHELF.map(([k, e]) => { const b = S.badges[k], f = S.feed.find(x => x.kind === 'badge' && x.key === k); return `<button class="${b?.lost ? 'lost' : ''}" ${b && f ? `data-act="story" data-id="${f.id}"` : 'disabled'} aria-label="${b ? fill(e.title) : 'Not earned yet'}" title="${b ? fill(e.title) : 'Not earned yet'}">${ico(b ? e.icon || 'star' : 'lock', 40)}</button>`; }).join('')}</div>
     ${Net.local ? '<p class="s">This company is saved in this browser only.</p>' : `${btn('standings', 'Fastest approvals')}${btn('move', 'Move to another device')}<a class="btn" href="/v1/me/export" download="biovibe.json">Download my data</a>`}${btn('restart', S.end ? 'Start another company' : 'Close this company and start again')}${Net.local ? '' : btn('forget', 'Delete everything about me')}`);
 }
+// Notifications. Three switches, all on. The browser is asked only after a tap, and never before the company exists.
+const NOTES = [['job', 'When a job is done'], ['event', 'When something happens'], ['offer', 'When money or an offer comes in']];
+const Note = {
+  can: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !Net.local && !!Net.company,
+  kinds: () => ({ job: true, event: true, offer: true, ...opts.note }),
+  state() { return !Note.can() ? 'none' : Notification.permission === 'denied' ? 'blocked' : Notification.permission === 'granted' && opts.push ? 'on' : 'off'; },
+  async sub() { const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return await reg.pushManager.getSubscription() || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: (await Net.api('GET', '/v1/push')).key }); },
+  async tell() { const s = await Note.sub(); await Net.api('POST', '/v1/push', { sub: s.toJSON(), kinds: Note.kinds() }); },
+  async on(where) { log('push', { step: 'asked', where }); try { const p = await Notification.requestPermission(); if (p !== 'granted') { log('push', { step: p, where }); return false; } await Note.tell(); opts.push = 1; save(); log('push', { step: 'on', where }); return true; } catch (e) { log('push', { step: 'failed', where, why: String(e.message).slice(0, 80) }); return false; } },
+  sync() { if (Note.state() === 'on') Note.tell().catch(() => {}); },
+  ask: j => Note.state() === 'off' && !opts.noteNo && j.due - now() > 12e4 ? `<div class="askn">${btn('notify', 'Tell me when it is done', 'small', 'data-from="job"')}<button class="link" data-act="notno">No thanks</button></div>` : '',
+  page() { const st = Note.state(), k = Note.kinds(); return `<h2>Notifications</h2><p class="s">${{ on: 'On for this phone. You hear from us when something has waited 30 minutes for you.', off: 'Off on this phone. Turn them on and you hear from us when something has waited 30 minutes for you.', blocked: 'Blocked in this browser. Allow notifications for this site in the browser’s settings.', none: Net.local || !Net.company ? 'They work once your company is saved online.' : 'This browser cannot do them. On an iPhone, add BioVibe to the home screen first.' }[st]}</p>${NOTES.map(([id, t]) => `<label class="check">${t} <input type="checkbox" id="o_n_${id}" ${k[id] ? 'checked' : ''}></label>`).join('')}${st === 'off' ? btn('notify', 'Turn on notifications', '', 'data-from="settings"') : ''}`; },
+};
 function settings() {
   show('settings', 'Settings', `<h2>Style</h2><div class="lookpick">${lookPicker()}</div>
-    <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>${office.thrift()}
+    <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>${Note.page()}${office.thrift()}
     ${Net.flags.tools || Net.local && /[?&]tools/.test(location.search) ? `<h2>Playtest tools</h2><p class="s">A company that uses them is left out of the rankings.</p>${btn('tool', 'Finish the running job now', '', `data-k="finish" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Cause trouble in the running job', '', `data-k="trouble" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Add 20 hype', '', 'data-k="hype"')}${btn('tool', 'Add money', '', 'data-k="cash"')}` : ''}
     ${btn('terms', 'Terms and privacy')}`);
 }
@@ -606,7 +619,7 @@ const act = {
   async sendpic() { log('share_send', { key: shot.f.key, code: shot.link?.code }); try { const b = await (await fetch(shot.src)).blob(), file = new File([b], shot.name, { type: 'image/png' }); if (!navigator.canShare?.({ files: [file] })) throw 0; await navigator.share({ files: [file], text: shot.link ? `${shot.text} ${shot.link.url}` : shot.text }); } catch (e) { if (e?.name !== 'AbortError') $('#shareNote').textContent = 'This browser can’t send pictures. Save it and add it to your message.'; } },
   savepic() { log('share_save', { key: shot.f.key }); },
   garage() { log('garage_opened', { jobs: jobs().length }); garage(); }, side(d) { track = +d.n; act[d.k](d); }, ledger() { ledger = true; books(true); },
-  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, look(d) { setLook(d.k, !!opts.dark); }, theme(d) { setLook(opts.style, d.k === 'dark'); }, close() { close(); back(); },
+  books() { log('books_opened'); office.till(); }, hype() { log('hype_opened'); hypePage(); }, risk() { log('risk_opened'); riskPage(); }, settings() { settings(); }, notify(d) { Note.on(d.from).then(() => d.from === 'settings' ? settings() : running(runN, true)); }, notno() { opts.noteNo = 1; save(); log('push', { step: 'no', where: 'job' }); running(runN, true); }, profile() { profile(); }, won() { profile(); $('#won').scrollIntoView(); }, looks() { looks.hidden ? openLooks() : closeLooks(); }, look(d) { setLook(d.k, !!opts.dark); }, theme(d) { setLook(opts.style, d.k === 'dark'); }, close() { close(); back(); },
   rate(d) { fb[d.k] = d.v; fb.text = $('#fbtext')?.value; finale(1, true); },
   feedback() { fb.text = $('#fbtext').value.trim(); log('feedback', { laugh: fb.laugh, send: fb.send, more: fb.more, text: fb.text }); fb.sent = true; save(); finale(1, true); },
   restart(d, b) { if (!b.dataset.sure && S && !S.end) { b.dataset.sure = 1; b.textContent = 'Really? Tap again to close it for good'; return; } log('company_closed'); if (S?.end) F.past = [...(S.past || []), { name: S.name, kind: S.end.kind, years: S.end.years }].slice(-20); Net.sendEvents(); Net.retire(); S = null; draft = null; queue = []; ret = null; fb = {}; page = 'found'; shownCash = null; track = 0; F.step = 0; F.name = mix(C.names)[0]; log('new_company'); close(); },
@@ -624,6 +637,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'f_name' || t.id === 'f_me') { F[t.id === 'f_me' ? 'me' : 'name'] = t.value; Stage.set($('.art .scenec'), 'creator', preview()); $('#ferr').textContent = ''; } else if (t.id === 'fbtext') fb.text = t.value;
   else if (t.id === 'adult') office.adult(t.checked); else if (t.id === 'agree') office.agree(t.checked); else if (t.id === 'o_keep') { run('keep', { on: +t.checked }); log('own_money', { on: t.checked }); }
+  else if (t.id.startsWith('o_n_')) { opts.note = { ...Note.kinds(), [t.id.slice(4)]: t.checked }; log('push', { step: 'kinds', ...opts.note }); Note.sync(); }
   else if (t.id === 'o_sound') opts.sound = t.checked; else if (t.id === 'o_calm') { opts.calm = t.checked; document.body.classList.toggle('calm', t.checked); }
   save();
 });

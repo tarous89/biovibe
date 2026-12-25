@@ -90,3 +90,5 @@ Do not run two money experiments on the same players. With few players, prefer c
 ## Keeping it safe
 
 Raw events are kept for 13 months and then only as totals. Players can export or delete their data. Deleting an account removes the link to past events. The privacy notice lists everything above in plain words. A lawyer reviews the notice and the age rules before launch.
+
+**Notifications.** `push` from the browser with `step`: `asked`, `granted` is not recorded but `on`, `denied`, `default` (closed without an answer), `no` (No thanks), `failed`, and `kinds` when a switch changes; `where` is `settings` or `job`. `push_sent` from the server with `kind` (`job`, `event`, `offer`) and `n`, the count while the player stays away. A visit that starts from a notification has `utm_source=push`.
