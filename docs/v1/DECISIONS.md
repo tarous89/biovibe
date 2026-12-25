@@ -298,6 +298,7 @@ The owner wants to see who checks the packs, when, and which pack they tap befor
 
 Asked by the owner after the analysis of why players stop: 10 of 12 funded players stopped during a wait, with $0.8M to $6.5M in the bank.
 
+- **Big, real ways to spend** ([TEAMS](TEAMS.md#other-big-ways-to-spend), [sources](REFERENCES.md#big-ways-to-spend)). The owner: "make sure that big spending resources are in fact realistic and possible in real life, even if the time saving in game is a bit exaggerated", "also make sure those big spendings align with the actual goal of the stage" and "for big purchase, just like other resources they should be visible in the hq screen as objects". Nine offers, two of them bought for good (robot lab, CRO). The house costs 60% instead of 45% in stages 2 to 7. Dropped because the game teaches the opposite: Australia, an own factory, old records as the only control.
 - **Heavy help for every step** ([TEAMS](TEAMS.md#heavy-help)). The owner first named a floor of about 100 seconds, then: "with the heavy help the wait can drop much lower, perhaps to 3 sec if it was short to start with. time saving should be visible on the resource."
 - **No paying to finish at once.** "It has to cost money in terms of resources. Not okay, just throw money at it."
 - **Pitch an investor** is the big button when money is short, and the Rich In-Laws appear on the investor screen when no investor is available.

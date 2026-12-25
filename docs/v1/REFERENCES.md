@@ -67,6 +67,22 @@ Looked up by web search on 23 and 24 December 2026, mostly through abstracts and
 | IGF-1R: hearing and blood sugar | [US label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3e6c54a1-cefd-4a5b-a855-ab9f268b6cce) |
 | Amyloid beta: brain swelling and bleeding | [FDA safety communication](https://www.fda.gov/drugs/drug-safety-communications/fda-recommend-additional-earlier-mri-monitoring-patients-alzheimers-disease-taking-leqembi-lecanemab) |
 
+### Big ways to spend
+
+Checked on 25 December 2026. "Own figures" means the company that sells it says so.
+
+| Offer in the game | What is real |
+| --- | --- |
+| AI company with a robot lab | One reports 12 to 18 months to a candidate instead of 2.5 to 4 years, [own figures](https://www.eurekalert.org/news-releases/1073344). Two such companies [became one](https://ir.recursion.com/news-releases/news-release-details/recursion-and-exscientia-two-leaders-ai-drug-discovery-space) |
+| Ready animal colony | A frozen line takes [14 to 16 weeks](https://www.taconic.com/landing/gen-august24) to deliver |
+| Reserved study rooms and animals | Start after 2 to 3 months while others waited [up to 12](https://altasciences.com/e-bulletin/faster-start-nonhuman-primate-studies-meet-planned-ind-filing-timelines), own figures, 2022. A CRO paid [$510M](https://www.fiercebiotech.com/cro/charles-river-inks-510m-deal-bring-primate-supply-house) for an animal supplier |
+| Second factory in parallel | First batch at a second plant after [90 days](https://pharmasource.global/content/podcast/how-to-complete-a-dual-site-biologics-tech-transfer-in-90-days/), own figures. Late customers can wait [nearly six months](https://www.biopharma-reporter.com/Article/2019/09/23/Biologics-contract-manufacturing-by-reservations) for a slot |
+| Retired agency reviewers | Firms sell [reviews before filing](https://www.thefdagroup.com/services/ind). The time saved is a guess |
+| A whole CRO | A clinic unit with 200 beds was sold for [$45M](https://www.fiercebiotech.com/cro/fortrea-boosts-early-phase-platform-45-million-cro-acquisition). One drug maker runs [all its trials itself](https://www.clinicalleader.com/doc/beigene-moves-fast-stays-in-house-to-conduct-its-cancer-clinical-trials-0001). Against it: 133 trials showed [no way clearly faster](https://www.clinicalleader.com/doc/does-your-outsourcing-model-really-matter-tufts-csdd-findings-say-no-0001) |
+| Real-world control arm | Preferred [beside a randomized control group](https://www.gov.uk/government/publications/mhra-guidance-on-the-use-of-real-world-data-in-clinical-studies-to-support-regulatory-decisions/mhra-guideline-on-the-use-of-external-control-arms-based-on-real-world-data-to-support-regulatory-decisions). One design needed [two thirds fewer control patients](https://medidata.com/en/medicenna-synthetic-control-arm-case-study) |
+| More countries | 44,000 people in four months at [150 sites in six countries](https://www.appliedclinicaltrialsonline.com/view/how-did-clinical-trials-move-at-the-speed-of-covid). No source shows that more countries alone are faster |
+| Priority review voucher | 6 months instead of 10, sold for [$150M to $205M](https://www.fiercepharma.com/pharma/rocket-lands-priority-review-voucher-sale-180m-back-gene-therapy-kresladis-approval) |
+
 ### Facts that changed in 2026
 
 - Lowering lipoprotein(a) did not prevent heart attacks. In [Lp(a)HORIZON](https://newsroom.heart.org/news/lp-a-horizon-trial-lp-a-fell-by-78-but-cardiovascular-outcomes-unexpectedly-neutral), reported in November 2026, pelacarsen lowered it by 78% and cardiovascular events stayed the same. LPA is now a tempting target with a problem.

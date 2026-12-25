@@ -2,7 +2,7 @@
 // Stages 2 to 10: story1.js, story2.js, story3.js (first, second and third drug) and people.js.
 // {tech} {drug} {target} {ind} are filled in from what the player has chosen so far.
 const CONTENT = {
-  version: 'full-v8',
+  version: 'full-v9',
   play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2, calls: 2, asked: 0.75 }, // asked: 7.1 goes faster when patients were asked in 1.3
 
   blurbs: {
@@ -116,16 +116,28 @@ const CONTENT = {
   // good: jobs they are made for. fx: hype and risk when they join. says: when kept, when passed.
   // One big house for each stage. The player can sign it for any step, and it takes most of the wait away. Times and fees: balance.json, heavy.
   heavy: [
-    { name: 'Institute of Knowing', type: 'World experts, by the dozen', icon: 'book', does: 'Sixty professors read everything tonight', line: 'We wrote the book. Then we wrote the review of the book.' },
-    { name: 'Forty Arms', type: 'Robot lab', icon: 'robot', does: 'Robots test all night, without lunch', line: 'The robots do not get tired. They do get stuck.' },
-    { name: 'Moonlight Chemistry', type: 'Chemistry CRO, three time zones', icon: 'flask', does: 'Two hundred chemists take turns', line: 'When you wake up, somebody has made it. Or made it worse.' },
-    { name: 'Noah and Daughters', type: 'Full-service safety CRO', icon: 'scope', does: 'Every safety study in one building', line: 'We have a room for that. We have a building for that.' },
-    { name: 'Stainless', type: 'Drug factory with a free line', icon: 'truck', does: 'A whole production line, only for you', line: 'You can see your face in it. Please do not touch it.' },
-    { name: 'Comma and Partners', type: 'Regulatory house', icon: 'folder', does: 'Eighty writers and one very fast printer', line: 'We have filed four hundred of these. We miss trees.' },
-    { name: 'Hotel Phase One', type: 'Clinic with 120 beds', icon: 'home', does: 'Volunteers check in tomorrow', line: 'Breakfast is at seven. So is the blood test.' },
-    { name: 'Everywhere Clinical', type: 'Global CRO', icon: 'map', does: 'Opens eighty hospitals at once', line: 'We are in your time zone. We are in all of them.' },
-    { name: 'The Whole Army', type: 'The largest CRO there is', icon: 'team', does: 'Nine thousand people know your drug’s name', line: 'You will meet a new project manager every Tuesday.' },
-    { name: 'The War Room', type: 'Filing team, 60 people', icon: 'trophy', does: 'Answers the agency before it has asked', line: 'We rented the hotel. All of it.' }
+    { name: 'Institute of Knowing', tag: 'Experts', type: 'Experts, a patent lawyer, a small lab', icon: 'book', does: 'They read, check and test at the same time', line: 'We wrote the book. Then we wrote the review of the book.' },
+    { name: 'Forty Arms', tag: 'Robots', type: 'Robot lab', icon: 'robot', does: 'Robots test all night, without lunch', line: 'The robots do not get tired. They do get stuck.' },
+    { name: 'Moonlight Chemistry', tag: 'Chemists', type: 'Discovery CRO, three time zones', icon: 'flask', does: 'Chemistry, animals and the data for your patent', line: 'When you wake up, somebody has made it. Or made it worse.' },
+    { name: 'Noah and Daughters', tag: 'Safety lab', type: 'Full-service safety CRO', icon: 'scope', does: 'Every safety study in one building', line: 'We have a room for that. We have a building for that.' },
+    { name: 'Stainless', tag: 'Factory', type: 'Drug factory with a free line', icon: 'truck', does: 'A whole production line, only for you', line: 'You can see your face in it. Please do not touch it.' },
+    { name: 'Comma and Partners', tag: 'Writers', type: 'Regulatory house', icon: 'folder', does: 'Doctors and writers who have done this before', line: 'We have filed four hundred of these. We miss trees.' },
+    { name: 'Hotel Phase One', tag: 'Clinic', type: 'Clinic with 120 beds', icon: 'home', does: 'Volunteers check in tomorrow', line: 'Breakfast is at seven. So is the blood test.' },
+    { name: 'Everywhere Clinical', tag: 'CRO', type: 'Global CRO', icon: 'map', does: 'Hospitals, data and statistics from one desk', line: 'We are in your time zone. We are in all of them.' },
+    { name: 'The Whole Army', tag: 'CRO', type: 'The largest CRO there is', icon: 'team', does: 'Nine thousand people know your drug’s name', line: 'You will meet a new project manager every Tuesday.' },
+    { name: 'The War Room', tag: 'War room', type: 'Filing team, 60 people', icon: 'trophy', does: 'Rehearses the inspection, answers within the hour', line: 'We rented the hotel. All of it.' }
+  ],
+  // The other big ones. steps: where they help in real life. own: bought for good. real: checked against sources in docs/v1/REFERENCES.md
+  big: [
+    { id: 'lab', tag: 'Robot lab', own: true, steps: ['2.1', '2.2', '2.3', '2.5', '3.1'], name: 'Arms and Brains', type: 'AI company with a robot lab', icon: 'robot', does: 'Computers guess, robots check, all night', line: 'The AI is very confident. The robot has notes.', real: 'One AI drug company reports 12 to 18 months to a candidate, instead of 2.5 to 4 years. Such companies do get bought whole.' },
+    { id: 'mice', tag: 'Animals', steps: ['3.2'], name: 'The Mouse Hotel', type: 'Animal colony, already grown', icon: 'home', does: 'The right animals, ready to start', line: 'Checkout is a sensitive subject.', real: 'Even a line that waits in a breeder’s freezer takes about 14 weeks to become living mice.' },
+    { id: 'rooms', tag: 'Study rooms', steps: ['4.1', '4.2'], name: 'The Whole Corridor', type: 'Reserved study rooms and animals', icon: 'lock', does: 'You start now, not next spring', line: 'Please do not knock. They are fasting.', real: 'Rooms and the right animals can be the bottleneck. In 2022 some companies waited up to a year.' },
+    { id: 'plant', tag: '2nd factory', steps: ['5.1', '5.3'], name: 'The Other Factory', type: 'A second plant at the same time', icon: 'truck', does: 'Two factories learn to make it at once', line: 'They have never met. They already disagree.', real: 'One large contract maker had a second plant running its first batch after 90 days, because both sites worked in parallel.' },
+    { id: 'formers', tag: 'Reviewers', steps: ['6.1', '6.3'], name: 'The Formers', type: 'Retired agency reviewers', icon: 'glass', does: 'They find the holes before the agency does', line: 'They kept the red pens.', real: 'Companies do pay for a mock review before they file. It finds gaps. It does not change the agency’s clock.' },
+    { id: 'cro', tag: 'Our CRO', own: true, steps: ['7.1', '7.2', '7.3', '8.1', '8.2', '8.3', '9.1', '9.2', '9.3'], name: 'Yours Truly Clinical', type: 'A whole CRO', icon: 'team', does: 'Its nurses and data people work only for you', line: 'They still send you an invoice. It is a habit.', real: 'Some drug companies run all their trials with their own people. A study of 133 trials found neither way clearly faster.' },
+    { id: 'records', tag: 'Records', steps: ['8.2'], name: 'The Long Memory', type: 'Real-world control arm', icon: 'papers', does: 'Matched patient records join your own control group', line: 'Eleven million records. Nine spellings of aspirin.', real: 'Agencies prefer such records beside a randomized control group, not instead of one. Then a trial needs fewer new patients.' },
+    { id: 'flags', tag: 'Countries', steps: ['9.1'], name: 'Six More Flags', type: 'More countries', icon: 'map', does: 'Experienced hospitals where care is the same', line: 'It is always a holiday somewhere.', real: 'One vaccine trial enrolled 44,000 people in four months, at 150 sites in six countries.' },
+    { id: 'voucher', tag: 'Voucher', steps: ['10.1'], name: 'The Golden Ticket', type: 'Priority review voucher', icon: 'star', does: 'The agency aims for 6 months, not 10', line: 'It is one page. It is your most expensive page.', real: 'These vouchers can be sold from one company to another. Recent prices were 150 to 205 million dollars.' }
   ],
   // Free things to do while something runs. games: which small games stand for it. luck: which lucky finds it can bring.
   side: {

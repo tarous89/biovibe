@@ -33,13 +33,13 @@ Asked by the owner on 25 December 2026: players had money but no way to use it a
 
 | Stage | House | Time left of a step | Fee, share of the studies still to do |
 | ---: | --- | ---: | ---: |
-| 1 | Institute of Knowing, world experts | 20% | 45% |
-| 2 | Forty Arms, robot lab | 20% | 45% |
-| 3 | Moonlight Chemistry, chemistry CRO | 15% | 45% |
-| 4 | Noah and Daughters, safety CRO | 12% | 45% |
-| 5 | Stainless, drug factory | 12% | 45% |
-| 6 | Comma and Partners, regulatory house | 10% | 42% |
-| 7 | Hotel Phase One, clinic | 10% | 42% |
+| 1 | Institute of Knowing, experts, a lawyer and a small lab | 20% | 45% |
+| 2 | Forty Arms, robot lab | 20% | 60% |
+| 3 | Moonlight Chemistry, discovery CRO | 15% | 60% |
+| 4 | Noah and Daughters, safety CRO | 12% | 60% |
+| 5 | Stainless, drug factory | 12% | 60% |
+| 6 | Comma and Partners, regulatory house | 10% | 60% |
+| 7 | Hotel Phase One, clinic | 10% | 60% |
 | 8 | Everywhere Clinical, global CRO | 10% | 40% |
 | 9 | The Whole Army, largest CRO | 8% | 38% |
 | 10 | The War Room, filing team | 8% | 38% |
@@ -50,6 +50,29 @@ Asked by the owner on 25 December 2026: players had money but no way to use it a
 - Every person, agent and house shows the time it saves next to its price.
 - The share falls in late stages because there the studies eat most of a round. With the same share all the way, nobody could pay for help where the waits are longest.
 
+## Other big ways to spend
+
+Asked by the owner on 25 December 2026: players must always have a way to spend big on speed, it must be expensive, possible in real life at that stage, and serve the goal of the stage. The time saved may be exaggerated. Each one was checked against [sources](REFERENCES.md#big-ways-to-spend) and is offered only at the steps where it would really help. The list is `big` in `app/content.js`.
+
+| Stage | Offer | Steps | Price, share of all studies of the stage |
+| ---: | --- | --- | ---: |
+| 2, 3 | Arms and Brains, an AI company with a robot lab, **bought for good** | 2.1, 2.2, 2.3, 2.5, 3.1 | 160% |
+| 3 | The Mouse Hotel, a ready animal colony | 3.2 | 60% |
+| 4 | The Whole Corridor, reserved study rooms and animals | 4.1, 4.2 | 60% |
+| 5 | The Other Factory, a second plant in parallel | 5.1, 5.3 | 60% |
+| 6 | The Formers, retired agency reviewers | 6.1, 6.3 | 60% |
+| 7, 8, 9 | Yours Truly Clinical, a whole CRO, **bought for good** | every step | 160% |
+| 8 | The Long Memory, a real-world control arm | 8.2 | 60% |
+| 9 | Six More Flags, more countries | 9.1 | 60% |
+| 10 | The Golden Ticket, a priority review voucher | 10.1 | 60% |
+
+- **The first big one, house or not, leaves 8 to 20% of the wait. Every further one halves what is left.** Never below 3 seconds.
+- What is bought for good works by itself in every step it fits, without another fee, also for the next drug. The price is the one of the stage in which it is bought.
+- The city does not change these prices.
+- They never change the science, the risk or which decision is right, and must not contradict what a decision teaches. That is why these are **not** offered: starting in Australia (6.1 teaches not to pick a country for speed or tax), an own factory (5.1), a control arm of old records only (8.2), a safety study and a factory before the result (helps the next stage), a genetics company in stage 1 (sells seconds).
+- 1.4, 1.5, 2.4, 3.3, 4.3, 5.2, 6.2, 10.2 and 10.3 have only the big house. An own lab may not repeat its own result, so it does not help in 2.4.
+- **Everything big stands in the yard at HQ** as its own pixel object with a name, at most four at a time. A tap tells what it does and what is true about it. What was rented leaves with its stage.
+
 ## Rules
 
 1. At the start only the founder works here. The booking screen lists the founder, everyone recruited so far and a card to recruit someone. AI agents are cards like everyone else. Time and cost update on every tap.
@@ -59,7 +82,7 @@ Asked by the owner on 25 December 2026: players had money but no way to use it a
 5. The lead changes speed, price and everyday trouble. The lead never changes a readout.
 
 ```text
-time = solo time × max(0.10, lead × agents) × heavy help, never less than 3 seconds
+time = solo time × max(0.10, lead × agents) × big help, never less than 3 seconds
 fee for a stage = studies still to do in the stage × share × city × (1 − hype discount), for an expert also × technology
 a step costs  = its study + the fees of people who are not paid for this stage yet
 ```

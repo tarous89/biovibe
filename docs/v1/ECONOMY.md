@@ -188,6 +188,20 @@ These are middle values for an average player who needs 29 seconds for each acti
 
 `app/bot.js`, 200 to 300 companies each, nobody buys packs. Somebody who signs the big house in every stage it can pay for finishes in about 14 hours instead of about 43, setbacks included, and wins about 30% of the time with careful decisions instead of about 50%. Speed costs safety, so the choice stays a choice.
 
+### With everything big, 25 December 2026
+
+Measured again after funding started to raise hype. `node app/bot.js`, 300 to 500 careful companies each.
+
+| Who | Approved | Hours to approval |
+| --- | ---: | ---: |
+| Pays for nothing big | 53% | 50 |
+| Signs the house in every stage they can | about 23% | 22 |
+| Buys everything big they can, nobody pays real money | about 18% | 23 |
+| The same with half an ordinary round of extra money per stage | 53% | 13 |
+| The same with one ordinary round more per stage | 82% | 10 |
+
+The hours include the time until the player comes back. The house costs 60% instead of 45% in stages 2 to 7, because it was cheaper than one expert. At 90% it was no gain: companies that used it won 19%, and in stage 5 half as many could pay. In stages 8 to 10 the share stays, or nobody could pay. From free money almost nobody can buy the robot lab or the CRO. With one ordinary round of extra money about half own the CRO in stage 7 and nearly all in stage 8.
+
 ## Opening choices
 
 Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what people charge, and the technology what experts charge. All 60 affordable combinations land between 42% and 50% for a careful player, so the choice is about style. The values are in `start` in [balance.json](balance.json).

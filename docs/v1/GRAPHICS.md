@@ -29,7 +29,7 @@ The game has one style, Pixel, in light and dark. There were two 3D styles as we
 | 30 icons | drawn in `app/art.js` |
 | 86 people and animals | `actors.webp`, `actors2.webp`, made by `tools/faces.py` |
 | Small people (twins, badges, the door) | drawn in `app/art.js` |
-| 98 scenes and 29 choice pictures | `app/stage.js`, `app/gags.js` |
+| 98 scenes, 29 choice pictures and 19 big objects for the yard | `app/stage.js`, `app/gags.js` |
 | Headquarters and the start page | `garage.webp`, at night the same picture under a blue evening (`app/themes.hand.css`) |
 | 4 rooms of small games | `attic`, `pitch`, `conference`, `lab` |
 | Canvas games | `paint()` in `app/games.js` |
