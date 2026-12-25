@@ -30,42 +30,43 @@ body.s3d{background:#8fcdb0}body.s3d.night{background:#0b1220}
 .s3d .pick[data-act=face]{background-color:#cdeee4;background-size:cover;background-position:center}.s3d .pick[data-act=face]>canvas{opacity:0}
 .s3d .pick[data-act=face][aria-pressed=true]{background-color:#ffe08a}
 .s3d #root .art[class*=" f"]{background-size:auto 96%,cover;background-position:center bottom,center;background-repeat:no-repeat}.s3d #root .art[class*=" f"] .scenec{opacity:0}
-.s3d .me .face{background-size:cover!important;background-color:#cdeee4!important;box-sizing:border-box;padding:var(--z) 0 0}
+/* the founder is a 3D figure wherever the face is shown */
+.s3d canvas.face[data-f="0"],.s3d canvas.face[data-f="1"],.s3d canvas.face[data-f="2"],.s3d canvas.face[data-f="3"],.s3d canvas.face[data-f="4"],.s3d canvas.face[data-f="5"]{object-fit:none;object-position:-9999px 0;background-size:cover!important;background-position:center!important;background-color:#cdeee4!important}
 .th-eyes{background-image:url(assets/3d-eyes-start.webp)}.th-above{background-image:url(assets/3d-above-start.webp)}.night .th-eyes{background-image:url(assets/3d-eyes-start-n.webp)}.night .th-above{background-image:url(assets/3d-above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="0"]{background-image:url(assets/3d-who0.webp)}.s3d .me.f0 .face{background-image:url(assets/3d-who0.webp)!important}
+.s3d .pick[data-act=face][data-i="0"]{background-image:url(assets/3d-who0.webp)}.s3d canvas.face[data-f="0"]{background-image:url(assets/3d-who0.webp)!important}
 .s3d.st-eyes #root .art.f0{background-image:url(assets/3d-who0.webp),url(assets/3d-eyes-hq.webp)}
 .s3d.st-above #root .art.f0{background-image:url(assets/3d-who0.webp),url(assets/3d-above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="0"]{background-image:url(assets/3d-who0-n.webp)}.s3d.night .me.f0 .face{background-image:url(assets/3d-who0-n.webp)!important}
+.s3d.night .pick[data-act=face][data-i="0"]{background-image:url(assets/3d-who0-n.webp)}.s3d.night canvas.face[data-f="0"]{background-image:url(assets/3d-who0-n.webp)!important}
 .s3d.night.st-eyes #root .art.f0{background-image:url(assets/3d-who0-n.webp),url(assets/3d-eyes-hq-n.webp)}
 .s3d.night.st-above #root .art.f0{background-image:url(assets/3d-who0-n.webp),url(assets/3d-above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="1"]{background-image:url(assets/3d-who1.webp)}.s3d .me.f1 .face{background-image:url(assets/3d-who1.webp)!important}
+.s3d .pick[data-act=face][data-i="1"]{background-image:url(assets/3d-who1.webp)}.s3d canvas.face[data-f="1"]{background-image:url(assets/3d-who1.webp)!important}
 .s3d.st-eyes #root .art.f1{background-image:url(assets/3d-who1.webp),url(assets/3d-eyes-hq.webp)}
 .s3d.st-above #root .art.f1{background-image:url(assets/3d-who1.webp),url(assets/3d-above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="1"]{background-image:url(assets/3d-who1-n.webp)}.s3d.night .me.f1 .face{background-image:url(assets/3d-who1-n.webp)!important}
+.s3d.night .pick[data-act=face][data-i="1"]{background-image:url(assets/3d-who1-n.webp)}.s3d.night canvas.face[data-f="1"]{background-image:url(assets/3d-who1-n.webp)!important}
 .s3d.night.st-eyes #root .art.f1{background-image:url(assets/3d-who1-n.webp),url(assets/3d-eyes-hq-n.webp)}
 .s3d.night.st-above #root .art.f1{background-image:url(assets/3d-who1-n.webp),url(assets/3d-above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="2"]{background-image:url(assets/3d-who2.webp)}.s3d .me.f2 .face{background-image:url(assets/3d-who2.webp)!important}
+.s3d .pick[data-act=face][data-i="2"]{background-image:url(assets/3d-who2.webp)}.s3d canvas.face[data-f="2"]{background-image:url(assets/3d-who2.webp)!important}
 .s3d.st-eyes #root .art.f2{background-image:url(assets/3d-who2.webp),url(assets/3d-eyes-hq.webp)}
 .s3d.st-above #root .art.f2{background-image:url(assets/3d-who2.webp),url(assets/3d-above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="2"]{background-image:url(assets/3d-who2-n.webp)}.s3d.night .me.f2 .face{background-image:url(assets/3d-who2-n.webp)!important}
+.s3d.night .pick[data-act=face][data-i="2"]{background-image:url(assets/3d-who2-n.webp)}.s3d.night canvas.face[data-f="2"]{background-image:url(assets/3d-who2-n.webp)!important}
 .s3d.night.st-eyes #root .art.f2{background-image:url(assets/3d-who2-n.webp),url(assets/3d-eyes-hq-n.webp)}
 .s3d.night.st-above #root .art.f2{background-image:url(assets/3d-who2-n.webp),url(assets/3d-above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="3"]{background-image:url(assets/3d-who3.webp)}.s3d .me.f3 .face{background-image:url(assets/3d-who3.webp)!important}
+.s3d .pick[data-act=face][data-i="3"]{background-image:url(assets/3d-who3.webp)}.s3d canvas.face[data-f="3"]{background-image:url(assets/3d-who3.webp)!important}
 .s3d.st-eyes #root .art.f3{background-image:url(assets/3d-who3.webp),url(assets/3d-eyes-hq.webp)}
 .s3d.st-above #root .art.f3{background-image:url(assets/3d-who3.webp),url(assets/3d-above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="3"]{background-image:url(assets/3d-who3-n.webp)}.s3d.night .me.f3 .face{background-image:url(assets/3d-who3-n.webp)!important}
+.s3d.night .pick[data-act=face][data-i="3"]{background-image:url(assets/3d-who3-n.webp)}.s3d.night canvas.face[data-f="3"]{background-image:url(assets/3d-who3-n.webp)!important}
 .s3d.night.st-eyes #root .art.f3{background-image:url(assets/3d-who3-n.webp),url(assets/3d-eyes-hq-n.webp)}
 .s3d.night.st-above #root .art.f3{background-image:url(assets/3d-who3-n.webp),url(assets/3d-above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="4"]{background-image:url(assets/3d-who4.webp)}.s3d .me.f4 .face{background-image:url(assets/3d-who4.webp)!important}
+.s3d .pick[data-act=face][data-i="4"]{background-image:url(assets/3d-who4.webp)}.s3d canvas.face[data-f="4"]{background-image:url(assets/3d-who4.webp)!important}
 .s3d.st-eyes #root .art.f4{background-image:url(assets/3d-who4.webp),url(assets/3d-eyes-hq.webp)}
 .s3d.st-above #root .art.f4{background-image:url(assets/3d-who4.webp),url(assets/3d-above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="4"]{background-image:url(assets/3d-who4-n.webp)}.s3d.night .me.f4 .face{background-image:url(assets/3d-who4-n.webp)!important}
+.s3d.night .pick[data-act=face][data-i="4"]{background-image:url(assets/3d-who4-n.webp)}.s3d.night canvas.face[data-f="4"]{background-image:url(assets/3d-who4-n.webp)!important}
 .s3d.night.st-eyes #root .art.f4{background-image:url(assets/3d-who4-n.webp),url(assets/3d-eyes-hq-n.webp)}
 .s3d.night.st-above #root .art.f4{background-image:url(assets/3d-who4-n.webp),url(assets/3d-above-hq-n.webp)}
-.s3d .pick[data-act=face][data-i="5"]{background-image:url(assets/3d-who5.webp)}.s3d .me.f5 .face{background-image:url(assets/3d-who5.webp)!important}
+.s3d .pick[data-act=face][data-i="5"]{background-image:url(assets/3d-who5.webp)}.s3d canvas.face[data-f="5"]{background-image:url(assets/3d-who5.webp)!important}
 .s3d.st-eyes #root .art.f5{background-image:url(assets/3d-who5.webp),url(assets/3d-eyes-hq.webp)}
 .s3d.st-above #root .art.f5{background-image:url(assets/3d-who5.webp),url(assets/3d-above-hq.webp)}
-.s3d.night .pick[data-act=face][data-i="5"]{background-image:url(assets/3d-who5-n.webp)}.s3d.night .me.f5 .face{background-image:url(assets/3d-who5-n.webp)!important}
+.s3d.night .pick[data-act=face][data-i="5"]{background-image:url(assets/3d-who5-n.webp)}.s3d.night canvas.face[data-f="5"]{background-image:url(assets/3d-who5-n.webp)!important}
 .s3d.night.st-eyes #root .art.f5{background-image:url(assets/3d-who5-n.webp),url(assets/3d-eyes-hq-n.webp)}
 .s3d.night.st-above #root .art.f5{background-image:url(assets/3d-who5-n.webp),url(assets/3d-above-hq-n.webp)}
 .th.th-pixel,.night .th.th-pixel{background-image:url(assets/garage.webp);background-position:center 20%;image-rendering:pixelated}

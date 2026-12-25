@@ -17,7 +17,7 @@ const Stage = (() => {
   const tag = (s, x, y, c = '#fff', z = 15, f = INK) => { g.font = `400 ${z}px "Jersey 15",monospace`; const w = g.measureText(s).width + 8; B(x - w / 2, y - z / 2 - 1, w, z + 2, c); T(s, x, y, f, z); };
   const say = (s, x, y, dx = 0) => { tag(s, x, y); R(x + dx - 2, y + 9, 5, 2, '#fff'); R(x + dx - 1, y + 11, 3, 2, '#fff'); R(x + dx, y + 13, 1, 2, INK); };
   // an actor stands on y with the middle of the sprite at x
-  const A = (i, x, y, o = {}) => { const im = i < 29 ? sheet : more; if (!im.width) return; g.save(); g.translate(Math.round(x), Math.round(y)); if (o.r) g.rotate(o.r); g.scale((o.flip ? -1 : 1) * (o.s || 1) * (o.sx || 1), (o.s || 1) * (o.sy || 1)); g.drawImage(im, (o.f || 0) * N, (i < 29 ? i : i - 29) * N, N, N, -N / 2, -N, N, N); g.restore(); };
+  const A = (i, x, y, o = {}) => { const im = softNow && i < 6 && six.width ? six : i < 29 ? sheet : more; if (!im.width) return; g.save(); g.translate(Math.round(x), Math.round(y)); if (o.r) g.rotate(o.r); g.scale((o.flip ? -1 : 1) * (o.s || 1) * (o.sx || 1), (o.s || 1) * (o.sy || 1)); g.drawImage(im, (o.f || 0) * N, (i < 29 ? i : i - 29) * N, N, N, -N / 2, -N, N, N); g.restore(); };
   const talk = t => fl(t * 7) % 2 ? 2 : 0, wink = (t, k = 0) => (t + k) % 2.9 < .15 ? 1 : 0, bob = (t, k = 1, s = 5) => sin(t * s) * k;
   const icon = (n, x, y, z = 24, r = 0, fr = 0) => { const raw = Art.raw[n]; if (!raw) return; at(x, y, r, () => g.drawImage(pic(n, fr % raw.length), -z / 2, -z / 2, z, z)); };
   const pics = {}; const pic = (n, f) => pics[n + f] ??= Art.grid(Art.raw[n][f].trim().split('\n').map(r => r.padEnd(16, '.')), Art.P);
@@ -231,18 +231,18 @@ const Stage = (() => {
   function draw(ctx, name, t, o) { g = ctx; g.imageSmoothingEnabled = false; g.save(); g.clearRect(0, 0, W, H); const c = name.indexOf(':'), key = c < 0 ? name : name.slice(0, c), a = c < 0 ? [] : name.slice(c + 1).split('~'); (S[key] || S.think)(t, { who: 0, ...o }, a); g.restore(); }
   const peak = n => PEAK[n.split(':')[0]] || 1;
   // One head on somebody else’s canvas, for the small games
-  const head = (c, i, f, x, y, z) => { const im = i < 29 ? sheet : more; if (im.width) c.drawImage(im, f * N, (i < 29 ? i : i - 29) * N, N, N, x, y, z, z); };
+  const head = (c, i, f, x, y, z) => { const im = softNow && i < 6 && six.width ? six : i < 29 ? sheet : more; if (im.width) c.drawImage(im, f * N, (i < 29 ? i : i - 29) * N, N, N, x, y, z, z); };
   // app/gags.js adds its scenes here
   function add(make, peaks, pics) { if (pics) Object.assign(P, pics({ R, B, O, L, at, T, bob, icon, INK, sin, fl, ctx: () => g })); Object.assign(S, make({ ctx: () => g, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
   const starts = {}; // a scene that is drawn again keeps its place in the joke
   function tick(ms) { requestAnimationFrame(tick); if (ms - cur < 66 || document.hidden) return; paint(ms); }
   // In the soft styles every picture is drawn as before on a hidden canvas, then its pixel steps are rounded off (Scale2x, twice) and shown four times finer.
   // Only the look changes: the same drawing code, the same frames.
-  const offs = {}, x2 = Art.x2;
+  const offs = {}, x2 = Art.x2, six = new Image(); let softNow = false; // six: the founders as 3D figures, for the soft styles
   const hidden = el => { const w = el._w ||= el.width, h = el._h ||= el.height, k = w + 'x' + h; let c = offs[k]; if (!c) { c = offs[k] = document.createElement('canvas'); c.width = w; c.height = h; c.g = c.getContext('2d', { willReadFrequently: true }); } return el._px ||= { dataset: el.dataset, getContext: () => c.g, closest: q => el.closest(q), c, w, h }; };
   const smooth = (el, o) => { if (el.width !== o.w * 4) { el.width = o.w * 4; el.height = o.h * 4; } const d = o.c.g.getImageData(0, 0, o.w, o.h), a = x2(x2(new Uint32Array(d.data.buffer), o.w, o.h), o.w * 2, o.h * 2); el.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a.buffer), o.w * 4, o.h * 4), 0, 0); };
   function paint(ms) {
-    cur = ms; const t = ms / 1000, still = calm(), soft = document.body.classList.contains('s3d');
+    cur = ms; const t = ms / 1000, still = calm(), soft = document.body.classList.contains('s3d'); softNow = soft; if (soft && !six.src) six.src = 'assets/3d-actors.webp';
     for (let el of document.querySelectorAll('canvas[data-f],canvas[data-s],canvas[data-p],canvas[data-pic]')) {
       if (!el.isConnected || !el.offsetWidth) continue; if (!!el._soft !== soft) { if (!soft) { el.width = el._w; el.height = el._h; } el._soft = soft; delete el.dataset.done; } if (el._bad || still && el.dataset.done === (el.dataset.s || 'x') + (el.dataset.o || '')) continue; const D = el.dataset, shown = el; try { if (soft) el = hidden(shown);
       if (D.s) { let o = {}; if (el._o !== D.o) { el._o = D.o; el._v = JSON.parse(D.o || '{}'); } o = el._v; if (el._s !== D.s) { const b = starts[D.s]; el._s = D.s; el._t = b && t - b.last < .4 ? b.t : t; } starts[D.s] = { t: el._t, last: t }; draw(el.getContext('2d'), D.s, still ? peak(D.s) : t - el._t, o); }
