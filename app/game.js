@@ -6,8 +6,7 @@ const sign = n => (n < 0 ? '−' : '+') + Math.abs(n), span = ms => { const s = 
 const who = i => i < 0 || i === undefined ? (S ? S.face : F.face) : i, face = (i, z = 52, cls = '') => Stage.face(who(i), z, cls), ico = Art.icon, mix = a => [...a].sort(() => Math.random() - 0.5);
 const KEY = 'biovibe.v4', ICON = { torch: 'glass', dates: 'star', listen: 'cup', claims: 'check', pipette: 'flask', impostor: 'scope', plates: 'flask', lock: 'lock', repeat: 'papers', balance: 'pill', sliders: 'flask', shells: 'glass', runner: 'check', slides: 'scope', wires: 'bolt', corridor: 'pill', conveyor: 'truck', cold: 'cloud', pallets: 'truck', sort: 'folder', door: 'people', words: 'letter', memory: 'badge', climb: 'pill', monitor: 'bell', tune: 'horn', arms: 'people', noise: 'papers', route: 'map', peek: 'lock', defend: 'book', pages: 'papers', sums: 'folder', price: 'coin' };
 let S = null, tab = 'hq', queue = [], draft = null, shownCash = null, page = 'land', fb = {}, ret = null, track = 0;
-const TITLES = ['Dr. Almost', 'Prof. Maybe', 'Dr. Pending', 'Dr. Unfunded', 'Prof. Outlier', 'Dr. Footnote', 'Dr. Reviewer 2', 'Prof. Leftover', 'Dr. No Tenure', 'Dr. Control Group'];
-let F = { step: 0, me: mix(TITLES)[0], name: mix(C.names)[0], face: 4, background: 0, city: 0, asset: 0 };
+let F = { step: 0, me: mix(C.titles)[0], name: mix(C.names)[0], face: 4, background: 0, city: 0, asset: 0 };
 let opts = { sound: true, calm: false, dark: false };
 const now = () => Math.round(Net.now());
 
@@ -227,7 +226,7 @@ const TILE = [[17, 10], [50, 10], [83, 10], [69, 35], [31, 35], [17, 60], [50, 6
 const aim = v => { const t = G.target(v), d = G.disease(v); return t ? `${esc(t.n)}${d ? ` for ${esc(d.s)}` : ''}` : `${esc(G.asset(S).tech)}, target open`; };
 function roadmap() {
   const won = S.feed.find(f => f.kind === 'badge'), n = Object.values(S.badges).filter(b => !b.lost).length, all = G.sum(B.stages.map(s => s.months.length)), cleared = G.sum(C.stages.map((_, i) => stageState(i + 1) === 'ok' ? B.stages[i].months.length : S.st[i + 1]?.i || 0));
-  return `<div class="pad"><div class="row sec top"><h2>Roadmap</h2><span class="fix tally">${cleared} / ${all} cleared</span></div>${S.limbo ? '' : `<p class="drugline"><b>${G.drugName(S)}</b> ${aim(S)}${G.canName(S) ? ` <button class="link" data-act="rename">Another name</button>` : ''}</p>`}${S.old.length ? `<p class="s">${S.old.map(o => `${G.drugName(S, o.no)} ${o.end === 'sold' ? 'was sold' : 'ended'} in ${stName(o.stage)}`).join('. ')}.</p>` : ''}${todo()}
+  return `<div class="pad"><div class="row sec top"><h2>Roadmap</h2><span class="fix tally">${cleared} / ${all} cleared</span></div>${S.limbo ? '' : `<p class="drugline"><b>${G.drugName(S)}</b> ${aim(S)}${G.canName(S) ? ` <button class="link" data-act="rename">Another name</button>` : ''}</p>${scapeLine()}`}${S.old.length ? `<p class="s">${S.old.map(o => `${G.drugName(S, o.no)} ${o.end === 'sold' ? 'was sold' : 'ended'} in ${stName(o.stage)}`).join('. ')}.</p>` : ''}${todo()}
     <div class="world"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M17 10H83V26.500H31V35H69V26.500M50 35V51.500H17V60H83V85H39"/></svg><span class="both">4 + 5 together</span>
       ${C.stages.map((s, i) => { const q = stageState(i + 1); return `<button class="spot ${q}" style="left:${TILE[i][0]}%;top:${TILE[i][1]}%" data-act="stage" data-n="${i + 1}" aria-label="${i + 1}. ${s[0]}. In real life: ${s[1]}"><i>${q === 'ok' ? '✓' : i === 9 ? '★' : String(i + 1).padStart(2, '0')}</i><b>${s[6]}</b><small>${s[1]}</small></button>`; }).join('')}</div>
     <p class="real"><b>In real life</b> all of this takes 10 to 15 years. The times on the map are what real companies need.</p>
@@ -467,7 +466,7 @@ const Note = {
 };
 function settings() {
   show('settings', 'Settings', `<h2>Light or dark</h2><div class="lookpick">${lookPicker()}</div>
-    <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>${Note.page()}${office.thrift()}
+    <label class="check">Sound <input type="checkbox" id="o_sound" ${opts.sound ? 'checked' : ''}></label><label class="check">Less motion <input type="checkbox" id="o_calm" ${opts.calm ? 'checked' : ''}></label>${Net.local || !S ? '' : `<label class="check">Show my company in the competition landscape <input type="checkbox" id="o_scape" ${shows.in ? 'checked' : ''}></label>`}${Note.page()}${office.thrift()}
     ${Net.flags.tools || Net.local && /[?&]tools/.test(location.search) ? `<h2>Playtest tools</h2><p class="s">A company that uses them is left out of the rankings.</p>${btn('tool', 'Finish the running job now', '', `data-k="finish" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Cause trouble in the running job', '', `data-k="trouble" ${jobs().length ? '' : 'disabled'}`)}${btn('tool', 'Add 20 hype', '', 'data-k="hype"')}${btn('tool', 'Add money', '', 'data-k="cash"')}` : ''}
     ${btn('terms', 'Terms and privacy')}`);
 }
@@ -475,8 +474,8 @@ function terms() { show('terms', 'Terms and privacy', `<p>We record your moves t
   <a class="btn" href="/terms">Terms of Service</a><a class="btn" href="/privacy">Privacy Policy</a>
   <p>Questions? <a href="mailto:contact@biovibe.fun">contact@biovibe.fun</a></p>`, { foot: btn('close', 'Back', 'go') }); }
 // The terms this browser has agreed to. Companies from before a change see the page below once, and nothing is recorded until they agree.
-const TERMS = '2026-12-25a', TKEY = 'biovibe.terms', agreed = () => { try { localStorage.setItem(TKEY, TERMS); } catch {} }, outdated = () => { try { return !Net.local && localStorage.getItem(TKEY) !== TERMS; } catch { return false; } };
-function renew() { show('renew', 'The terms changed', `<p class="lead">We now record how you play, and playing without that is no longer possible.</p><p>That means what you open, choose and skip, how long you take, and which link brought you here. Your name, your company’s name and your address are not in those records.</p><p>Our pages also load a script from X, so we can see which of our ads bring players. X learns that you visited and that you founded a company.</p><p>Game cash is a fictional token with no value outside the game. Purchases are final and cannot be refunded.</p><p class="legal">Read the <a href="/terms">Terms</a> and the <a href="/privacy">Privacy Policy</a>.</p>${btn('forget', 'No. Delete everything about me')}`, { foot: btn('agree', 'Agree and play', 'go') }); }
+const TERMS = '2026-12-25b', TKEY = 'biovibe.terms', agreed = () => { try { localStorage.setItem(TKEY, TERMS); } catch {} }, outdated = () => { try { return !Net.local && localStorage.getItem(TKEY) !== TERMS; } catch { return false; } };
+function renew() { const last = (() => { try { return localStorage.getItem(TKEY) === '2026-12-25a'; } catch { return false; } })(); show('renew', 'The terms changed', `<p class="lead">You can now see who else works on your disease. They can see you too.</p><p>The competition landscape mixes players and companies run by the game. Once stage 1 is done, other players see your company’s name, your drug and how far it is. We read a company name you typed before anybody sees it. A founder’s name you typed stays hidden unless you show it.</p><label class="check">Show my company to other players <input type="checkbox" id="o_scape" ${shows.in ? 'checked' : ''}></label><p class="s">You can change this at any time, in the landscape and in settings.</p>${last ? '' : `<p>We record how you play, and playing without that is not possible.</p><p>That means what you open, choose and skip, how long you take, and which link brought you here. Your name, your company’s name and your address are not in those records.</p><p>Our pages also load a script from X, so we can see which of our ads bring players. X learns that you visited and that you founded a company.</p><p>Game cash is a fictional token with no value outside the game. Purchases are final and cannot be refunded.</p>`}<p class="legal">Read the <a href="/terms">Terms</a> and the <a href="/privacy">Privacy Policy</a>.</p>${btn('forget', 'No. Delete everything about me')}`, { foot: btn('agree', 'Agree and play', 'go') }); }
 function finale(n, keep) {
   const x = st(n); if (!x) return; const CH = x.choices, good = CH.filter(c => c.ok).length, f = S.feed.find(q => q.key === 'stage_' + n), a = active().filter(m => m !== n), c_ = f && Say.card(S, f), next_ = a.length > 1 ? 'Two stages at once' : a[0] ? `${stName(a[0])} is next` : 'What now';
   const rate = (k, q, v) => `<div class="field"><b>${q}</b><div class="rate" role="group" aria-label="${q}">${v.map(y => `<button data-act="rate" data-k="${k}" data-v="${y}" aria-pressed="${fb[k] === y}">${y}</button>`).join('')}</div></div>`;
@@ -495,6 +494,27 @@ function ending() {
     ${f ? btn('share', 'Share it', '', `data-id="${f.id}"`) : ''}${ok && !Net.local ? btn('standings', 'Put it on the board') : ''}<p class="real"><b>In real life</b> ${c ? esc(c.fact) : ''}</p>`, { art: Stage.scene(c ? c.scene : 'grave:' + S.name, { who: S.face }), foot: btn('restart', 'Start another company', 'go', 'data-sure="1"') });
 }
 let board = null, boardK = null;
+// The competition landscape: who works on the same disease. The server puts the list together, `scape` is the last one it sent.
+let scape = null, shows = { in: true, founder: null };
+const scapeKey = () => `${Net.company} ${S.drug.no} ${S.drug.ind} ${active().join()} ${active().map(n => st(n).i).join()}`, hasScape = () => !Net.local && !!S && S.drug.ind !== null;
+async function scout() { if (!hasScape()) return null; const k = scapeKey(); await Net.flush(); const d = await Net.api('GET', '/v1/landscape'); scape = { ...d, k, at: Date.now() }; shows = { in: d.in !== false, founder: d.founder ?? null }; return d.none ? null : d; }
+const scapeLine = () => {
+  if (!hasScape() || S.limbo) return ''; const fresh = scape?.k === scapeKey() && Date.now() - scape.at < 6e4; if (!fresh && !scout.busy) { scout.busy = 1; scout().catch(() => {}).then(() => { setTimeout(() => { scout.busy = 0; }, 4000); if (tab === 'roadmap' && pg.hidden) render(); }); }
+  const d = scape?.rows && scape.disease === G.disease(S).s ? scape : null; return `<button class="link scapeline" data-act="landscape">${d?.rank ? `${d.rank} of ${d.total} in ${esc(d.disease)}` : `Competition in ${esc(G.disease(S).s)}`}<i class="chev"></i></button>`;
+};
+// The columns of the chart in percent: preclinical holds stages 1 to 6, then one for each phase and the approval
+const COLS = [['Preclinical', 40], ['Phase I', 18], ['Phase II', 18], ['Phase III', 18], ['✓', 6]], barTo = r => r.tag === 'Approved' ? 100 : Math.max(3, r.stage < 7 ? 40 * (r.stage - 1 + r.part) / 6 : r.stage < 10 ? 40 + 18 * (r.stage - 7 + r.part) : 94 + 5 * r.part);
+const program = r => { if (r.more) return `<li class="more">and ${r.more} more</li>`; const e = barTo(r); return `<li class="${r.mine ? 'you' : ''} ${r.tag === 'Discontinued' ? 'gone' : ''}"><div class="who"><b>${esc(r.name)}</b><small>${[r.tag, esc(r.founder || '')].filter(Boolean).join(' · ')}</small></div><div class="pipe"><p>${COLS.map(c => `<i style="width:${c[1]}%"></i>`).join('')}</p><u style="width:${e.toFixed(1)}%"></u><span ${e > 45 ? 'class="in" data-on="95,207,138"' : ''} style="${e > 45 ? 'left:9px' : `left:calc(${e.toFixed(1)}% + 5px)`}">${esc(r.drug)}</span></div></li>`; };
+function landscape(first, keep) {
+  const d = scape?.rows ? scape : null, back = first && S.jobs[1] ? 'scaperun' : 'close'; if (!keep) landscape.seen = 0; if (!d) return show('landscape', 'The competition', '<p>Counting the others…</p>', { back });
+  const hid = !d.in ? 'Other players do not see you. ' : d.name !== 'fine' ? `Other players see “A company in stealth mode” ${d.name === 'waiting' ? 'until we have read the name you typed' : 'instead of your name'}. ` : d.early ? 'Other players see you once stage 1 is done. ' : '';
+  show('landscape', esc(d.title.replace(/ \(.*\)$/, '')), `<p class="s">Competition landscape.${d.rank ? ` You are ${d.rank} of ${d.total}.` : ''}</p>
+    <div class="chart"><div class="heads">${COLS.map(c => `<span style="width:${c[1]}%">${c[0]}</span>`).join('')}</div><ol>${d.rows.map(program).join('')}</ol></div>
+    <p class="s">The landscape mixes players and companies run by the game.</p><p class="s">${hid}<button class="link" data-act="scapein">${d.in ? 'Leave the landscape' : 'Show my company again'}</button></p>
+    ${d.in && d.founder !== null ? `<p class="s">${d.founder ? 'Your founder’s name is shown.' : 'You typed your founder’s name, so it stays hidden.'} <button class="link" data-act="scapeme">${d.founder ? 'Hide it' : 'Show it'}</button></p>` : ''}`, { keep, back, foot: btn(back, 'Back to work', 'go') }); if (!keep || !landscape.seen) { landscape.seen = 1; $('.chart .you')?.scrollIntoView({ block: 'nearest' }); }
+}
+const openScape = async first => { landscape(first); try { await Net.api('POST', '/v1/landscape', { told: true }); await scout(); } catch (e) { if (view === 'landscape' && !scape?.rows) show('landscape', 'The competition', '<p>The list is not reachable right now. The others can’t see it either.</p>'); return; } if (view === 'landscape') landscape(first, true); };
+const setScape = async o => { log(o.in === undefined ? 'landscape_founder' : o.in ? 'landscape_joined' : 'landscape_left', o); await Net.api('POST', '/v1/landscape', { told: true, ...o }); shows = { ...shows, ...o }; if (scape) scape.at = 0; };
 async function standings() {
   if (S?.paidUsed && boardK === null) boardK = 'open'; show('standings', 'Fastest approvals', '<p>Counting…</p>'); try { board = await Net.api('GET', '/v1/standings'); } catch (e) { board = null; } if (view !== 'standings') return; if (!board) return show('standings', 'Fastest approvals', '<p>The board is not reachable right now. Your time is safe on the server.</p>');
   const K = boardK || 'bootstrapped', B_ = board[K], own = S?.paidUsed ? 'open' : 'bootstrapped', can = S?.end?.kind === 'approved' && !S.tool, mine = B_.mine, t = ms => ms >= 864e5 ? `${Math.floor(ms / 864e5)} d ${Math.floor(ms % 864e5 / 36e5)} h` : span(ms);
@@ -649,7 +669,7 @@ const office = Office({ run, $, esc, usd, ico, btn, show, close, push, toast, lo
 const act = {
   ...office.act,
   start() { agreed(); page = 'found'; F.step = 0; log('guest_started', { terms: TERMS, page: counted(), look: lookName() }); Net.sendEvents(); if (pg.hidden) render(); else close(); showLooks(); },
-  terms() { log('terms_opened'); terms(); }, agree() { agreed(); Net.quiet = false; log('terms_agreed', { version: TERMS }); view = null; close(); welcome(); },
+  terms() { log('terms_opened'); terms(); }, async agree(d, b) { const on = $('#o_scape').checked; b.disabled = true; try { await Net.api('POST', '/v1/landscape', { told: true, in: on }); shows.in = on; } catch (e) { b.disabled = false; return toast('Not saved', e.message); } agreed(); Net.quiet = false; if (!on) log('landscape_left', { from: 'terms' }); log('terms_agreed', { version: TERMS }); view = null; close(); welcome(); },
   face(d) { F.face = +d.i; beep(440 + d.i * 50); render(); },
   rename() { run('rename'); log('drug_named'); beep('paper'); render(); },
   roll() { F.name = fresh_(); F.typed = 0; log('name_rolled'); beep(520, 620); render(); },
@@ -676,6 +696,8 @@ const act = {
     log('booked', { job: id, option: j.choice, ok: j.ok, h: j.h, r: j.r, lead: j.who, help: j.help, heavy: j.heavy, big: j.big, cost: j.spent, seconds: j.total }); draft = null; tab = 'hq';
     running(n); if (!redo) reveal(j, 'Decision made'); shownCash = null; setTimeout(() => beep(n < 6 ? 'spin' : 'type'), redo ? 0 : 950);
     const news = S.feed.filter(f => f.id > top).reverse(), game = !(n === 1 && i < 2) && st(n).played[i] === undefined; setTimeout(() => { if (game) push(() => playJob(n)); present(news); }, game || news.length ? 1900 : 0);
+    // The disease is chosen: once, the player sees who else works on it. Without a connection it simply does not open.
+    if (n === 1 && i === 1 && !redo && hasScape() && opts.scape !== Net.company) { const id = Net.company; scout().then(d => { if (d && S && Net.company === id) setTimeout(() => push(() => { opts.scape = id; save(); log('landscape_opened', { from: 'first' }); openScape(true); }), 1900); }, () => {}); }
   },
   run(d) { log('run_opened'); running(+d.n || jobs()[0]?.n); }, playjob() { playJob(runN); },
   join(d) { const Q = G.joinQuote(S, now(), runN, d.id); if (Q && office.dips(Q.cost, () => act.join(d))) return; const q = run('join', { n: runN, who: d.id }); log('joined', { who: d.id, cost: q.cost }); beep('hello'); toast(`${(G.bigOne(runN, d.id) || G.member(d.id)).name} is on it`); running(runN, true); },
@@ -689,6 +711,7 @@ const act = {
   closet() { log('closet_opened'); closet(); }, clean(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.firstChild.textContent = 'Sure?'; return; } const o = run('clean', { id: d.id }); log('confessed', { key: d.id }); close(); present(o.out); },
   nextdrug() { draft = null; nextDrug(); }, idea2(d) { draft = { idea: d.k }; beep(480); nextDrug(); }, restartdrug() { const o = run('next', { k: draft.idea }); log('next_drug', { option: draft.idea, h: o.h, r: o.r }); draft = null; tab = 'hq'; close(); reveal(o, 'Decision made'); setTimeout(() => present(o.out), 1700); },
   runway() { log('runway'); runway(); }, apply() { run('apply'); log('grant_applied', { stage: S.grant.n }); beep('stamp'); close(); render(); toast('Application sent', 'Somebody will read it. All of it, in theory.'); }, sell(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.querySelector('b').textContent = 'Really sell it?'; return; } const o = run('sell'); log('sold'); close(); present(o.out); }, fold(d, b) { if (!b.dataset.sure) { b.dataset.sure = 1; b.querySelector('b').textContent = 'Really? Tap again to close it for good'; return; } const o = run('fold'); log('folded'); close(); present(o.out); },
+  landscape() { log('landscape_opened', { from: 'roadmap' }); openScape(); }, scaperun() { S.jobs[1] ? running(1) : close(); }, async scapein() { const on = !scape.in; await setScape({ in: on }); await scout().catch(() => {}); toast(on ? 'You are back in it' : 'You have left', on ? '' : 'Other players no longer see your company.'); if (view === 'landscape') landscape(false, true); }, async scapeme() { await setScape({ founder: !scape.founder }); await scout().catch(() => {}); if (view === 'landscape') landscape(false, true); },
   ending() { ending(); }, standings() { log('standings_opened'); standings(); }, move() { log('move_opened'); move(); }, claim() { claim(); },
   async claimgo(d, b) { const code = $('#hand').value.trim(); if (!code) return; b.disabled = true; try { await Net.api('POST', '/v1/handoff/claim', { code }); localStorage.removeItem(KEY); location.reload(); } catch (e) { claim(e.message); } },
   boardk(d) { boardK = d.k; standings(); },
@@ -724,6 +747,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'f_name' || t.id === 'f_me') { F[t.id === 'f_me' ? 'me' : 'name'] = t.value; if (t.id === 'f_name') F.typed = 1; Stage.set($('.art .scenec'), 'creator', preview()); $('#ferr').textContent = ''; } else if (t.id === 'fbtext') fb.text = t.value;
   else if (t.id === 'adult') office.adult(t.checked); else if (t.id === 'agree') office.agree(t.checked); else if (t.id === 'o_keep') { run('keep', { on: +t.checked }); log('own_money', { on: t.checked }); }
+  else if (t.id === 'o_scape') { const on = t.checked; if (view !== 'renew') setScape({ in: on }).catch(e => { t.checked = !on; toast('Not saved', e.message); }); }
   else if (t.id === 'o_mail') { const on = t.checked; log('mail', { on }); Net.api('POST', '/v1/mail', { on }).then(() => { Net.me.mail = on; }, e => { t.checked = !on; toast('Not saved', e.message); }); }
   else if (t.id.startsWith('o_n_')) { opts.note = { ...Note.kinds(), [t.id.slice(4)]: t.checked }; log('push', { step: 'kinds', ...opts.note }); Note.sync(); }
   else if (t.id === 'o_sound') opts.sound = t.checked; else if (t.id === 'o_calm') { opts.calm = t.checked; document.body.classList.toggle('calm', t.checked); }
@@ -761,7 +785,7 @@ async function boot() {
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();
   const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
   log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), seen: !document.hidden, code, look: lookName(), page: S || b?.company ? undefined : counted(), ...office.origin() }); Net.sendEvents();
-  if (b?.names) { names = b.names; if (page === 'land' && !F.typed && !S) F.name = fresh_(); }
+  if (b?.me) shows.in = b.me.landscape !== false; if (b?.names) { names = b.names; if (page === 'land' && !F.typed && !S) F.name = fresh_(); }
   if (b) { if (b.company) { if (!S || was !== b.company.id || !Net.waiting) S = b.company.state; } else if (S && was) { S = null; page = 'land'; } }
   else if (b === null && was && S && !Net.local) S = null;
   lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } showLooks(); setInterval(loop, 250); document.body.dataset.ready = 1;

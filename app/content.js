@@ -2,13 +2,15 @@
 // Stages 2 to 10: story1.js, story2.js, story3.js (first, second and third drug) and people.js.
 // {tech} {drug} {target} {ind} are filled in from what the player has chosen so far.
 const CONTENT = {
-  version: 'full-v11',
+  version: 'full-v13',
   play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2, calls: 2, asked: 0.75 }, // asked: 7.1 goes faster when patients were asked in 1.3
 
   blurbs: {
     background: ['Several browser tabs and one long winter.', 'They have a very good canteen.', 'You mention it in the first minute.', 'You mention it before your name.', 'You mention not finishing it even earlier.'],
     city: ['Great scientists, great dumplings, normal prices.', 'The lab opens at noon. So does breakfast.', 'Everyone is two trains away from everyone.', 'Everything works. Everything costs.', 'You can throw a stone and hit a biotech. Please don’t.', 'Your garage is smaller here and costs more. It is called a campus.']
   },
+  // Founder names the game suggests. Other players may see these, a typed one only if its owner agrees.
+  titles: ['Dr. Almost', 'Prof. Maybe', 'Dr. Pending', 'Dr. Unfunded', 'Prof. Outlier', 'Dr. Footnote', 'Dr. Reviewer 2', 'Prof. Leftover', 'Dr. No Tenure', 'Dr. Control Group'],
   names: ['Placebo Domingo', 'Series Eh', 'Mostly Mice', 'Phase Zero', 'Pivotal Mistake', 'Trust Me Bio', 'Not A Cult Bio', 'Cash Runaway', 'Two Mice Therapeutics', 'Statistically Me', 'Pending Therapeutics', 'Orphan Budget', 'Mild Side Effects', 'Garage Biologics', 'Almost Significant',
     'P-Value Meal', 'Gene Hackers Anonymous', 'Lab Rats United', 'It Worked In Mice', 'The Mouse Is Fine', 'The Mouse Was Fine', 'Cell Me Maybe', 'Petri Dish Effect', 'Plan B Cells', 'T Cell Phone Plan', 'Dose Of Reality', 'Double Blind Date', 'Lost To Follow-Up', 'Nausea And Sons', 'Rash Decisions',
     'May Cause Drowsiness', 'Ask Your Doctor Bio', 'Do Not Refrigerate', 'Shake Well Before Use', 'Child-Proof Cap', 'Expiry Date Pharma', 'Twice Daily Bio', 'Take With Food', 'Off-Label Behavior', 'Consult A Pharmacist', 'Side Hustle Effects', 'Placebo Effective', 'Control Freaks', 'Outliers Removed', 'N Equals One',
