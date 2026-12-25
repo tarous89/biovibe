@@ -5,15 +5,21 @@ const Games = (() => {
   const $ = q => document.querySelector(q), esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const el = (cls, html = '', tag = 'div') => { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; };
-  let box, quit, frame, beep = () => {}, run = 0;
+  let box, quit, frame, beep = () => {}, run = 0, begun = false, held = null, won = null, asked = () => {};
   const starRow = n => `<div class="stars" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span class="${i < n ? 'won' : ''}" style="--i:${i}">${Art.icon('star', 54)}</span>`).join('')}</div>`;
 
   /* shell: field, countdown, play, end */
   function open(o, start) {
-    box = $('#game'); const me = ++run; cancelAnimationFrame(frame);
+    box = $('#game'); const me = ++run; cancelAnimationFrame(frame); begun = false; held = won = null;
     return new Promise(done => {
       const finish = r => { if (me !== run) return; run++; games.bot = null; cancelAnimationFrame(frame); box.hidden = true; box.innerHTML = ''; $('#root').inert = false; $('#page').inert = false; done(r); };
-      quit = () => finish(null);
+      // Leaving. Before Start nothing is lost, and on the last page the result counts. In between the game waits while the player is asked.
+      const stay = () => { held.remove(); held = null; $('#play').inert = false; box.classList.remove('held'); };
+      quit = () => {
+        if (won) return finish(won); if (!begun) return finish(null); if (held) { asked(o.key, 1); return stay(); }
+        held = el('howto', `<div class="hcard ask" role="dialog" aria-modal="true" aria-labelledby="askh"><h2 id="askh">Leave this game?</h2><p>It is waiting for you. If you leave, you start again from the beginning.</p><button class="btn go" data-g="stay">Keep playing</button><button class="btn" data-g="leave">Leave</button></div>`);
+        $('#play').inert = true; box.classList.add('held'); box.append(held); held.querySelector('.btn').focus({ preventScroll: true });
+      };
       box.hidden = false; $('#root').inert = true; $('#page').inert = true;
       const H = HOWTO[o.key];
       box.innerHTML = `<div class="gtop"><button class="x" data-g="quit" aria-label="Leave game">×</button><span class="gt"><b id="gdo">${H.do}</b><small>${o.title}</small></span><span class="gnote" id="gnote"></span></div><div class="gtime ${o.limit ? '' : 'free'}"><i id="gtime"></i></div><div class="play" id="play"></div>`;
@@ -23,7 +29,7 @@ const Games = (() => {
         // The instruction card covers the lower half until the player presses Start. The field stays in view above it.
         card(H, limit, go = 'Start') {
           const c = el('howto', `<div class="hcard" role="dialog" aria-modal="true" aria-labelledby="howh"><h2 id="howh">${H.do}</h2><ul>${H.rows.map(([k, pic, text]) => `<li class="${k}"><span class="hp">${{ y: '', n: '', i: '' }[k] ?? `<i class="g-${k}">${Art.icon('hand', 34)}</i>`}${pic ? pic() : ''}</span><span>${text}</span></li>`).join('')}</ul><p class="hmeta">${limit ? `<b>${limit} seconds</b>` : limit === 0 ? '<b>No time limit</b>' : ''}${H.win ? `<span>${Art.icon('star', 20)}${Art.icon('star', 20)}${Art.icon('star', 20)} ${H.win}</span>` : ''}</p>${o.prize && H === HOWTO[o.key] ? `<p class="hprize">${o.prize}</p>` : ''}<button class="btn go" data-g="start">${go}</button></div>`); box.append(c); play.inert = true; $('#gdo').textContent = H.do; c.querySelector('.btn').focus({ preventScroll: true });
-          return new Promise(ok => { c.querySelector('.btn').onclick = () => { c.remove(); play.inert = false; ok(); }; });
+          return new Promise(ok => { c.querySelector('.btn').onclick = () => { c.remove(); play.inert = false; begun = true; ok(); }; });
         },
         // The card, then a quick 3, 2, 1 over the open field when there is a clock. A tap skips the count.
         async ready() {
@@ -38,20 +44,20 @@ const Games = (() => {
         clock(secs, step) {
           return new Promise(ok => {
             let last = performance.now(), t = 0; const bar = $('#gtime');
-            const f = n => { if (me !== run) return; const dt = Math.min(0.05, (n - last) / 1000); last = n; t += dt; if (bar) bar.style.width = clamp(100 - t / secs * 100, 0, 100) + '%'; if (step(dt, t, t / secs) === true || t >= secs) { ok(t); return; } frame = requestAnimationFrame(f); };
+            const f = n => { if (me !== run) return; const dt = Math.min(0.05, (n - last) / 1000); last = n; if (held) { frame = requestAnimationFrame(f); return; } t += dt; if (bar) bar.style.width = clamp(100 - t / secs * 100, 0, 100) + '%'; if (step(dt, t, t / secs) === true || t >= secs) { ok(t); return; } frame = requestAnimationFrame(f); };
             frame = requestAnimationFrame(f);
           });
         },
-        wait: ms => new Promise(ok => setTimeout(() => me === run && ok(), ms)),
+        wait: ms => new Promise(ok => { const f = () => { if (me !== run) return; held ? setTimeout(f, 100) : ok(); }; setTimeout(f, ms); }),
         tap: sel => new Promise(ok => { const h = e => { const b = e.target.closest(sel); if (b && !b.disabled) { play.removeEventListener('click', h); ok(b); } }; play.addEventListener('click', h); }),
         async flash(text) { const f = el('count flash', `<h2>${text}</h2>`); box.append(f); await api.wait(1150); f.remove(); },
         async end(r, line, more = '') {
-          cancelAnimationFrame(frame); games.bot = null; r.stars === 3 ? beep(523, 659, 784, 1046) : beep(440, 554);
+          cancelAnimationFrame(frame); games.bot = null; won = r; r.stars === 3 ? beep(523, 659, 784, 1046) : beep(440, 554);
           play.innerHTML = `<div class="gend">${Stage.face(o.me || 0, 108, 'live')}${r.stars === undefined ? '' : starRow(r.stars)}<h2>${line[0]}</h2><p>${line[1]}</p>${more}<button class="btn go" data-g="ok">Continue</button></div>`;
           await api.tap('[data-g=ok]'); finish(r);
         }
       };
-      box.onclick = e => { if (e.target.closest('[data-g=quit]')) quit(); };
+      box.onclick = e => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'quit' || g === 'stay') quit(); else if (g === 'leave') { asked(o.key, 0); finish(null); } };
       // a canvas cannot wait for its letters, so the game does (and for its 3D things, 0.6 seconds at most)
       Promise.race([document.fonts.load('20px "Jersey 15"').catch(() => {}), new Promise(ok => setTimeout(ok, 600))]).then(() => { if (me === run) start(api); });
     });
@@ -240,6 +246,6 @@ const Games = (() => {
     const stars = !good ? 1 : hit >= 4 && !bad ? 3 : 2; a.end({ stars, wrong, text, hit, picks: words.filter(w => typeof w !== 'string').map(w => w.i) }, good ? [`${hit} real ${hit === 1 ? 'reader' : 'readers'}`, bad ? `You also answered ${bad} ${bad === 1 ? 'bot' : 'bots'}. One of them owns a yacht now.` : 'And every word survives a lawyer.'] : ['It was popular', `${wrong} ${wrong === 1 ? 'thing in it is' : 'things in it are'} not true. Somebody took a screenshot.`], `<div class="quote">“${esc(text)}”</div>`);
   });
 
-  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, pitch, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, paint, INK, ratio, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden };
+  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, pitch, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, paint, INK, ratio, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden, leave: () => quit(), asked: f => { asked = f; } };
   return games;
 })();
