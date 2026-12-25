@@ -258,6 +258,12 @@ The owner played the hourly pay of the same morning and was shown "$2.04M an hou
 
 Companies that were running: everybody on the payroll that day is included until the end of the open stages, and unpaid pay is forgotten.
 
+## Picture of a shared link, 25 December 2026
+
+| Asked by the owner | Result |
+| --- | --- |
+| Change the picture people see when the game is shared, to something proven in the X campaign, and make clear it is a biotech simulation game | `docs/brand/share.png`, drawn by `tools/share/build.js`: the 8% picture that opens the Pixel carousel, in the light theme, with “The biotech simulation game” next to the logo and cash, hype and risk as in the game. The title of the link says the same. The pictures of players’ own cards stay as they are |
+
 ## Sound, 24 December 2026
 
 | Topic | Decision |
