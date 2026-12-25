@@ -57,7 +57,7 @@ const SUN = line('<circle cx="12" cy="12" r="4"/><path d="M12 2v2.500M12 19.500V
 // In a 3D style the light and the dark pictures are both loaded ahead, so that the switch does not show an empty room.
 function applyLook() { const c = document.body.classList; for (const [k] of STYLES) c.toggle('st-' + k, opts.style === k); c.toggle('s3d', opts.style !== 'pixel'); c.toggle('night', !!opts.dark); if (opts.style !== 'pixel' && !applyLook['got' + opts.style]) { applyLook['got' + opts.style] = 1; setTimeout(() => { for (const n of ['', '-n']) for (const f of [opts.style + '-hq', opts.style + '-start', 'who0', 'who1', 'who2', 'who3', 'who4', 'who5']) new Image().src = `assets/3d-${f}${n}.webp`; }, 1200); } const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--chrome').trim() || '#dcf4f4'; }
 const lookPicker = () => `${STYLES.length > 1 ? `<div class="styles">${STYLES.map(([k, t]) => `<button data-act="look" data-k="${k}" aria-pressed="${opts.style === k}"><i class="th th-${k}"></i>${t}</button>`).join('')}</div>` : ''}<div class="seg" role="group" aria-label="Light or dark"><button data-act="theme" data-k="light" aria-pressed="${!opts.dark}">${SUN}Light</button><button data-act="theme" data-k="dark" aria-pressed="${!!opts.dark}">${MOON}Dark</button></div>`;
-function setLook(style, dark) { if (style === opts.style && dark === !!opts.dark) return; opts.style = style; opts.dark = dark; opts.chose = 1; applyLook(); beep('paper'); log('style_changed', { look: lookName(), where: S ? 'settings' : page === 'found' ? 'founding' : 'start' }); document.querySelectorAll('.lookpick').forEach(e => e.innerHTML = lookPicker()); }
+function setLook(style, dark) { if (style === opts.style && dark === !!opts.dark) return; opts.style = style; opts.dark = dark; opts.chose = 1; applyLook(); if (window.Room3D) room(); beep('paper'); log('style_changed', { look: lookName(), where: S ? 'settings' : page === 'found' ? 'founding' : 'start' }); document.querySelectorAll('.lookpick').forEach(e => e.innerHTML = lookPicker()); }
 // Before the company exists the gear opens a small menu over the picture. It never covers the start button, and a tap anywhere else closes it and still counts.
 let demo = [];
 function openLooks(show) { const g = $('#root .gear'); if (!g || S) return; const r = g.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); looks.style.top = r.bottom - a.top + 8 + 'px'; looks.className = 'lookpick' + (show ? ' demo' : ''); looks.innerHTML = lookPicker(); looks.hidden = false; g.classList.add('on'); }
@@ -169,6 +169,18 @@ function feel(out) { // the events of the game, turned into what people at HQ do
     else if (f.kind === 'job') { const w = jobWho[f.stage]; if (w) [w.who, ...w.help].forEach(id => mood(id, f.ok === false ? 'wall' : 'cheer')); }
     else if (f.kind === 'round' || f.kind === 'windfall' || f.kind === 'pitch' && f.good) Object.keys(S.crew).forEach(id => mood(id, 'cheer')); else if (f.kind === 'bite' || f.kind === 'pitch') mood('you', 'wall');
   }
+}
+// The living room of the 3D styles (app/room3d.js). It is handed what the page already shows and only draws it: who is here, who works on
+// what, who cheers. Without it, or on a phone that cannot draw it, the still picture stays. Loaded only once a company exists.
+let roomAsked = 0; const ROOM_FOR_ALL = false;
+const roomView = () => { if (!S || !document.body.classList.contains('s3d')) return null; if (!pg.hidden || !card.hidden || Games.busy()) return { pause: 1 }; const t = Date.now();
+  return { style: opts.style, night: !!opts.dark, calm: !!opts.calm || matchMedia('(prefers-reduced-motion: reduce)').matches, done: Object.keys(YARD).map(Number).filter(n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n]),
+    crew: Object.keys(S.crew).map(id => { const md = moodOf(id); return { id, face: who(G.member(id).face), mood: md?.k, moodT: md ? (t - md.at) / 1000 : 0 }; }), jobs: jobs().map(j => ({ n: j.n, ids: [j.who, ...j.help], icon: stepIcon(j.n, j.i), p: Math.max(0, Math.min(1, 1 - (j.due - now()) / (j.total * 1000))) })) }; };
+function room() {
+  const R3 = window.Room3D, ask = /[?&]room=(live|off|force)/.exec(location.search); if (ask && !room.read) { room.read = 1; opts.room = { live: 1, off: 0, force: 2 }[ask[1]]; save(); } // a link turns it on for this browser while it is being tried out
+  if (!S || !document.body.classList.contains('s3d') || !(ROOM_FOR_ALL || opts.room)) return R3?.stop();
+  if (!R3) { if (!roomAsked) { roomAsked = 1; const s = document.createElement('script'); s.src = 'room3d.js'; s.onload = room; document.head.append(s); } return; }
+  if (R3.able(opts.room === 2)) R3.start({ el: () => $('.scene'), view: roomView });
 }
 function yard() {
   Stage.sign = G.drugName(S); const ids = Object.keys(S.crew), chatty = ids[Math.floor(now() / 9000) % ids.length], done = n => S.end?.kind === 'approved' || S.st[n]?.done || !!S.badges['stage_' + n];
@@ -653,7 +665,7 @@ function clock() {
 }
 let lastLoop = Date.now();
 function loop() {
-  office.clock(place()); if (!S) return; watchJobs(); const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), out = G.tick(S, now()), ended = ran !== Object.keys(S.jobs).join();
+  office.clock(place()); if (!S) return; watchJobs(); if (!roomAsked && document.body.classList.contains('s3d')) room(); const gap = Date.now() - lastLoop; lastLoop = Date.now(); const ran = Object.keys(S.jobs).join(), out = G.tick(S, now()), ended = ran !== Object.keys(S.jobs).join();
   if (out.length) {
     out.forEach(f => log('event', { kind: f.kind, key: f.key })); save();
     if (gap > 12e4 && !Games.busy() && card.hidden) { queue = []; const n = out.find(f => f.key === 'stage_1'); away(out, gap); if (n) { push(() => finale(1)); push(() => office.offer('offer')); } }

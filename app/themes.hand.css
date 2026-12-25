@@ -90,3 +90,11 @@ body.s3d{background:#8fcdb0}body.s3d.night{background:#0b1220}
 .s3d canvas.face,.s3d canvas.pawn,.s3d canvas.scenec,.s3d canvas.picc{image-rendering:auto}
 .s3d .ico{image-rendering:auto}
 .s3d .room,.s3d .bench{image-rendering:auto}
+
+/* the living room: a real 3D room drawn under the same buttons (app/room3d.js). Without it the still picture above stays. */
+.scene .room3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.s3d .scene.live3d{background-image:none!important;background-color:#cfeee9}.s3d.night .scene.live3d{background-color:#0d1738}
+.scene.live3d .prop2,.scene.live3d .mover:after,.scene.live3d .mover .fx{display:none}
+.scene.live3d .shed{left:0;right:0;height:100%}
+.scene.live3d .mover{left:0!important;top:0!important;animation:none!important;translate:none;rotate:none;scale:none;transform:translate(calc(var(--px,-300px) - 50%),calc(var(--py,0px) - 100% + 22px))}
+.scene.live3d .mover .pawn{opacity:0;width:calc(var(--ph,60px)*.62)!important;height:var(--ph,60px);aspect-ratio:auto;border:0;box-shadow:none}
