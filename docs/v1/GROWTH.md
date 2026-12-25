@@ -351,7 +351,26 @@ The same six pictures run in four ad groups with the same budget and audience si
 | Decision by the owner | Outcome |
 | --- | --- |
 | Publish the four looks, 25 December 2026 | Live, all four get views and open in the right look |
-| Stop a look that has had a fair share of the budget and no company? | Asked, open |
+| Stop both 3D ads and give their budget to Pixel, 25 December 2026 | Done at 16:55 UTC |
+
+### 17. Pixel light against Pixel dark, 25 December 2026
+
+Five hours after the start, 18:22 UTC. Measure: cost per company.
+
+| Look of the ad | Visitors | Tapped Start | Companies |
+| --- | --- | --- | --- |
+| Pixel, dark | 72 | 13 | 10 |
+| Pixel, light | 142 | 11 | 9 |
+| 3D, light (stopped) | 20 | 1 | 0 |
+| 3D, dark (stopped) | 15 | 0 | 0 |
+
+- **A tie between light and dark.** Both cost about the same per company. Light brings twice the visitors, dark visitors found a company about twice as often. That second difference is a hint, not proof.
+- **3D as an ad does not bring companies.** 35 visitors, one start. This says nothing about 3D for people who already play.
+- 9 of the 19 have finished stage 1 and 2 have finished stage 2. Several are still playing.
+- One of these visitors changed the look.
+- X counted 14 of the 19 companies. Our own database stays the truth.
+
+**Suggested.** Replace the light ad by a copy of the dark one that X aims at founding a company instead of link clicks, same budget.
 
 ## Ideas for later
 
