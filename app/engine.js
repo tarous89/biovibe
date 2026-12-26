@@ -231,7 +231,7 @@ const Engine = ((C, B, EV) => {
   // Employees are paid by the real hour from the day they start, also while nobody plays. They all work on whatever is running.
   // Everybody and everything else has a contract for one task: freelancers and AI agents (solo, agent), firms, the big house of the stage, and the big tickets.
   // Everybody brings points. A step has work in it, and twice the points take half the time.
-  const T = B.team, HOUR = 3600e3, staff = s => Object.keys(s.crew).filter(id => id !== 'you'), heavy = n => C.heavy[n - 1], bigOne = (n, id) => id === 'heavy' ? { id, kind: 'team', ...heavy(n) } : member(id);
+  const T = B.team, HOUR = 3600e3, staff = s => Object.keys(s.crew).filter(id => id !== 'you'), heavy = n => C.heavy[n - 1], bigOne = (n, id) => id === 'heavy' ? { id, kind: 'team', ...heavy(n) } : { kind: 'team', ...member(id) };
   const kindOf = id => { if (id === 'heavy') return 'house'; const m = member(id); return C.big.includes(m) ? 'big' : m.wage ? 'staff' : m.firm ? 'firm' : m.kind === 'agent' ? 'agent' : 'solo'; };
   const cut = s => (B.wages.hypeDiscount.filter(x => s.hype >= x[0]).pop() || [0, 0])[1], wage = (s, id) => clamp(Math.round(member(id).wage * B.wages.city[s.pick[1]] * (100 - cut(s)) / 100 / B.wages.roundTo) * B.wages.roundTo, B.wages.min, B.wages.max);
   const officeFor = k => T.offices.filter(o => k >= o.from).at(-1), office = s => officeFor(staff(s).length), pay = s => sum(staff(s).map(id => s.crew[id].wage)), burn = s => s.end ? 0 : pay(s) + office(s).lease;
@@ -348,7 +348,7 @@ const Engine = ((C, B, EV) => {
       else if (what === 'card') { j.card = 0; const e = !(n === 1 && j.i === 0) && !j.redo && daily(s, n); if (e) out.push(feed(s, at, 'memo', e.id, { stage: n })); }
       else if (what === 'hit') {
         // The trouble happens to somebody who works on it: an AI agent as often as everybody else together
-        const all = [...staff(s), ...j.with].map(id => bigOne(n, id)), bots = all.filter(m => ['agent', 'agi'].includes(m.kind)), rest = all.filter(m => !bots.includes(m)), from = bots.length && (!rest.length || draw(s, 'ai' + j.key) < 0.5) ? bots : rest.length ? rest : [member('you')], m = from[Math.floor(draw(s, 'whose' + j.key) * from.length)], kind = m.kind === 'agent' ? 'agents' : m.kind, extra = Math.round(j.total * B.mishap.delayShare * 1000);
+        const all = [...staff(s), ...j.with].map(id => bigOne(n, id)), bots = all.filter(m => ['agent', 'agi'].includes(m.kind)), rest = all.filter(m => !bots.includes(m)), from = bots.length && (!rest.length || draw(s, 'ai' + j.key) < 0.5) ? bots : rest.length ? rest : [member('you')], m = from[Math.floor(draw(s, 'whose' + j.key) * from.length)], kind = m.kind === 'agent' || m.kind === 'agi' && n < 4 ? 'agents' : m.kind, extra = Math.round(j.total * B.mishap.delayShare * 1000);
         const e = shuffle(s, 'mis' + j.key, EV.filter(x => x.mishap === kind && x.stages[0] <= n && n <= x.stages[1]))[0]; j.hit = 0; j.due += extra; j.total += extra / 1000; gain(s, -B.mishap.hype);
         const f = feed(s, at, 'mishap', e.id, { face: m.face ?? 12, extra, h: -B.mishap.hype, stage: n }); j.fix = f.id; out.push(f);
       } else out.push(...finish(s, at, j));

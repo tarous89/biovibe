@@ -3,7 +3,7 @@
 // A dead end is a company that has not ended, has nothing running, and gives the player no way forward. There must be none.
 const E = require('./engine.js'), C = require('./content.js'), { BALANCE: B } = require('./data.js'), assert = require('assert');
 const STARTS = B.start.background.flatMap((b, i) => B.start.city.flatMap((c, j) => B.start.asset.map((a, k) => [i, j, k, b[1] + c[1] + a[1]]))).filter(x => x[3] <= B.openingGrant);
-// taps: extra taps between two bookings. crew: who leads. pays: buys packs when broke. sells: sells the drug when broke.
+// taps: extra taps between two bookings. crew: whom they pay. pays: buys packs when broke. sells: sells the drug when broke.
 const PLAYERS = {
   'taps everything': { taps: 14, crew: 'any', fit: .4, sells: .5, pays: 0 },
   'taps everything, buys packs': { taps: 14, crew: 'any', fit: .4, sells: .5, pays: .8 },
@@ -11,7 +11,7 @@ const PLAYERS = {
   'never pays anybody': { taps: 0, crew: 'you', fit: .8, sells: 1, pays: 0 },
   'never raises, never posts': { taps: 0, crew: 'you', fit: .5, sells: 0, pays: 0, shy: 1 },
   'always brings in the big ones': { taps: 6, crew: 'you', fit: .8, sells: .5, pays: 0, heavy: 1 },
-  'AGI and packs': { taps: 6, crew: 'agi', fit: .7, sells: 0, pays: 1 }
+  'big tickets and packs': { taps: 6, crew: 'big', fit: .7, sells: 0, pays: 1 }
 };
 function journey(kind, seed, start = STARTS[seed % STARTS.length]) {
   const p = PLAYERS[kind]; let x = E.hash(kind + seed) % 4294967296, t = 1e12, n = 0, packs = 0, first = {}; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }, pick = a => a[Math.floor(rnd() * a.length)], roll = k => E.chance('srv' + kind + seed, k);
@@ -19,20 +19,20 @@ function journey(kind, seed, start = STARTS[seed % STARTS.length]) {
   const go = (name, args = {}) => { const was = JSON.stringify(s); try { E.run(s, t, name, args, roll); } catch (e) { if (e.name !== 'Error') throw e; assert.equal(JSON.stringify(s), was, `${name} was refused and still changed the company`); return false; } assert(s.cash >= 0 && s.hype >= 0 && s.hype <= 100, 'out of range after ' + name); assert.equal(s.cash, E.sum(s.books.map(b => b[1]))); return true; };
   const tap = () => { const k = pick(E.active(s)); if (!k) return; const st = s.st[k]; const [name, args] = pick([
     ['pitch', { n: k, seat: Math.floor(rnd() * 16), answer: Math.floor(rnd() * 3), hits: Math.floor(rnd() * 4) }], ['buy', { n: k, i: Math.floor(rnd() * 3) }], ['file', { n: k, i: Math.floor(rnd() * 3), ok: rnd() < .5 }], ['network', { n: k, score: Math.floor(rnd() * 4), last: 0 }], ['post', { n: k, words: [0, 1, 2], wrong: Math.floor(rnd() * 4) }],
-    ['hire', { who: pick(E.pool(s))?.id }], ['fire', { who: rnd() < .15 ? pick(Object.keys(s.crew)) : 'nobody' }], ['join', { n: k, who: pick([...Object.keys(s.crew), 'heavy', ...C.big.map(b => b.id)]) }], ['side', { n: k, k: pick(['coffee', 'bench', 'paper', 'nothing']), stars: Math.floor(rnd() * 4) }], ['fix', { n: k }], ['game', { n: k, i: st.i, stars: Math.floor(rnd() * 4) }], ['wild', { n: k, k: pick(['night', 'press', 'second', 'intro']) }], ['close', { n: k }], ['clean', { id: pick(s.closet)?.id }], ['note', { n: k, k: pick(['A', 'B', 'C']) }], ['keep', { on: rnd() < .2 }]]);
-    if (name !== 'hire' || args.who) go(name, args); };
-  const lead = k => { const free = E.people(s).filter(id => !E.busy(s, id)), of = w => free.filter(id => E.member(id).kind === w); return p.crew === 'any' ? pick([...free, 'you']) : p.crew === 'you' ? 'you' : pick(p.crew === 'agi' && E.agiOk(s, k) && of('agi').length ? of('agi') : of('expert').length ? of('expert') : ['you']); };
+    ['hire', { ids: E.pool(s).filter(() => rnd() < .3).map(m => m.id) }], ['fire', { who: rnd() < .15 ? pick(Object.keys(s.crew)) : 'nobody' }], ['join', { n: k, who: pick([...E.offers(s, k), 'enzo', 'mice']) }], ['side', { n: k, k: pick(['coffee', 'bench', 'paper', 'nothing']), stars: Math.floor(rnd() * 4) }], ['fix', { n: k }], ['game', { n: k, i: st.i, stars: Math.floor(rnd() * 4) }], ['wild', { n: k, k: pick(['night', 'press', 'second', 'intro']) }], ['close', { n: k }], ['clean', { id: pick(s.closet)?.id }], ['note', { n: k, k: pick(['A', 'B', 'C']) }], ['keep', { on: rnd() < .2 }]]);
+    go(name, args); };
+  const with_ = k => p.crew === 'you' && !p.heavy ? [] : E.offers(s, k).filter(id => p.heavy || (p.crew === 'big' ? E.kindOf(id) === 'big' : rnd() < .4));
   while (!s.end) {
     assert(++n < 6000, `${kind} ${seed} goes on for ever in stage ${E.focus(s)}`); E.tick(s, t); if (s.end) break; const f = E.focus(s); if (f && first[f] === undefined) first[f] = (t - s.born) / 36e5;
-    if (s.limbo) { if (p.taps) go('hire', { who: pick(E.pool(s))?.id || 'enzo' }); assert(E.ideas(s).length, 'no idea left'); assert(go('next', { k: pick(E.ideas(s)).key }), 'could not start the next drug'); continue; }
+    if (s.limbo) { if (p.taps) go('hire', { ids: [pick(E.pool(s))?.id || 'enzo'] }); assert(E.ideas(s).length, 'no idea left'); assert(go('next', { k: pick(E.ideas(s)).key }), 'could not start the next drug'); continue; }
     const ready = E.active(s).find(k => s.st[k].ready); if (ready) { assert(go('open', { n: ready }), 'a result that does not open'); continue; }
-    if (p.crew === 'expert' || p.crew === 'agi') for (const m of E.pool(s).filter(m => m.kind === p.crew || m.kind === 'expert' || m.kind === 'agent')) if (rnd() < .3) go('hire', { who: m.id });
+    if (p.crew === 'expert') for (const m of E.pool(s).sort((a, b) => b.wage - a.wage)) if (rnd() < .3) go('hire', { ids: [m.id] });
     for (let q = Math.floor(rnd() * p.taps); q > 0 && !s.limbo && !s.end; q--) tap();
     if (s.st[1] && !s.st[1].done && s.st[1].i < 2 && !s.jobs[1]) go('test', { seen: [[0], [1], [2]], stars: 1 });
     for (const k of E.active(s)) { if (s.jobs[k] || s.st[k].ready) continue;
-      const all = E.options(s, k, s.st[k].i), good = all.filter(o => E.sound(o[4])), o = pick(rnd() < p.fit ? good : all)[0], who = lead(k), help = E.agents(s).filter(id => !E.busy(s, id)).slice(0, p.crew === 'you' ? 0 : Math.floor(rnd() * (s.slots + 1)));
-      if (!E.busy(s, who) && (p.heavy && (go('book', { n: k, choice: o, who, help, big: E.bigsAt(s, k) }) || go('book', { n: k, choice: o, who, help, big: ['heavy'] })) || go('book', { n: k, choice: o, who, help }))) continue; if (E.busy(s, 'you')) continue; if (!pick([0, 1, 2]) && !p.shy) for (const q of E.table(s, k)) go('pitch', { n: k, seat: q, answer: Math.floor(rnd() * 3), hits: 2 });
-      for (const c of all.map(a => a[0])) if (go('book', { n: k, choice: c, who: 'you', help: [] })) break;
+      const all = E.options(s, k, s.st[k].i), good = all.filter(o => E.sound(o[4])), o = pick(rnd() < p.fit ? good : all)[0], w = with_(k);
+      if (go('book', { n: k, choice: o, with: w }) || go('book', { n: k, choice: o, with: w.slice(0, 1) }) || go('book', { n: k, choice: o })) continue; if (!pick([0, 1, 2]) && !p.shy) for (const q of E.table(s, k)) go('pitch', { n: k, seat: q, answer: Math.floor(rnd() * 3), hits: 2 });
+      for (const c of all.map(a => a[0])) if (go('book', { n: k, choice: c })) break;
     }
     const next = Object.values(s.jobs).sort((a, b) => a.due - b.due)[0]; if (next) { seen.waits.push([next.n, next.total]); t = Math.max(t, next.due) + 1000 * 60 * rnd() * 20; continue; } if (s.limbo || s.end || E.active(s).some(k => s.st[k].ready)) continue;
     // Nothing runs and nothing can be booked. Now the game has to offer a way on.
