@@ -7,7 +7,7 @@ const PLAYER = { // chances: right choice, right answer, pitch, buys a report, t
 function play(kind, seed, o = {}) {
   const p = PLAYER[kind]; let x = E.hash('bot' + seed) % 4294967296; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }, roll = k => E.chance('server' + seed, k);
   let t = 1e12, log = [], n = 0, dry = 0, slept = 0; const s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || {}) }, t, 'seed' + seed);
-  const go = (name, args) => { t += o.act || 0; const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|open|desk|closed|Nobody|starving|Not enough|spare|speed|step needs|can run|right now|another job|Late|late/.test(e.message)) throw e; return null; } };
+  const go = (name, args) => { t += o.act || 0; const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|open|desk|closed|Nobody|starving|Not enough|spare|speed|step needs|right now|more people|more person|another job|Late|late/.test(e.message)) throw e; return null; } };
   if (!o.start) { const a = E.hash('a' + seed) % 7; if (B.start.asset[a][1] <= 140000) s.pick[2] = a; }
   while (!s.end && ++n < 900) {
     if (s.limbo) { const l = E.ideas(s), good = l.filter(i => E.sound(i.style)); go('next', { k: ((rnd() < p.fit && good[0]) || l[Math.floor(rnd() * l.length)]).key }); continue; }
@@ -26,16 +26,14 @@ function play(kind, seed, o = {}) {
       const all = E.options(s, k, i), cut = all.find(q => q[4] === 'short'), fit = all.filter(q => E.sound(q[4])), bad = all.filter(q => !E.sound(q[4]) && q[4] !== 'short');
       const any = a => a[Math.floor(rnd() * a.length)][0], c = st.redo ? st.choices[i].choice : cut && rnd() < p.cut ? cut[0] : any(rnd() < p.fit || !bad.length ? fit : bad);
       if (k > 1 && st.played[i] === undefined) go('game', { n: k, i, stars: o.stars ?? 0 });
-      // The company at work. team: how much of the free money half a day of salaries may cost. task: how much of it one contract may cost, freelancers first. big: the same for big tickets.
-      const T = { team: .05, task: .04, ...o }, staffUp = () => { if (!T.team || !E.canHire(s)) return; for (const m of E.pool(s).sort((a, b) => (E.fitsStep(k, i, b.id) - E.fitsStep(k, i, a.id)) || a.wage / a.pts - b.wage / b.pts)) { if (E.inHouse(s, k, i) >= B.team.need[k - 1]) break; const more = E.officeFor(E.staff(s).length + 1).lease + E.pay(s) + E.wage(s, m.id); if (more * 12 < T.team * E.free(s)) may('hire', { ids: [m.id] }); } };
-      // In-house with AI agents, or outsourced to whoever the budget allows: whichever is faster.
-      const crew = c2 => { const free = E.free(s) - E.study(s, k, i, E.funded(s, k, i, c2)), need = B.team.need[k - 1], pick = ids => { let left = free, out = []; for (const id of ids) { const x = E.price(s, k, i, id), big = ['house', 'big'].includes(E.kindOf(id)), lim = big ? T.big ?? T.task : T.task; if (x && x <= lim * left && (E.power(s, k, i, out, E.outside(out)) < need * 1.5 || T.big)) { out.push(id); left -= x; } } return out; }, all = E.offers(s, k, i), ours = pick(all.filter(id => E.kindOf(id) === 'agent')), theirs = pick(E.bringers(s, k, i)); return theirs.length && (E.lacks(s, k) || E.power(s, k, i, theirs, true) > E.power(s, k, i, ours)) ? theirs : ours; };
-      if (!st.redo || !s.jobs[k]) staffUp();
-      // The step needs equipment: buy it, hire somebody who can run it first, or outsource the step.
-      const t = E.lacks(s, k); if (t) { if (E.least(s, k) > s.cash) raise(); if (!E.runner(s, t) && E.canHire(s)) for (const m of E.pool(s).filter(m => E.crewOf(t).includes(m.id)).sort((a, b) => a.wage - b.wage)) { if (T.team && (E.pay(s) + E.wage(s, m.id)) * 12 > 2 * T.team * s.cash) break; may('hire', { ids: [m.id] }); if (E.runner(s, t)) break; } if (E.runner(s, t)) may('equip', { id: t.id }); if (!T.team && !t.easy && s.crew[E.runner(s, t)] && !E.lacks(s, k)) go('fire', { who: E.runner(s, t) }); } // whoever works alone lets them go again
-      const tool = E.lacks(s, k) && E.bringers(s, k, i).sort((a, b) => E.price(s, k, i, a) - E.price(s, k, i, b))[0];
-      const tries = [c, ...all.map(q => q[0])], booked = () => tries.some(c2 => { const w = crew(c2); if (tool && !E.outside(w)) w.splice(0, 9, tool); if (w.length && may('book', { n: k, choice: c2, with: w })) return true; const lone = tool ? [tool] : [], q = E.quote(s, k, c2, lone); return q.study + q.fee <= s.cash && may('book', { n: k, choice: c2, with: lone }); });
-      { if (E.isLast(s, k)) raise(); let ok = booked(); if (!ok) { raise(); ok = booked(); } if (ok) acted = true; }
+      // What the step must have: equipment and people. team: good people, 0 for the cheapest ones. Then whoever cuts the risk (safe) or saves time (task, big), each for at most this share of the free money.
+      const T = { team: 1, safe: .06, task: .04, ...o }, must = () => {
+        if (E.least(s, k) > E.purse(s)) raise(); const t = E.lacks(s, k); if (t) may('equip', { id: t.id });
+        for (let g = 0; g < 70 && E.missing(s, k); g++) { const m = E.pool(s).sort((a, b) => T.team ? (E.fitsStep(k, i, b.id) - E.fitsStep(k, i, a.id)) || a.wage / a.pts - b.wage / b.pts : a.wage - b.wage)[0]; if (!m || !may('hire', { ids: [m.id] })) break; } };
+      const crew = c2 => { let left = E.free(s) - E.study(s, k, i, E.funded(s, k, i, c2)); const out = []; for (const id of E.offers(s, k, i)) { const x = E.price(s, k, i, id), risk = E.aim(id) === 'risk', lim = ['house', 'big'].includes(E.kindOf(id)) ? T.big ?? (risk ? T.safe : T.task) : risk ? T.safe : T.task; if (x && x <= lim * left && !(risk && E.calms(out) >= 1)) { out.push(id); left -= x; } } return out; };
+      must();
+      const tries = [c, ...all.map(q => q[0])], booked = () => tries.some(c2 => { const w = crew(c2); if (w.length && may('book', { n: k, choice: c2, with: w })) return true; const q = E.quote(s, k, c2, []); return q.study + q.fee <= s.cash && may('book', { n: k, choice: c2 }); });
+      { if (E.isLast(s, k)) raise(); let ok = booked(); if (!ok) { raise(); must(); ok = booked(); } if (ok) acted = true; }
       if (s.end) break;
     }
     if (acted) { dry = 0; continue; }

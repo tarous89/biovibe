@@ -79,7 +79,21 @@
     ['legal', 'Regulatory and legal', 'Quiet, please. Somebody is reading.', 'gwen ozan olga nadia simon dario tilda bruno']
   ].map(([id, name, line, who]) => ({ id, name, line, who: who.split(' ') }));
 
+  // Datasets and technology: rented for one step, all of them to cut the risk.
+  C.crew.push(...[
+    ['atlas', 'The Cell Atlas', 'Dataset, 60 million cells', 2, 'book', 'Cells', ['2.1', '2.2'], 'Shows which cells carry your target, and which ones should not', 'You are here. So are 60 million others.', 'The Human Cell Atlas is a real project. It maps which genes are active in which cells of the body.'],
+    ['again', 'Once More, Please', 'Lab that repeats experiments', 1, 'papers', 'Again', ['1.5', '2.4', '2.5'], 'Repeats your key experiment without knowing what you hope for', 'We got something else. Twice.', 'In 2012 one company reported that it could confirm only 6 of 53 landmark cancer studies.'],
+    ['frost', 'The Cold Look', 'Cryo microscope, by the day', 2, 'scope', 'Cryo', ['2.3', '3.1'], 'Shows how your drug sits in its target, almost atom by atom', 'It fits. Your slide showed it upside down.', 'Cryo-electron microscopy takes pictures of frozen proteins. Its developers won the Nobel Prize in 2017.'],
+    ['regrets', 'The Library of Regrets', 'Dataset of failed drugs', 3, 'folder', 'Regrets', ['3.1', '4.2', '4.3'], 'Compares your molecule with the ones that hurt somebody', 'Shelf nine looks a lot like you.', 'The FDA keeps a public list of drugs, ranked by how much they can harm the liver.'],
+    ['nose', 'The Nosy Sensor', 'Technology, sits in the tank', 4, 'bell', 'Sensor', ['5.1', '5.2', '5.3'], 'Checks every batch while it is made, not after', 'Something changed. Was that you?', 'Agencies encourage makers to measure quality during production and not only at the end.'],
+    ['registry', 'Everybody Before You', 'Patient registry', 6, 'people', 'Registry', ['6.1', '8.1', '9.1'], 'Shows how the disease goes without a new drug', 'We remember every patient. Mostly by postcode.', 'Registries show the natural course of a disease. Companies use them to plan how long a trial must run.'],
+    ['rehearsal', 'Dress Rehearsal', 'Pretend agency meeting', 6, 'horn', 'Rehearsal', ['6.3', '9.3', '10.2'], 'Asks you every hard question before the agency does', 'We have one question. It has nine parts.', 'Companies often rehearse a meeting with an agency in front of former reviewers.'],
+    ['wrist', 'Watches for Everyone', 'Sensors that patients wear', 7, 'clock', 'Watches', ['7.2', '8.2'], 'Measures patients at home, day and night', 'Patient 9 slept well. Patient 9 was in a meeting.', 'The European agency accepts a sensor worn on the ankle to measure walking in Duchenne disease.'],
+    ['board', 'The Quiet Table', 'Independent safety board', 8, 'lock', 'Board', ['8.3', '9.2'], 'Looks at the results while the trial runs, and tells you nothing', 'We can’t say. We also can’t say why.', 'An independent board may see the results early. It can stop a trial to protect the patients.']
+  ].map(([id, name, type, from, icon, tag, good, does, line, real]) => ({ id, name, type, from, icon, tag, good, does, line, real, kind: 'team', aim: 'risk', idle: 'Not here', joined: does + '.', fired: line })));
+
   // Firms and machines work on one task at a time.
   for (const id of ['sen', 'jan', 'wells', 'whisker', 'bucket', 'globalish', 'value']) m[id].firm = true;
+  for (const id of ['whisker', 'value']) m[id].aim = 'risk';
   C.crew.splice(C.crew.indexOf(m.agi), 1); on('lin', { type: 'Freelance trial doctor' }); on('marta', { type: 'Freelance patent attorney' }); on('pilar', { type: 'Freelance animal expert' }); on('agnes', { type: 'Freelance head nurse' }); on('violet', { type: 'Freelance, former regulator' });
 })(typeof module !== 'undefined' ? require('./content.js') : CONTENT);

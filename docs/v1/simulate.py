@@ -43,10 +43,10 @@ def round_name_stage(stage):  # stages 4 and 5 share one round
 
 
 T = B['team']
-# What one point costs an hour, and how many points one employee brings, on average over everybody who can be hired.
+# What one employee costs an hour and how many points they bring, on average over everybody who can be hired.
 _src = (Path(__file__).parent / '../../app/staff.js').read_text()
 _crew = [(int(w), float(p)) for w, p in re.findall(r"wage: (\d+), pts: ([\d.]+)", _src) + re.findall(r"^    \['\w+', '[^']+', '[^']+', \d+, (\d+), ([\d.]+),", _src, re.M)]
-PER_POINT, PER_HEAD = sum(w for w, _ in _crew) / sum(p for _, p in _crew), sum(p for _, p in _crew) / len(_crew)
+WAGE, PER_HEAD = sum(w for w, _ in _crew) / len(_crew), sum(p for _, p in _crew) / len(_crew)
 
 
 def seconds(stage, i, points):
@@ -54,17 +54,22 @@ def seconds(stage, i, points):
     return max(T['minSeconds'], S[stage]['seconds'][i] * T['work'][stage - 1] * T['founder'] / points)
 
 
-def burn(stage, staffing):
-    """What a team that is right for the stage costs an hour, office included."""
-    if staffing != 'team':
-        return 0
-    points = T['need'][stage - 1] - T['founder']
-    heads = points / PER_HEAD
-    return points * PER_POINT + max((o['lease'] for o in T['offices'] if heads >= o['from']), default=0)
+def heads(stage):
+    """Employees a stage needs. The founder is one of the people it asks for."""
+    return T['crew'][stage - 1] - 1
 
 
-# The steps that need each piece of equipment when they are done in-house, as in app/content.js. app/check.js compares the two lists.
-TOOL_STEPS = {'incubator': '2.1 2.2 2.4', 'hplc': '2.3 2.5 3.1', 'mice': '3.2 4.1 4.2 4.3', 'bioreactor': '5.1 5.3 10.2', 'freezer': '5.2 7.2', 'archive': '6.1 6.2 6.3', 'ecg': '7.1 7.3', 'scanner': '8.1 8.2 9.1', 'servers': '8.3 9.2 9.3', 'printer': '10.1 10.3'}
+def points(stage):
+    return T['founder'] + heads(stage) * PER_HEAD * 1.2     # somebody always knows the step, which counts half as much again
+
+
+def burn(stage, tools):
+    """What the people and the equipment cost an hour, office included."""
+    return heads(stage) * WAGE * .75 + max(o['lease'] for o in T['offices'] if heads(stage) >= o['from']) + sum(B['tools'][t]['hour'] for t in tools)
+
+
+# The steps that need each piece of equipment, as in app/content.js. app/check.js compares the two lists.
+TOOL_STEPS = {'incubator': '2.1 2.2 2.4', 'hplc': '2.3 2.5 3.1', 'safe': '3.3', 'mice': '3.2 4.1 4.2 4.3', 'bioreactor': '5.1 5.3 10.2', 'freezer': '5.2 7.2', 'archive': '6.1 6.2 6.3', 'ecg': '7.1 7.3', 'scanner': '8.1 8.2 9.1', 'servers': '8.3 9.2 9.3', 'printer': '10.1 10.3'}
 TOOL_AT = {(int(x.split('.')[0]), int(x.split('.')[1]) - 1): k for k, v in TOOL_STEPS.items() for x in v.split()}
 
 
@@ -73,13 +78,13 @@ class Broke(Exception):
 
 
 class Run:
-    def __init__(self, profile, rng, staffing='alone', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0)):
+    def __init__(self, profile, rng, staffing='safe', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0)):
         self.p, self.r = PROFILES[profile], rng
         self.staffing, self.buyer, self.max_buys, self.luck = staffing, buyer, max_buys, luck
         picks = [B['start'][k][i] for k, i in zip(('background', 'city', 'asset'), start)]
         self.cash, self.hype = B['openingGrant'] - sum(x[1] for x in picks), float(sum(x[2] for x in picks))
         assert self.cash >= 0
-        self.where, self.left = (start[1], start[2]), 0      # left: the stage in which the money ran out and everybody went home
+        self.where = start[1], start[2]
         self.city = picks[1][3]             # expensive cities raise every study cost
         self.clock = self.work = 0.0
         self.spent_usd, self.buys = 0.0, 0
@@ -87,7 +92,7 @@ class Run:
         self.closet = []          # shortcut ids waiting to bite
         self.risk = defaultdict(float)   # avoidable medium risk per readout stage
         self.done_rounds, self.asset, self.months = set(), 1, 0
-        self.cover, self.tools = defaultdict(dict), set()   # points on each step, and the instruments the company owns
+        self.cover, self.tools = defaultdict(dict), set()   # how much of the risk of each step is taken care of, and the equipment the company owns
         self.seats, self.signed, self.factor = {}, {}, {}
         self.listed, self.ahead = False, 0
         self.first_hits = []
@@ -135,24 +140,23 @@ class Run:
         self.clock = end
 
     def pay_team(self, hours):
-        """Salaries and the lease run day and night. At zero everybody leaves and the founder goes on alone."""
-        if self.staffing != 'team' or self.left == self.now:
-            return
-        self.cash -= burn(self.now, 'team') * hours
+        """Salaries, the lease and the equipment run day and night. At zero everybody leaves and the equipment is sold."""
+        self.cash -= burn(self.now, self.tools) * hours
         if self.cash < 0:
-            self.cash, self.left = 0, self.now
+            self.cash = sum(B['tools'][t]['price'] * B['resale'] for t in self.tools)
+            self.tools.clear()
             self.log['dry'] += 1
 
     def risk_now(self, n):
-        """What the stage inherits, less the work of the team, plus the player's own choices."""
+        """What the stage inherits, less what was paid to cut it, plus the player's own choices."""
         top, o = S[n]['odds']['medium'], B['risk']
         work = sum(self.cover[n].values()) / len(S[n]['studyCost'])
-        return max(top * o['floorShare'], min(o['max'], top * (1 - o['crew'] * work) + self.risk.get(n, 0)))
+        return max(top * o['floorShare'], min(o['max'], top * (1 - o['help'] * work) + self.risk.get(n, 0)))
 
     def risk_one(self):
         seed = B['investors']['seed']
         work = sum(self.cover[1].values()) / len(S[1]['studyCost'])
-        return max(seed['risk'] * B['risk']['floorShare'], min(B['risk']['max'], seed['risk'] * (1 - seed['crew'] * work) + self.risk.get(2, 0)))
+        return max(seed['risk'] * B['risk']['floorShare'], min(B['risk']['max'], seed['risk'] * (1 - seed['help'] * work) + self.risk.get(2, 0)))
 
     def shy(self, n):
         """The share risk takes off every check."""
@@ -239,15 +243,17 @@ class Run:
 
     def job(self, stage, i, misfit=False, rerun=False, again=False):
         s, self.at = S[stage], i
-        self.now, big = stage, self.staffing == 'big' and (stage, i) > (1, 1)
-        team = self.staffing == 'team' and self.left != stage and (stage, i) > (1, 1)
-        secs = seconds(stage, i, T['need'][stage - 1] if team else T['founder'] + (B['tasks']['big']['points'][stage - 1] if big else 0))
+        self.now, late = stage, (stage, i) > (1, 1)
+        big = self.staffing == 'big' and late
+        secs = seconds(stage, i, points(stage)) * (1 - B['tasks']['big']['time'] if big else 1)
         extra, base = 0, s['studyCost'][i] * self.city * (B['setbacks']['medium']['cost'] if again else 1) + (B['tasks']['big']['price'][stage - 1] if big else 0)   # a contract covers one step
-        need = T['need'][stage - 1]
-        self.cover[stage][i] = min(1, 1 if team else (T['founder'] + (B['tasks']['big']['points'][stage - 1] if big else 0)) / need)
+        solo, self.cover[stage][i] = B['tasks']['solo'], 0
+        if self.staffing != 'lean' and late and solo['price'][stage - 1] <= .06 * self.cash:     # like app/bot.js: somebody to cut the risk, if it is a small part of the money
+            base += solo['price'][stage - 1]
+            self.cover[stage][i] = solo['risk']
         tool = TOOL_AT.get((stage, i))
-        if tool and not big and tool not in self.tools:         # bought once and kept. An outsourced step does not need it
-            base += B['tools'][tool]
+        if tool and tool not in self.tools:                 # bought once, and it costs money every hour
+            base += B['tools'][tool]['price']
             self.tools.add(tool)
         if not rerun and self.r.random() < .35:     # a third of the supported options cost extra
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
@@ -255,7 +261,7 @@ class Run:
                 extra = 0                           # cannot afford it, so take the lean option and its risk
                 self.risk[max(2, stage)] += B['decisions']['weakRisk'][stage - 1]
         self.pay(base + extra, stage)
-        if self.r.random() * 100 < T['mishap']['base']:
+        if self.r.random() * 100 < T['mishap']:
             secs *= 1 + B['mishap']['delayShare'] * (.5 if self.r.random() < .5 else 1)
             self.gain(-B['mishap']['hype'])
             self.log['mishap'] += 1
@@ -388,20 +394,19 @@ def batch(args):
     return name, out
 
 
-TEAM = dict(staffing='team')   # hires as many as a step needs and pays them by the hour
 SCENARIOS = {
-    'careful, free': dict(profile='careful', **TEAM),
-    'average, free': dict(profile='average', **TEAM),
-    'reckless, free': dict(profile='reckless', **TEAM),
-    'careful, free, may sell and restart twice': dict(profile='careful', sales=2, **TEAM),
-    'average, free, may sell and restart twice': dict(profile='average', sales=2, **TEAM),
-    'careful, free, checks a few times a day': dict(profile='careful, relaxed', **TEAM),
-    'careful, free, borrows from shortcuts and confesses': dict(profile='schemer', **TEAM),
-    'careful, up to 1 rescue pack ($9.99)': dict(profile='careful', buyer='office', max_buys=1, **TEAM),
-    'average, up to 1 rescue pack ($9.99)': dict(profile='average', buyer='office', max_buys=1, **TEAM),
-    'average, up to 3 rescue packs ($9.99)': dict(profile='average', buyer='office', max_buys=3, **TEAM),
-    'careful, free, hires nobody': dict(profile='careful'),
-    'average, free, hires nobody': dict(profile='average'),
+    'careful, free': dict(profile='careful'),
+    'average, free': dict(profile='average'),
+    'reckless, free': dict(profile='reckless'),
+    'careful, free, may sell and restart twice': dict(profile='careful', sales=2),
+    'average, free, may sell and restart twice': dict(profile='average', sales=2),
+    'careful, free, checks a few times a day': dict(profile='careful, relaxed'),
+    'careful, free, borrows from shortcuts and confesses': dict(profile='schemer'),
+    'careful, up to 1 rescue pack ($9.99)': dict(profile='careful', buyer='office', max_buys=1),
+    'average, up to 1 rescue pack ($9.99)': dict(profile='average', buyer='office', max_buys=1),
+    'average, up to 3 rescue packs ($9.99)': dict(profile='average', buyer='office', max_buys=3),
+    'careful, free, only the must-haves': dict(profile='careful', staffing='lean'),
+    'average, free, only the must-haves': dict(profile='average', staffing='lean'),
     'average, a big ticket on every step, buys $99.99': dict(profile='average', staffing='big', buyer='estate', max_buys=99),
 }
 
@@ -419,8 +424,8 @@ EXACT = {'nothing goes wrong': {}, '1 medium': {'medium': 1}, '2 medium': {'medi
 
 def exact(runs=1500, seed=7):
     """Free play with an exact number of setbacks, so early bankruptcies cannot hide later ones."""
-    who = {'careful': dict(profile='careful', staffing='team'), 'average': dict(profile='average', staffing='team'),
-           'average + $9.99': dict(profile='average', staffing='team', buyer='office', max_buys=1)}
+    who = {'careful': dict(profile='careful'), 'average': dict(profile='average'),
+           'average + $9.99': dict(profile='average', buyer='office', max_buys=1)}
     jobs = [((w, k), dict(kw, luck=v), runs, seed) for w, kw in who.items() for k, v in EXACT.items()]
     with ProcessPoolExecutor(max_workers=4) as ex:
         return {k: sum(r[0] == 'approved' for r in rows) / len(rows) for k, rows in ex.map(batch, jobs)}
