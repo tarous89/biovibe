@@ -436,13 +436,14 @@ The order may still be chance. People over 45 click two to three times as often 
 | UK and others | United Kingdom, Ireland, Switzerland |
 | Central and North Europe | Germany, Netherlands, Belgium, Denmark, Sweden, Norway |
 
-**The same in every group:** people over 18, English, interest in biotech, the light and the dark ad together. Poland and the keyword "bio" are out. Each group has its own link, so companies are counted per group and the game records no country.
+**The same in every group:** people over 18, English, interest in biotech, the light and the dark ad together. Poland and the keyword "bio" are out. Each group has its own link, so companies are counted per group. Since the same night the game also keeps the country of each visit ([how](ANALYTICS.md)).
 
 **Metric and goal.** Cost per company in each group, compared at about 10 companies a group, or earlier when a group spends three times the average without one. Also watched: stages finished, and whether X still shows the dark ad enough.
 
 | Decision by the owner | Outcome |
 | --- | --- |
-| Compare three groups of countries, 26 December 2026 | Starts at 08:00 UTC, when the two earlier groups end |
+| Compare three groups of countries, 26 December 2026 | Starts at 08:00 UTC |
+| Pause the earlier ads right away, 26 December 2026 | Paused at 00:45 UTC. No ads until 08:00 UTC |
 
 ## Ideas for later
 
