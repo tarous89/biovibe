@@ -522,3 +522,15 @@ Ours, from the first look: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 
 | Offer | 10% more an hour, or the person leaves for good. Nobody leaves before the player has answered |
 | Who | Players who signed up after the sign-up page said so, or switched it on. Names typed by other players are never in an email |
 | Footer | Owner, 26 December 2026: no legal footnote, no explanation why it was sent, no company name and address in ANY email, the order confirmation too. One small line stays: do not forward it, and the link to stop them. Name and address are on the terms and privacy pages |
+
+## Five fixes, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| After hiring | Owner: when a step needs people, the player comes back to the same page of the step. It opens at once, before any news card, also when they went to hire from another page |
+| Job offers | Owner: nobody is selected in advance, the player selects |
+| Running step | Owner: every way to save time has its short description, such as "Freelance animal keeper, slightly biased". Second look: nothing below it, no details and no "In real life" |
+| After the CVs | Owner: the text only explains why somebody dropped out. No words about discounts or pay there. How hype lowers what people ask for stands on the Hype page |
+| Places on the map | Owner: better graphics when a place opens. Ours: every place opens a room with people in it, as wide as the phone |
+
+Ours: places show strangers behind the desk, never somebody who works for the player. Investors are the ones who would invest now.
