@@ -34,7 +34,7 @@ const Start = (() => {
   }
 
   /* ---------- before the game is there ---------- */
-  const sid = Math.random().toString(36).slice(2, 12).padEnd(4, '0'), my = { JOKES, MESSAGES, PAGES, GEAR, sid, ad, tried, html, drawn: null, arm: undefined, ready() {} };
+  const sid = Math.random().toString(36).slice(2, 12).padEnd(4, '0'), my = { JOKES, MESSAGES, PAGES, GEAR, sid, ad, tried, html, drawn: null, arm: undefined, ready() {}, done() {} };
   // Two records that must not wait for the game: the page stood on the screen, and somebody tapped before the game was there.
   const tell = (n, name, data) => { if (!/^http/.test(location.protocol)) return; try { fetch('/v1/events', { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sid, events: [{ n, t: Date.now(), name, data }] }) }).catch(() => {}); } catch (e) {} };
   let d = null; try { d = JSON.parse(localStorage.getItem('biovibe.v4')); } catch (e) {}
@@ -43,9 +43,18 @@ const Start = (() => {
   if (!F.arm) try { const k = sessionStorage.getItem('biovibe.arm'); if (!d && PAGES.includes(k)) F.arm = k; } catch (e) {} // a reload before the game was there keeps the words
   document.body.classList.toggle('night', dark); root.innerHTML = my.drawn = html(F, !!d); root.dataset.tab = 'land0'; my.arm = F.arm; try { if (F.arm) sessionStorage.setItem('biovibe.arm', F.arm); } catch (e) {}
   tell(0, 'page_shown', { ms: Math.round(performance.now()), seen: !document.hidden, page: ad() && !tried() && F.arm || undefined, look: `pixel-${dark ? 'dark' : 'light'}`, width: innerWidth, height: innerHeight, touch: matchMedia('(pointer: coarse)').matches, utm: q('utm_source').slice(0, 40) || undefined, campaign: q('utm_campaign').slice(0, 40) || undefined, ad: q('utm_content').slice(0, 40) || undefined });
+  // How far loading gets, for those whose game never comes up: they left, it took more than eight seconds, or a file broke. Nothing is sent once the game is there.
+  { const t = { files: 0 }, name = u => String(u || '').replace(/^.*\/|\?.*$/g, '').slice(0, 40), state = more => ({ ...t, at: name([...document.scripts].at?.(-1)?.src), ms: Math.round(performance.now()), net: navigator.connection?.effectiveType, ...more }), sent = {};
+    const send = (n, what, more) => { if (sent[what]) return; sent[what] = 1; tell(n, what, state(more)); };
+    const mine = u => String(u || '').startsWith(location.origin), file = e => /script/i.test(e.target?.tagName) && mine(e.target.src) ? name(e.target.src) : '', loaded = e => { const f = file(e); if (f) t.files++; };
+    const broke = e => { const f = file(e); if (f) send(900001, 'load_failed', { file: f }); else if (e.message && mine(e.filename)) send(900001, 'load_failed', { why: String(e.message).slice(0, 120), file: name(e.filename) }); };
+    const left = () => { if (document.hidden) send(900002, 'load_left', { drawn: t.drawn }); }, gone = () => send(900002, 'load_left', { drawn: t.drawn }), slow = setTimeout(() => send(900003, 'load_slow', {}), 8000);
+    document.addEventListener('load', loaded, true); addEventListener('error', broke, true); document.addEventListener('visibilitychange', left); addEventListener('pagehide', gone);
+    my.done = () => { my.done = () => {}; clearTimeout(slow); document.removeEventListener('load', loaded, true); removeEventListener('error', broke, true); document.removeEventListener('visibilitychange', left); removeEventListener('pagehide', gone); };
+    my.drew = () => { t.drawn = true; }; }
   let want = null;
   const tap = e => { const b = e.target.closest('[data-act]'); if (!b) return; if (!want) tell(1, 'early_tap', { act: b.dataset.act, ms: Math.round(performance.now()) }); want = b.dataset.act; if (want === 'start') { b.textContent = 'Opening…'; b.setAttribute('aria-busy', 'true'); } };
   root.addEventListener('click', tap);
-  my.ready = () => { my.ready = () => {}; root.removeEventListener('click', tap); if (!want) return; const b = root.querySelector(`[data-act=${want}]`); if (want === 'start') { b.textContent = ad() ? 'Start your biotech' : 'Start as a guest'; b.removeAttribute('aria-busy'); } b.click(); };
+  my.ready = () => { my.ready = () => {}; my.drew(); root.removeEventListener('click', tap); if (!want) return; const b = root.querySelector(`[data-act=${want}]`); if (want === 'start') { b.textContent = ad() ? 'Start your biotech' : 'Start as a guest'; b.removeAttribute('aria-busy'); } b.click(); };
   return my;
 })();

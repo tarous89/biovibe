@@ -809,7 +809,7 @@ async function boot() {
   { const th = new URLSearchParams(location.search).get('theme'); delete opts.style; delete opts.room; if (!opts.chose && (th === 'dark' || th === 'light')) opts.dark = th === 'dark'; applyLook(); }
   const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render(); Start.ready();
   const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
-  log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), seen: !document.hidden, code, look: lookName(), page: S || b?.company ? undefined : counted(), ...office.origin() }); Net.sendEvents();
+  log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), seen: !document.hidden, code, look: lookName(), page: S || b?.company ? undefined : counted(), ...office.origin() }); Start.done(); Net.sendEvents();
   if (b?.me) shows.in = b.me.landscape !== false; if (b?.names) { names = b.names; if ((page === 'land' || page === 'found' && !F.step) && !F.typed && !S) F.name = fresh_(); }
   if (b) { if (b.company) { if (!S || was !== b.company.id || !Net.waiting) S = b.company.state; } else if (S && was) { S = null; page = 'land'; } }
   else if (b === null && was && S && !Net.local) S = null;

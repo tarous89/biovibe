@@ -80,7 +80,7 @@ async function store(c, pid, row, s, news) {
 /* ---------- what the browser tells about playing ---------- */
 // Alongside, one line per visit is kept up to date. That is all the counting that happens while people play.
 // What start.js tells before the game is there. It makes no visit of its own, so visitors are counted as before: from the moment the game runs.
-const EARLY = ['page_shown', 'early_tap'];
+const EARLY = ['page_shown', 'early_tap', 'load_failed', 'load_left', 'load_slow'];
 const DEVICE = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' };
 function visitOf(ok) {
   const v = { ms: 0, screen: null, device: null, source: null, campaign: null, founding: 0 };
