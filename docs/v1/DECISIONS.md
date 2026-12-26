@@ -445,6 +445,7 @@ The owner pitched to two investors and got the same game twice. They asked for d
 | Topic | Decision |
 | --- | --- |
 | Why | The owner felt there is too much text and likes the “In real life” lines. Half of the result cards were open long enough for the title and the joke, one in nine long enough for everything |
-| Decisions | Owner: intro behind an “i”, one short line per option, the price as a tag, a different icon for each option |
+| Decisions | Owner: intro behind an “i”, one short line per option, the price as a tag, a different icon for each option, on the right. No phone icons: asking somebody opens under the option that is picked |
 | Result card | Owner: verdict and joke become one text, so that only “In real life” stays as an additional note |
 | Running task | Owner: the button “Do your part” is outdated, the ways to go faster are right. Built with the new resources, not here |
+| Release | The owner said on 26 December: release, after a test merge showed that nothing is lost when the new resources follow. Live as full-v27: compare decisions and result cards before and after it |
