@@ -436,7 +436,7 @@ The owner felt that some games have bugs, and asked to find out where players dr
 
 | Found | Done |
 | --- | --- |
-| Since the helpers of 25 December the jobs 1.3 to 1.5 often end before their game does: 25 of 39 plays. The time won was lost | The time won now shortens the next job, in any stage, once (`ahead` in the engine). “The waiting room” and “Freedom to operate” are shorter |
+| Since the helpers of 25 December the jobs 1.3 to 1.5 often end before their game does: 25 of 39 plays. The time won was lost | The time won now shortens the next job, in any stage, once (`early` in the engine; `ahead` is the stage the stock market has paid for). “The waiting room” and “Freedom to operate” are shorter |
 | “Six hospitals”: a finger that cut a corner lost the truck | The truck follows |
 | “Disease dating”: “I have seen enough” was partly below the edge on most phones, and nobody learned why they got one star | It fits from 640 pixels on. At the end the game says which question counted |
 | “Legal is typing”: 12 of 23 got one star without seeing what was wrong | The last page crosses out the false words and shows the true ones |

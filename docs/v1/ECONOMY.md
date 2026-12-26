@@ -108,13 +108,13 @@ If the next study cost cannot be paid, nobody would invest any more and going pu
 | Early Inheritance | Marie Antoinetworth | $49.99 | $25,000,000 | 86% | 77% |
 | The Whole Estate | Beff Jezos | $99.99 | $80,000,000 | 99% | 83% |
 
-The amounts are the owner's and the same at every stage. The two last columns are the share of companies that reach approval, 100 each through the real rules of full-v22; the same companies without a pack reach 57% and 42%. All five packs are for sale from the start. The funny names stand only in the game, never on the payment page, the receipt or in an ad. What is left from a closed company moves on with the same amount.
+The amounts are the owner's and the same at every stage. The two last columns are the share of companies that reach approval, 100 each through the real rules of full-v23; the same companies without a pack reach 57% and 42%. All five packs are for sale from the start. The funny names stand only in the game, never on the payment page, the receipt or in an ad. What is left from a closed company moves on with the same amount.
 
 ## Simulation results
 
 ### Through the real rules
 
-`app/bot.js`, 100 companies each, with the rules and prices of full-v22 (risk and instruments, [RISK.md](RISK.md)). Nobody buys a pack. Hours include the time until the player comes back.
+`app/bot.js`, 100 companies each, with the rules and prices of full-v23 (risk and instruments, [RISK.md](RISK.md)). Nobody buys a pack. Hours include the time until the player comes back.
 
 | How the company works | Careful, approved | Average, approved | Hours to approval |
 | --- | ---: | ---: | ---: |
@@ -168,7 +168,7 @@ What one bad event does, with the number of setbacks fixed in advance (750 runs 
 
 ## Opening choices
 
-Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. Before full-v22, all 60 affordable combinations landed between 42% and 50% for a careful player, so the choice is about style. The values are in `start` in [balance.json](balance.json).
+Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. Before full-v23, all 60 affordable combinations landed between 42% and 50% for a careful player, so the choice is about style. The values are in `start` in [balance.json](balance.json).
 
 ## Limits of the model
 

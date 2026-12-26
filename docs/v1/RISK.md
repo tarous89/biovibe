@@ -1,6 +1,6 @@
 # Risk, and in-house or outsourced
 
-Asked for by the owner on 26 December 2026, built since full-v22. The numbers are in [balance.json](balance.json) under `risk`, `tools`, `investors.seed` and `odds`.
+Asked for by the owner on 26 December 2026, built since full-v23. The numbers are in [balance.json](balance.json) under `risk`, `tools`, `investors.seed` and `odds`.
 
 ## What the meters do
 
@@ -45,15 +45,15 @@ A fee never depends on whether the company owns the equipment.
 
 - Bought once, no running costs, kept for the next drug. Buying costs at most half of outsourcing, `app/check.js` checks it.
 - To buy it, the company needs an employee of that department.
-- Freelancers cost more since full-v22, up to the owner's limit of $500,000. Steps without equipment: stage 1 and 3.3.
+- Freelancers cost more since full-v23, up to the owner's limit of $500,000. Steps without equipment: stage 1 and 3.3.
 - The park shows an empty plot with the outline until it is bought. Then it stands next to the garage, or inside the building.
 - Companies from before own the equipment of the stages they have reached.
 
 ## Money
 
-Rounds are 17% bigger than in full-v21, to make up for the higher risk. Wins without buying anything, played by the bots through the real rules:
+Rounds are 17% bigger than in full-v22, to make up for the higher risk. Wins without buying anything, played by the bots through the real rules:
 
-| | full-v21 | Now |
+| | full-v22 | Now |
 |---|---|---|
 | Careful | 48% | 50% |
 | Average | 46% | 42% |

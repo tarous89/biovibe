@@ -213,7 +213,7 @@ def check_money():
     c = lambda k, who='careful': e[who, k]
     assert c('nothing goes wrong') >= .97 and c('1 medium') >= .95 and c('2 medium') >= .8
     assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .88
-    # Since full-v22 the model stands for somebody who signs no contracts and keeps more money. The bots in app/check.js, who do, win about 10 points less.
+    # Since full-v23 the model stands for somebody who signs no contracts and keeps more money. The bots in app/check.js, who do, win about 10 points less.
     assert c('2 bad') <= .32 and c('1 dead drug + 1 bad') <= .46
     assert c('1 bad', 'average') < .6 and c('1 bad', 'average + $9.99') > c('1 bad', 'average') + .03, 'a small pack helps, it does not save'
     s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
