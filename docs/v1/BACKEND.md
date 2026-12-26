@@ -99,7 +99,7 @@ All paths are under `/v1`. Writes carry an idempotency key and the expected comp
 ### Rules every command follows
 
 1. Lock the player, then the company, balances and jobs in a fixed order. A repeated key returns the first answer. The same key with different content is refused.
-2. First bring the company up to the current server time: finish jobs, apply delays, fade hype for the hours in which work was running. The worker and a returning player use the same code.
+2. First bring the company up to the current server time: finish jobs, apply delays, fade hype for the time since the player's last action. The worker and a returning player use the same code.
 3. Check the revision, then write the change, ledger lines, badges, feed entry and outbox effects in one transaction.
 4. Never accept an amount, time, result, score or eligibility from the browser.
 5. A readout is drawn once per drug, stage and attempt. Paying, reconnecting or reloading cannot draw it again.

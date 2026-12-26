@@ -128,12 +128,7 @@ class Run:
         if (end % day) > self.p['awake'] * H:      # finished while asleep, continue in the morning
             end = (end // day + 1) * day
         self.pay_team((end - self.clock) / H)
-        left = seconds / H                          # hype fades only while work is running, so sleep is free
-        while left > 0 and self.hype > 0:           # the higher the hype, the faster people forget
-            per = next(b['hoursPerPoint'] for b in reversed(B['hype']['decay']) if self.hype >= b['from'])
-            step = min(left, per)
-            self.gain(-step / per)
-            left -= step
+        self.gain(-((end - self.clock) // (B['hype']['fadeHours'] * H)))  # one point for every 6 hours without an action, also at night
         self.clock = end
 
     def pay_team(self, hours):

@@ -117,7 +117,7 @@ Through the real rules, 600 companies each, with backstories that real players p
 
 Hype runs from 0 to 100. It brings investors, fewer refusals and a small [discount on new people](TEAMS.md#hiring-and-letting-go).
 
-It fades only while work is running, and faster the higher it is: one point every 48 minutes below 50, every 24 minutes from 50, and every 12 minutes from 75. News gets old: that is the brake on hype, now that raising money adds to it. Faster teams therefore keep more hype. Every choice changes it. Decisions give −3 to +4, reports 1 to 3, a pitch −1 or +1, one in-game post per stage 2 or more, and finishing a stage 3 to 8. In the simulation, careful players sign four to five investors in most stages.
+It fades by one point for every 6 hours since the player's last action, at every level, whether or not work is running or the player is there (`hype.fadeHours`; owner, 26 December 2026). Every action starts the 6 hours again: a decision, a hire, a pitch, a small game. Opening the app, reading a card or changing a setting does not. Only the hype page says so. Every choice changes it. Decisions give −3 to +4, reports 1 to 3, a pitch −1 or +1, one in-game post per stage 2 or more, and finishing a stage 3 to 8. In the simulation, careful players sign four to five investors in most stages.
 
 ## Short of money, and lucky
 
@@ -169,7 +169,7 @@ The amounts are the owner's and the same at every stage. The two last columns ar
 
 With 100 companies a difference of less than 14 points can be chance. The last player ran out of money in 46 of 100 companies. Only the team is lost then, but a lost team also means more risk.
 
-- **Alone is possible, slow and risky.** Hype fades over so many hours, so fewer investors sign, and nobody takes the risk down.
+- **Alone is possible, slow and risky.** Nobody takes the risk down.
 - **A team is the normal way.** About 28 people at the peak.
 - **Big tickets buy time, not safety.** From free money they cost wins.
 

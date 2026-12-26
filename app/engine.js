@@ -396,12 +396,11 @@ const Engine = ((C, B, EV) => {
   }
 
   /* ---------- time ---------- */
-  // Hype fades only while work is running, and faster the higher it is.
+  // Hype fades by one point for every B.hype.fadeHours since the player's last action, whether or not work is running or the player is there. fade: the time since then that has not cost a point yet.
   function pass(s, to) {
-    if (to <= s.clock) return; if (Object.keys(s.jobs).length) s.fade += to - s.clock;
+    if (to <= s.clock) return; if (!s.end) s.fade += to - s.clock;
     const due = burn(s) * (to - s.clock) + s.frac, x = Math.floor(due / HOUR); s.frac = burn(s) ? due % HOUR : 0; s.clock = to; if (x) drain(s, x);
-    for (;;) { const per = B.hype.decay.filter(d => s.hype >= d.from).pop().hoursPerPoint * H; if (s.fade < per || s.hype <= 0) break; s.fade -= per; gain(s, -1); }
-    if (s.hype <= 0) s.fade = 0;
+    const per = B.hype.fadeHours * H, lost = Math.floor(s.fade / per); if (lost) { s.fade -= lost * per; gain(s, -lost); }
   }
   const fits = (s, e, n) => e.stages[0] <= n && n <= e.stages[1] && (!e.modalities || e.modalities.includes(tech(s) === 'novel' ? 'small' : tech(s)));
   function daily(s, n) { // an everyday card the player has not seen lately
@@ -686,10 +685,12 @@ const Engine = ((C, B, EV) => {
       if (a.k === 'finish' && j) { j.hit = j.card = 0; j.total = Math.max(1, (t - j.start) / 1000); j.due = t; } else if (a.k === 'trouble' && j) j.hit = t; else if (a.k === 'hype') gain(s, 20); else if (a.k === 'cash') add(s, 'Playtest money', mediumRound(s, Math.max(2, focus(s) || 2)));
     }
   };
+  // Reading, a card that shows itself and a setting are not actions: hype goes on fading.
+  const QUIET = ['seen', 'offered', 'keep', 'tool'];
   // Returns what the action did. Throws a readable reason when it is not possible, and then nothing has changed.
   function run(s, now, name, args = {}, roll, tools) {
     need(Object.hasOwn(DO, name), 'Unknown action.'); need(!s.end || name === 'seen', 'This company has ended.'); const before = tick(s, now);
-    const got = DO[name](s, now, args, roll || (k => chance('local' + s.seed, k)), tools); const after = tick(s, now); return { got, before, after };
+    const got = DO[name](s, now, args, roll || (k => chance('local' + s.seed, k)), tools); if (!QUIET.includes(name)) s.fade = 0; const after = tick(s, now); return { got, before, after };
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 

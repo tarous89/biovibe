@@ -573,3 +573,12 @@ Later the same evening, the owner on the founding steps: $300K is barely enough 
 | Offers | Ours: a yes becomes an offer that the player signs or turns down. It stays the same until the stage is over |
 | Selling the drug | Owner: out for now, it was a way out without a grant or a pack. Perhaps later for advanced players. A careful player who used it won 57 of 100 companies, without it 44 |
 | Text on the runway page | The page said equipment sells for half the price. It is 10%, and the page now says so |
+
+## Hype fades slowly, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Speed | Owner: 1 hype every 6 hours without action, also while the player is away. It replaces the three speeds of 12 to 48 minutes that counted only while work was running |
+| What counts as an action | Ours: everything the player does in the company. Opening the app, reading a card and the setting for bought money do not count |
+| Where it says so | Owner: only on the hype page, very short |
+| Effect | Simulated, 1,000 companies each with backstories of real players: careful players win 49 instead of 45 of 100, average ones 17 instead of 14. Away for about 8 hours after every step: 40 instead of 37, and 11 as before. Fewer founders are fired: average 0.3 instead of 1.4 |

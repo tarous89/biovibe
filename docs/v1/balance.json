@@ -34,7 +34,7 @@
   "firing": {"hype": 3, "others": 1, "risk": [4, 4, 5, 6, 6, 7, 8, 8, 9, 9]},
   "windfalls": {"fromStage": 2, "chancePerStage": 20, "maxPerStages": 2, "hype": [3, 6], "waitCut": 0.5},
   "mishap": {"delayShare": 0.20, "hype": 1},
-  "hype": {"decay": [{"from": 0, "hoursPerPoint": 0.8}, {"from": 50, "hoursPerPoint": 0.4}, {"from": 75, "hoursPerPoint": 0.2}], "fadesOnlyWhileWorking": true, "investor": 1},
+  "hype": {"fadeHours": 6, "investor": 1},
   "backup": {"stage3": 0.5},
   "rounds": {"missedPitch": 0.5, "repeatMilestone": 0.52},
   "decisions": {
