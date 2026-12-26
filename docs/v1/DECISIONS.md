@@ -434,9 +434,9 @@ Ours, not the owner's: the limit of 31 employees for the headquarters, two weeks
 
 The owner about the first version of the page: focus on the two options, show the team and equipment each needs, say that in-house stays for later steps, and explain the cost called "Study".
 
-- The page asks only in-house or outsource. Risk is gone from it.
-- Each option lists its equipment, its people and how long the company keeps them, with price and time.
-- "Study" was the cost of the step itself. It is now named after what it pays for, such as "Animals and lab tests" (`C.items`), in one list with a total. The company's books use the same names.
+- The page asks only in-house or outsource. Each option says what it brings, how long the company keeps it, the full price and the time.
+- No separate list of costs (the owner, later that day: “redundant”). One row for each resource with its price and a label: required, saves time, lowers risk.
+- "Study" was the cost of the step itself. It is now named after what it pays for, such as "Animals and lab tests" (`C.items`), and the company's books use the same names.
 - The in-laws and their packs stay as they are.
 
 ## Review of the small games, 26 December 2026
