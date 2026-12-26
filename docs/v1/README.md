@@ -32,7 +32,7 @@ Data files: [balance.json](balance.json) holds every number, [events.json](event
 | Hype and risk | Every choice changes both. The effect stays hidden until the choice is made. Risk is stored with its cause and can come back as a setback. |
 | Setback effects | Two only. Hype drops, and work has to be repeated. Repeating work costs money and time. |
 | Money | A free player who decides well and has no bad luck can finish. One bad event is survivable with luck. Two usually are not. |
-| Fundraising | No rounds. Raise at any time from whoever the score unlocks, the average of evidence and hype. Five investments per stage, one investor always says yes. Going public from a score of 70. |
+| Fundraising | No rounds. Raise at any time from whoever the score unlocks, the average of evidence and hype. Five investments per stage, one investor always says yes. Going public from a score of 65. |
 | Grants | Switched off for now, kept for later. When the money is gone, up to stage 6: hours of waiting instead of cash, at most twice. |
 | Packs | US$4.99, 9.99, 19.99, 49.99 and 99.99 for $1M, $3M, $8M, $25M and $80M of game cash, the same at every stage. |
 | Sharing | Every event, setback and achievement can be shared as its own picture. The link always opens the game. |

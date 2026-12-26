@@ -2,7 +2,7 @@
 // Stages 2 to 10: story1.js, story2.js, story3.js (first, second and third drug) and people.js.
 // {tech} {drug} {target} {ind} are filled in from what the player has chosen so far.
 const CONTENT = {
-  version: 'full-v36',
+  version: 'full-v37',
   play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2, calls: 2, asked: 0.75 }, // asked: 7.1 goes faster when patients were asked in 1.3
 
   blurbs: {
@@ -303,7 +303,7 @@ const CONTENT = {
       end: [['Very organic', 'Three architects have resigned. The model was already painted.'], ['Visionary from a distance', 'They will show it from a distance.'], ['A perfect plan', 'It will be ready in 2030. The year 2030 has been postponed.']],
       real: 'A real city was planned as one line, 170 km long. In 2024 it was reported that only 2.4 km would be ready by 2030.', again: 'Your last plan won a prize. Nobody has built it.',
       yes: ['The money arrived by helicopter. The helicopter was part of the presentation.', 'They have named an island after your drug. The island is planned for 2040.'], no: ['They have reduced your round from 170 kilometers to 2.4.', 'They sent half, and a very large book about the other half.'] },
-    { id: 'market', level: 70, market: true, name: 'The stock market', type: 'IPO', face: 99, game: 'bells', sub: 'New shares for more strangers', line: 'I read the headline. I react before the end of it.',
+    { id: 'market', level: 65, market: true, name: 'The stock market', type: 'IPO', face: 99, game: 'bells', sub: 'New shares for more strangers', line: 'I read the headline. I react before the end of it.',
       end: [['It went “dunk”', 'The price fell. Then it asked what the company does.'], ['One proud ding', 'The price rose by one ding.'], ['Trading is open', 'You were worth a billion for eleven minutes. There is a photo.']],
       real: 'Trading days in New York really start and end with a bell. Companies that go public are often invited to ring it.', again: 'The market has forgotten everything since last time. It feels wonderful.',
       yes: ['You rang a bell. The price went up, down and home.', 'They bought more of you. The price nodded and lay down.'], no: ['It fell four percent because of your tie.', 'They bought anyway and complained in the comments.'] }

@@ -582,3 +582,15 @@ Later the same evening, the owner on the founding steps: $300K is barely enough 
 | What counts as an action | Ours: everything the player does in the company. Opening the app, reading a card and the setting for bought money do not count |
 | Where it says so | Owner: only on the hype page, very short |
 | Effect | Simulated, 1,000 companies each with backstories of real players: careful players win 49 instead of 45 of 100, average ones 17 instead of 14. Away for about 8 hours after every step: 40 instead of 37, and 11 as before. Fewer founders are fired: average 0.3 instead of 1.4 |
+
+## Hype hardly goes beyond 80, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Ceiling | Owner: hype should hardly go beyond 80, so that the late game is tense again. The 6 hours stay |
+| How | Ours: the more hype there is, the less anything adds, from 60 on, and nothing from 81 on. Losses count in full. A company that already had more keeps it until it fades. Cards show what was really added |
+| Text | Ours: one more short sentence on the hype page, because a good choice can now show +1 instead of +3 |
+| Stock market | Ours: opens at a score of 65 and pays in full from 75, instead of 70 and 80. With less hype those came a stage or two later, and whoever listed at once ran out of money in stage 9 |
+| Board | Ours: hype has to be 10 points above risk, instead of 20. With 20 the board would have fired 6 instead of 2 of 100 average founders, and the owner wants that to be rare |
+| Effect | Simulated, 1,000 companies each: careful players win 46 of 100, average ones 15, as before hype faded slowly (45 and 14). Above 80 at 4 of 100 steps of careful players, before 64. Fired: careful 0.5, average 1.9 of 100. Every investor stays within reach. Of careful players 51 instead of 73 of 100 meet the Sovereign Dune Fund, the last one |
+| Card “Worth a billion on paper” | Ours: comes at 75 hype before stage 5 instead of 90, which nobody would reach any more |

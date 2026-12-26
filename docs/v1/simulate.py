@@ -108,7 +108,11 @@ class Run:
         self.hype_at = {}
 
     def gain(self, x):
-        self.hype = max(0, min(100, self.hype + x))
+        hard, left = B['hype']['hard'], max(0, x)   # the more there is, the less anything adds, as gain() in app/engine.js
+        while left > 0:
+            self.hype += min(1, left) * max(0, min(1, (hard['top'] - self.hype) / (hard['top'] - hard['from'])))
+            left -= 1
+        self.hype = max(0, min(100, self.hype + min(0, x)))
 
     def move(self, stage, effect, factor=1):
         """Every choice changes hype at once and leaves risk for the next readout. Stage 1 counts in stage 2."""

@@ -233,7 +233,7 @@ def check_money():
     assert 12 <= s['careful, free']['timer_hours'] <= 24
     assert s['careful, free, only the must-haves']['approved'] > .12, 'possible without any contract'
     # Who owns the company (owner, 26 December 2026)
-    q = bal['equity']; assert (q['employee'], q['employees'], q['floor'], q['control'], q['gap']) == (1, 10, 10, 50, 20) and q['leave'] == {'perPoint': 20000, 'least': 500000} and q['investors']['market'] == 10
+    q = bal['equity']; assert (q['employee'], q['employees'], q['floor'], q['control'], q['gap']) == (1, 10, 10, 50, 10) and q['leave'] == {'perPoint': 20000, 'least': 500000} and q['investors']['market'] == 10
     assert bal['sale']['maxPerCompany'] == 0, 'selling the drug is switched off'
     # Selling the drug pays less than the grants, so it does not replace them.
     free = None

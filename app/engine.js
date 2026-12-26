@@ -70,7 +70,7 @@ const Engine = ((C, B, EV) => {
     return [...one, ...all.filter(o => !one.includes(o))].slice(0, 3).sort((a, b) => a.roll - b.roll);
   }
   function christen(s, now, roll) {
-    need(nameless(s), 'This drug can’t get a name now.'); need(Number.isInteger(roll) && roll >= 0 && roll < TRIES, 'Pick one of the names.'); s.drug.roll = roll; s.drug.name = generic(s); const k = mouthful(s.drug.name), h = B.naming.hype[k]; gain(s, h);
+    need(nameless(s), 'This drug can’t get a name now.'); need(Number.isInteger(roll) && roll >= 0 && roll < TRIES, 'Pick one of the names.'); s.drug.roll = roll; s.drug.name = generic(s); const k = mouthful(s.drug.name), h = gain(s, B.naming.hype[k]);
     return { h, r: 0, out: [feed(s, now, 'named', 'drug', { was: s.drug.code, k, h })] };
   }
   const asset = s => C.assets[s.pick[2]], tech = s => C.tech[s.pick[2]], story = s => (s.drug.no - 1) % 3;
@@ -164,7 +164,12 @@ const Engine = ((C, B, EV) => {
   const add = (s, label, x) => { s.cash += x; if (s.paid > s.cash) { dip(s, Math.max(0, s.cash)); s.paidUsed = 1; } if (label === null) return; s.books.push([label, x]); if (s.books.length > 400) { const [a, b] = s.books.splice(0, 2); s.books.unshift(['Earlier', a[1] + b[1]]); } };
   // Pay, rent and equipment run by the hour and stand in the books as one line.
   const PAY = 'Running costs', drain = (s, x) => { const b = s.books.find(b => b[0] === PAY); if (!b) return add(s, PAY, -x); add(s, null, -x); b[1] -= x; };
-  const gain = (s, x) => { s.hype = clamp(s.hype + x, 0, 100); };
+  // The more hype there is, the less anything adds: from B.hype.hard.from on every point counts for less, and at B.hype.hard.top for nothing. Losses count in full.
+  // Returns what the player sees: by how much the number on the screen moves.
+  const gain = (s, x) => {
+    if (x <= 0) { s.hype = clamp(s.hype + x, 0, 100); return x; } const { from, top } = B.hype.hard, was = Math.round(s.hype);
+    for (; x > 0; x--) s.hype += Math.min(1, x) * clamp((top - s.hype) / (top - from), 0, 1); s.hype = clamp(Math.round(s.hype * 100) / 100, 0, 100); return Math.round(s.hype) - was;
+  };
   const lite = (s, n) => s.drug.lite && n === 3 ? B.backup.stage3 : 1;
   const study = (s, n, i, extra) => Math.ceil(ST(n).studyCost[i] * s.city * lite(s, n) * (s.st[n]?.redo && s.st[n].i === i ? B.setbacks.medium.cost : 1)) + (extra ? Math.ceil(ST(n).studyCost[i] * B.decisions.fundedShare) : 0);
   const funded = (s, n, i, k) => !(n === 1 && i < 2) && !!options(s, n, i).find(o => o[0] === k)?.[3];
@@ -267,7 +272,7 @@ const Engine = ((C, B, EV) => {
   }
   const odds = (s, n) => { const o = ST(n).odds, k = s.st[n].rep ? B.setbacks.repeatOdds : 1; return { medium: o.medium ? Math.round(risk(s, n) * B.risk.bites) : 0, bad: o.bad * k, kill: o.kill * k, risk: risk(s, n) }; };
   // Every move changes hype at once and leaves a named cause for later.
-  function move(s, n, [h, r], label, more) { gain(s, h); cause(s, n, label, r, more); return { h, r }; }
+  function move(s, n, [h, r], label, more) { h = gain(s, h); cause(s, n, label, r, more); return { h, r }; }
 
   /* ---------- cards ---------- */
   function feed(s, now, kind, key, more = {}) {
@@ -359,7 +364,7 @@ const Engine = ((C, B, EV) => {
     if (redo) ok = st.choices[i].ok;
     else if (o[4] === 'short') { // looks great, pays now, goes into the closet
       const e = event[J.cut]; bill = Math.round(ST(n).studyCost[i] * B.shortcuts.saves); ok = null;
-      add(s, `${id} shortcut`, bill); gain(s, B.shortcuts.hype); s.cuts++; s.closet.push({ id: J.cut, step: id, stage: e.bite.stage, sev: e.bite.severity, gift: bill, label: o[1] }); got = { h: B.shortcuts.hype, r: 0, closet: true, cash: bill };
+      add(s, `${id} shortcut`, bill); const up = gain(s, B.shortcuts.hype); s.cuts++; s.closet.push({ id: J.cut, step: id, stage: e.bite.stage, sev: e.bite.severity, gift: bill, label: o[1] }); got = { h: up, r: 0, closet: true, cash: bill };
     } else { const fx = effect(o[4], n), l = later(s, n, i, o); ok = fx.sound; got = move(s, n, [st.rep ? 0 : fx.hype, fx.risk], `${id} You chose “${o[1]}”`, fx.risk > 0 ? { step: id, later: l } : null); }
     if (!redo) { st.choices[i] = { choice, ok, style: o[4], ...got }; s.hist[id] = { choice, ok, style: o[4] }; if (J.flag?.[choice]) s.drug[J.flag[choice]] = true; }
     const key = `${s.drug.no}.${id}.${st.tries}`, hit = draw(s, 'hit' + key) * 100 < q.risk, ms = q.seconds * 1000, last = isLast(s, n);
@@ -426,7 +431,7 @@ const Engine = ((C, B, EV) => {
       if (s.end) break;
     }
     pass(s, now);
-    if (s.hype >= 90 && s.peak <= 4 && !s.end) out.push(badge(s, now, 'paper'));
+    if (s.hype >= 75 && s.peak <= 4 && !s.end) out.push(badge(s, now, 'paper'));
     return out.filter(Boolean);
   }
   function finish(s, at, j) {
@@ -439,7 +444,7 @@ const Engine = ((C, B, EV) => {
   }
   const openStage = (s, n) => { s.st[n] = fresh(); s.peak = Math.max(s.peak, n); };
   function clear(s, at, n) {
-    const st = s.st[n], out = [], h = ST(n).completionHype; st.done = at; st.ready = 0; delete s.causes[at2(n) === n ? n : 0]; gain(s, h);
+    const st = s.st[n], out = [], h = gain(s, ST(n).completionHype); st.done = at; st.ready = 0; delete s.causes[at2(n) === n ? n : 0];
     if (n === LAST) return win(s, at, h);
     const key = 'stage_' + n; out.push(s.badges[key] && !s.badges[key].lost ? feed(s, at, 'clear', key, { h, stage: n }) : badge(s, at, key, { h, stage: n }));
     if (n === 4 && s.drug.no > 1) out.push(badge(s, at, 'phoenix'));
@@ -485,7 +490,7 @@ const Engine = ((C, B, EV) => {
     if (n >= B.windfalls.fromStage && s.wind <= n - B.windfalls.maxPerStages && r('wind') * 100 < B.windfalls.chancePerStage && EV.some(e => e.kind === 'windfall' && fits(s, e, n))) {
       s.wind = n; const e = pick('windfall', 'gift'), j = Object.values(s.jobs)[0];
       if (j && r('half') < 0.5) { const back = Math.round(Math.max(0, j.due - now) * B.windfalls.waitCut); j.due -= back; j.total -= back / 1000; out.push(feed(s, now, 'windfall', e.id, { saved: back, stage: n })); }
-      else { const [a, b] = B.windfalls.hype, h = a + Math.floor(r('much') * (b - a + 1)); gain(s, h); out.push(feed(s, now, 'windfall', e.id, { h, stage: n })); }
+      else { const [a, b] = B.windfalls.hype, h = gain(s, a + Math.floor(r('much') * (b - a + 1))); out.push(feed(s, now, 'windfall', e.id, { h, stage: n })); }
     }
     if (hired.length && r('leave') * 100 < T.leaveChancePerStage) { const id = hired[Math.floor(r('who') * hired.length)]; delete s.crew[id]; s.gone[id] = 1; repace(s, now); out.push(feed(s, now, 'left', id, { face: member(id).face })); }
     return out;
@@ -561,10 +566,10 @@ const Engine = ((C, B, EV) => {
   function pitch(s, now, n, seat, answer, hits = 3) {
     n = roundAt(n); const inv = INV[seat]; need(inv, 'Nobody sits there.'); const old = round(s, n).seats[seat], q = question(s, n, seat), h_ = !old && round(s, n).heard?.[seat], right = h_ ? h_.right : answer === q.right, good_ = h_ ? h_.good : right && hits > 0, again = s.wilds.indexOf('intro');
     need(active(s).some(a => roundAt(a) === n), 'That stage is over.'); need(old ? again >= 0 && canRetry(s, n, seat) : seatOpen(s, n, seat), 'That investor is not open to you now.');
-    const lead = !old && isLead(s, n, seat), full = seatValue(s, n, seat), amount = !lead && !good_ ? half(n, full) : full, r = openRound(s, n), eq = old ? {} : dilute(s, seat); let got = amount;
+    const lead = !old && isLead(s, n, seat), full = seatValue(s, n, seat), amount = !lead && !good_ ? half(n, full) : full, r = openRound(s, n), eq = old ? {} : dilute(s, seat); let got = amount, news_ = 0;
     if (old) { s.wilds.splice(again, 1); got = good_ ? Math.max(0, full - old.amount) : 0; /* more risk since then never takes money back */ if (good_) badge(s, now, 'second_meeting'); if (got) add(s, `${inv.name}, second meeting`, got); r.seats[seat] = { ...old, good: good_, amount: old.amount + got, again: true }; }
-    else { r.seats[seat] = { good: good_, amount, q: taken(s, n), ...(lead ? { lead: 1 } : {}) }; for (let i = 0; i < seat; i++) r.seats[i] ??= null; add(s, inv.name, amount); s.best = Math.max(s.best, n); if (!lead) gain(s, B.hype.investor); }
-    const fx = move(s, focusOf(s, n), good_ ? B.moves.pitchYes : B.moves.pitchNo, good_ ? `Honest answer to ${seat ? inv.name : 'your parents'}` : `A question left open: ${inv.name}`), back = (s.met ||= {})[seat] || 0; if (!old) s.met[seat] = back + 1; if (!old && !lead) fx.h = (fx.h || 0) + B.hype.investor;
+    else { r.seats[seat] = { good: good_, amount, q: taken(s, n), ...(lead ? { lead: 1 } : {}) }; for (let i = 0; i < seat; i++) r.seats[i] ??= null; add(s, inv.name, amount); s.best = Math.max(s.best, n); if (!lead) news_ = gain(s, B.hype.investor); }
+    const fx = move(s, focusOf(s, n), good_ ? B.moves.pitchYes : B.moves.pitchNo, good_ ? `Honest answer to ${seat ? inv.name : 'your parents'}` : `A question left open: ${inv.name}`), back = (s.met ||= {})[seat] || 0; if (!old) s.met[seat] = back + 1; if (!old && !lead) fx.h = (fx.h || 0) + news_;
     const out = [feed(s, now, 'pitch', `${n}.${seat}`, { by: inv.id, q: r.seats[seat].q, lead: r.seats[seat].lead, back, good: good_, right, face: inv.face, cash: got, again: q.again, ...eq, ...fx })];
     if (n === 1 && !seat) { out.push(badge(s, now, 'first_check', { face: inv.face, sum: got })); if (s.hype < 2) out.push(badge(s, now, 'no_hype')); }
     if (!good_) out.push(badge(s, now, 'first_no', { face: inv.face })); if (taken(s, n) >= places(n)) out.push(badge(s, now, 'full_table'));
@@ -594,7 +599,7 @@ const Engine = ((C, B, EV) => {
   const sideAt = (s, k) => s.side?.[k] || 0, sideOk = (s, n, k) => Object.hasOwn(C.side, k) && active(s).includes(n) && n >= B.side.fromStage;
   function side(s, now, n, k, stars) {
     need(sideOk(s, n, k), 'Not now.'); need(now >= sideAt(s, k), 'Give it a moment.'); const st = s.st[n], out = []; (s.side ||= {})[k] = now + B.side.waitSeconds * 1000; stars = clamp(Math.round(+stars) || 0, 0, 3); let h = 0;
-    if ((st.side || 0) < B.side.hypePerStage) { h = B.side.hype; st.side = (st.side || 0) + 1; gain(s, h); }
+    if ((st.side || 0) < B.side.hypePerStage) { h = gain(s, B.side.hype); st.side = (st.side || 0) + 1; }
     if (stars >= B.side.stars) { s.dry = (s.dry || 0) + 1; const f = s.dry >= B.side.sureAfter || draw(s, 'find' + s.n + '.' + s.dry) * 100 < B.side.findChance ? find(s, now, n, C.side[k].luck) : null; if (f) out.push(f); }
     return { h, find: !!out.length, out };
   }
