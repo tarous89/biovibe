@@ -262,7 +262,7 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night .rep.fax{background:#22324f;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}
 .night .prop2 .picc{background:none}
 .night .lane{color:var(--text)}
-.night .askit{color:var(--link)}
+.night .askit{background:var(--sky);--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .heard{background:var(--sky);--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .fx b.got{background:#a1edc6;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .calmer{color:var(--text)}

@@ -70,7 +70,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 ## How much text
 
 38. **Short enough to be read.** Players close a result card after about 6 seconds and tap on a decision after about 11. `app/check.js` counts the words for every drug.
-    - A decision asks one question. The background is behind the “i”, so the question and the options must make sense without it. Every option has its own icon, its name, the price as a tag and one line of 9 words at most.
+    - A decision asks one question. The background is behind the “i”, so the question and the options must make sense without it. Every option has its own icon on the right, and no second icon, its name, the price as a tag and one line of 9 words at most. “Ask someone about this” appears under the option that is picked.
     - A result card has a title, one text and the “In real life” line. The one text says what the choice was worth and carries the joke, 30 words at most. A tick or a cross shows which it was. A weak choice has its own joke (`x` in the story files) where the usual one would not fit.
 
 ## Before the company exists
