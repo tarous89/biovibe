@@ -413,7 +413,18 @@ Five hours after the start, 18:22 UTC. Measure: cost per company.
 
 | Decision by the owner | Outcome |
 | --- | --- |
-| Swap the light ad? | Asked, open |
+| Leave the ads as they are, 26 December 2026 | Unchanged |
+
+**Messages on the start page**, visitors from the two Pixel ads, one of four at random:
+
+| Message | Visitors | Companies | Finished stage 1 |
+| --- | --- | --- | --- |
+| viagra | 179 | 12 | 6 |
+| joke | 191 | 10 | 4 |
+| startup | 189 | 8 | 1 |
+| garage | 199 | 7 | 4 |
+
+The order may still be chance. People over 45 click two to three times as often as people under 35, but X does not say who founds a company by age or country.
 
 ## Ideas for later
 
