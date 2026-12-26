@@ -42,6 +42,7 @@ assert(C.names.length >= 100 && new Set(C.names).size === C.names.length);
 
 // Every text for every technology, target and disease the player can end up with.
 const bad = [], say = (w, t, max) => { if (typeof t !== 'string' || !t.trim() || LETTERS.test(t) || /!/.test(t) || t.length > max) bad.push(`${w}: ${String(t).slice(0, 90)} (${String(t).length}/${max})`); };
+const count = t => t.split(/\s+/).filter(x => /[a-z0-9]/i.test(x)).length, icons = new Set([...require('fs').readFileSync(require('path').join(__dirname, 'art.js'), 'utf8').matchAll(/^    (\w+): \[`/gm)].map(m => m[1]));
 let companies = 0, choices = 0;
 C.assets.forEach((a, k) => a.targets.forEach((t, tgt) => t.inds.forEach((_, ind) => [1, 2, 3].forEach(no => [0, 1].forEach(flip => {
   const s = E.found({ name: 'Test Bio', face: 1, background: 0, city: 0, asset: 0 }, 0, 'x' + flip); s.pick[2] = k; Object.assign(s.drug, { no, tgt, ind }); companies++;
@@ -49,8 +50,10 @@ C.assets.forEach((a, k) => a.targets.forEach((t, tgt) => t.inds.forEach((_, ind)
     J.forEach((j, i) => {
       const w = `${no}/${j.id}/${a.tech}/${t.n}`, o = E.options(s, n, i), good = o.filter(x => E.sound(x[4])); choices++;
       say(w + ' ask', E.fill(s, j.ask), 170); if (n > 1) say(w + ' brief', E.fill(s, j.brief), 190); say(w + ' fact', E.fill(s, j.fact), 260); assert(good.length && good.length < o.length, w + ' needs a good and a weak option'); assert.equal(E.shown(s, n, i).length, o.length);
-      o.forEach(x => { say(w + ' option', x[1], 62); if (n > 1 || i > 1) say(w + ' line', x[2], 120); assert(x[5], w); if (n > 1) say(w + ' note', x[7], 150); say(w + ' why', E.why(s, n, i, x[0]), 260); if (x[8]) say(w + ' later', x[8], 150); if (E.effect(x[4])?.risk > 0 && n > 1) assert(x[8], w + ' ' + x[1] + ' needs the sentence for the failure card'); });
-      if (n > 1) say(w + ' result', E.fill(s, Array.isArray(j.result) ? j.result[flip] : j.result), 190);
+      o.forEach(x => { say(w + ' option', x[1], 62); if (n > 1 || i > 1) { say(w + ' line', x[2], 62); if (count(x[2]) > 9) bad.push(`${w} line: ${x[2]} (${count(x[2])}/9 words)`); } assert(x[5], w); if (n > 1) say(w + ' note', x[7], 150); say(w + ' why', E.why(s, n, i, x[0]), 260); if (x[8]) say(w + ' later', x[8], 150); if (E.effect(x[4])?.risk > 0 && n > 1) assert(x[8], w + ' ' + x[1] + ' needs the sentence for the failure card'); });
+      if (n > 1 || i > 1) { assert(new Set(o.map(x => x[9])).size === o.length && o.every(x => icons.has(x[9])), w + ' needs a different icon for every option: ' + o.map(x => x[9])); }
+      // The result card: what the choice was worth and the joke are one text
+      for (const x of o.filter(x => x[4] !== 'short')) { const t = `${E.why(s, n, i, x[0])} ${E.joke(s, n, i, E.sound(x[4]))}`; say(w + ' result', t, 200); if ((n > 1 || i > 1) && count(t) > 30) bad.push(`${w} result: ${t} (${count(t)}/30 words)`); }
     });
     if (n > 1) E.reports(s, n).forEach(r => { const w = `${no}/${n} ${r.name}`; [r.name, r.pitch, r.ask, r.joke, r.why, ...r.options, ...r.lines.map(l => Array.isArray(l) ? l[flip] : l)].forEach(x => say(w, E.fill(s, x), 220)); assert(r.lines[r.hit] && r.options.length === 3); });
   }

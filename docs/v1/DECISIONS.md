@@ -496,3 +496,13 @@ The owner's second look, the same day at 13:43 Berlin time:
 Ours: starting the step buys the missing equipment in the same tap, and the server adds up the price. The ways to get money stand at the top of the page when it is short. Freelancers, firms and big tickets have no hiring process: a tap on the card picks them.
 
 Ours, from the first look: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 with the founder), the hourly costs, selling for half, equipment is sold when the money runs out, rounds 7% bigger, nine new data sets and services for the risk list, selecting several rows in a running step and paying once, the small game as a row under "While you wait", and equipment to sell on the page "End of the runway".
+
+## Less text, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Why | The owner felt there is too much text and likes the “In real life” lines. Half of the result cards were open long enough for the title and the joke, one in nine long enough for everything |
+| Decisions | Owner: intro behind an “i”, one short line per option, the price as a tag, a different icon for each option, on the right. No phone icons: asking somebody opens under the option that is picked |
+| Result card | Owner: verdict and joke become one text, so that only “In real life” stays as an additional note |
+| Running task | Owner: the button “Do your part” is outdated, the ways to go faster are right. Built with the new resources, not here |
+| Release | The owner said on 26 December: release, after a test merge showed that nothing is lost when the new resources follow. Live as full-v27: compare decisions and result cards before and after it |

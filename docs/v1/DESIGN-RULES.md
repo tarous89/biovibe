@@ -48,7 +48,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 ## Writing
 
 21. **Funny because it is true.** Dry, realistic, a little mean. No silly answers among the options.
-22. **Every decision and card has an "In real life" line.** One or two plain sentences, accurate.
+22. **Every decision and card has an "In real life" line.** One or two plain sentences, accurate. On a result card it stays in sight and is the only extra note (rule 38).
 23. **Company names must be funny.** Suggest one, let the player edit it, and offer another with "Generate randomly". Never a list.
 24. **Places in the park have real names, people and hired companies have invented ones.** Hospitals, conferences, agencies, the stock exchange and investor offices may be named, in plain letters and without logos. The joke is always on the player, never on the place, and what is said about it under "In real life" is true and has a source. Nobody real sits behind the desk. CROs, suppliers and everybody who can be hired stay invented. Real names of companies never go into ads.
 25. **The investor page has three lists**: Might invest now (the grant on top in light green), the Rich In-Laws, and Out of reach with everybody else and the stock market. Above them stands the score, the average of evidence (10 per finished stage) and hype. Everybody says at which score they unlock. No names of rounds and no empty seats. **Every investor is one stereotype** taken from a real story (sources in [REFERENCES.md](REFERENCES.md#the-investors)), and that story is their game, their joke and their "In real life" line. Whoever meets the same investor again goes straight to the question.
@@ -66,6 +66,12 @@ What the owner decided about how the game must feel. They apply to every stage, 
 ## The way back
 
 36. **Nobody leaves by accident, and every page has a way back at the bottom.** `show()` draws it: “Back to work” alone, or a small “Back” left of the main button. Pages that need an answer have none. The sign-up page has only Cancel, the code page only Back. ‹, the button and the phone’s back button do the same: they lead to the page the player came from, otherwise to the tab below. At HQ the phone’s back button first says that the next press leaves. A small game that has started waits and asks. The start page never holds anybody.
+
+## How much text
+
+38. **Short enough to be read.** Players close a result card after about 6 seconds and tap on a decision after about 11. `app/check.js` counts the words for every drug.
+    - A decision asks one question. The background is behind the “i”, so the question and the options must make sense without it. Every option has its own icon on the right, and no second icon, its name, the price as a tag and one line of 9 words at most. “Ask someone about this” appears under the option that is picked.
+    - A result card has a title, one text and the “In real life” line. The one text says what the choice was worth and carries the joke, 30 words at most. A tick or a cross shows which it was. A weak choice has its own joke (`x` in the story files) where the usual one would not fit.
 
 ## Before the company exists
 

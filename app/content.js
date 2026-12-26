@@ -188,6 +188,8 @@ const CONTENT = {
     { name: 'Tony', type: 'Enzo’s cousin', face: 20, cv: 'Enzo said you need a guy.', ref: 'Enzo.', says: ['Enzo says congratulations.', 'Say hi to Enzo.'] }],
 
   // One decision per job. A, B, C and their style from effects. The last value marks the paid option.
+  // The result card of a shortcut, after “This one is in your closet now.”
+  hidden: ['Nobody has asked about it yet.', 'The door still closes.', 'It hardly makes a sound.', 'You have told nobody, twice.', 'It is dark in there, and very quiet.'],
   jobs: [
     { id: '1.1', title: 'Pick a target', task: 'Choose what your drug should hit', game: 'torch', good: 'reading',
       ask: 'What should {drug} hit?', brief: 'A target is the part of the body a drug acts on. Pick the wrong one and everything after it is wrong too.',
@@ -199,24 +201,24 @@ const CONTENT = {
       fact: 'Companies often start with a small disease where the biology is clear, then move on to larger ones.' },
     { id: '1.3', title: 'Someone finally asked a patient', task: 'Define what the drug must do', game: 'listen', good: 'patients',
       ask: 'Who decides what a good drug for {ind} looks like?', brief: 'You need one page that says who it is for, how it is taken and what it must improve.',
-      options: [['Copy the closest label', 'Regulators accepted it once.', 0, 'dull', 'copier', 0, 0, 'You copied an old label. Nobody asked patients what was missing.'], ['Patients and their doctors', 'Ask what the current treatment does not do.', 1, 'smart', 'ask'], ['Ask the investors', 'They know what would sell.', 0, 'flashy', 'cashrain', 0, 0, 'You asked investors what patients need.']], star: { B: 'patient_first' },
+      icons: ['book', 'heart', 'coin'], options: [['Copy the closest label', 'Regulators accepted it once.', 0, 'dull', 'copier', 0, 0, 'You copied an old label. Nobody asked patients what was missing.'], ['Patients and their doctors', 'Ask what today’s treatment does not do.', 1, 'smart', 'ask'], ['Ask the investors', 'They know what would sell.', 0, 'flashy', 'cashrain', 0, 0, 'You asked investors what patients need.']], star: { B: 'patient_first' },
       clue: { report: 0, text: 'The same people sit on several waiting lists. Nobody had asked them anything.' },
-      result: 'Page one said “improve lives.” A patient crossed it out and wrote “before work.”', scene: 'cross',
-      why: 'Labels show what was accepted before. Only patients and their doctors know what is missing.',
+      result: 'Page one said “improve lives.” A patient made it “before work.”', sour: 'A patient read your page and asked who it was for.', scene: 'cross',
+      why: 'Only patients and their doctors know what is missing.',
       fact: 'This page is called a target product profile. It is written before the expensive trials.' },
     { id: '1.4', title: 'You invented it second', task: 'Check if you are free to operate', game: 'claims', good: 'patents',
       ask: 'A rival has a patent on {target}. Now what?', brief: 'The title sounds exactly like your company. Nobody on your team has read past the title.',
-      options: [['Pick another disease', 'Avoid the problem and start over.', 0, 'dull', 'run', 0, 0, 'You ran from a patent nobody had read.'], ['Pay a lawyer to read it', 'All 46 claims, one by one.', 1, 'careful', 'lawyer'], ['License it right away', 'Pay once and remove the question.', 1, 'flashy', 'pay', 0, 0, 'You paid for a patent before anyone had read the claims.']],
+      icons: ['door', 'glass', 'pen'], options: [['Pick another disease', 'Avoid the problem and start over.', 0, 'dull', 'run', 0, 0, 'You ran from a patent nobody had read.'], ['Pay a lawyer to read it', 'All 46 claims, one by one.', 1, 'careful', 'lawyer'], ['License it right away', 'Pay once and remove the question.', 1, 'flashy', 'pay', 0, 0, 'You paid for a patent before anyone had read the claims.']],
       clue: { report: 2, text: 'Two claims come close to you. The title was never the problem.' },
-      result: 'The lawyer found the word “potentially” and billed you for each syllable.', scene: 'invoice',
-      why: 'A title does not settle the rights. The claims do. Read them before you give up or pay up.',
+      result: 'The lawyer billed you for each syllable of “potentially.”', sour: 'Nobody read past the title. It was a good title.', scene: 'invoice',
+      why: 'Titles prove nothing. Read the claims before you give up or pay up.',
       fact: 'Only the claims of a patent define what it covers. The title and the summary do not count.' },
     { id: '1.5', title: 'The experiment that could kill it', task: 'Run the first discovery experiment', game: 'pipette', good: 'lab work',
       ask: 'You can afford one experiment. Which one?', brief: 'It should be the one that could prove you wrong. That is cheaper now than in Phase II.',
-      dep: 'repeated', options: [['Repeat the key published result', 'Same cells, same method, your own hands.', 0, ['careful', 'dull'], 'twin', 0, 0, 'You repeated a result that others had already repeated.'], ['Test {target} in patient cells', 'A new question, closer to {ind}.', 1, ['flashy', 'smart'], 'cells', 0, 0, 'You built on a result that nobody else had ever repeated.']],
+      dep: 'repeated', icons: ['repeat', 'dish'], options: [['Repeat the key published result', 'Same cells, same method, your own hands.', 0, ['careful', 'dull'], 'twin', 0, 0, 'You repeated a result that others had already repeated.'], ['Test {target} in patient cells', 'A new question, closer to {ind}.', 1, ['flashy', 'smart'], 'cells', 0, 0, 'You built on a result that nobody else had ever repeated.']],
       clue: { report: 1, fact: true, yes: 'Independent labs have already repeated the key result.', no: 'Every paper leads back to the same lab. Nobody else has repeated the key result.' },
-      result: 'The curve goes up. You have looked at it from several angles and it still goes up.', scene: 'curve',
-      why: ['Everything rests on one lab’s result. Repeat it before you build on it.', 'Others had already repeated the result. Cells from patients were the open question.'],
+      result: 'The curve goes up. You have checked from several angles.', sour: 'The curve goes up. It answers a question nobody asked.', scene: 'curve',
+      why: ['One lab’s result holds up everything. Repeat it first.', 'Others had already repeated it. Patient cells were the open question.'],
       fact: 'In 2012, one company tried to repeat 53 landmark cancer studies. It confirmed six.' }
   ],
 
@@ -394,7 +396,7 @@ CONTENT.stories = []; CONTENT.cases = [];
 CONTENT.story = function (no, stages) {
   this.stories[no] = {}; this.cases[no] = {};
   for (const n in stages) {
-    this.stories[no][n] = stages[n].steps.map((x, i) => { const id = `${n}.${i + 1}`, [task, game, cut] = this.base[id]; return { id, title: x.t, task, game, cut, ask: x.ask, brief: x.brief, options: x.o.map(o => [o[0], o[1], o[6] || 0, o[2], o[3], o[4], 0, o[5] || '']), result: x.r, scene: x.s, why: x.w, fact: x.f, dep: x.dep, fast: x.fast, flag: x.flag }; });
+    this.stories[no][n] = stages[n].steps.map((x, i) => { const id = `${n}.${i + 1}`, [task, game, cut] = this.base[id]; return { id, title: x.t, task, game, cut, ask: x.ask, brief: x.brief, options: x.o.map(o => [o[0], o[1], o[6] || 0, o[2], o[3], o[4], 0, o[5] || '']), result: x.r, scene: x.s, why: x.w, fact: x.f, dep: x.dep, sour: x.x, icons: x.i, fast: x.fast, flag: x.flag }; });
     // The answers are turned round by a fixed amount, so the good one is not always first or second.
     this.cases[no][n] = stages[n].cases.map((x, i) => { const by = (no + +n + i) % 3, turn = k => (k + by) % 3, a = []; x.a.forEach((t, k) => a[turn(k)] = t); return { ...x, a, c: Array.isArray(x.c) ? x.c.map(turn) : turn(x.c) }; }).map(x => ({ name: x.n, helps: x.h, dep: x.dep, pitch: x.p, lines: x.l, hit: x.i, ask: x.q, options: x.a, right: x.c, joke: x.j, why: x.w }));
   }
