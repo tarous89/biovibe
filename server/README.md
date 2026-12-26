@@ -37,8 +37,8 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `cards.js`, `fonts/` | Draws share pictures with the same code as the browser |
 | `auth.js` | Sign-in by email code, Google and X, two companies that meet, signing out |
 | `mail.js` | Sends one email through Resend |
-| `push.js` | Notifications, and the round that looks every minute who has something waiting |
-| `remind.js` | The mail that a job is finished, its links and its switch |
+| `push.js` | Notifications, and two rounds every minute: who has something waiting, and who has not heard for a day what salaries cost (`rate_at`, at most 14 in a row) |
+| `remind.js` | The mails that a job is finished and what salaries cost, their links and their switch |
 | `store.js` | Orders, Stripe Checkout, webhook, refunds and disputes |
 | `pixel.js` | The X pixel on the pages and the report of a first company to X |
 | `stats.js`, `analytics/` | The dashboard and its PIN |

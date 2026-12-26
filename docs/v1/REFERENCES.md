@@ -82,6 +82,14 @@ Checked on 25 December 2026. "Own figures" means the company that sells it says 
 | Real-world control arm | Preferred [beside a randomized control group](https://www.gov.uk/government/publications/mhra-guidance-on-the-use-of-real-world-data-in-clinical-studies-to-support-regulatory-decisions/mhra-guideline-on-the-use-of-external-control-arms-based-on-real-world-data-to-support-regulatory-decisions). One design needed [two thirds fewer control patients](https://medidata.com/en/medicenna-synthetic-control-arm-case-study) |
 | More countries | 44,000 people in four months at [150 sites in six countries](https://www.appliedclinicaltrialsonline.com/view/how-did-clinical-trials-move-at-the-speed-of-covid). No source shows that more countries alone are faster |
 | Priority review voucher | 6 months instead of 10, sold for [$150M to $205M](https://www.fiercepharma.com/pharma/rocket-lands-priority-review-voucher-sale-180m-back-gene-therapy-kresladis-approval) |
+| Nobel laureates as advisors | Scientific boards are common in young biotechs, and [some were there for show](https://www.businessinsider.in/a-renowned-harvard-geneticist-and-macarthur-genius-were-among-the-75-scientist-advisors-for-embattled-600-million-poop-testing-startup-ubiome-but-they-were-pretty-much-there-for-show-/amp_articleshow/69666547.cms) |
+| Crystals on a space station | Merck grew pembrolizumab crystals there ([paper](https://pubmed.ncbi.nlm.nih.gov/31815178/)). NASA says the work [informed](https://www.nasa.gov/missions/station/iss-research/space-station-research-informs-new-fda-approved-cancer-therapy) the version for injection |
+| Cell therapy by plane | Couriers move them frozen and [track every shipment](https://www.insights.bio/cell-and-gene-therapy-insights/journal/article/501/key-considerations-of-cell-and-gene-therapy-cold-chain-logistics) |
+| Overnight stays in Phase I | European [guideline](https://www.ema.europa.eu/en/strategies-identify-and-mitigate-risks-first-human-and-early-clinical-trials-investigational-medicinal-products-scientific-guideline) on first trials in people. The ship is invented |
+| Digital twins | The European agency [qualified one method](https://www.ema.europa.eu/documents/regulatory-procedural-guideline/qualification-opinion-prognostic-covariate-adjustment-procovatm_en.pdf) in 2022. The rest of the control group stays |
+| AI in trials | An NIH tool [matches volunteers to trials](https://www.nih.gov/news-events/news-releases/nih-developed-ai-algorithm-matches-potential-volunteers-clinical-trials). A CRO without people is invented |
+| A former commissioner | The [law](https://www.fda.gov/about-fda/ethics/post-employment-restrictions) limits what former officials may do. The voucher and the reviewers stand above |
+| All AI agents at once, AGI, Bruce Loose | Invented. The text on the card says what is true |
 
 ### Facts that changed in 2026
 

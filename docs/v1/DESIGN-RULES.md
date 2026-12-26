@@ -59,9 +59,9 @@ What the owner decided about how the game must feel. They apply to every stage, 
 
 ## Costs
 
-33. **No surprise costs.** Every price is the full amount of that tap, shown before it: on the option, on the person and again as the total on the button. Never "more than" something the player has not seen, never "or so", never a rate such as "an hour". If it is too expensive, the option says so before it is picked.
-34. **Nothing is paid twice.** What is paid already says "Included". Hired people do their work without another price, and the fastest of them is picked already.
-35. **Help never leaves the player worse off than alone.** After hiring anybody the game allows, the founder can still do the next step. `app/check.js` tries everybody in every step and compares each price with what is charged. `tools/play/lib.js` reads the prices off the screens while it plays.
+33. **No surprise costs.** Every price is the full amount of that tap, shown before it: on the option, on the person and again as the total on the button. Never "more than" something the player has not seen, never "or so". The only rate in the game is pay by the hour, for employees and the lease (the owner, 26 December 2026). It always says "an hour", and the run rate per day stands on the same screen before the tap. If it is too expensive, the option says so before it is picked.
+34. **Nothing is paid twice.** Employees work on every step without another price. A contract is for one step, and every place that offers one says which.
+35. **Help never leaves the player worse off than alone.** After any hire or contract the game allows, the founder can still do the next step. When the money runs out, only the team is lost. `app/check.js` tries everybody in every step and compares each price with what is charged. `tools/play/lib.js` reads the prices off the screens while it plays.
 
 ## The way back
 

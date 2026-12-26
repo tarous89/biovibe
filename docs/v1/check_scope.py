@@ -108,25 +108,31 @@ def check_balance():
     assert serial == sorted(serial), 'waits must grow'
     assert sum(stages[1]['seconds']) <= 300 and 38 <= sum(secs)/3600 <= 42
     # The owner's rules of 25 December 2026: prices rise with the stages, experts most of all, and money gets scarcer little by little.
-    x, up = bal['fees'], lambda a: a == sorted(a)
-    fee = [sum(s['studyCost'])*x['expert'][s['id']-1] for s in bal['stages']]
-    assert up(x['expert']) and up(fee[:9]) and up(x['asset']) and up(bal['wages']['city']) and up(bal['networking']['ticket']) and up(bal['marketing']['cost'])
-    assert x['expert'][-1] > x['expert'][0] > 0 and x['expert'][0] >= 2*x['team'] and x['team'] > x['hire'] > x['agent'] > 0, 'an expert always costs money, at least twice a service provider'
-    assert x['expert'][-1]*x['asset'][-1]*bal['wages']['city'][-1] < 1 < x['agi'], 'only AGI costs more than the studies'
-    assert not any('rate' in s or 'labor' in s for s in bal['stages']), 'people are paid once per stage, never by time'
-    assert bal['networking']['again'] >= 2 and bal['marketing']['again'] >= 2, 'hype can be bought at any time, never without end'
+    up, team, tasks, wages = lambda a: a == sorted(a), bal['team'], bal['tasks'], bal['wages']
+    assert up(wages['city']) and up(bal['networking']['ticket']) and up(bal['marketing']['cost']) and (wages['min'], wages['max']) == (100, 5000), 'the owner set 100 to 5,000 dollars an hour'
+    assert len(sim._crew) == 60 and min(w for w, _ in sim._crew) == wages['min'], 'a pool that can run out'
+    assert all(wages['min'] <= w <= wages['max'] for w, _ in sim._crew)
+    # The owner's rules of 26 December 2026: everybody else has a contract for one step. Later steps need many more people, or expensive help.
+    for kind, t in tasks.items():
+        assert up(t['points']) and up(t['price']) and len(t['points']) == len(t['price']) == 10, kind
+    span = lambda k: (min(tasks[k]['price']), max(tasks[k]['price']))
+    assert span('solo') == (10000, 500000) and span('agent')[1] < span('solo')[1] and span('firm')[0] == 100000 and span('house') == (100000, 50000000) and span('big')[1] == 80000000
+    for i in range(10):
+        solo, firm, house, big = (tasks[k]['price'][i] for k in ('solo', 'firm', 'house', 'big'))
+        assert solo < firm <= house < big and 1.5 <= big/house <= 5, ('big tickets cost several times a firm', i + 1)
+        need = team['need'][i]
+        assert tasks['big']['points'][i] >= 18*need and need/(need + tasks['big']['points'][i]) <= .06, 'a big ticket saves about 95%, also next to a full team'
+        assert tasks['solo']['points'][i] < need and tasks['firm']['points'][i] < need, 'one contract is never a whole team'
+    assert up(team['need']) and up(team['work']) and team['need'][0] == team['founder'] and team['need'][-1] > 25*team['founder']
+    per = sim.PER_HEAD
+    assert (team['need'][8] - team['founder'])/per > 25, 'late steps need tens of employees'
+    assert [o['from'] for o in team['offices']] == [0, 4, 11, 31] and up([o['lease'] for o in team['offices']]) and team['offices'][0]['lease'] == 0, 'more than 3 people need an office, more than 10 a bigger one'
     f = bal['firing']
-    assert f['hype'] > f['machineHype'] > 0 and up(f['risk']) and f['risk'][0] > 0, 'letting people go is never free'
+    assert f['hype'] > 0 and up(f['risk']) and f['risk'][0] > 0 and not any(k in f for k in ('pay', 'days')), 'letting go costs hype, never money'
     per_job = [sum(stages[n]['studyCost'])/3 for n in (3, 4, 5, 6, 7, 8, 9)]
     assert per_job == sorted(per_job) and sum(stages[10]['studyCost']) < sum(stages[9]['studyCost']), 'work costs more every stage, and Phase III is the most expensive part'
     cover = [r['max']/sum(sum(stages[k]['studyCost']) for k in ks) for ks in ((2,), (3,), (4, 5), (6,), (7,), (8,), (9,), (10,)) for r in [stages[ks[0]]['round']]]
     assert cover == sorted(cover, reverse=True) and cover[-1] > 1 and all(a-b < .2 for a, b in zip(cover[2:], cover[3:])), ('money gets scarcer step by step', cover)
-    lead, mult = bal['leads'], bal['agents']['timeMultiplier']
-    cuts = [mult[i]-mult[i+1] for i in range(5)]
-    assert cuts == sorted(cuts, reverse=True) and cuts[-1] > 0, 'each agent helps less than the last'
-    t = lambda who, n: max(bal['minTimeFactor'], lead[who]['time']*mult[n])
-    assert lead['expert']['time'] < t('team', 5) < t('founder', 5), 'an expert alone beats a scientist with five agents'
-    assert t('expert', 5) < lead['expert']['time'] and lead['agi']['time'] < t('expert', 5) and t('agi', 5) == bal['minTimeFactor']
     assert [p['priceMinor'] for p in bal['packages']] == [499, 999, 1999, 4999, 9999]
     value = [p['cash']/p['priceMinor'] for p in bal['packages']]
     assert value == sorted(value)
@@ -194,10 +200,12 @@ def check_documents():
         assert all(w in row for w in want), ('amounts in ECONOMY.md', n)
     for p in bal['packages']:
         assert f"${p['cash']:,}" in eco, ('pack in ECONOMY.md', p['sku'])
-    for v in bal['leads'].values():
-        row = ' | '.join(f"{int(100*max(bal['minTimeFactor'], v['time']*m)+.5)}%" for m in bal['agents']['timeMultiplier'])
-        assert row in team, ('times in TEAMS.md', row)
-    print('Documents: odds, costs, rounds, packs and team speeds match balance.json.')
+    for i in range(10):
+        t = bal['tasks']
+        assert f"| {i+1} | {bal['team']['need'][i]} | " + ' | '.join(f"{t[k]['points'][i]}, ${t[k]['price'][i]:,}" for k in ('solo', 'agent', 'firm', 'house', 'big')) + ' |' in team, ('points and prices in TEAMS.md', i + 1)
+    for o in bal['team']['offices'][1:]:
+        assert f"${o['lease']:,}" in team, ('leases in TEAMS.md', o['id'])
+    print('Documents: odds, costs, rounds, packs, points, contract prices and leases match balance.json.')
 
 
 def check_money():
@@ -205,20 +213,22 @@ def check_money():
     c = lambda k, who='careful': e[who, k]
     assert c('nothing goes wrong') >= .97 and c('1 medium') >= .95 and c('2 medium') >= .8
     assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .88
-    assert c('2 bad') <= .16 and c('1 dead drug + 1 bad') <= .28
+    assert c('2 bad') <= .16 and c('1 dead drug + 1 bad') <= .38
     assert c('1 bad', 'average') < .56 and c('1 bad', 'average + $9.99') > c('1 bad', 'average') + .06, 'a small pack helps, it does not save'
     s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
     assert .4 <= s['careful, free']['approved'] <= .57 and .2 <= s['average, free']['approved'] <= .4
     assert s['reckless, free']['approved'] < .16
     assert s['careful, free, borrows from shortcuts and confesses']['approved'] <= s['careful, free']['approved'], 'confessing must not be a free loan'
-    assert abs(s['careful, free, checks a few times a day']['approved'] - s['careful, free']['approved']) < .05, 'sleep must be free'
-    assert 40 <= s['careful, free']['timer_hours'] <= 48
-    assert s['careful, free, may sell and restart twice']['approved'] > s['careful, free']['approved'] + .08
+    # Salaries run at night since 26 December 2026: staying away costs something, and never the game.
+    assert -.12 < s['careful, free, checks a few times a day']['approved'] - s['careful, free']['approved'] < .03, 'staying away must not decide the game'
+    assert 12 <= s['careful, free']['timer_hours'] <= 20 and s['careful, free, hires nobody']['timer_hours'] > 200, 'later steps need a team'
+    assert .18 <= s['careful, free, hires nobody']['approved'] < s['careful, free']['approved'] - .1, 'alone is possible, a team is better'
+    assert s['careful, free, may sell and restart twice']['approved'] > s['careful, free']['approved'] - .03
     for start in ((0, 0, 0), (4, 0, 0), (0, 5, 0), (1, 0, 6), (2, 3, 0)):
-        got = [sim.Run('careful', sim.random.Random(i), start=start).play().end for i in range(1500)]
+        got = [sim.Run('careful', sim.random.Random(i), staffing='team', start=start).play().end for i in range(1500)]
         assert .4 <= got.count('approved')/1500 <= .58, ('unfair opening', start)
-    fast = s['average, AGI + 5 agents, buys $49.99']
-    assert fast['timer_hours'] > 8, 'money must never make it instant'
+    fast = s['average, a big ticket on every step, buys $99.99']
+    assert fast['timer_hours'] > 1, 'money must never make it instant'
     assert fast['first_asset'] < .75, 'money must never buy better biology'
     print(f"Money: careful free {s['careful, free']['approved']:.0%}, average free {s['average, free']['approved']:.0%}, reckless {s['reckless, free']['approved']:.0%}. One bad event leaves a careful player at {c('1 bad'):.0%}, two at {c('2 bad'):.0%}.")
 

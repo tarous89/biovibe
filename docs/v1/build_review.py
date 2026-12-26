@@ -42,8 +42,8 @@ input[type=range]{width:100%;accent-color:#142d47;min-height:26px;margin:0;paddi
 <small>Only verified, opted-in finishes qualify. Funding a wallet alone keeps both tracks available.</small></section></div>
 <div><section id="timer"><h2>What does a better team buy?</h2>
 <label for="stage">Stage</label><select id="stage"></select>
-<label for="lead">Who leads</label><select id="lead"></select>
-<label for="agents" id="amount"></label><input id="agents" type="range" min="0" max="5" value="0">
+<label for="lead">One contract per step</label><select id="lead"></select>
+<label for="agents" id="amount"></label><input id="agents" type="range" min="0" max="60" value="0">
 <div class="row"><b id="remain"></b><span id="fee"></span></div><div class="bar"><div id="fill"></div></div>
 <div id="summary"></div><small id="team"></small></section>
 <section><div class="row"><h2>The round at this stage</h2></div>
@@ -65,15 +65,15 @@ $('status').value=state.items[i].status;$('notes').value=state.items[i].notes;$(
 $('next').onclick=()=>show((cursor+1)%rows.length)
 for(let id of ['status','notes'])$(id).oninput=()=>{state.items[cursor][id]=$(id).value;save()}
 cfg.stages.forEach(s=>$('stage').add(new Option(s.id+' · '+s.name,s.id)));$('stage').value=7
-Object.entries(cfg.leads).forEach(([k,v])=>$('lead').add(new Option(v.label,k)));$('lead').value='founder'
+[['','Nobody'],['solo','Freelancer'],['agent','AI agent'],['firm','Firm'],['house','Big house'],['big','Big ticket']].forEach(([k,v])=>$('lead').add(new Option(v,k)))
 function span(s){return s<60?Math.round(s)+' s':s<3600?(s/60).toFixed(s<600?1:0)+' min':(s/3600).toFixed(1)+' h'}
 function time(){
-let s=cfg.stages.find(x=>x.id==$('stage').value),lead=cfg.leads[$('lead').value],n=+$('agents').value,solo=s.seconds.reduce((a,b)=>a+b)
-let f=Math.max(cfg.minTimeFactor,lead.time*cfg.agents.timeMultiplier[n]),who=Object.keys(cfg.leads).find(k=>cfg.leads[k]===lead),fee=s.studyCost.reduce((a,b)=>a+b)*((who==='founder'?0:who==='expert'?cfg.fees.expert[s.id-1]:cfg.fees[who])+cfg.fees.agent*n)
-$('amount').textContent=n+' AI agent'+(n===1?'':'s');$('remain').textContent=span(solo*f)
-$('fee').textContent=usd(Math.round(fee))+' labor';$('fill').style.width=f*100+'%'
-$('summary').textContent='Whole stage, one job after another. Alone it takes '+span(solo)+'.'
-$('team').textContent='Study cost '+usd(s.studyCost.reduce((a,b)=>a+b))+' in every case. Everyday trouble '+(lead.mishap+(lead.supervises?0:cfg.agents.mishapEach*n))+'% per job.'
+let s=cfg.stages.find(x=>x.id==$('stage').value),k=s.id-1,c=cfg.tasks[$('lead').value],n=+$('agents').value,T=cfg.team,solo=s.seconds.reduce((a,b)=>a+b)*T.work[k]
+let points=T.founder+n*4.5+(c?c.points[k]:0),f=T.founder/points,rent=T.offices.filter(o=>n>=o.from).pop().lease
+$('amount').textContent=n+' employee'+(n===1?'':'s');$('remain').textContent=span(solo*f)
+$('fee').textContent=usd(c?c.price[k]*s.seconds.length:0)+' in contracts';$('fill').style.width=f*100+'%'
+$('summary').textContent='Whole stage, one job after another. Alone it takes '+span(solo)+'. '+points+' points, a good team has '+T.need[k]+'.'
+$('team').textContent='Study cost '+usd(s.studyCost.reduce((a,b)=>a+b))+' in every case. An average team of this size costs about '+usd(Math.round((n*1636+rent)*24))+' a day.'
 let h=+$('hype').value,m=s.id===5?cfg.stages[3].round:s.round,score=((s.id-1)*10+h)/2
 $('hypeText').textContent='Hype '+h;$('round').textContent=m.name+': '+usd(m.min)+' guaranteed, up to '+usd(m.min+(m.max-m.min)*cfg.investors.share*(cfg.investors.perStage-1))+' with '+cfg.investors.perStage+' investors. Score '+score+(score>=cfg.ipo.level?', high enough to go public.':'.')
 $('packs').replaceChildren(...cfg.packages.map(v=>{let d=document.createElement('div');d.className='price';for(const x of [v.name+' · $'+(v.priceMinor/100).toFixed(2),usd(v.cash)]){let e=document.createElement('span');e.textContent=x;d.append(e)}return d}))}

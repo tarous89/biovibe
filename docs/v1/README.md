@@ -25,8 +25,8 @@ Data files: [balance.json](balance.json) holds every number, [events.json](event
 
 | Topic | v1 |
 | --- | --- |
-| Length | 40 hours of waiting if you do everything yourself. Stage 1 takes 4 minutes of waiting, stage 10 takes 12 hours. Waits never shrink from one job to the next on the main path. |
-| Speed-ups | People and AI shorten work for game cash. Nothing is instant. Heavy help, one big house per stage, cuts a step to 8 to 20% of its time for a fee ([TEAMS](TEAMS.md#heavy-help)). A step never takes less than 3 seconds. |
+| Length | About 16 hours to approval with a team, setbacks included, and far longer alone. Stage 1 takes 4 minutes of waiting. |
+| Speed-ups | Employees by the real hour, contracts for one step. Everybody brings points, and twice the points take half the time ([TEAMS](TEAMS.md)). Late steps need tens of people. A step never takes less than 3 seconds. |
 | Failure | Every stage from 2 onward can go wrong through biology, a poor decision or an old shortcut. A dead drug does not close the company. |
 | Odds | About 72% of drugs survive the biology in this game. The real figure from Phase I to approval is about 8%. |
 | Hype and risk | Every choice changes both. The effect stays hidden until the choice is made. Risk is stored with its cause and can come back as a setback. |

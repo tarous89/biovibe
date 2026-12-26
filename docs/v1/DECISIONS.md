@@ -374,6 +374,21 @@ Asked by the owner: “in web apps many click the back button by mistake. please
 - **Not possible:** stopping somebody who closes the browser window of the X app, or swipes the app away.
 - **Test:** `tools/play/back.js`, part of the browser tests. Judge it by `back_pressed` in the records.
 
+## Paid by the hour, points and offices, 26 December 2026
+
+The owner's plan "from the ground up", 25 December 2026, reviewed, simulated and approved in three rounds the same evening. It replaces one fee per stage, leads, heavy help and buying for good. Rules: [TEAMS.md](TEAMS.md). Money: [ECONOMY.md](ECONOMY.md#what-people-cost).
+
+- **Employees by the real hour,** $100 (Enzo) to $5,000 (a Harvard professor), also idle and away. This reverses the decision of 25 December against pay by the hour.
+- **The money may run out.** No safety stop. One message a day with the run rate for players who stay away.
+- **Points** per resource and per step. Late steps need tens of employees, or expensive firms and AI, or combinations.
+- **A contract is for one step,** and the screens say which.
+- **Big tickets** are out of reach for free players on purpose, at most $80M.
+- **Offices:** more than 3 employees rent one, more than 10 a bigger one, more than 30 the headquarters. Everybody is inside once they leave the garage. Lease per hour, all expenses and the run rate per day.
+- **Letting go costs nothing, and the same person can never be hired again.** The pool is finite: 60 people.
+- **Candidates can refuse,** each with their own funny reason.
+
+Ours, not the owner's: the limits 31 employees for the headquarters, two weeks for the daily message (a mailbox that gets one every day for months would mark us as spam), the refusal rates, and that points, offices and the run rate stay away until step 1.3.
+
 ## Accepted risks
 
 - **Tracking in the EU and UK.** Accepting the terms does not count as consent for optional tracking there, whether or not anything is sold. The exposure starts when people in those countries play. The privacy policy names our legitimate interest as the reason and offers an objection by email. A lawyer has not confirmed that this is enough, above all for storage in the browser. Since 25 December 2026 this includes the X pixel, which passes data to an ad network and stores X’s own identifiers without asking. EU and UK rules require consent for that, so the risk of complaints and fines is higher. The owner decided this knowingly. Revisit before public launch.

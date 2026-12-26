@@ -42,17 +42,25 @@ def round_name_stage(stage):  # stages 4 and 5 share one round
     return 4 if stage == 5 else stage
 
 
-def lead_factor(lead, agents):
-    return max(B['minTimeFactor'], B['leads'][lead]['time'] * B['agents']['timeMultiplier'][agents])
+T = B['team']
+# What one point costs an hour, and how many points one employee brings, on average over everybody who can be hired.
+_src = (Path(__file__).parent / '../../app/staff.js').read_text()
+_crew = [(int(w), float(p)) for w, p in re.findall(r"wage: (\d+), pts: ([\d.]+)", _src) + re.findall(r"^    \['\w+', '[^']+', '[^']+', \d+, (\d+), ([\d.]+),", _src, re.M)]
+PER_POINT, PER_HEAD = sum(w for w, _ in _crew) / sum(p for _, p in _crew), sum(p for _, p in _crew) / len(_crew)
 
 
-def stage_fee(stage, lead, agents, hype=0, city=0, asset=0, first=0):
-    """One fee per person for a whole stage: a share of the studies still to do. Experts also charge for the stage and the technology."""
-    f, work = B['fees'], sum(S[stage]['studyCost'][first:])
-    # The game fixes the discount on the day somebody joins. The model uses today's hype.
-    cut = max([c for need, c in B['hires']['hypeDiscount'] if hype >= need] or [0]) if lead in ('team', 'expert') else 0
-    share = {'founder': 0, 'team': f['team'], 'expert': f['expert'][stage - 1] * f['asset'][asset], 'agi': f['agi']}[lead]
-    return work * (share * (B['wages']['city'][city] if lead in ('team', 'expert') else 1) * (1 - cut / 100) + f['agent'] * agents)
+def seconds(stage, i, points):
+    """A step has work in it. Twice the points take half the time."""
+    return max(T['minSeconds'], S[stage]['seconds'][i] * T['work'][stage - 1] * T['founder'] / points)
+
+
+def burn(stage, staffing):
+    """What a team that is right for the stage costs an hour, office included."""
+    if staffing != 'team':
+        return 0
+    points = T['need'][stage - 1] - T['founder']
+    heads = points / PER_HEAD
+    return points * PER_POINT + max((o['lease'] for o in T['offices'] if heads >= o['from']), default=0)
 
 
 class Broke(Exception):
@@ -60,13 +68,13 @@ class Broke(Exception):
 
 
 class Run:
-    def __init__(self, profile, rng, staffing=('founder', 0), buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0)):
+    def __init__(self, profile, rng, staffing='alone', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0)):
         self.p, self.r = PROFILES[profile], rng
         self.staffing, self.buyer, self.max_buys, self.luck = staffing, buyer, max_buys, luck
         picks = [B['start'][k][i] for k, i in zip(('background', 'city', 'asset'), start)]
         self.cash, self.hype = B['openingGrant'] - sum(x[1] for x in picks), float(sum(x[2] for x in picks))
         assert self.cash >= 0
-        self.where, self.deals = (start[1], start[2]), set()   # city and technology set what people charge
+        self.where, self.left = (start[1], start[2]), 0      # left: the stage in which the money ran out and everybody went home
         self.city = picks[1][3]             # expensive cities raise every study cost
         self.clock = self.work = 0.0
         self.spent_usd, self.buys = 0.0, 0
@@ -79,7 +87,7 @@ class Run:
         self.first_hits = []
         self.reached = 1
         self.best_round = 0
-        self.grants = self.at = 0               # grants used, and the step being paid for
+        self.now, self.grants, self.at = 1, 0, 0        # the stage, grants used, and the step being paid for
         self.sales, self.sold = sales, 0        # how often a broke player sells the asset and restarts
         self.plan = {}
         if isinstance(luck, dict):               # force an exact set of setbacks, placed by their real odds
@@ -111,6 +119,7 @@ class Run:
         day = 24 * H
         if (end % day) > self.p['awake'] * H:      # finished while asleep, continue in the morning
             end = (end // day + 1) * day
+        self.pay_team((end - self.clock) / H)
         left = seconds / H                          # hype fades only while work is running, so sleep is free
         while left > 0 and self.hype > 0:           # the higher the hype, the faster people forget
             per = next(b['hoursPerPoint'] for b in reversed(B['hype']['decay']) if self.hype >= b['from'])
@@ -118,6 +127,15 @@ class Run:
             self.gain(-step / per)
             left -= step
         self.clock = end
+
+    def pay_team(self, hours):
+        """Salaries and the lease run day and night. At zero everybody leaves and the founder goes on alone."""
+        if self.staffing != 'team' or self.left == self.now:
+            return
+        self.cash -= burn(self.now, 'team') * hours
+        if self.cash < 0:
+            self.cash, self.left = 0, self.now
+            self.log['dry'] += 1
 
     def score(self, stage):
         return (10 * (stage - 1) + round(self.hype)) / 2
@@ -192,23 +210,17 @@ class Run:
 
     def job(self, stage, i, misfit=False, rerun=False):
         s, self.at = S[stage], i
-        lead, agents = self.staffing
-        if stage == 1 and i == 0 and lead != 'founder':
-            lead, agents = 'team', 0
-        if lead == 'agi' and (stage < B['agi']['fromStage'] or self.hype < B['agi']['hype']):
-            lead = 'expert'
-        secs = s['seconds'][i] * lead_factor(lead, agents)
-        extra, base, deal = 0, s['studyCost'][i] * self.city, (self.asset, stage, lead)
-        if deal not in self.deals:                  # paid once, then every step and repeat of the stage is included
-            base += stage_fee(stage, lead, agents, self.hype, *self.where, first=i)
+        self.now, big = stage, self.staffing == 'big' and (stage, i) > (1, 1)
+        team = self.staffing == 'team' and self.left != stage and (stage, i) > (1, 1)
+        secs = seconds(stage, i, T['need'][stage - 1] if team else T['founder'] + (B['tasks']['big']['points'][stage - 1] if big else 0))
+        extra, base = 0, s['studyCost'][i] * self.city + (B['tasks']['big']['price'][stage - 1] if big else 0)   # a contract covers one step
         if not rerun and self.r.random() < .35:     # a third of the supported options cost extra
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
             if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:
                 extra = 0                           # cannot afford it, so take the lean option and its risk
                 self.risk[max(2, stage)] += B['decisions']['weakRisk'][stage - 1]
         self.pay(base + extra, stage)
-        self.deals.add(deal)
-        if self.r.random() * 100 < B['leads'][lead]['mishap'] + (0 if B['leads'][lead]['supervises'] else B['agents']['mishapEach'] * agents):
+        if self.r.random() * 100 < T['mishap']['base']:
             secs *= 1 + B['mishap']['delayShare'] * (.5 if self.r.random() < .5 else 1)
             self.gain(-B['mishap']['hype'])
             self.log['mishap'] += 1
@@ -338,19 +350,21 @@ def batch(args):
     return name, out
 
 
+TEAM = dict(staffing='team')   # hires as many as a step needs and pays them by the hour
 SCENARIOS = {
-    'careful, free': dict(profile='careful'),
-    'average, free': dict(profile='average'),
-    'reckless, free': dict(profile='reckless'),
-    'careful, free, may sell and restart twice': dict(profile='careful', sales=2),
-    'average, free, may sell and restart twice': dict(profile='average', sales=2),
-    'careful, free, checks a few times a day': dict(profile='careful, relaxed'),
-    'careful, free, borrows from shortcuts and confesses': dict(profile='schemer'),
-    'careful, up to 1 rescue pack ($9.99)': dict(profile='careful', buyer='office', max_buys=1),
-    'average, up to 1 rescue pack ($9.99)': dict(profile='average', buyer='office', max_buys=1),
-    'average, up to 3 rescue packs ($9.99)': dict(profile='average', buyer='office', max_buys=3),
-    'average, expert + 3 agents, buys $19.99': dict(profile='average', staffing=('expert', 3), buyer='favorite', max_buys=99),
-    'average, AGI + 5 agents, buys $49.99': dict(profile='average', staffing=('agi', 5), buyer='inheritance', max_buys=99),
+    'careful, free': dict(profile='careful', **TEAM),
+    'average, free': dict(profile='average', **TEAM),
+    'reckless, free': dict(profile='reckless', **TEAM),
+    'careful, free, may sell and restart twice': dict(profile='careful', sales=2, **TEAM),
+    'average, free, may sell and restart twice': dict(profile='average', sales=2, **TEAM),
+    'careful, free, checks a few times a day': dict(profile='careful, relaxed', **TEAM),
+    'careful, free, borrows from shortcuts and confesses': dict(profile='schemer', **TEAM),
+    'careful, up to 1 rescue pack ($9.99)': dict(profile='careful', buyer='office', max_buys=1, **TEAM),
+    'average, up to 1 rescue pack ($9.99)': dict(profile='average', buyer='office', max_buys=1, **TEAM),
+    'average, up to 3 rescue packs ($9.99)': dict(profile='average', buyer='office', max_buys=3, **TEAM),
+    'careful, free, hires nobody': dict(profile='careful'),
+    'average, free, hires nobody': dict(profile='average'),
+    'average, a big ticket on every step, buys $99.99': dict(profile='average', staffing='big', buyer='estate', max_buys=99),
 }
 
 
@@ -367,8 +381,8 @@ EXACT = {'nothing goes wrong': {}, '1 medium': {'medium': 1}, '2 medium': {'medi
 
 def exact(runs=1500, seed=7):
     """Free play with an exact number of setbacks, so early bankruptcies cannot hide later ones."""
-    who = {'careful': dict(profile='careful'), 'average': dict(profile='average'),
-           'average + $9.99': dict(profile='average', buyer='office', max_buys=1)}
+    who = {'careful': dict(profile='careful', staffing='team'), 'average': dict(profile='average', staffing='team'),
+           'average + $9.99': dict(profile='average', staffing='team', buyer='office', max_buys=1)}
     jobs = [((w, k), dict(kw, luck=v), runs, seed) for w, kw in who.items() for k, v in EXACT.items()]
     with ProcessPoolExecutor(max_workers=4) as ex:
         return {k: sum(r[0] == 'approved' for r in rows) / len(rows) for k, rows in ex.map(batch, jobs)}

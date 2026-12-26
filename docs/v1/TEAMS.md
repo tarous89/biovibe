@@ -1,91 +1,81 @@
 # People, AI and rankings
 
-## Who does the work
+Rebuilt on 26 December 2026 from the owner's plan. What was decided: [DECISIONS.md](DECISIONS.md#paid-by-the-hour-points-and-offices-26-december-2026). Numbers: `wages`, `team`, `tasks` and `firing` in [balance.json](balance.json). People: `app/staff.js` and `app/content.js`.
 
-Every job has one lead and up to five AI agents. Everybody but the founder gets one fee per stage, a share of what the studies of that stage cost.
+## Two kinds of help
 
-| Lead | Time | Fee for a stage, share of its studies | Everyday trouble | Available |
-| --- | ---: | ---: | ---: | --- |
-| You | 100% | Free | 6% | From the start |
-| Scientist or service provider | 70% | 20% | 16% | From the start |
-| Expert | 45% | 40% to 60% | 7% | From the start |
-| AGI | 15% | 125% | 3% | After 3.3, with at least 90 hype when booking |
+| | Employees | Contracts |
+| --- | --- | --- |
+| Who | 60 people, and nobody else ever | Freelancers, AI agents, firms, the big house of the stage, big tickets |
+| Paid | By the real hour, $100 to $5,000, also when idle and while the player is away | Once, for **one step** |
+| Work on | Every step that runs | That step. Then they leave |
+| At HQ | Always, inside the building once there is one | Outside, until the step is done |
+| Can say no | Yes, with a reason. They can be asked again in the next stage | No |
+| Can be let go | Yes. It costs nothing, but they never come back | No |
 
-AI agents all cost the same, 5% of the studies each. Each one helps less than the one before.
+## Points
 
-| Agents | 0 | 1 | 2 | 3 | 4 | 5 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| You | 100% | 85% | 76% | 71% | 68% | 66% |
-| Scientist | 70% | 60% | 53% | 50% | 48% | 46% |
-| Expert | 45% | 38% | 34% | 32% | 31% | 30% |
-| AGI | 15% | 13% | 11% | 11% | 10% | 10% |
-
-- **An expert always costs money and is the most expensive person.** One fee for every stage. The price depends on the city, the technology, the hype and the stage. See [ECONOMY.md](ECONOMY.md#what-people-cost).
-- **An expert alone beats a scientist with five agents.** An expert with agents is the best normal team.
-- **Agents need supervision.** Each one adds 2 points of everyday trouble unless an expert or AGI leads.
-- **AGI beats everyone and costs two to three experts.** It never changes the biology.
-- **Without heavy help nothing goes below 10% of the time.** With AGI and five agents wherever allowed, a full run still takes about 9 hours of waiting.
-- Agents unlock one at a time after 1.1, 1.5, 2.5, 3.3 and 6.3. Each one is **recruited** like a person and gets a fee per stage like a person. Nobody joins by themselves.
-
-## Heavy help
-
-Asked by the owner on 25 December 2026: players had money but no way to use it against a wait, and most of them left during one. So every stage has one big house that can be signed for any step, before it starts or while it runs. It works under whoever leads, on top of agents, needs no slot and changes neither the risk nor the science.
-
-| Stage | House | Time left of a step | Fee, share of the studies still to do |
-| ---: | --- | ---: | ---: |
-| 1 | Institute of Knowing, experts, a lawyer and a small lab | 20% | 45% |
-| 2 | Forty Arms, robot lab | 20% | 60% |
-| 3 | Moonlight Chemistry, discovery CRO | 15% | 60% |
-| 4 | Noah and Daughters, safety CRO | 12% | 60% |
-| 5 | Stainless, drug factory | 12% | 60% |
-| 6 | Comma and Partners, regulatory house | 10% | 60% |
-| 7 | Hotel Phase One, clinic | 10% | 60% |
-| 8 | Everywhere Clinical, global CRO | 10% | 40% |
-| 9 | The Whole Army, largest CRO | 8% | 38% |
-| 10 | The War Room, filing team | 8% | 38% |
-
-- A founder with heavy help waits 3 to 18 seconds a step in stage 1, 24 to 72 seconds in stage 2, 1.5 to 4.5 minutes in stage 3 and 17 to 22 minutes in stage 10. With an expert it is less than half of that.
-- One fee for the rest of the stage, repeats included, multiplied by the city like every person. A new drug signs again.
-- **Paying to finish at once does not exist.** The help is somebody who does the work.
-- Every person, agent and house shows the time it saves next to its price.
-- The share falls in late stages because there the studies eat most of a round. With the same share all the way, nobody could pay for help where the waits are longest.
-
-## Other big ways to spend
-
-Asked by the owner on 25 December 2026: players must always have a way to spend big on speed, it must be expensive, possible in real life at that stage, and serve the goal of the stage. The time saved may be exaggerated. Each one was checked against [sources](REFERENCES.md#big-ways-to-spend) and is offered only at the steps where it would really help. The list is `big` in `app/content.js`.
-
-| Stage | Offer | Steps | Price, share of all studies of the stage |
-| ---: | --- | --- | ---: |
-| 2, 3 | Arms and Brains, an AI company with a robot lab, **bought for good** | 2.1, 2.2, 2.3, 2.5, 3.1 | 160% |
-| 3 | The Mouse Hotel, a ready animal colony | 3.2 | 60% |
-| 4 | The Whole Corridor, reserved study rooms and animals | 4.1, 4.2 | 60% |
-| 5 | The Other Factory, a second plant in parallel | 5.1, 5.3 | 60% |
-| 6 | The Formers, retired agency reviewers | 6.1, 6.3 | 60% |
-| 7, 8, 9 | Yours Truly Clinical, a whole CRO, **bought for good** | every step | 160% |
-| 8 | The Long Memory, a real-world control arm | 8.2 | 60% |
-| 9 | Six More Flags, more countries | 9.1 | 60% |
-| 10 | The Golden Ticket, a priority review voucher | 10.1 | 60% |
-
-- **The first big one, house or not, leaves 8 to 20% of the wait. Every further one halves what is left.** Never below 3 seconds.
-- What is bought for good works by itself in every step it fits, without another fee, also for the next drug. The price is the one of the stage in which it is bought.
-- The city does not change these prices.
-- They never change the science, the risk or which decision is right, and must not contradict what a decision teaches. That is why these are **not** offered: starting in Australia (6.1 teaches not to pick a country for speed or tax), an own factory (5.1), a control arm of old records only (8.2), a safety study and a factory before the result (helps the next stage), a genetics company in stage 1 (sells seconds).
-- 1.4, 1.5, 2.4, 3.3, 4.3, 5.2, 6.2, 10.2 and 10.3 have only the big house. An own lab may not repeat its own result, so it does not help in 2.4.
-- **Everything big stands in the yard at HQ** as its own pixel object with a name, at most four at a time. A tap tells what it does and what is true about it. What was rented leaves with its stage.
-
-## Rules
-
-1. At the start only the founder works here. The booking screen lists the founder, everyone recruited so far and a card to recruit someone. AI agents are cards like everyone else. Time and cost update on every tap.
-2. Agents and people can be added while a job runs. Work already done stays done. A faster person takes over the lead. Extra risk of everyday trouble is drawn when an agent joins.
-3. One lead per job and one job per lead. You can pitch, read reports and do every other activity while leading. Only one activity at a time.
-4. **Hires.** People can be recruited from the first minute. Whoever joins is paid for the open stage and works on every step left in it, repeats included. In the next stage they are on the list with their new fee, and are paid when the player picks them. **Letting go:** anybody but the founder can be let go when they are not leading a job. It costs 3 hype, 1 for a machine, they never come back, and risk rises if the steps they are good at come in this stage or the next. Every new name moves hype and risk. Up to three employees can join the company, after 1.1, 1.5 and 3.3. A hire takes the scientist or expert role at 40% less than a freelancer. **Hype discount:** whoever joins at 25, 50 or 75 hype works for 5%, 10% or 15% less, for good. It also lowers the retainer. AI agents and AGI always cost the same. They can lead one job at a time. At the end of each stage there is a 10% chance that one of them graduates or gets poached. Never in the middle of a job.
-5. The lead changes speed, price and everyday trouble. The lead never changes a readout.
+Everybody brings points. A step has work in it, and twice the points take half the time.
 
 ```text
-time = solo time × max(0.10, lead × agents) × big help, never less than 3 seconds
-fee for a stage = studies still to do in the stage × share × city × (1 − hype discount), for an expert also × technology
-a step costs  = its study + the fees of people who are not paid for this stage yet
+time = solo time × work of the stage × 5 / points, never less than 3 seconds
+points = founder 5 + employees, half as much again at what they are good at + contracts
 ```
+
+Two steps at the same time share the team. Contracts count only for their own step. "A good team has" on the booking screen is the second column. Nobody has to reach it.
+
+Points and price of one contract:
+
+| Stage | A good team | Freelancer | AI agent | Firm | Big house | Big ticket |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 5 | 2, $10,000 | 1, $10,000 | 3, $100,000 | 8, $100,000 | 95, $300,000 |
+| 2 | 8 | 3, $20,000 | 2, $10,000 | 5, $100,000 | 12, $150,000 | 150, $500,000 |
+| 3 | 15 | 5, $40,000 | 3, $15,000 | 9, $160,000 | 23, $400,000 | 285, $1,200,000 |
+| 4 | 25 | 9, $70,000 | 5, $25,000 | 15, $400,000 | 38, $1,000,000 | 475, $3,000,000 |
+| 5 | 25 | 9, $70,000 | 5, $25,000 | 15, $400,000 | 38, $1,000,000 | 475, $3,000,000 |
+| 6 | 40 | 14, $100,000 | 7, $40,000 | 24, $800,000 | 60, $2,000,000 | 760, $6,000,000 |
+| 7 | 70 | 25, $200,000 | 12, $80,000 | 42, $2,000,000 | 105, $5,000,000 | 1330, $15,000,000 |
+| 8 | 100 | 35, $300,000 | 17, $120,000 | 60, $6,000,000 | 150, $15,000,000 | 1900, $45,000,000 |
+| 9 | 145 | 50, $500,000 | 25, $200,000 | 87, $20,000,000 | 218, $50,000,000 | 2750, $80,000,000 |
+| 10 | 145 | 50, $500,000 | 25, $200,000 | 87, $20,000,000 | 218, $50,000,000 | 2750, $80,000,000 |
+
+- **Late steps need tens of employees,** or an expensive firm, or a mix. An employee brings 1 to 9 points, 4.5 on average.
+- **A big ticket saves about 95%** even next to a full team, and costs several times a firm. The most expensive ones are out of reach for free players on purpose. The owner: "these are made for buying funding".
+- **Nobody brings better biology.** Points change the time, never a readout. Somebody who knows the step makes everyday trouble rarer, and every AI agent adds 2 points of it.
+- Freelancers and firms are offered only at the steps they are good at. The big house works on every step of its stage.
+- The first two steps are for the founder alone. Hiring, contracts and points appear with step 1.3.
+
+## Offices
+
+| Employees | Place | Lease |
+| ---: | --- | ---: |
+| Up to 3 | The garage | Free |
+| 4 to 10 | An office | $500 an hour |
+| 11 to 30 | A building | $4,000 an hour |
+| 31 and more | Headquarters | $20,000 an hour |
+
+The move happens by itself with the hire that needs it, and the hiring screen shows the new run rate before the tap. Fewer people, smaller place.
+
+## Hiring and letting go
+
+1. **An offer can be refused.** 35% say no at 0 hype, 5% at 100. The reason is their own. The answer is fixed for the stage, so asking twice does not help.
+2. **Hype lowers wages:** 5, 10 or 15% less for whoever joins at 25, 50 or 75 hype. The city changes them by −15 to +25%. Nobody ever costs less than $100 or more than $5,000.
+3. **Letting go is final and free.** It costs 3 hype, 1 for loyal people such as Enzo, and risk rises if nobody else knows the steps they are good at. Everybody reacts in their own way.
+4. At the end of each stage there is a 10% chance that one of them leaves.
+
+## When the money runs out
+
+Salaries and the lease run day and night. At zero everybody leaves, the company is back in the garage and running work goes on at the founder's speed. Nothing else is lost, and the people can be asked again. There is no safety stop, because the owner did not want one. Instead the run rate stands on the money page and at HQ, and [one message a day](../../server/README.md) tells absent players what it costs, for up to two weeks.
+
+## Big tickets
+
+One step, once. The list is `big` in `app/content.js`, each with a true sentence and [sources](REFERENCES.md#big-ways-to-spend). They never change the science or which decision is right, and must not contradict what a decision teaches. That is why these are **not** offered: starting in Australia (6.1), an own factory (5.1), a control arm of old records only (8.2). Bruce Loose also brings 5 hype.
+
+Every one stands in front of the building as its own pixel object while it works. A tap tells what it does and what is true about it.
+
+## Companies from before 26 December 2026
+
+Whoever was paid for an open stage works on it to its end without another charge, and a robot lab or CRO that was bought for good stays bought. Nobody is on the payroll until the player hires somebody.
 
 ## Rankings
 
