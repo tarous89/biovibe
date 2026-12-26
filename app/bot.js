@@ -19,7 +19,7 @@ function play(kind, seed, o = {}) {
       const st = s.st[k]; if (s.jobs[k] || st.ready) continue; const i = st.i;
       // Everybody who would invest, the biggest check first. Every yes can unlock somebody else.
       const raise = () => { if (E.gift(s)) go('gift'); for (let g = 0; g < 9; g++) { const q = E.table(s, k)[0]; if (q === undefined) break; const ok = rnd() < p.pitch, Q = E.question(s, k, q); if (!may('pitch', { n: k, seat: q, answer: ok ? Q.right : (Q.right + 1) % 3, hits: 3 })) break; } };
-      if (E.canList(s) && k === E.focus(s) && (o.ipo ?? 'broke') !== 'never' && (o.ipo === 'asap' || k >= +o.ipo || !E.seatLeft(s, k) && E.study(s, k, i) > E.purse(s))) go('ipo');
+      if (E.canList(s) && k === E.focus(s) && (o.ipo ?? 'broke') !== 'never' && (o.ipo === 'asap' || k >= +o.ipo || !E.seatLeft(s, k) && E.study(s, k, i) + (E.lacks(s, k, i) ? E.toolPrice(E.lacks(s, k, i)) : 0) > E.purse(s))) go('ipo');
       if (i === 0 && !st.redo) { if (k === 1) { may('test', { seen: [[0, 1, 2], [0, 1, 2], [0, 1, 2]], stars: 3 }); } if (st.post === null) may('post', { n: k, words: [2, 2, 2], wrong: 0 });
         E.ST(k).reports.forEach((r, q) => { if (!st.reports[q] && rnd() < p.reports) { if (s.cash < r[0] * 1.5) raise(); if (may('buy', { n: k, i: q })) go('file', { n: k, i: q, ok: rnd() < p.quiz }); } }); }
       if (k === 1 && i === 1 && !s.seen) go('test', { seen: [[0], [0], [0]], stars: 2 });

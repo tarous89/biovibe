@@ -2,7 +2,7 @@
 // Stages 2 to 10: story1.js, story2.js, story3.js (first, second and third drug) and people.js.
 // {tech} {drug} {target} {ind} are filled in from what the player has chosen so far.
 const CONTENT = {
-  version: 'full-v29',
+  version: 'full-v30',
   play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2, calls: 2, asked: 0.75 }, // asked: 7.1 goes faster when patients were asked in 1.3
 
   blurbs: {
@@ -183,12 +183,12 @@ const CONTENT = {
     { id: 'hania', name: 'Hania', type: 'PhD student, your first employee', kind: 'team', face: 17, good: [], hire: true, fx: [1, -1], line: 'I can start Monday. My professor thinks Tuesday.', idle: 'Writing her thesis at your desk', cv: 'Ran 200 plates last year. Labeled all of them.', ref: 'Her professor, who tried to talk you out of it.', joined: 'She fixed the freezer. You had not mentioned the freezer.', says: ['I already started.', 'I had already started, though.'] }
   ],
   duds: [
-    { name: 'Chad Vance', type: 'Interim Chief Vision Officer', face: 21, cv: 'Led three companies to their pivot.', ref: 'Himself, from a second phone.', says: ['Let’s pivot.', 'You just passed on vision.'] },
-    { name: 'Prof. Grand', type: 'Professor, pending', face: 22, cv: 'Thirty papers submitted. Since 2009.', ref: 'The journals declined to comment.', says: ['I accept, pending.', 'I decline to be declined.'] },
-    { name: 'Agency of Agencies', type: 'Staffing partner', face: 23, cv: 'Finds the people who find people.', ref: 'Another agency.', says: ['We will find someone to thank you.', 'We know an agency for that.'] },
-    { name: 'Skye', type: 'Science influencer', face: 24, cv: 'Explained CRISPR in nine seconds.', ref: '40,000 followers. One is a scientist.', says: ['I am already live.', 'I am going live about this.'] },
-    { name: 'Gordon', type: 'Fractional CEO', face: 25, cv: 'Available 4% of the time for 100% of the salary.', ref: 'Six companies. None remembers him.', says: ['You get my Tuesday. Part of it.', 'I was barely here anyway.'] },
-    { name: 'Tony', type: 'Enzo’s cousin', face: 20, cv: 'Enzo said you need a guy.', ref: 'Enzo.', says: ['Enzo says congratulations.', 'Say hi to Enzo.'] }],
+    { name: 'Chad Vance', type: 'Interim Chief Vision Officer', face: 21, cv: 'Led three companies to their pivot.', ref: 'Himself, from a second phone.', out: 'His only reference was Chad, on a second phone.', says: ['Let’s pivot.', 'You just passed on vision.'] },
+    { name: 'Prof. Grand', type: 'Professor, pending', face: 22, cv: 'Thirty papers submitted. Since 2009.', ref: 'The journals declined to comment.', out: 'No journal has heard of him. One has, and hung up.', says: ['I accept, pending.', 'I decline to be declined.'] },
+    { name: 'Agency of Agencies', type: 'Staffing partner', face: 23, cv: 'Finds the people who find people.', ref: 'Another agency.', out: 'It is not a person. It wanted 30% to find you one.', says: ['We will find someone to thank you.', 'We know an agency for that.'] },
+    { name: 'Skye', type: 'Science influencer', face: 24, cv: 'Explained CRISPR in nine seconds.', ref: '40,000 followers. One is a scientist.', out: 'Your interview was live. You came third in the comments.', says: ['I am already live.', 'I am going live about this.'] },
+    { name: 'Gordon', type: 'Fractional CEO', face: 25, cv: 'Available 4% of the time for 100% of the salary.', ref: 'Six companies. None remembers him.', out: 'Six other companies own the rest of his week.', says: ['You get my Tuesday. Part of it.', 'I was barely here anyway.'] },
+    { name: 'Tony', type: 'Enzo’s cousin', face: 20, cv: 'Enzo said you need a guy.', ref: 'Enzo.', out: 'He only came to pick up Enzo.', says: ['Enzo says congratulations.', 'Say hi to Enzo.'] }],
 
   // One decision per job. A, B, C and their style from effects. The last value marks the paid option.
   // The result card of a shortcut, after “This one is in your closet now.”

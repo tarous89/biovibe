@@ -33,6 +33,7 @@ The game has one style, Pixel, in light and dark. There were two 3D styles as we
 | Stills of the start page | `start-*.webp`, made from the scenes by `node tools/build-start.js`. They stand until the game is there and the scene moves |
 | Headquarters and the start page | `garage.webp`, at night the same picture under a blue evening (`app/themes.hand.css`) |
 | 3 company buildings (120 × 104) and the walls of 8 rooms (176 × 44) | the views at the end of `app/gags.js`, `Stage.view()` |
+| The rooms behind the places of the park (195 × 140, every pixel twice as big on a phone 390 wide): 5 for money, 4 conferences, 7 hospitals, 2 agencies, the factory and one for each instrument | `app/inside.js` |
 | 16 buildings (104 × 92) and 10 instruments (64 × 56) for the draggable park | `app/places.js` |
 | The park behind a building | `park.webp`: `garage.webp` with trees where the garage was |
 | 4 rooms of small games | `attic`, `pitch`, `conference`, `lab` |

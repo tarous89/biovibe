@@ -121,4 +121,40 @@
   for (const [id, icon] of Object.entries({ sen: 'scope', jan: 'flask', wells: 'dish', whisker: 'mouse', bucket: 'factory', globalish: 'map', value: 'tag' })) Object.assign(m[id], { firm: true, icon });
   for (const id of ['whisker', 'value']) m[id].aim = 'risk';
   C.crew.splice(C.crew.indexOf(m.agi), 1); on('lin', { name: 'Dr Nina Minutes', type: 'Freelance doctor, free between two patients' }); on('marta', { name: 'Marta Fineprint', type: 'Freelance lawyer, reads footnotes for fun' }); on('pilar', { name: 'Pilar Cheesewright', type: 'Freelance mouse whisperer' }); on('agnes', { name: 'Sister Agnes Nightly', type: 'Freelance nurse, notices everything' }); on('violet', { name: 'Dame Violet Nope', type: 'Freelancer, used to say no for a living' });
+  // What each of them does for the step, in plain words. The jokes stand next to it, never instead of it.
+  for (const [id, does] of Object.entries({
+    lin: 'Reads your plan as a doctor and marks what no patient would do',
+    marta: 'Looks for the sentence that could cost you the patent',
+    sen: 'His students run your experiment on the university’s machines',
+    jan: 'Runs your experiments in its own labs, by the hundred',
+    wells: 'Tests thousands of molecules at once, in very small wells',
+    pilar: 'Keeps the animals calm, so that the numbers mean something',
+    whisker: 'Runs the animal safety studies by the rules agencies ask for',
+    bucket: 'Makes your drug in tanks that already run',
+    agnes: 'Watches the volunteers and writes down what others miss',
+    globalish: 'Opens hospitals and visits them for you',
+    violet: 'Reads your file the way the agency will',
+    value: 'Works out a price that insurers can live with',
+    kevin: 'Reads, sorts and drafts while you sleep',
+    gary: 'Does the paperwork and checks it twice',
+    brenda: 'Writes the first version of every document',
+    summa: 'Turns 400 pages into one you can use',
+    oracle9: 'Does all the small tasks at the same time',
+    russ: 'Makes the calls and appointments you keep putting off',
+    paige: 'Reads everything there is and marks the pages that matter',
+    pete: 'Runs experiments day and night, so nothing has to wait',
+    owl: 'Carries on with the work while everybody sleeps',
+    justin: 'Takes over whatever would be late',
+    hedge: 'Feeds and weighs the animals, so your team can measure',
+    bill: 'Fills in the forms and sends them off',
+    cole: 'Has cold storage free today, not in three weeks',
+    dee: 'Drives samples and volunteers where they need to be',
+    twice: 'Two people do the work of one, at the same time',
+    ella: 'Checks the data by heart, without looking anything up',
+    polly: 'Asks everybody how sure they really are of the result',
+    otto: 'Tries to prove you wrong before somebody else does',
+    hugh: 'Looks at every batch before it leaves the building',
+    penny: 'Finds every claim that you can’t prove',
+    sid: 'Asks patients about side effects nobody has mentioned'
+  })) { const x = m[id] || C.crew.find(c => c.id === id); x.does = does; }
 })(typeof module !== 'undefined' ? require('./content.js') : CONTENT);
