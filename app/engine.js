@@ -335,14 +335,14 @@ const Engine = ((C, B, EV) => {
     if (J.star?.[choice]) badge(s, now, J.star[choice]); if (s.drug.backup) badge(s, now, 'insured'); if (n > 1 && s.cash < terms(s, n).min / 100) badge(s, now, 'dusty');
     return s.jobs[n];
   }
-  // What saves time can also be signed while the step runs. It is for this step, like every contract.
-  function joinQuote(s, now, n, id) {
-    const j = s.jobs[n]; if (!j || j.with.includes(id) || !offers(s, n, j.i).includes(id) || aim(id) !== 'time') return null; const left = Math.max(0, j.due - now);
-    return { cost: price(s, n, j.i, id), left: Math.min(left, Math.max(T.minSeconds * 1000, Math.round(left * (1 - share(id))))) };
+  // What saves time can also be signed while the step runs, one or several at once. It is for this step, like every contract.
+  function joinQuote(s, now, n, who) {
+    const j = s.jobs[n], ids = [who].flat(); if (!j || !ids.length || new Set(ids).size < ids.length || ids.some(id => j.with.includes(id) || !offers(s, n, j.i).includes(id) || aim(id) !== 'time')) return null; const left = Math.max(0, j.due - now);
+    return { ids, cost: sum(ids.map(id => price(s, n, j.i, id))), left: Math.min(left, Math.max(T.minSeconds * 1000, Math.round(left * hurry(ids)))) };
   }
-  function join(s, now, n, id) {
-    const q = joinQuote(s, now, n, id), j = s.jobs[n]; need(q, 'They can’t speed this one up.'); need(q.cost <= free(s) && q.cost <= purse(s), 'Not enough spare cash.'); const left = Math.max(1, j.due - now);
-    sign(s, n, j.i, [id]); j.with.push(id); j.spent += q.cost; j.fee += q.cost; for (const x of ['hit', 'card', 'due']) if (j[x] > now) j[x] = now + Math.max(1, Math.round((j[x] - now) * q.left / left)); j.total = Math.max(1, (j.due - j.start) / 1000); crowd(s, now, j.with);
+  function join(s, now, n, who) {
+    const q = joinQuote(s, now, n, who), j = s.jobs[n]; need(q, 'They can’t speed this one up.'); need(q.cost <= free(s) && q.cost <= purse(s), 'Not enough spare cash.'); const left = Math.max(1, j.due - now);
+    sign(s, n, j.i, q.ids); j.with.push(...q.ids); j.spent += q.cost; j.fee += q.cost; for (const x of ['hit', 'card', 'due']) if (j[x] > now) j[x] = now + Math.max(1, Math.round((j[x] - now) * q.left / left)); j.total = Math.max(1, (j.due - j.start) / 1000); crowd(s, now, j.with);
     return q;
   }
   // A small game that was open when its job or its stage ended still counts, at the price that was shown before it started.

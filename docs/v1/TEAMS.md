@@ -6,45 +6,48 @@ Rebuilt on 26 December 2026 from the owner's plan. What was decided: [DECISIONS.
 
 | | Employees | Contracts |
 | --- | --- | --- |
-| Who | 60 people, and nobody else ever | Freelancers, AI agents, firms, the big house of the stage, big tickets |
+| Who | 60 people, and nobody else ever | Freelancers, data sets, AI agents, firms, the big house of the stage, big tickets |
 | Paid | By the real hour, $100 to $5,000, also when idle and while the player is away | Once, for **one step** |
-| Work on | Every step that runs | That step. Then they leave |
+| Do | The step itself. More people, faster steps | One thing: **cut the risk** or **save time** |
+| Needed | Yes, a small team for every step | Never |
 | At HQ | Always, inside the building once there is one | Outside, until the step is done |
 | Can say no | Yes, with a reason. They can be asked again in the next stage | No |
 | Can be let go | Yes. It costs nothing, but they never come back | No |
 
-## Points
+## The team a step needs
 
-Everybody brings points. A step has work in it, and twice the points take half the time.
+The founder counts. A step does not start with fewer people. Whoever is there is shown as "Free". If somebody is missing, the button leads to hiring and back to the step. When nobody is left to hire, the step starts with the people there are.
+
+Prices of one contract:
+
+| Stage | Team | Freelancer or data set | AI agent | Firm | Big house | Big ticket |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | $10,000 | $10,000 | $100,000 | $100,000 | $300,000 |
+| 2 | 2 | $40,000 | $10,000 | $100,000 | $150,000 | $500,000 |
+| 3 | 3 | $80,000 | $15,000 | $160,000 | $400,000 | $1,200,000 |
+| 4 | 5 | $150,000 | $25,000 | $400,000 | $1,000,000 | $3,000,000 |
+| 5 | 6 | $150,000 | $25,000 | $400,000 | $1,000,000 | $3,000,000 |
+| 6 | 8 | $200,000 | $40,000 | $800,000 | $2,000,000 | $6,000,000 |
+| 7 | 11 | $300,000 | $80,000 | $2,000,000 | $5,000,000 | $15,000,000 |
+| 8 | 14 | $400,000 | $120,000 | $6,000,000 | $15,000,000 | $45,000,000 |
+| 9 | 17 | $500,000 | $200,000 | $20,000,000 | $50,000,000 | $80,000,000 |
+| 10 | 20 | $500,000 | $200,000 | $20,000,000 | $50,000,000 | $80,000,000 |
+
+## Time
+
+Everybody on the payroll brings points, 1 to 9, and half as much again at what they are good at.
 
 ```text
-time = solo time × work of the stage × 5 / points, never less than 3 seconds
-in-house   = founder 5 + employees, half as much again at what they are good at + AI agents
-outsourced = founder 5 + contracts
+time = solo time × work of the stage × 5 / points of the team, never less than 3 seconds
 ```
 
-Every step is done [in-house or outsourced](RISK.md). Two steps in-house at the same time share the team. Contracts count only for their own step. "A good team has" on the booking screen is the second column. Nobody has to reach it.
-
-Points and price of one contract:
-
-| Stage | A good team | Freelancer | AI agent | Firm | Big house | Big ticket |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 5 | 2, $10,000 | 1, $10,000 | 3, $100,000 | 8, $100,000 | 95, $300,000 |
-| 2 | 8 | 3, $40,000 | 2, $10,000 | 5, $100,000 | 12, $150,000 | 150, $500,000 |
-| 3 | 15 | 5, $80,000 | 3, $15,000 | 9, $160,000 | 23, $400,000 | 285, $1,200,000 |
-| 4 | 25 | 9, $150,000 | 5, $25,000 | 15, $400,000 | 38, $1,000,000 | 475, $3,000,000 |
-| 5 | 25 | 9, $150,000 | 5, $25,000 | 15, $400,000 | 38, $1,000,000 | 475, $3,000,000 |
-| 6 | 40 | 14, $200,000 | 7, $40,000 | 24, $800,000 | 60, $2,000,000 | 760, $6,000,000 |
-| 7 | 70 | 25, $300,000 | 12, $80,000 | 42, $2,000,000 | 105, $5,000,000 | 1330, $15,000,000 |
-| 8 | 100 | 35, $400,000 | 17, $120,000 | 60, $6,000,000 | 150, $15,000,000 | 1900, $45,000,000 |
-| 9 | 145 | 50, $500,000 | 25, $200,000 | 87, $20,000,000 | 218, $50,000,000 | 2750, $80,000,000 |
-| 10 | 145 | 50, $500,000 | 25, $200,000 | 87, $20,000,000 | 218, $50,000,000 | 2750, $80,000,000 |
-
-- **Late steps need tens of employees,** or an expensive firm, or a mix. An employee brings 1 to 9 points, 4.5 on average.
-- **A big ticket saves about 95%** even next to a full team, and costs several times a firm. The most expensive ones are out of reach for free players on purpose. The owner: "these are made for buying funding".
-- **Nobody brings better biology.** Points change the time, never a readout. Somebody who knows the step makes everyday trouble rarer, and every AI agent adds 2 points of it.
-- Freelancers and firms are offered only at the steps they are good at. The big house works on every step of its stage.
+- **Contracts that save time** take a part of it: an AI agent 15%, a firm 35%, the big house 60%, a big ticket 95%. Each takes its part of what the others leave. They can also be signed while the step runs. There the player taps one or more, sees the new time left and pays once with the button. A tap on a row never buys anything.
+- **Contracts that cut the risk** are signed before the step starts. They take away a part of that step's risk: a freelancer or data set 50%, a firm 80%, a big ticket all of it ([RISK.md](RISK.md)).
+- Nobody does both. The label on the row says which one and how much.
+- Two steps at the same time share the team. Contracts count only for their own step.
+- **Nobody brings better biology.** No contract changes a readout.
 - The first two steps are for the founder alone. Hiring, contracts and points appear with step 1.3.
+- The most expensive big tickets are out of reach for free players on purpose. The owner: "these are made for buying funding".
 
 ## Offices
 

@@ -18,15 +18,15 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 | Stage | Waiting, alone | Study cost | Reports | Comparable round | First investor | Everybody | Everybody pays for |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $50,000 | $150,000 | a check, three at most |
-| 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $1,300,000 | $1,950,000 | 3.25 × the work |
-| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $2,100,000 | $2,900,000 | 2.42 × the work |
-| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $7,800,000 | $10,700,000 | 1.93 × the work |
+| 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $1,400,000 | $2,100,000 | 3.50 × the work |
+| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $2,250,000 | $3,100,000 | 2.58 × the work |
+| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $8,350,000 | $11,450,000 | 2.06 × the work |
 | 5 CMC and supply | 2 h | $2,850,000 | $380,000 | shares Series A | | |  |
-| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $4,450,000 | $6,100,000 | 1.85 × the work |
-| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $11,100,000 | $15,200,000 | 1.79 × the work |
-| 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $22,450,000 | $30,750,000 | 1.71 × the work |
-| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $48,550,000 | $66,700,000 | 1.59 × the work |
-| 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $28,650,000 | $39,300,000 | 1.40 × the work |
+| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $4,750,000 | $6,550,000 | 1.98 × the work |
+| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $11,900,000 | $16,250,000 | 1.91 × the work |
+| 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $24,000,000 | $32,900,000 | 1.83 × the work |
+| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $51,950,000 | $71,350,000 | 1.70 × the work |
+| 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $30,650,000 | $42,050,000 | 1.50 × the work |
 
 The last column is the squeeze. It falls a little with every stage from 2 on, and `check_scope.py` fails if a step is not downwards or is too big.
 
@@ -40,7 +40,7 @@ The last column is the squeeze. It falls a little with every stage from 2 on, an
 | Firm, big house | $100,000 to $50,000,000 | One step |
 | Big ticket | $300,000 to $80,000,000 | One step |
 
-All points and prices per stage: [TEAMS.md](TEAMS.md#points). One point of an employee costs about $365 an hour. A team that is right for Phase III has about 31 people and costs about $1.7M a day, headquarters included. While somebody plays, the whole team costs less than half a million until approval. It gets expensive for whoever goes away and leaves it running.
+All teams and prices per stage: [TEAMS.md](TEAMS.md#the-team-a-step-needs). The team a step of Phase III needs is 17 people, the founder included. While somebody plays, the team costs less than half a million until approval. It gets expensive for whoever goes away and leaves it running. Equipment costs up to $3,000 an hour on top ([RISK.md](RISK.md#what-a-step-needs)).
 
 ## Compared with real companies
 
@@ -114,7 +114,7 @@ The amounts are the owner's and the same at every stage. The two last columns ar
 
 ### Through the real rules
 
-`app/bot.js`, 100 companies each, with the rules and prices of full-v23 (risk and instruments, [RISK.md](RISK.md)). Nobody buys a pack. Hours include the time until the player comes back.
+`app/bot.js`, 100 companies each, with the rules and prices of full-v23 (risk and instruments, [RISK.md](RISK.md)). Nobody buys a pack. Hours include the time until the player comes back. The numbers of today are in [RISK.md](RISK.md#money); the rows below show how the ways compare and are older than the list of 26 December (must have, cut the risk, save time).
 
 | How the company works | Careful, approved | Average, approved | Hours to approval |
 | --- | ---: | ---: | ---: |
@@ -134,41 +134,43 @@ With 100 companies a difference of less than 14 points can be chance. The last p
 
 ### Model
 
-[simulate.py](simulate.py), 1,500 runs each. *Careful* picks the supported option 92% of the time, reads every report and takes no shortcuts. *Average* picks it 72% of the time, reads 60% of reports and takes some shortcuts. *Reckless* guesses and takes most shortcuts. All hire the team a step needs, unless the row says otherwise.
+[simulate.py](simulate.py), 1,500 runs each. *Careful* picks the supported option 92% of the time, reads every report and takes no shortcuts. *Average* picks it 72% of the time, reads 60% of reports and takes some shortcuts. *Reckless* guesses and takes most shortcuts. All hire the team a step needs and buy its equipment.
 
 | Player | Approved | Waiting | Days |
 | --- | ---: | ---: | ---: |
-| Careful, free | 61% | 16 h | 1.2 |
-| Average, free | 43% | 16 h | 3 |
-| Reckless, free | 14% | 19 h | 3.2 |
-| Careful, checks a few times a day | 55% | 16 h | 6.6 |
-| Careful, takes every shortcut and confesses in time | 49% | 19 h | 1.4 |
-| Careful, sells and restarts up to twice | 66% | 16 h | 1.3 |
-| Average, sells and restarts up to twice | 52% | 17 h | 3.1 |
-| Average, may buy one $9.99 pack when broke | 48% | 17 h | 3 |
-| Average, may buy three $9.99 packs when broke | 56% | 17 h | 3.1 |
-| Careful, hires nobody | 4% | 277 h | 13 |
-| Average, hires nobody | 3% | 288 h | 16 |
+| Careful, free | 47% | 19 h | 1.4 |
+| Average, free | 36% | 20 h | 3.1 |
+| Reckless, free | 10% | 23 h | 3.4 |
+| Careful, checks a few times a day | 41% | 19 h | 7 |
+| Careful, takes every shortcut and confesses in time | 40% | 24 h | 1.6 |
+| Careful, sells and restarts up to twice | 59% | 20 h | 1.4 |
+| Average, sells and restarts up to twice | 51% | 22 h | 3.3 |
+| Average, may buy one $9.99 pack when broke | 46% | 21 h | 3.2 |
+| Average, may buy three $9.99 packs when broke | 53% | 21 h | 3.2 |
+| Careful, only the must-haves | 55% | 20 h | 1.4 |
+| Average, only the must-haves | 42% | 21 h | 3.3 |
 
-What one bad event does, with the number of setbacks fixed in advance (750 runs each):
+What one bad event does, with the number of setbacks fixed in advance (700 runs each):
 
 | What went wrong | Careful, free | Average, free | Average with one $9.99 pack |
 | --- | ---: | ---: | ---: |
 | Nothing | 100% | 100% | 100% |
 | 1 medium | 100% | 100% | 100% |
 | 2 medium | 100% | 100% | 100% |
-| 3 medium | 100% | 99% | 100% |
-| 1 bad | 71% | 54% | 60% |
-| 1 bad and 1 medium | 70% | 51% | 60% |
-| 2 bad | 26% | 9% | 23% |
-| 1 dead drug | 83% | 68% | 70% |
-| 1 dead drug and 1 bad | 41% | 26% | 28% |
+| 3 medium | 100% | 99% | 99% |
+| 1 bad | 56% | 42% | 62% |
+| 1 bad and 1 medium | 52% | 35% | 58% |
+| 2 bad | 10% | 4% | 21% |
+| 1 dead drug | 76% | 61% | 62% |
+| 1 dead drug and 1 bad | 19% | 13% | 20% |
+
+Contracts buy time and calm, not wins: whoever takes only what a step must have wins at least as often, and waits longer in the real rules.
 
 **It gets harder on purpose, a little at every stage.** A choice the evidence does not support costs 8 points of risk in stages 1 and 2 and 18 in stages 9 and 10. Money covers less of each stage, step by step from 3.25 to 1.40 times the work.
 
 ## Opening choices
 
-Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. Before full-v23, all 60 affordable combinations landed between 42% and 50% for a careful player, so the choice is about style. The values are in `start` in [balance.json](balance.json).
+Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. A careful player lands between 38% and 47% with every opening, the three most expensive cities at the lower end. The values are in `start` in [balance.json](balance.json).
 
 ## Limits of the model
 

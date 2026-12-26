@@ -114,18 +114,17 @@ def check_balance():
     assert all(wages['min'] <= w <= wages['max'] for w, _ in sim._crew)
     # The owner's rules of 26 December 2026: everybody else has a contract for one step. Later steps need many more people, or expensive help.
     for kind, t in tasks.items():
-        assert up(t['points']) and up(t['price']) and len(t['points']) == len(t['price']) == 10, kind
+        assert up(t['price']) and len(t['price']) == 10 and any(k in t for k in ('risk', 'time')) and all(0 < t[k] <= 1 for k in ('risk', 'time') if k in t), kind
     span = lambda k: (min(tasks[k]['price']), max(tasks[k]['price']))
     assert span('solo') == (10000, 500000) and span('agent')[1] < span('solo')[1] and span('firm')[0] == 100000 and span('house') == (100000, 50000000) and span('big')[1] == 80000000
     for i in range(10):
         solo, firm, house, big = (tasks[k]['price'][i] for k in ('solo', 'firm', 'house', 'big'))
         assert solo < firm <= house < big and 1.5 <= big/house <= 5, ('big tickets cost several times a firm', i + 1)
-        need = team['need'][i]
-        assert tasks['big']['points'][i] >= 18*need and need/(need + tasks['big']['points'][i]) <= .06, 'a big ticket saves about 95%, also next to a full team'
-        assert tasks['solo']['points'][i] < need and tasks['firm']['points'][i] < need, 'one contract is never a whole team'
-    assert up(team['need']) and up(team['work']) and team['need'][0] == team['founder'] and team['need'][-1] > 25*team['founder']
-    per = sim.PER_HEAD
-    assert (team['need'][8] - team['founder'])/per > 25, 'late steps need tens of employees'
+    faster = [tasks[k]['time'] for k in ('agent', 'firm', 'house', 'big')]
+    assert faster == sorted(faster) and faster[-1] == .95, 'a big ticket saves about 95%'
+    # The owner, later that day: a minimal team for every step, one person early, at most twenty at approval. Equipment has a price and an hourly cost.
+    assert team['crew'][0] == 1 and team['crew'][-1] == 20 and all(a < b for a, b in zip(team['crew'], team['crew'][1:])) and up(team['work'])
+    assert all(t['price'] >= 10000 and 0 < t['hour'] <= t['price']/100 for t in bal['tools'].values()) and 0 < bal['resale'] < 1, 'equipment'
     assert [o['from'] for o in team['offices']] == [0, 4, 11, 31] and up([o['lease'] for o in team['offices']]) and team['offices'][0]['lease'] == 0, 'more than 3 people need an office, more than 10 a bigger one'
     f = bal['firing']
     assert f['hype'] > 0 and up(f['risk']) and f['risk'][0] > 0 and not any(k in f for k in ('pay', 'days')), 'letting go costs hype, never money'
@@ -202,10 +201,13 @@ def check_documents():
         assert f"${p['cash']:,}" in eco, ('pack in ECONOMY.md', p['sku'])
     for i in range(10):
         t = bal['tasks']
-        assert f"| {i+1} | {bal['team']['need'][i]} | " + ' | '.join(f"{t[k]['points'][i]}, ${t[k]['price'][i]:,}" for k in ('solo', 'agent', 'firm', 'house', 'big')) + ' |' in team, ('points and prices in TEAMS.md', i + 1)
+        assert f"| {i+1} | {bal['team']['crew'][i]} | " + ' | '.join(f"${t[k]['price'][i]:,}" for k in ('solo', 'agent', 'firm', 'house', 'big')) + ' |' in team, ('team and prices in TEAMS.md', i + 1)
     for o in bal['team']['offices'][1:]:
         assert f"${o['lease']:,}" in team, ('leases in TEAMS.md', o['id'])
-    print('Documents: odds, costs, rounds, packs, points, contract prices and leases match balance.json.')
+    risk = (HERE/'RISK.md').read_text()
+    for name, t in bal['tools'].items():
+        assert f"| ${t['price']:,} | ${t['hour']:,} |" in risk, ('equipment in RISK.md', name)
+    print('Documents: odds, costs, rounds, packs, teams, contract prices, equipment and leases match balance.json.')
 
 
 def check_money():
@@ -222,13 +224,16 @@ def check_money():
     assert s['careful, free, borrows from shortcuts and confesses']['approved'] <= s['careful, free']['approved'], 'confessing must not be a free loan'
     # Salaries run at night since 26 December 2026: staying away costs something, and never the game.
     assert -.12 < s['careful, free, checks a few times a day']['approved'] - s['careful, free']['approved'] < .03, 'staying away must not decide the game'
-    assert 12 <= s['careful, free']['timer_hours'] <= 20 and s['careful, free, hires nobody']['timer_hours'] > 200, 'later steps need a team'
-    # Since 26 December 2026 a team also lowers the risk, and risk makes the checks smaller (RISK.md). This model never lets a lone founder sign a contract. In the real rules (app/bot.js) one of them in five still wins.
-    assert 0 < s['careful, free, hires nobody']['approved'] < s['careful, free']['approved'] - .1, 'alone is possible, a team is better'
+    assert 12 <= s['careful, free']['timer_hours'] <= 24
+    # The owner on 26 December 2026: a step needs its expenses, equipment and a small team. Everything else is optional, so it must also be possible without.
+    assert s['careful, free, only the must-haves']['approved'] > .35 and s['average, free, only the must-haves']['approved'] > .2, 'possible without any contract'
     assert s['careful, free, may sell and restart twice']['approved'] > s['careful, free']['approved'] - .03
+    fair = None  # no opening may be more than ten points better or worse than the first one
     for start in ((0, 0, 0), (4, 0, 0), (0, 5, 0), (1, 0, 6), (2, 3, 0)):
-        got = [sim.Run('careful', sim.random.Random(i), staffing='team', start=start).play().end for i in range(1500)]
-        assert .4 <= got.count('approved')/1500 <= .67, ('unfair opening', start)
+        got = [sim.Run('careful', sim.random.Random(i), staffing='safe', start=start).play().end for i in range(1500)]
+        share = got.count('approved')/1500
+        fair = fair or share
+        assert .35 <= share <= .67 and abs(share - fair) <= .1, ('unfair opening', start, share, fair)
     fast = s['average, a big ticket on every step, buys $99.99']
     assert fast['timer_hours'] > 1, 'money must never make it instant'
     assert fast['first_asset'] < .75, 'money must never buy better biology'

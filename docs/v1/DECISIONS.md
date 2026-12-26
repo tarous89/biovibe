@@ -468,3 +468,19 @@ The owner pitched to two investors and got the same game twice. They asked for d
 | Release | The owner said on 26 December: release, pressure test all games, and collect what is needed to do more of the best ones |
 | Repaired in the pressure test | A tap that was still meant for the game could press “One question left” or an answer, which costs money: both pages now wait a moment. A very quick tap could fail in “Hold and never let go” and two others. “Exact change” and “Nine times yes” could fail on a tap right after the last round. After turning the phone, touches in all games drawn on a canvas landed in the wrong place |
 | Which games are best | Drop rate, playing on and stars for each game with a verdict from 30 times shown, see [ANALYTICS](ANALYTICS.md#the-game-trial) |
+
+## Must have, cut the risk, save time, 26 December 2026
+
+The owner looked at three sketches and picked the simple list. It replaces the two ways "in-house" and "outsourced" of the same morning.
+
+| Topic | Decided by the owner |
+| --- | --- |
+| Order | First what is mandatory, then who lowers the risk, then who saves time. No tabs. In-house or outsourced is at most a word in a description |
+| Mandatory | Every step has at least one mandatory purchase, and a minimal team: one person early, at most 20 at approval, which makes some basic running costs. Shown as free when the people are there. If not, the player hires the missing ones and comes back to the step |
+| Equipment | Comes with its operator, with a price and an hourly cost. Nobody has to be hired first. It can be sold |
+| Optional | Freelancers, CROs, technology, data sets, control arms, vouchers. Paid once. Each one either cuts the risk or saves time |
+| Footer | Total time and risk above the start button, no time in the button |
+| Steps without equipment | Add some after stage 1. Step 3.3 got the patent safe. Stage 1 stays without |
+| Running step | No "Do your part" any more. Rows with a picture, a name, the time saved and the price |
+
+Ours: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 with the founder), the hourly costs, selling for half, equipment is sold when the money runs out, rounds 7% bigger, nine new data sets and services for the risk list, selecting several rows in a running step and paying once, the small game as a row under "While you wait", and equipment to sell on the page "End of the runway".

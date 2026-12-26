@@ -26,7 +26,7 @@ Data files: [balance.json](balance.json) holds every number, [events.json](event
 | Topic | v1 |
 | --- | --- |
 | Length | About 16 hours to approval with a team, setbacks included, and far longer alone. Stage 1 takes 4 minutes of waiting. |
-| Speed-ups | Employees by the real hour, contracts for one step. Everybody brings points, and twice the points take half the time ([TEAMS](TEAMS.md)). Late steps need tens of people. A step never takes less than 3 seconds. |
+| Resources | Every step needs its expenses, one piece of equipment and a small team, paid by the real hour. Contracts for one step cut the risk or save time ([TEAMS](TEAMS.md), [RISK](RISK.md)). Big tickets save about 95% |
 | Failure | Every stage from 2 onward can go wrong through biology, a poor decision or an old shortcut. A dead drug does not close the company. |
 | Odds | About 72% of drugs survive the biology in this game. The real figure from Phase I to approval is about 8%. |
 | Hype and risk | Every choice changes both. The effect stays hidden until the choice is made. Risk is stored with its cause and can come back as a setback. |

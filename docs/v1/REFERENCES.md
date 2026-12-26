@@ -89,6 +89,14 @@ Checked on 25 December 2026. "Own figures" means the company that sells it says 
 | Digital twins | The European agency [qualified one method](https://www.ema.europa.eu/documents/regulatory-procedural-guideline/qualification-opinion-prognostic-covariate-adjustment-procovatm_en.pdf) in 2022. The rest of the control group stays |
 | AI in trials | An NIH tool [matches volunteers to trials](https://www.nih.gov/news-events/news-releases/nih-developed-ai-algorithm-matches-potential-volunteers-clinical-trials). A CRO without people is invented |
 | A former commissioner | The [law](https://www.fda.gov/about-fda/ethics/post-employment-restrictions) limits what former officials may do. The voucher and the reviewers stand above |
+| The Cell Atlas | [Human Cell Atlas](https://www.humancellatlas.org) |
+| Once More, Please | 6 of 53 landmark studies confirmed, [Nature, 2012](https://doi.org/10.1038/483531a) |
+| The Cold Look | [Nobel Prize in Chemistry 2017](https://www.nobelprize.org/prizes/chemistry/2017/press-release/) |
+| The Library of Regrets | [FDA list of drugs ranked by liver risk](https://www.fda.gov/science-research/liver-toxicity-knowledge-base-ltkb/drug-induced-liver-injury-rank-dilirank-dataset) |
+| Everybody Before You | [FDA on natural history studies and registries](https://www.fda.gov/drugs/news-events-human-drugs/natural-history-studies-and-registries-development-rare-disease-treatments-05132024) |
+| Watches for Everyone | [European qualification of a walking measure in Duchenne](https://www.ema.europa.eu/en/documents/scientific-guideline/qualification-opinion-stride-velocity-95th-centile-primary-endpoint-studies-ambulatory-duchenne_en.pdf) |
+| The Nosy Sensor, Dress Rehearsal, The Quiet Table | General industry knowledge, no source checked yet |
+| The patent safe | [Dated notebooks help to prove who invented something](https://www.finnegan.com/en/insights/blogs/prosecution-first/record-keeping-and-proving-inventorship.html) |
 | All AI agents at once, AGI, Bruce Loose | Invented. The text on the card says what is true |
 
 ### Facts that changed in 2026
