@@ -89,6 +89,29 @@ Checked on 25 December 2026. "Own figures" means the company that sells it says 
 - Hypothalamic obesity has a treatment. The FDA [approved setmelanotide](https://www.ajmc.com/view/fda-approves-setmelanotide-for-adult-and-pediatric-patients-with-acquired-hypothalamic-obesity) for it in March 2026. Trials in the game now compare with it.
 - Public grants for small companies exist in the US ([NIH small business programs](https://seed.nih.gov/small-business-funding/small-business-program-basics/understanding-sbir-sttr)) and in Europe. The waiting time on the card is a rough figure.
 
+### The investors
+
+Checked on 26 December 2026. The names in the game are invented, the stories are real. Each one became a small game.
+
+| In the game | Stereotype and game | Source |
+| --- | --- | --- |
+| Your parents | Family money comes first. Fix their video call | Common knowledge, no figure given |
+| Gwynna Paltry | Wellness products that sound invented. Really sold or made up? | [Vice](https://vice.com/amp/en_us/article/9km3gy/the-most-dubious-things-goops-new-fact-checker-should-look-into), [IFLScience](https://www.iflscience.com/goop-is-selling-psychic-vampire-repellent-because-nope-no-idea-43805), [the $145,000 settlement](https://www.bloomberg.com/news/articles/2018-09-05/gwyneth-paltrow-s-goop-settles-claims-over-vaginal-egg-benefits) |
+| Cathie Would | Buys more when it falls. Buy at the bottom | [Seeking Alpha](https://seekingalpha.com/news/4563025-cathie-wood-buys-the-dip-in-gene-editing-firm-crispr-therapeutics) |
+| Satoshi Nakamaybe | Never sells. Hold the button | [Origin of “hodl”](https://www.tomshardware.com/tech-industry/cryptocurrency/hodlers-began-hodling-bitcoin-12-years-ago-iconic-whisky-fuelled-investment-strategy-would-have-turned-usd523-into-over-usd87-000-a-16-666-percent-gain) |
+| Why Combinator | Ten minutes, no jargon. Delete the buzzwords | [Y Combinator](https://ycombinator.com/interviews), [Paul Graham](https://paulgraham.com/ace.html) |
+| Mr. Wonderfee | Always wants a royalty. Take the better offer | [Sportskeeda](https://www.sportskeeda.com/us/reality-tv/classic-mr-wonderful-royalty-situation-when-kevin-o-leary-won-bidding-war-lori-shark-tank) |
+| SoftBonk | Unicorns that fall into a valley and fly out. Fly over the valley | [TechCrunch](https://techcrunch.com/2020/05/18/softbanks-q1-2020-earnings-presentation-mixes-comedy-and-drama) |
+| a15z | Software eats everything. Eat eight things | [a16z](https://a16z.com/when-software-eats-bio/) |
+| Sequel Capital | Fell in love with a founder who was playing a video game. Play and say “Yes!” | [Yahoo News](https://news.yahoo.com/sam-bankman-fried-once-caught-183314308.html) |
+| Paper Tiger Capital | A deal a day, homework by consultants. Sign the white papers | [The Generalist](https://generalist.com/briefing/tiger-global) |
+| Peter Thrill | Contrary by profession. Do the opposite | [Fortune](https://fortune.com/2014/09/04/peter-thiels-contrarian-strategy) |
+| Melinda Gives | Charity that earns royalties. Catch the cookies, dodge the galas | [Scientific American](https://www.scientificamerican.com/article/cystic-fibrosis-charity-sells-drug-rights-to-pharma-for-3-3-billion/) |
+| Enormous Pharma AG | Nine departments that must agree at once. Get nine times “Yes” | Common knowledge, no figure given |
+| Barren Wuffett | Breakfast by market mood, in exact change. Pay the exact amount | [Yahoo Finance](https://finance.yahoo.com/news/warren-buffett-eats-same-thing-163906080.html) |
+| Sovereign Dune Fund | Cities drawn as a line and a cube. Trace the plan | [Building Design](https://bdonline.co.uk/news/saudi-arabia-to-scale-back-plans-for-the-line-say-reports/5128833.article), [Middle East Eye](https://www.middleeasteye.net/news/mukaab-saudi-arabia-suspends-construction-controversial-cube-structure) |
+| The stock market | The opening bell. Swing it | Common knowledge, no figure given |
+
 ### What a drug development expert still has to check
 
 Everything else in the game rests on general industry knowledge without a source. Please check in this order:

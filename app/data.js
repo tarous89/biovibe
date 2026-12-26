@@ -263,5 +263,5 @@ const EVENTS = [{"id":"everyday.01","kind":"everyday","stages":[1,1],"title":"Yo
 {"id":"achievement.full_desks","kind":"achievement","title":"Standing room only","copy":"Three employees, three desks. You work on the freezer.","fact":"Small biotechs stay small on purpose. People cost more than experiments.","scene":"tower:Desk 4","icon":"people"},
 {"id":"achievement.golden_hands","kind":"achievement","title":"Golden hands","copy":"Five perfect tasks. The lab has asked to see your hands.","fact":"Careful work does not change biology. It stops you from fooling yourself.","scene":"award:Hands","icon":"star"},
 {"id":"achievement.clean_win","kind":"achievement","title":"Empty closet","copy":"Approved, without a single shortcut. The inspector looked behind the door. Coats.","fact":"Clean records make reviews faster and sleep better.","scene":"closet:Coats","icon":"check"}];
-const SHEETS = {"actors":"c5dd7ab3fa","actors2":"ced36278f9"};
+const SHEETS = {"actors":"c5dd7ab3fa","actors2":"42d14f0cf8"};
 if (typeof module !== 'undefined') module.exports = { BALANCE, EVENTS, SHEETS };

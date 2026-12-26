@@ -424,3 +424,15 @@ The owner felt that some games have bugs, and asked to find out where players dr
 | Each step had one game, so most games had no players | The game trial, see [ANALYTICS](ANALYTICS.md#the-game-trial) |
 | No record of Start or of leaving on the card | Recorded. The owner chose on 26 December not to ask players whether a game was fun |
 
+## Investors with games of their own, 26 December 2026
+
+The owner pitched to two investors and got the same game twice. They asked for different games, built from the stereotypes of real investors, and for funnier investors where needed.
+
+| Topic | Done |
+| --- | --- |
+| Cause | All 16 investors shared one game, `pitch` |
+| Games | 16 new ones in `app/games3.js`, one for each investor. Then the result with a joke and an “In real life” line, then one question about the drug. The answer and the money work as before |
+| Investors | Three without a clear stereotype were replaced, at the same score and with the same check: Anna Windfall by Mr. Wonderfee, Impatient Capital by Paper Tiger Capital, Crossover & Out by Peter Thrill. Running companies keep their money, the names change |
+| Meeting somebody again | Straight to the question, without the game |
+| Steps | A step of stages 4 to 10 takes another game if this company has already played its own. Checked with 4,000 companies: no small game of the steps comes twice. The game trial of stages 1 to 3 is untouched |
+| Sources | [REFERENCES.md](REFERENCES.md#the-investors) |

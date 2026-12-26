@@ -124,25 +124,27 @@ def _(p):
     head(p,38,34,20,23,SK,jaw=.78); p.po([(17,32),(16,11),(30,4),(54,6),(61,18),(59,32),(55,20),(42,20),(34,16),(22,21)],'#23233a'); p.ln([(40,20),(37,25),(41,27),(43,24)],'#23233a',2.6)
     p.po([(18,27),(36,29),(40,29),(58,27),(57,36),(45,38),(38,33),(31,38),(19,36)],'#e0453f'); p.el(29,32,3.5,3,'#ffffff',shade=False); p.el(47,32,3.5,3,'#ffffff',shade=False); p.r(29,31,3,3,INK); p.r(47,31,3,3,INK)
     nose(p,38,39,SK,5,5); smile(p,38,45,10,True); p.r(29,45,18,4,'#ffffff'); p.r(37,54,3,3,mix(hx(SK),(60,20,40),.4)); p.r(52,46,4,2,'#ffffff')
-@ch('anna','#ff9ec4')
+@ch('fee','#7fd6e8')
 def _(p):
-    p.el(38,70,38,19,'#fff6e8')
-    for x,y in[(8,62),(20,58),(56,58),(68,62),(14,70),(62,70),(30,70),(46,70)]: p.el(x,y,7,6,'#fff6e8',ink=False)
-    p.el(38,24,28,23,'#d23b5e'); p.el(17,38,8,14,'#d23b5e'); p.el(59,38,8,14,'#d23b5e'); head(p,38,38,17,21,SK4,ears=False); p.po([(20,32),(24,14),(52,14),(56,32),(38,20)],'#d23b5e')
-    shades(p,38,35,'#2b2350',19,14,1,'#c9b6ff'); nose(p,38,45,SK4,4,4); p.po([(31,51),(35,49),(38,50),(41,49),(45,51),(38,56)],'#c4122f',shade=False)
-    for x in(18,58): p.el(x,50,2,2,'#ffcf47'); p.po([(x-3,53),(x+3,53),(x,60)],'#7fe0ff')
-    for x in(26,32,38,44,50): p.el(x,61+(3-abs(x-38)/5),2.6,2.6,'#ffffff')
-@ch('impatient','#ffb7a0')
+    suit(p,'#23233a','#ffffff','#e0453f',58); p.po([(38,0),(52,20),(28,20)],'#5d7fa3'); p.el(38,38,25,24,'#7ea3c7'); p.po([(14,42),(62,42),(56,58),(38,64),(20,58)],'#e9f2fa',ink=False)
+    p.eye(26,32,1,0,4,'#7ea3c7'); p.eye(50,32,-1,0,4,'#7ea3c7'); p.ln([(19,25),(32,29)],INK,3); p.ln([(57,25),(44,29)],INK,3); p.r(35,38,2,2,INK); p.r(40,38,2,2,INK)
+    o=3 if p.f==2 else 0; p.po([(19,45),(57,45),(50,55+o),(38,58+o),(26,55+o)],'#7a1f2b',shade=False)
+    for x in(22,28,34,40,46,52): p.po([(x,45),(x+5,45),(x+2.5,51)],'#ffffff',ink=False,shade=False)
+    for x in(29,35,41): p.po([(x,55+o),(x+5,55+o),(x+2.5,51+o)],'#ffffff',ink=False,shade=False)
+    p.rr(60,58,14,10,1,'#8fe08a'); p.el(67,63,2.5,2.5,'#2f9a4f',shade=False)
+    for y in(34,38,42): p.ln([(60,y),(56,y+3)],'#5d7fa3',1.6)
+@ch('tiger','#ffb7a0')
 def _(p):
-    suit(p,'#3f7f6d','#ffffff','#ffcf47',36,64); p.el(38,28,31,28,SK4); p.po([(20,40),(56,40),(50,62),(38,66),(26,62)],SK4); p.el(38,38,20,20,SK4,ink=False,shade=False)
-    p.ln([(18,14),(24,17),(22,23),(27,26)],'#e58f7a',2); p.ln([(60,16),(55,20),(58,25)],'#e58f7a',2); p.el(24,9,6,3,'#ffffff',ink=False,shade=False)
-    p.eye(30,41,0,0,4,SK4); p.eye(46,41,0,0,4,SK4); p.ln([(22,33),(35,37)],INK,3); p.ln([(54,33),(41,37)],INK,3); nose(p,38,48,SK4,5,5); p.rr(30,53,16,7,2,'#ffffff',shade=False); 
-    for x in(34,38,42): p.r(x,53,1,7,INK)
-    p.r(30,56,16,1,INK); p.el(64,61,9,9,'#f4f6ff'); p.ln([(64,61),(64,55)],w=2); p.ln([(64,61),(68,62)],'#e0453f',2); p.r(62,49,5,3,'#f4b93a')
-@ch('crossover','#cde8b0')
-def _(p):
-    suit(p,'#c8a46a','#ffffff','#5b4a7d'); p.po([(12,64),(22,52),(34,70)],'#c8a46a'); p.po([(64,64),(54,52),(42,70)],'#c8a46a'); head(p,38,40,20,20,SK2); p.el(38,19,20,14,'#8a6b3f'); p.rr(18,19,40,6,0,'#2b2350'); p.rr(8,24,60,6,3,'#8a6b3f')
-    p.eye(30,38,2,0,5,SK2); p.eye(46,38,-1,0,5,SK2); p.ln([(24,31),(34,31)],INK,2.4); p.ln([(42,31),(52,31)],INK,2.4); nose(p,38,46,SK2,8,7); p.po([(38,51),(30,49),(25,53),(33,55),(38,53),(43,55),(51,53),(46,49)],'#4a3324'); p.ln([(35,57),(41,57)])
+    suit(p,'#3f7f6d','#ffffff','#5b4a7d',54,62); p.po([(12,6),(28,14),(16,30)],'#ff9d3c'); p.po([(64,6),(48,14),(60,30)],'#ff9d3c'); p.po([(15,11),(23,15),(17,23)],'#ffe3c2',ink=False,shade=False); p.po([(61,11),(53,15),(59,23)],'#ffe3c2',ink=False,shade=False)
+    p.po([(22,12),(54,12),(66,34),(54,60),(38,68),(22,60),(10,34)],'#ff9d3c',shade=False); p.po([(38,12),(54,12),(66,34),(54,60),(38,68)],'#f08322',ink=False,shade=False); p.po([(24,42),(52,42),(48,60),(38,66),(28,60)],'#fff6e8',ink=False,shade=False); p.po([(38,42),(52,42),(48,60),(38,66)],'#e8dcc6',ink=False,shade=False)
+    for q in([(34,12),(42,12),(38,24)],[(24,13),(30,13),(30,22)],[(46,13),(52,13),(46,22)],[(11,34),(21,37),(13,41)],[(65,34),(55,37),(63,41)],[(16,46),(25,47),(19,52)],[(60,46),(51,47),(57,52)]): p.po(q,INK,ink=False,shade=False)
+    p.eye(28,33,1,0,4,'#ff9d3c'); p.eye(48,33,1,0,4,'#f08322'); p.po([(34,43),(42,43),(38,48)],'#e0457f',shade=False); p.ln([(38,48),(38,52)],INK,1.6); p.ln([(30,53),(34,55),(38,52),(42,55),(46,53)],INK,1.8)
+    for y in(48,52): p.ln([(24,y),(8,y-3)],INK,1.2); p.ln([(52,y),(68,y-3)],INK,1.2)
+    p.rr(57,58,16,17,1,'#ffffff'); p.ln([(60,63),(69,63)],w=1.4); p.ln([(60,68),(63,66),(66,70),(70,66)],'#2f67c4',1.6)
+@ch('thrill','#cde8b0')
+def _(p): # his portrait hangs upside down, see frames()
+    body(p,'#34455f',56); p.po([(28,59),(48,59),(38,74)],'#e9e6f5',shade=False); p.po([(27,58),(33,58),(38,74),(24,70)],'#23304a'); p.po([(49,58),(43,58),(38,74),(52,70)],'#23304a'); head(p,38,36,19,23,SK4,jaw=.7)
+    p.po([(18,30),(18,14),(28,7),(50,8),(58,16),(58,30),(52,20),(40,17),(24,21)],'#8a5f3c'); p.eye(30,36,-1,2,4,SK4); p.eye(46,36,-1,2,4,SK4); p.ln([(24,28),(34,30)],'#5f3f26',2.6); p.ln([(42,27),(52,25)],'#5f3f26',2.6); nose(p,38,43,SK4,6,7); p.ln([(31,51),(36,52),(44,50),(47,48)],INK,2)
 @ch('dune','#8fe3d0')
 def _(p):
     body(p,'#fff6e8',60); p.po([(24,60),(52,60),(38,74)],'#e8b85a'); head(p,38,46,21,18,SK3); p.po([(12,34),(17,20),(59,20),(64,34)],'#e8b85a'); 
@@ -197,8 +199,8 @@ def _(p):
     p.eye(26,41,0,0,4,SK); p.eye(42,41,0,0,4,SK); p.ln([(20,35),(31,34)],'#8a4a22',3); p.ln([(37,34),(48,35)],'#8a4a22',3); nose(p,34,47,SK,6,6); smile(p,34,53,9,True); p.r(26,53,16,3,'#ffffff')
     p.po([(60,60),(60,46),(66,36),(72,46),(72,60)],'#f4f6ff'); p.el(66,49,2.6,2.6,'#5b9cf0'); p.po([(60,54),(56,62),(60,61)],'#e0453f'); p.po([(72,54),(76,62),(72,61)],'#e0453f'); p.po([(62,62),(70,62),(66,72)],'#ffb13b',shade=False)
 
-ORDER = ['parents', 'gwynna', 'cathie', 'satoshi', 'why', 'anna', 'softbonk', 'a15z', 'sequel', 'impatient', 'crossover', 'melinda', 'enormous', 'market', 'barren', 'dune', 'envelope', 'office', 'favorite', 'inheritance', 'estate']
-TALK = {'gwynna': (38, 53), 'cathie': (38, 53), 'why': (38, 53), 'anna': (38, 53), 'impatient': (38, 56), 'crossover': (38, 57), 'enormous': (38, 26), 'market': (38, 54), 'barren': (38, 59), 'envelope': (38, 53), 'office': (38, 54), 'favorite': (38, 57), 'inheritance': (38, 55)}
+ORDER = ['parents', 'gwynna', 'cathie', 'satoshi', 'why', 'fee', 'softbonk', 'a15z', 'sequel', 'tiger', 'thrill', 'melinda', 'enormous', 'market', 'barren', 'dune', 'envelope', 'office', 'favorite', 'inheritance', 'estate']
+TALK = {'gwynna': (38, 53), 'cathie': (38, 53), 'why': (38, 53), 'tiger': (38, 57), 'thrill': (38, 51), 'enormous': (38, 26), 'market': (38, 54), 'barren': (38, 59), 'envelope': (38, 53), 'office': (38, 54), 'favorite': (38, 57), 'inheritance': (38, 55)}
 
 
 def frames(name):
@@ -206,6 +208,7 @@ def frames(name):
     for f in range(3):
         p = P(f); D[name][1](p)
         if f == 2 and name in TALK: x, y = TALK[name]; p.el(x, y, 4 if name not in ('enormous', 'office') else 3, 3 if name not in ('enormous', 'office') else 2, '#7a1f2b', shade=False)
+        if name == 'thrill': p.a = p.a[::-1].copy()
         out.append(Image.fromarray(p.a))
     return out
 

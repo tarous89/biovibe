@@ -1,4 +1,4 @@
-// The shell of all small games and the first twelve. Each game shows its field, an instruction card over the lower half that
+// The shell of all small games and the first eleven. Each game shows its field, an instruction card over the lower half that
 // waits for the player (texts in howto.js), counts down and starts.
 // They resolve with a result, or null if the player leaves.
 const Games = (() => {
@@ -190,17 +190,7 @@ const Games = (() => {
     a.end({ stars: wrong ? wrong < 3 && a.play.querySelector('.claim[aria-pressed="true"][data-ok="1"]') ? 2 : 1 : 3, ok: wrong === 0 }, wrong ? ['Close enough to worry', 'Two claims cover you: the one on your target and the one on your disease.'] : ['Two claims, exactly', 'The one on your target and the one on your disease. The horse is safe.']);
   });
 
-  /* 9. Pitch: hold their attention, then answer */
-  const pitch = o => open({ ...o, key: 'pitch', title: o.inv.name }, async a => {
-    let hits = 0; a.play.classList.add('col');
-    a.play.innerHTML = `<div class="room pitch" style="background-image:${room('pitch', '', '#0a124059')}"><div class="slide"><small id="sn"></small><b id="st"></b></div>${Stage.face(o.inv.face, 128, 'live')}<p class="react" id="re"></p></div><div class="att"><i class="zone" id="zone"></i><b id="ptr"></b></div><div class="ends"><span>Checking phone</span><span>Listening</span><span>Checking phone</span></div><button class="btn go" id="say">Say it</button>`; $('#re').textContent = `“${o.inv.line}”`; $('#st').textContent = o.slides[0]; await a.ready();
-    for (let i = 0; i < 3; i++) {
-      const w = 30 - i * 5, z = 12 + Math.random() * (76 - w); $('#zone').style.cssText = `left:${z}%;width:${w}%`; $('#sn').textContent = `Slide ${i + 1} of 3`; $('#st').textContent = o.slides[i]; $('#re').textContent = ''; a.note(`${hits} landed`); let x = 0, stop = false; const btn = $('#say'); btn.disabled = false; const h = () => { stop = true; }; btn.addEventListener('click', h, { once: true }); const sp = .55 + i * .16;
-      await a.clock(12, (dt, t) => { const q = (t * sp) % 2; x = (q > 1 ? 2 - q : q) * 100; $('#ptr').style.left = x + '%'; return stop; }); btn.disabled = true; const hit = stop && x >= z - 1 && x <= z + w + 1; if (hit) hits++; beep(hit ? 'yes' : 'no'); $('#re').textContent = hit ? pick(['Nods.', 'Puts the phone down.', '“Go on.”']) : pick(['“Sorry, one second.”', 'Is typing. Not to you.', '“Can you repeat all of that?”']); a.note(`${hits} landed`); await a.wait(850);
-    }
-    const ord = mix([0, 1, 2]); a.play.innerHTML = `<div class="qa">${Stage.face(o.inv.face, 128, 'live')}<h2>“${o.inv.ask}”</h2><div class="stack">${ord.map(k => `<button class="opt" data-k="${k}">${o.inv.options[k]}</button>`).join('')}</div></div>`;
-    const b = await a.tap('.opt'), k = +b.dataset.k; a.play.querySelectorAll('.opt').forEach(x => { x.disabled = true; x.classList.add(+x.dataset.k === o.inv.right ? 'right' : x === b ? 'wrong' : 'dim'); }); beep(k === o.inv.right ? 'yes' : 'no'); await a.wait(1100); a.finish({ answer: k, hits });
-  });
+  /* 9. The investors have a game each: games3.js */
 
   /* 10. Badge blackout: remember who is who */
   const badges = o => open({ ...o, key: 'badges', title: 'Badge blackout' }, async a => {
@@ -246,6 +236,6 @@ const Games = (() => {
     const stars = !good ? 1 : hit >= 4 && !bad ? 3 : 2; a.end({ stars, wrong, text, hit, picks: words.filter(w => typeof w !== 'string').map(w => w.i) }, good ? [`${hit} real ${hit === 1 ? 'reader' : 'readers'}`, bad ? `You also answered ${bad} ${bad === 1 ? 'bot' : 'bots'}. One of them owns a yacht now.` : 'And every word survives a lawyer.'] : ['It was popular', `${wrong} ${wrong === 1 ? 'thing in it is' : 'things in it are'} not true. Somebody took a screenshot.`], `<div class="quote">“${words.map(w => typeof w === 'string' ? esc(w) : w.i === w.v.length - 1 ? esc(w.v[w.i]) : `<s>${esc(w.v[w.i])}</s> <b>${esc(w.v.at(-1))}</b>`).join(' ').replace(/ ([.,])/g, '$1')}”</div>`);
   });
 
-  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, pitch, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, paint, INK, ratio, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden, leave: () => quit(), asked: f => { asked = f; }, told: f => { told = f; } };
+  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, paint, INK, ratio, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden, leave: () => quit(), asked: f => { asked = f; }, told: f => { told = f; } };
   return games;
 })();

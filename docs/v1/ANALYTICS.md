@@ -48,13 +48,17 @@ Since 26 December 2026. Aim: keep the best small games, repair or drop the weak 
 
 **Same place, different game.** Eleven steps of stages 1 to 3 share 22 games (`TRIAL` in app/game.js). The company’s seed decides, evenly, and nobody gets a game twice while another one is left. Compare only games that stand in the same step, because a later step has more patient players.
 
+**Later steps.** Since full-v25 a step of stages 4 to 10 whose own game was already played in the trial takes one that this company has not seen (`gameOf` in app/game.js). The picks of the trial itself did not change.
+
+**Investors.** Since full-v25 each of the 16 investors has a game of their own (app/games3.js), so the key `pitch` ends there. The new keys are `vcall`, `goop`, `dips`, `hodl`, `jargon`, `offers`, `sling`, `eats`, `twojobs`, `papers`, `contrary`, `bake`, `align`, `change`, `megaplan` and `bells`. `again` is only the question, for an investor whose game this company has finished. `pitch_opened` and `pitch_answered` say so with `again`. An investor’s game stands in no step, so compare it with the other investors’ games of about the same level.
+
 **What every game records.** `game_shown` when its card opens, `game_started` with the `ms` spent on the card, `game_closed` with `end` (`done`, `left` after Start, `card` before Start), `ms` played and `stars`. `game_opened` also has the `job` and the seconds `left` on it. A game that is shown and never closed means that the app was closed.
 
 **Drop rate** = left on the card, left in the game, or app closed during it or within a minute after it without coming back within the hour, out of all times it was shown. Each showing counts once. See `games` in insights.sql and Activities in the dashboard. Records from before are under `games_before_trial`.
 
 **When to decide.** Not below 30 times shown. Weak: the drop rate is 10 points or more above the other games in its step. A weak game is repaired once and measured again. If it is still weak, it leaves the steps.
 
-**Test before release.** `node tools/play/audit.js 390x685 fast`, then `human`, `slow`, `idle` and `mash`, plays all 42 games as different kinds of player and reports hangs, errors, covered buttons and pages that do not fit.
+**Test before release.** `node tools/play/audit.js 390x685 fast`, then `human`, `slow`, `idle` and `mash`, plays all 58 games as different kinds of player and reports hangs, errors, covered buttons and pages that do not fit.
 
 ## The dashboard
 

@@ -39,7 +39,7 @@ const beep = (...notes) => { if (opts.sound) try { Sound.play(notes); } catch (e
 Sound.listen();
 Games.sound(beep);
 // Which game is open, for the time records
-for (const k of [...Object.keys(ICON), 'swipe', 'badges', 'legal', 'pitch', 'report', 'twins', 'stamp', 'mark']) if (typeof Games[k] === 'function') { const f = Games[k]; Games[k] = (...a) => { Games.now = k; return f(...a); }; }
+for (const k of [...Object.keys(ICON), 'swipe', 'badges', 'legal', 'again', ...C.investors.map(v => v.game), 'report', 'twins', 'stamp', 'mark']) if (typeof Games[k] === 'function') { const f = Games[k]; Games[k] = (...a) => { Games.now = k; return f(...a); }; }
 
 /* ---------- the open stages ---------- */
 const active = () => G.active(S), focus = () => { const a = active(); return a.includes(track) ? track : a[0] || 0; }, st = n => S.st[n], stepOf = n => G.steps(S, n)[st(n).i], fill = (t, m) => G.fill(S, t, m), stName = n => C.stages[n - 1][0];
@@ -585,17 +585,25 @@ function after(r, game, stars) { log('game', { game, stars, saved: Math.round(r.
 // Several games stand in for one step, so every game meets enough players to be compared (docs/v1/ANALYTICS.md, "The game trial").
 // The company's own seed decides. Nobody gets the same game twice as long as there is another one for the step.
 const TRIAL = { '1.3': ['listen', 'tune'], '1.4': ['claims', 'runner', 'defend'], '1.5': ['pipette', 'noise', 'slides'], '2.1': ['impostor', 'cold'], '2.2': ['plates', 'conveyor'], '2.3': ['lock', 'wires'], '2.4': ['repeat', 'sums'], '2.5': ['balance', 'corridor'], '3.1': ['sliders', 'climb'], '3.2': ['shells', 'monitor'], '3.3': ['runner', 'defend'] };
-function gameOf(n, i) { const had = new Set(); for (const [k, L] of Object.entries(TRIAL)) { const free = L.filter(g => !had.has(g)), A = free.length ? free : L, g = A[G.hash(`${S.seed}|trial|${S.drug.no}|${k}`) % A.length]; if (k === `${n}.${i + 1}`) return g; had.add(g); } return G.steps(S, n)[i].game; }
+function gameOf(n, i) {
+  const at = `${n}.${i + 1}`, had = new Set(), at_ = {}; for (const [k, L] of Object.entries(TRIAL)) { const free = L.filter(g => !had.has(g)), A = free.length ? free : L, g = A[G.hash(`${S.seed}|trial|${S.drug.no}|${k}`) % A.length]; if (k === at) return g; at_[k] = g; had.add(g); }
+  // The later steps have a game each. If the trial has already used it, one that this company has not seen takes its place: first one of the same step of the trial.
+  for (let m = 4; m <= 10; m++) for (const [k, own] of G.steps(S, m).map((x, j) => [`${m}.${j + 1}`, x.game])) { let g = own; if (had.has(own)) { const near = Object.values(TRIAL).filter(L => L.includes(own)).flat(), later = new Set([4, 5, 6, 7, 8, 9, 10].flatMap(q => G.steps(S, q).map(x => x.game))); g = [...near, ...Object.values(TRIAL).flat()].find(x => !had.has(x) && (near.includes(x) || !later.has(x))) || own; } had.add(g); if (k === at) return g; }
+  return G.steps(S, n)[i].game;
+}
 async function playJob(n) {
   const j = S.jobs[n], i = j?.i; if (!j || st(n).played[i] !== undefined || Games.busy()) return; const D = G.disease(S), g = gameOf(n, i); log('game_opened', { game: g, job: `${n}.${i + 1}`, left: Math.round((j.due - now()) / 1000) });
   const r = await Games[g](playing(prize, D));
   if (!r) return left_(g); const won = quiet('game', { n, i, stars: r.stars }), over = S.jobs[n]?.i !== i; if (won) after(won, g, r.stars); if (over && !won?.ahead) toast('The work was done before you were'); /* the job can end while the game is open */ if (S.jobs[n]) running(n); else close(); loop(); setTimeout(next, 100);
 }
+// Every investor has a small game of their own (games3.js). Whoever finished it once in this company goes straight to the question the next time.
+// This phone remembers the games. On another phone a game can come back once, which costs nobody anything.
+const MET = 'biovibe.met', met = () => { try { const d = JSON.parse(localStorage.getItem(MET)); return d?.seed === S.seed ? d.games : []; } catch (e) { return []; } }, meet = g => { try { localStorage.setItem(MET, JSON.stringify({ seed: S.seed, games: [...new Set([...met(), g])] })); } catch (e) {} };
 async function pitch(n, i) {
-  const V = C.investors[i], q = G.question(S, n, i), worth = G.seatValue(S, n, i) - (G.round(S, n).seats[i]?.amount || 0), lead = G.isLead(S, n, i), d = G.disease(S), T = G.target(S), v = { name: V.name, face: V.face, line: V.line, ask: fill(q.ask), options: q.options.map(x => fill(x)), right: q.right };
-  if (!G.seatOpen(S, n, i) && !(S.wilds.includes('intro') && G.canRetry(S, n, i))) return fund(true); close(); track = n; log('pitch_opened', { who: V.id, lead, worth, score: G.score(S) });
-  const r = await Games.pitch({ me: S.face, inv: v, slides: n === 1 ? [d ? `We start with ${d.s}` : T ? `We go after ${T.n}` : `We have ${G.asset(S).tech}`, G.asset(S).what.split('. ')[0], `We need ${usd(worth)}`] : [`${G.asset(S).tech[0].toUpperCase()}${G.asset(S).tech.slice(1)} for ${d.s}`, `${stName(n - 1)} is done. ${stName(n)} is running`, `We need ${usd(worth)}`], prize: `Worth ${plus(worth)}` });
-  if (!r) { log('pitch_left', { who: V.id }); ret = () => { if (!S.end) fund(); }; return left_('pitch'); } const o = settle('pitch', { n, seat: i, answer: r.answer, hits: r.hits }); if (!o) return; log('pitch_answered', { who: V.id, lead: !!o.lead, answer: r.answer, hits: r.hits, ok: o.good, amount: o.amount }); render(); present(o.out);
+  const V = C.investors[i], q = G.question(S, n, i), worth = G.seatValue(S, n, i) - (G.round(S, n).seats[i]?.amount || 0), lead = G.isLead(S, n, i), again = met().includes(V.game), v = { name: V.name, face: V.face, line: V.line, end: V.end, real: V.real, again: V.again, ask: fill(q.ask), options: q.options.map(x => fill(x)), right: q.right };
+  if (!G.seatOpen(S, n, i) && !(S.wilds.includes('intro') && G.canRetry(S, n, i))) return fund(true); close(); track = n; log('pitch_opened', { who: V.id, lead, worth, score: G.score(S), again });
+  const r = await Games[again ? 'again' : V.game]({ me: S.face, inv: v, illness: G.disease(S)?.s, prize: `Worth ${plus(worth)}` });
+  if (!r) { log('pitch_left', { who: V.id }); ret = () => { if (!S.end) fund(); }; return left_(again ? 'again' : V.game); } meet(V.game); const o = settle('pitch', { n, seat: i, answer: r.answer, hits: r.hits }); if (!o) return; log('pitch_answered', { who: V.id, lead: !!o.lead, answer: r.answer, hits: r.hits, ok: o.good, amount: o.amount, again }); render(); present(o.out);
 }
 async function study(n, i) {
   const again = view === 'decide', r0 = G.reports(S, n)[i]; track = n; if (!st(n).reports[i] && office.dips(G.ST(n).reports[i][0], () => study(n, i))) return; if (!st(n).reports[i]) { run('buy', { n, i }); log('report_bought', { report: `${n}.${i}` }); } ret = view === 'run' ? () => S.jobs[n] && running(n) : null; close(); render();
