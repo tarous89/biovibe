@@ -502,6 +502,8 @@ The owner's second look, the same day at 13:43 Berlin time:
 | Order | Save time before cut the risk. This replaces the order above |
 | Button at the bottom | Only for the final decision, inactive until the requirements are met |
 | Options | At most three to save time and three to cut the risk, each with a bigger budget and a bigger effect, about $10K, $100K, $500K |
+| Firms | Never a person as the picture of a firm. "Contract research organization (CRO)" is written out |
+| Freelancers | Not only companies, CROs and AI: every step also offers a freelancer with a funny name and description |
 | Footer | Icons instead of the words time, risk and money. The cost stands only on the button |
 
 Ours: starting the step buys the missing equipment in the same tap, and the server adds up the price. The ways to get money stand at the top of the page when it is short. Freelancers, firms and big tickets have no hiring process: a tap on the card picks them. Four firms (Eight Second Opinions, Worst Case Labs, Belt and Braces, Four Hundred Eyes) and three big tickets (All of the Above LLP, The Pocket Patient, One Bed, Six Doctors) are new, so that every step has all three ways to cut the risk.

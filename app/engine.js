@@ -269,8 +269,10 @@ const Engine = ((C, B, EV) => {
   // Everybody and everything else is paid once, for one step, and does one of two things: cut the risk or save time (`aim`).
   // The team brings points. A step has work in it, and twice the points take half the time.
   const T = B.team, HOUR = 3600e3, staff = s => Object.keys(s.crew).filter(id => id !== 'you'), heavy = n => C.heavy[n - 1], bigOne = (n, id) => id === 'heavy' ? { id, kind: 'team', ...heavy(n) } : { kind: 'team', ...member(id) };
-  const kindOf = id => { if (id === 'heavy') return 'house'; const m = member(id); return C.big.includes(m) ? 'big' : m.wage ? 'staff' : m.firm ? 'firm' : m.kind === 'agent' ? 'agent' : 'solo'; };
-  const aim = id => id === 'heavy' ? 'time' : member(id).aim || (['agent', 'big', 'firm'].includes(kindOf(id)) ? 'time' : 'risk'), share = id => B.tasks[kindOf(id) === 'staff' ? 'solo' : kindOf(id)][aim(id)] || 0;
+  const kindOf = id => { if (id === 'heavy') return 'house'; const m = member(id); return C.big.includes(m) ? 'big' : m.wage ? 'staff' : m.firm ? 'firm' : m.kind === 'agent' ? 'agent' : m.aim === 'time' ? 'gig' : 'solo'; };
+  // Freelancers who save time cost as much as an AI agent and save as much. A person: not a data set, not a machine.
+  const rate = id => B.tasks[{ staff: 'solo', gig: 'agent' }[kindOf(id)] || kindOf(id)], person = id => ['solo', 'gig'].includes(kindOf(id)) && !member(id).icon;
+  const aim = id => id === 'heavy' ? 'time' : member(id).aim || (['agent', 'big', 'firm'].includes(kindOf(id)) ? 'time' : 'risk'), share = id => rate(id)[aim(id)] || 0;
   const calms = ids => Math.min(1, sum(ids.filter(id => aim(id) === 'risk').map(share))), hurry = ids => ids.filter(id => aim(id) === 'time').reduce((k, id) => k * (1 - share(id)), 1);
   const cut = s => (B.wages.hypeDiscount.filter(x => s.hype >= x[0]).pop() || [0, 0])[1], wage = (s, id) => clamp(Math.round(member(id).wage * B.wages.city[s.pick[1]] * (100 - cut(s)) / 100 / B.wages.roundTo) * B.wages.roundTo, B.wages.min, B.wages.max);
   const officeFor = k => T.offices.filter(o => k >= o.from).at(-1), office = s => officeFor(staff(s).length), pay = s => sum(staff(s).map(id => s.crew[id].wage)), burn = s => s.end ? 0 : pay(s) + office(s).lease + upkeep(s);
@@ -282,14 +284,17 @@ const Engine = ((C, B, EV) => {
   // Whoever can be signed for one step. Paid already (from before pay by the hour) or bought for good: they help without another fee.
   const own = (s, n, i, id) => !!(s.st[n]?.paid?.includes(id) || s.own?.[id]) && (kindOf(id) !== 'big' || fitsStep(n, i, id));
   // At most three ways to save time and three to cut the risk: a small, a medium and a big one. A bigger price always does more.
-  const size = id => ({ solo: 0, agent: 0, firm: 1, house: 1, big: 2 })[kindOf(id)], AIMS = ['time', 'risk'];
+  const size = id => ({ solo: 0, gig: 0, agent: 0, firm: 1, house: 1, big: 2 })[kindOf(id)], AIMS = ['risk', 'time'];
   function offers(s, n, i = s.st[n].i) {
     if (!open_(s, n, i)) return [];
     const all = ['heavy', ...C.crew.filter(m => m.id !== 'you' && !m.wage && (m.from || 1) <= n && (m.kind === 'agent' || fitsStep(n, i, m.id))).map(m => m.id), ...C.big.filter(b => fitsStep(n, i, b.id)).map(b => b.id)];
-    const ids = AIMS.flatMap(a => [0, 1, 2].flatMap(k => { let L = all.filter(id => aim(id) === a && size(id) === k); if (L.length > 1) L = shuffle(s, `offer${n}.${i}${a}${k}`, L); return L.find(id => own(s, n, i, id)) || L[0] || []; }));
+    // Every step has at least one freelancer: if nobody of them cuts the risk, one of them saves time. Otherwise the dice decide, three to one against an AI agent.
+    let met = false; const pick = (a, k) => { const key = `offer${n}.${i}${a}${k}`; let L = all.filter(id => aim(id) === a && size(id) === k); if (a === 'time' && !k) { const P = L.filter(person); if (P.length && (!met || draw(s, key) < .75)) L = P; else L = L.filter(id => !person(id)); }
+      if (L.length > 1) L = shuffle(s, key, L); const id = L.find(x => own(s, n, i, x)) || L[0]; met ||= !!id && person(id); return id || []; };
+    const ids = AIMS.flatMap(a => [0, 1, 2].flatMap(k => pick(a, k)));
     return [...new Set([...ids, ...free4(s, n, i)])];
   }
-  const price = (s, n, i, id) => own(s, n, i, id) ? 0 : B.tasks[kindOf(id)].price[n - 1], points = (n, i, id) => member(id).pts * (fitsStep(n, i, id) ? T.fits : 1);
+  const price = (s, n, i, id) => own(s, n, i, id) ? 0 : rate(id).price[n - 1], points = (n, i, id) => member(id).pts * (fitsStep(n, i, id) ? T.fits : 1);
   const free4 = (s, n, i) => open_(s, n, i) ? [...(s.st[n]?.paid || []), ...Object.keys(s.own || {})].filter(id => own(s, n, i, id)) : [], team = (s, n, i, with_) => [...new Set([...free4(s, n, i), ...with_])];
   // What the team brings to a step. Two steps at the same time share it.
   const power = (s, n, i) => (T.founder + sum(staff(s).map(id => points(n, i, id)))) / (Object.values(s.jobs).filter(j => j.n !== n).length + 1);
@@ -660,6 +665,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { bid, match, GIVER, places, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, joke, study, least, toolAt, tool, toolPrice, toolValue, upkeep, lacks, tight, crewFor, missing, crewCost, inUse, aim, share, calms, hurry, equip, shy, cover, calmed, gearCost, funded, reserve, coming, free, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { bid, match, GIVER, places, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, joke, study, least, toolAt, tool, toolPrice, toolValue, upkeep, lacks, tight, crewFor, missing, crewCost, inUse, aim, person, share, calms, hurry, equip, shy, cover, calmed, gearCost, funded, reserve, coming, free, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;
