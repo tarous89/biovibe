@@ -17,7 +17,7 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night .btn.no{background:#ffb3a8;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .btn:disabled{background:#1b2941;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--soft)}
 .night .prop{background:var(--c,#ffe391);--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
-.night .hero{background:url(assets/garage.webp) center top/cover}
+.night .hero{background:#7cc85a url(assets/garage.webp) center top/cover}
 .night .logo{color:var(--sun)}
 .night .hero.ad .scenec{background:#2b3d5f;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}
 .night .pick{background:var(--card);--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}

@@ -237,6 +237,8 @@ const Stage = (() => {
   // app/gags.js adds its scenes here
   function add(make, peaks, pics) { if (pics) Object.assign(P, pics({ font, R, B, O, L, at, T, bob, icon, INK, sin, fl, ctx: () => g })); Object.assign(S, make({ ctx: () => g, font, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
   const starts = {}; // a scene that is drawn again keeps its place in the joke
+  // The stills of the start page (start.js) begin to move, from the moment they show, once the faces and rooms are there.
+  function live() { Promise.all([sheet, rooms.garage].map(i => i.decode())).then(() => document.querySelectorAll('img[data-live]').forEach(i => { const n = i.dataset.live, c = document.createElement('canvas'), pawn = i.classList.contains('pawn'); c.className = i.className; c.height = pawn ? 92 : 160; if (pawn) { c.width = 76; c.style.width = i.style.width; c.dataset.p = n; } else { c.width = W; c.dataset.s = n; c.dataset.o = '{}'; starts[n] = { t: performance.now() / 1000 - peak(n), last: Infinity }; } i.replaceWith(c); paint(performance.now()); }), () => {}); }
   function tick(ms) { requestAnimationFrame(tick); if (ms - cur < 66 || document.hidden) return; paint(ms); }
   function paint(ms) {
     cur = ms; const t = ms / 1000, still = calm();
@@ -259,6 +261,6 @@ const Stage = (() => {
     pic: (n, z = 64) => `<canvas class="picc" data-pic="${n}" width="40" height="40" style="--z:${z}px"></canvas>`,
     set(el, n, o) { if (!el) return; el.dataset.o = JSON.stringify(o); el.dataset.s = n; },
     async still(n, o, t) { await Promise.all([sheet, more, ...Object.values(rooms)].map(i => i.decode?.().catch(() => {}))); const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), n, t ?? peak(n), o); return c; }, add, peak, head,
-    get pics() { return Object.keys(P); }, pic1(ctx, n, t) { g = ctx; P[n](t); }, flush: () => paint(performance.now()), get names() { return Object.keys(S); }, tint, draw, PEAK
+    get pics() { return Object.keys(P); }, pic1(ctx, n, t) { g = ctx; P[n](t); }, flush: () => paint(performance.now()), live, get names() { return Object.keys(S); }, tint, draw, PEAK
   };
 })();

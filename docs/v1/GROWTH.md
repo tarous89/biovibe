@@ -446,6 +446,30 @@ The order may still be chance. People over 45 click two to three times as often 
 | Pause the earlier ads right away, 26 December 2026 | Paused at 00:45 UTC |
 | Let the earlier ads finish their day, 26 December 2026 | On again at 01:14 UTC, they end at 08:00 UTC |
 
+### 22. Why so few visitors found a company, 26 December 2026
+
+The two Pixel ads, 25 December 13:18 UTC to 26 December 01:00 UTC.
+
+| Step | People |
+| --- | --- |
+| Clicked the ad (counted by X) | 1,045 |
+| Page loaded | 729 |
+| Page on screen | 583 |
+| Stayed 1 second | 416 |
+| Stayed 10 seconds | 122 |
+| Pressed Start | 48 |
+| Founded a company | 38 |
+
+- **Most people are lost before they read the page.** Of those who press Start, 8 in 10 found a company.
+- **48 more visits were machines** and are left out: device `computer`, a 400 × 400 screen, gone after 4 seconds.
+- The page showed only the name until the whole game had loaded, typically 1.6 seconds. Then the light and dark menu opened by itself over the picture. 4 people ever changed the look.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Repair both, 26 December 2026 | With full-v19. The menu no longer opens by itself on the start page, only once on the first founding screen. The picture, the words and the button stand before the game has loaded, and an early tap is kept. No step was added |
+
+**Metric.** Companies per page load (`landing_opened`), before and after full-v19, within the same ads. New: `page_shown` also counts those who leave while the game loads.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

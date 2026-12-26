@@ -33,7 +33,7 @@ button:disabled{cursor:default}:focus-visible{outline:3px solid #2f67c4;outline-
 
 /* landing and founding */
 .land{height:100%;display:flex;flex-direction:column;overflow-y:auto}
-.hero{flex:1 0 330px;position:relative;overflow:hidden;background:url(assets/garage.webp) center top/cover;image-rendering:pixelated;border-bottom:3px solid var(--ink)}
+.hero{flex:1 0 330px;position:relative;overflow:hidden;background:#7cc85a url(assets/garage.webp) center top/cover;image-rendering:pixelated;border-bottom:3px solid var(--ink)}
 .logo{position:absolute;left:0;right:0;text-align:center;top:calc(16px + env(safe-area-inset-top,0px));transform:rotate(-3deg);font-size:74px;color:var(--sun);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 6px 0 var(--ink));animation:sway 4s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(2deg) scale(1.03)}}
 .landfoot p{text-wrap:balance}.hero.ad{display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:calc(70px + env(safe-area-inset-top,0px)) 16px 12px}.hero.ad .logo{font-size:52px;-webkit-text-stroke-width:7px;top:calc(8px + env(safe-area-inset-top,0px))}.hero.ad .scenec{height:100%;max-width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 60%;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 5px 0 var(--ink)}
