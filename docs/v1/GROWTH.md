@@ -447,6 +447,7 @@ The order may still be chance. People over 45 click two to three times as often 
 | Let the earlier ads finish their day, 26 December 2026 | On again at 01:14 UTC, paused at 07:00 UTC by the owner |
 | Start the comparison after 14:00 in Warsaw, 26 December 2026 | Starts at 13:00 UTC instead. No ads run from 07:00 to 13:00 UTC |
 | Pause until the release is complete, 26 December 2026 | All ads paused at 12:51 UTC, before the comparison started. It starts after the release |
+| Start after the five fixes, 26 December 2026 | On at 16:31 UTC with full-v30, more of the budget for the United States |
 
 ### 22. Why so few visitors found a company, 26 December 2026
 
