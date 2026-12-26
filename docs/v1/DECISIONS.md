@@ -545,6 +545,8 @@ Ours: places show strangers behind the desk, never somebody who works for the pl
 | Who needs them | Owner: more than 60% in stage 2, more than 90% in stage 3. `app/check.js` measures it |
 | Equipment | Owner: sells for 10% of its price |
 
-Ours: one grant per stage and company, so a second company has them too. The studies of stage 2 cost 80% more, otherwise the first grant would pay for stage 2. Going public and selling the drug pay less in line with the risk, and the least for a sold drug is $500K instead of $2.5M, otherwise a sale would replace the grants. Amounts before risk are set so that five investors bring a bit more than the work from stage 4 on.
+Ours: one grant per stage and company, so a second company has them too. The studies of stage 2 cost 86% more, otherwise the first grant would pay for stage 2. Going public and selling the drug pay less in line with the risk, and the least for a sold drug is $500K instead of $2.5M, otherwise a sale would replace the grants. Amounts before risk are set so that five investors bring a bit more than the work from stage 4 on.
 
 Known: without an account nobody gets past stage 2 or 3 any more. The limits in `check_scope.py` and `app/check.js` for win rates were lowered to the new, harder game.
+
+Later the same evening, the owner on the founding steps: $300K is barely enough for a single expensive choice, so the most expensive one costs $200K (gene therapy). The technology is the last choice. School and city explain in one line that a famous one costs more and brings hype and bigger checks. Ours: the other prices went down in line, San Francisco and the Stanford dropout cost $150K. The founding funnel on the dashboard counts the steps in the new order, so days before full-v32 show the drug type under "Chose a background".

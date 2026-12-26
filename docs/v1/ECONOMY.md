@@ -18,15 +18,15 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 | Stage | Waiting, alone | Study cost | Reports | Comparable round | First investor | Everybody | Everybody pays for |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $50,000 | $150,000 | a check, three at most |
-| 2 Discovery | 20 min | $1,080,000 | $160,000 | Pre-seed | $1,200,000 | $1,800,000 | 0.25 × the work |
+| 2 Discovery | 20 min | $1,115,000 | $160,000 | Pre-seed | $1,200,000 | $1,800,000 | 0.24 × the work |
 | 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $1,550,000 | $2,300,000 | 0.38 × the work |
-| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $22,000,000 | $30,000,000 | 1.35 × the work |
+| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $22,900,000 | $31,200,000 | 1.41 × the work |
 | 5 CMC and supply | 2 h | $2,850,000 | $380,000 | shares Series A | | |  |
-| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $5,760,000 | $7,920,000 | 1.08 × the work |
-| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $12,250,000 | $16,550,000 | 1.07 × the work |
-| 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $22,300,000 | $30,250,000 | 1.09 × the work |
-| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $43,900,000 | $60,500,000 | 1.08 × the work |
-| 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $24,500,000 | $33,850,000 | 1.03 × the work |
+| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $6,000,000 | $8,250,000 | 1.12 × the work |
+| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $12,750,000 | $17,200,000 | 1.11 × the work |
+| 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $23,200,000 | $31,450,000 | 1.14 × the work |
+| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $45,650,000 | $62,900,000 | 1.12 × the work |
+| 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $25,500,000 | $35,200,000 | 1.07 × the work |
 
 First investor and everybody are the amounts before risk. Risk takes its whole share of every check, so with 85% risk 15% is left. The last column is what all five investors together pay for when nobody has cut the risk: a quarter of stage 2, a third of stage 3 ([the bottleneck](#the-bottleneck-in-stages-2-and-3)), and a bit more than the work from stage 4 on. `check_scope.py` fails if that changes.
 
@@ -75,20 +75,21 @@ There is no other repeatable source of cash. Grants would pay only what is missi
 
 ### The bottleneck in stages 2 and 3
 
-The owner's decisions of 26 December 2026, built as full-v32: risk cuts every check in full, more than 60% need the grant in stage 2 and more than 90% in stage 3, and there is a grant in every stage: $500,000, $750,000, then $1,000,000. For that the studies of stage 2 cost 80% more, because the $500,000 of stage 1 would otherwise pay for stage 2 too.
+The owner's decisions of 26 December 2026, built as full-v32: risk cuts every check in full, more than 60% need the grant in stage 2 and more than 90% in stage 3, and there is a grant in every stage: $500,000, $750,000, then $1,000,000. For that the studies of stage 2 cost 86% more, because the $500,000 of stage 1 would otherwise pay for stage 2 too.
 
 Simulated through the real rules with the backstories real players pick, 400 games per case:
 
 | | Careful | Average |
 | --- | ---: | ---: |
 | Broke in stage 2 with only the grant of stage 1 | 64% | 90% |
-| Broke in stage 3 with the grants of stages 1 and 2 | 97% | 93% |
-| Approved with every grant | 47% | 17% |
+| Broke in stage 3 with the grants of stages 1 and 2 | 97% | 94% |
+| Approved with every grant | 44% | 15% |
 | Approved without any grant | 0% | 0% |
-| Approved with every grant, free or $20,000 backstory | 27% | 8% |
-| Approved with every grant, $192,000 to $260,000 backstory | 57% | 21% |
+| Approved with every grant, free or $10,000 backstory | 30% | 10% |
+| Approved with every grant, one expensive choice ($110,000 to $200,000) | 53% | 20% |
+| Approved with every grant, two expensive choices ($230,000 to $300,000) | 70% | 30% |
 
-**An expensive backstory pays off late.** What it cost, as a share of $300,000, lowers the inherited risk: by 3% in stage 1, 10% in stage 4, 65% in stage 10 (`risk.backstory`). From stage 4 to stage 10 it also brings up to 50% bigger checks and up to 50% cheaper people (`late`). Early on it is a burden, because the money is missing.
+**An expensive backstory pays off late.** What it cost, as a share of $250,000, lowers the inherited risk: by 3% in stage 1, 10% in stage 4, 65% in stage 10 (`risk.backstory`). From stage 4 to stage 10 it also brings up to 50% bigger checks and up to 50% cheaper people (`late`). Early on it is a burden, because the money is missing.
 
 ## Hype
 
@@ -187,7 +188,7 @@ Contracts buy time and calm, not wins: whoever takes only what a step must have 
 
 ## Opening choices
 
-Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. Since full-v32 an expensive opening is a burden early and wins about twice as often with every grant ([numbers](#the-bottleneck-in-stages-2-and-3)). The values are in `start` in [balance.json](balance.json).
+Background, city and first asset cost cash and give starting hype. The most expensive single choice costs $200,000 (owner, 26 December 2026, before $260,000), so two good ones fit into the $300,000. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. Since full-v32 an expensive opening is a burden early and wins about twice as often with every grant ([numbers](#the-bottleneck-in-stages-2-and-3)). The values are in `start` in [balance.json](balance.json).
 
 ## Limits of the model
 

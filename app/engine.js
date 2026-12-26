@@ -202,8 +202,8 @@ const Engine = ((C, B, EV) => {
   // Risk takes its whole share of every check: with 90% risk a tenth is left. In stage 1 everybody signs the same small check, never under SEED.least or over SEED.most.
   // Stages 4 and 5 share their investors, who look at the riskier one.
   const SEED = B.investors.seed, places = n => n === 1 ? SEED.places : B.investors.perStage, seedCheck = s => Math.round(clamp(SEED.full * (100 - risk(s, 1)) / 100, SEED.least, SEED.most) / 100) * 100;
-  // What the backstory did cost, as a share of the opening grant. It lowers the inherited risk a little from the first stage on, and from B.late.from to B.late.to it brings bigger checks and cheaper people, more with every stage.
-  const back = s => ['background', 'city', 'asset'].reduce((k, x, i) => k + B.start[x][s.pick[i]][1], 0) / B.openingGrant, late = n => clamp((n - B.late.from) / (B.late.to - B.late.from), 0, 1), fame = (s, n) => 1 + B.late.checks * back(s) * late(roundAt(n)), kin = s => B.late.wages * back(s) * late(focus(s) || 1);
+  // What the backstory did cost, as a share of B.late.full. It lowers the inherited risk a little from the first stage on, and from B.late.from to B.late.to it brings bigger checks and cheaper people, more with every stage.
+  const back = s => ['background', 'city', 'asset'].reduce((k, x, i) => k + B.start[x][s.pick[i]][1], 0) / B.late.full, late = n => clamp((n - B.late.from) / (B.late.to - B.late.from), 0, 1), fame = (s, n) => 1 + B.late.checks * back(s) * late(roundAt(n)), kin = s => B.late.wages * back(s) * late(focus(s) || 1);
   const inherited = (s, n) => (n === 1 ? SEED.risk : ST(n).odds.medium) * (1 - B.risk.backstory[n - 1] * back(s));
   const shy = (s, n) => Math.max(...[n, ...active(s).filter(k => k > 1 && roundAt(k) === roundAt(n))].map(k => s.st[k] ? risk(s, k) : inherited(s, k))) / 100;
   const terms = (s, n) => { const r = ST(roundAt(n)).round, k = factor(s, n), c = n === 1 && k * seedCheck(s), q = n === 1 || k * fame(s, n) * (1 - shy(s, n)); return n === 1 ? { min: c, max: c } : { min: Math.round(r.min * q), max: Math.round(r.max * q) }; };

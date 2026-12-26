@@ -91,7 +91,7 @@ class Run:
         self.seats, self.signed, self.factor = {}, {}, {}
         self.listed, self.ahead = False, 0
         self.grants_left = set(grants)          # the stages whose grant the player takes, at the start of each
-        self.back = sum(x[1] for x in picks) / B['openingGrant']    # what the backstory did cost: less risk, and later bigger checks and cheaper people
+        self.back = sum(x[1] for x in picks) / B['late']['full']    # what the backstory did cost: less risk, and later bigger checks and cheaper people
         self.first_hits = []
         self.reached = 1
         self.best_round = 0
