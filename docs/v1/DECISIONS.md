@@ -387,7 +387,9 @@ The owner's plan "from the ground up", 25 December 2026, reviewed, simulated and
 - **Letting go costs nothing, and the same person can never be hired again.** The pool is finite: 60 people.
 - **Candidates can refuse,** each with their own funny reason.
 
-Ours, not the owner's: the limits 31 employees for the headquarters, two weeks for the daily message (a mailbox that gets one every day for months would mark us as spam), the refusal rates, and that points, offices and the run rate stay away until step 1.3.
+**The ranking starts season 2** with this version, because waits and prices changed. Older results stay stored.
+
+Ours, not the owner's: the limit of 31 employees for the headquarters, two weeks for the daily message (a mailbox that gets one every day for months would mark us as spam), the refusal rates, and that points, offices and the run rate stay away until step 1.3.
 
 ## Accepted risks
 
