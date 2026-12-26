@@ -369,6 +369,5 @@ nav button{position:relative}nav .dot{position:absolute;top:1px;left:calc(50% + 
 @media(max-height:680px){.hello{top:calc(66px + env(safe-area-inset-top,0px))}.hello p{font-size:14px;padding:6px 10px}.shelfcard b{font-size:26px}.shelfcard{gap:10px;padding:10px}.offer b{font-size:42px}.offer span{font-size:16px}.offer{gap:3px;padding:6px}.offers{gap:10px}.crowdsay h2{font-size:58px}.crowdsay{gap:6px}.big2 .btn{min-height:60px}.till>b{font-size:36px}.till{padding:8px 14px}.cupc{min-height:52px}.vote .face{--z:40px!important}.vin .face{--z:150px!important}.qa .face{--z:84px!important}.qa h2{font-size:28px}.qa{gap:10px}.gend .truth{font-size:13px;padding:6px 10px}.fixes .btn{font-size:14px}}
 /* The room behind a place of the park: as wide as the phone, every pixel twice as big */
 .v-place .art{flex:none;height:auto;padding:0;background:none}.v-place .art .viewc{width:100%;height:auto;aspect-ratio:195/140;display:block}
-.item small.does{font-weight:700}
 /* A short phone: when the money is missing, the way to get some stands above the menu without scrolling */
 @media(max-height:620px){.hq:has(.task.poor) .scene{flex-basis:182px}.hq:has(.task.poor) .bub{display:none}}@media(max-width:350px){.plot .tag{font-size:11px}}

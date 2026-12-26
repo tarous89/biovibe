@@ -528,7 +528,7 @@ Ours, from the first look: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 
 | --- | --- |
 | After hiring | Owner: when a step needs people, the player comes back to the same page of the step. It opens at once, before any news card, also when they went to hire from another page |
 | Job offers | Owner: nobody is selected in advance, the player selects |
-| Running step | Owner: every way to save time says what it is and what it does |
+| Running step | Owner: every way to save time has its short description, such as "Freelance animal keeper, slightly biased". Second look: nothing below it, no details and no "In real life" |
 | After the CVs | Owner: the text only explains why somebody dropped out. No words about discounts or pay there. How hype lowers what people ask for stands on the Hype page |
 | Places on the map | Owner: better graphics when a place opens. Ours: every place opens a room with people in it, as wide as the phone |
 
