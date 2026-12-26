@@ -541,6 +541,24 @@ The two Pixel ads, 25 December 13:18 UTC to 26 December 01:00 UTC.
 - Ads, pictures and budgets stay as they are during the test. Every page runs in every country at the same time, so a change outside hits all four alike.
 - If the main number is a tie, `today` stays.
 
+### 27. American visitors found companies most often, 26 December 2026
+
+21:22 UTC, almost five hours into the country test. Measure: cost per company, judged at about 10 companies a group.
+
+| Group | Ad clicks | Companies | Companies per 100 clicks |
+| --- | --- | --- | --- |
+| United States | 62 | 7 | 11 |
+| United Kingdom, Ireland, Switzerland | 113 | 2 | 2 |
+| Germany, Netherlands, Belgium, Denmark, Sweden, Norway | 141 | 3 | 2 |
+
+- **An American visitor founds a company about five times as often** as the others together: 7 of 62 clicks against 5 of 254. That is unlikely to be chance. American clicks also cost much more, so the cost per company is close in all three groups and no group has won yet.
+- **X shows the light ad far more than the dark one.** 277 of the 316 clicks and all 12 companies came from light. Dark had only 39 clicks, too few to judge.
+- 75 players in total, 33 finished stage 1 and 9 finished stage 2. 16.5 hours played.
+- Since the grant for every sign-up (18:07 UTC) 2 players signed up, and both took the grant. Packs: nobody tapped one in this test. Theme: one visitor changed it, to dark.
+- Two visitors today got a page that did not load (one in the morning, one in the evening). Both came after a new version went live.
+
+**Suggested.** Change nothing. The groups run on to about 10 companies each, and the start page test of entry 26 needs unchanged ads.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |
