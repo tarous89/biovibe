@@ -89,6 +89,11 @@ Checked on 25 December 2026. "Own figures" means the company that sells it says 
 | Digital twins | The European agency [qualified one method](https://www.ema.europa.eu/documents/regulatory-procedural-guideline/qualification-opinion-prognostic-covariate-adjustment-procovatm_en.pdf) in 2022. The rest of the control group stays |
 | AI in trials | An NIH tool [matches volunteers to trials](https://www.nih.gov/news-events/news-releases/nih-developed-ai-algorithm-matches-potential-volunteers-clinical-trials). A CRO without people is invented |
 | A former commissioner | The [law](https://www.fda.gov/about-fda/ethics/post-employment-restrictions) limits what former officials may do. The voucher and the reviewers stand above |
+| Eight Second Opinions | Payments to doctors are public in the US: [Open Payments](https://openpaymentsdata.cms.gov) |
+| Worst Case Labs | The list of 44 proteins by four companies: [Bowes and others, 2012](https://www.nature.com/articles/nrd3845) |
+| Four Hundred Eyes | [FDA guidance on risk-based monitoring](https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/FDA/10555fnlPRAupdate11-21-22.pdf) |
+| The Pocket Patient | [FDA Modernization Act 2.0](https://pubmed.ncbi.nlm.nih.gov/36762462/) |
+| One Bed, Six Doctors | The [London trial of 2006](https://pmc.ncbi.nlm.nih.gov/articles/PMC4386939) and what changed after it |
 | The Cell Atlas | [Human Cell Atlas](https://www.humancellatlas.org) |
 | Once More, Please | 6 of 53 landmark studies confirmed, [Nature, 2012](https://doi.org/10.1038/483531a) |
 | The Cold Look | [Nobel Prize in Chemistry 2017](https://www.nobelprize.org/prizes/chemistry/2017/press-release/) |

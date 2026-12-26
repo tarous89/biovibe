@@ -26,8 +26,8 @@ Every stage starts with an inherited risk, highest at the start and lower with e
 The page "Start step 4.1" has three parts, in this order:
 
 1. **Must have.** What the step uses up, such as animals, patients or fees (`C.items`), one piece of equipment, and a small [team](TEAMS.md#the-team-a-step-needs). Each row says "Required" and is picked from the start. Starting the step buys the equipment that is missing (`book`). Missing people are hired before, with the button on the team card. Whatever the company has already is shown as "Yours" or "Free".
-2. **Save time,** if the player likes.
-3. **Cut the risk,** if the player likes.
+2. **Save time,** if the player likes. Three options.
+3. **Cut the risk,** if the player likes. Three options, see [three ways each](TEAMS.md#three-ways-each).
 
 Every row has its price and does one thing. The time, the risk and the money in hand stand above the button as icons with their numbers. The button names the full price, starts the step and does nothing else. It stays inactive until the team is complete and the money is there. There are no two ways "in-house" and "outsourced" any more.
 
