@@ -39,7 +39,7 @@ Data files: [balance.json](balance.json) holds every number, [events.json](event
 | Start | Play as a guest at once. Sign-up is only required for a purchase or a public ranking. A grant rewards it. |
 | Data | Gameplay is recorded from the first screen, for everyone, as part of the terms. Every number and text can be changed without a code release. |
 | Name | The game is **BioVibe**. The player names the company. |
-| Real names | Universities and public bodies such as Harvard and the FDA may appear by name, without logos, and the joke lands on the founder. Private companies always get invented names. |
+| Real names | Universities, public bodies such as the FDA and the places in the park (hospitals, conferences, investor offices, the stock exchange) appear by name, without logos, and the joke lands on the founder. Companies that can be hired always get invented names. |
 | Sales region | No sales in the EU. See [the store](APP.md#store). |
 
 Not in v1: native apps, multiplayer, automatic posting, prizes, trading, a daily challenge.

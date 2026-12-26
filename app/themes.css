@@ -311,6 +311,9 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night .chart .gone u:after{background:#c9c3b0;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .grantsum{color:var(--green)}
 .night .plusn{background:var(--ink);color:#fff}
+.night .yz{background:url(assets/garage.webp) center 12%/cover}
+.night .yz.side{background:none}
+.night .yz.side:before{background:url(assets/park.webp) center 12%/cover}
 .night .tower{background:var(--ink)}
 .night .tower .roof{background:#3f74d1}
 .night .b-house .roof{background:#6f9bdc;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
@@ -329,6 +332,11 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night .effort{background:#2b3d5f;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}
 .night .effort i{background:#ffb13b;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .effort i.ok{background:#4cc38a}
+.night .chip1{background:var(--ink);color:#fff}
+.night .chip1 .clock b{color:#fff}
+.night .chip1.next{background:#ffcf47;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .edge{background:#22324f;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}
+.night .edge .clock b{color:var(--text)}
 /* ---- written by hand: themes.hand.css ---- */
 /* What the tool cannot know: pictures, and places where the dark theme needs its own answer. */
 body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/22px 22px}
@@ -354,4 +362,5 @@ body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/2
 /* Google's logo has to stand on white */
 .night .btn.gb{background:#fff;--text:#172e47;color:#1f1f1f}
 /* the park without the garage */
-.night .scene.moved{background-image:radial-gradient(circle at 50% 40%,#ffbe5566,#ffbe5500 30%),linear-gradient(#0a1240b3,#0c1848a6),url(assets/park.webp)}
+.night .yz{background-image:radial-gradient(circle at 50% 22%,#ffbe5580,#ffbe5500 26%),linear-gradient(#0a1240b3,#0c1848a6),url(assets/garage.webp)}.night .yz.side{background:none}.night .yz.side:before{background-image:linear-gradient(#0a1240b3,#0c1848a6),url(assets/park.webp)}
+.night .yz.moved{background-image:radial-gradient(circle at 50% 40%,#ffbe5566,#ffbe5500 30%),linear-gradient(#0a1240b3,#0c1848a6),url(assets/park.webp)}

@@ -125,6 +125,13 @@ The owner has decided to track everyone under the terms for now. See [DECISIONS.
 
 EU and UK rules on consent and device storage apply to visitors there whether or not anything is sold to them. A box that accepts the terms is not valid consent for optional tracking. This is a reading of public guidance, not legal advice. [Stripe Radar rules](https://docs.stripe.com/radar/rules/reference) can refuse cards by country, which would support a sales limit if one is ever set.
 
+## The places in the park
+
+- MD Anderson, trials and patients: [institutional profile](https://mdanderson.org/about-md-anderson/facts-history/institutional-profile.html)
+- Mayo Clinic, the bells on the roof: [carillon](https://history.mayoclinic.org/carillon)
+- J.P. Morgan week in San Francisco: [healthcare conference](https://jpmorgan.com/global/healthcareconference)
+- How many drugs move on from each phase: [probability of success, 2011 to 2020](https://umbrex.com/benchmarks/pharmaceutical-industry/probability-of-success/), phase 1 52%, phase 2 29%, phase 3 58%, filing 91%, from phase 1 to approval 7.9%
+
 ## What none of this proves
 
 The simulation uses invented players. It shows that the rules are consistent and that money is tight. It cannot show that the game is funny, that people return or that anyone pays. The first playable build exists to find out.

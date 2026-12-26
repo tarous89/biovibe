@@ -2,7 +2,7 @@
 // the instruction card, the game while it is played, and the end. Pictures go to $OUT/looks. PHASE=card stops after the card.
 const L = require('./lib.js'), fs = require('fs'), OUT = L.OUT + '/looks';
 const [w = 390, h = 800, ...only] = process.argv.slice(2), LOOKS = (process.env.LOOKS || 'pixel-light,pixel-dark').split(',');
-const FILES = ['data', 'content', 'people', 'staff', 'story1', 'story2', 'story3', 'engine', 'say', 'art', 'stage', 'gags', 'sound', 'howto', 'games', 'games2'];
+const FILES = ['data', 'content', 'people', 'staff', 'story1', 'story2', 'story3', 'engine', 'say', 'art', 'stage', 'gags', 'places', 'sound', 'howto', 'games', 'games2'];
 const html = look => `<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href=style.css><link rel=stylesheet href=themes.css><body class="${look.endsWith('dark') ? 'night' : ''}"><div id=app><main id=root></main><section id=page hidden></section><section id=game hidden></section></div>`;
 // What a game gets from a real company, for one that does not exist
 const demo = n => {

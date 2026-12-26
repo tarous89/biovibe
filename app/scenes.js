@@ -7,7 +7,7 @@ const g = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? s
   return k.startsWith('create') ? { addColorStop() {} } : undefined;
 }, set: (o, k, v) => { o[k] = v; if (k === 'fillStyle' && v === undefined) throw Error('no color'); return true; } });
 const box = { console, Image: function () { this.width = 228; this.height = 2204; }, document: { createElement: () => ({ getContext: () => g, toDataURL: () => '' }), body: { classList: { contains: () => false } }, querySelectorAll: () => [] }, matchMedia: () => ({}), requestAnimationFrame() {}, setTimeout, performance };
-box.SHEETS = require('./data.js').SHEETS; vm.createContext(box); vm.runInContext(['art.js', 'stage.js', 'gags.js'].map(f => fs.readFileSync(dir + f, 'utf8')).join('\n') + '\nthis.S = Stage; this.A = Art;', box);
+box.SHEETS = require('./data.js').SHEETS; vm.createContext(box); vm.runInContext(['art.js', 'stage.js', 'gags.js', 'places.js'].map(f => fs.readFileSync(dir + f, 'utf8')).join('\n') + '\nthis.S = Stage; this.A = Art;', box);
 const { EVENTS } = require('./data.js'), E = require('./engine.js'), used = new Set(['desk']), flat = x => { if (x && typeof x === 'object') Object.values(x).forEach(flat); else if (x) used.add(x); };
 for (const e of EVENTS) { flat(e.scene); flat(e.bite?.scene); } C.jobs.forEach(j => { flat(j.scene); (j.options || []).forEach(o => flat(o[4])); }); C.stories.forEach(S => Object.values(S).flat().forEach(j => { flat(j.scene); j.options.forEach(o => flat(o[4])); }));
 const demo = E.found({ background: 0, city: 0, asset: 0, name: 'Test Bio', face: 0 }, 0, 'x'); demo.drug.tgt = 0; demo.drug.ind = 0;
