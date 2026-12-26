@@ -7,7 +7,7 @@
     "city": [["Warsaw", 0, 0, 1.00], ["Berlin", 40000, 3, 1.01], ["London", 100000, 6, 1.02], ["Zurich", 140000, 8, 1.03], ["Boston", 200000, 13, 1.03], ["San Francisco", 240000, 16, 1.035]],
     "asset": [["Small molecule", 0, 0], ["Novel target", 100000, 4], ["Antibody platform", 132000, 5], ["ADC platform", 164000, 6], ["RNA platform", 196000, 8], ["Cell therapy", 232000, 9], ["Gene therapy", 260000, 10]]
   },
-  "wages": {"city": [0.85, 0.95, 1.05, 1.15, 1.15, 1.25], "min": 100, "max": 5000, "roundTo": 10, "hypeDiscount": [[25, 5], [50, 10], [75, 15]]},
+  "wages": {"match": 1.1, "city": [0.85, 0.95, 1.05, 1.15, 1.15, 1.25], "min": 100, "max": 5000, "roundTo": 10, "hypeDiscount": [[25, 5], [50, 10], [75, 15]]},
   "team": {
     "founder": 5,
     "fits": 1.5,

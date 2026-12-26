@@ -382,10 +382,11 @@ const Engine = ((C, B, EV) => {
   function tick(s, now) {
     const out = []; if (!s.end && now - s.clock > 30 * 24 * H) out.push(badge(s, now, 'zombie'));
     for (;;) {
-      const next = Object.values(s.jobs).flatMap(j => [j.card && [j.card, 'card', j], j.hit && [j.hit, 'hit', j], [j.due, 'due', j]].filter(Boolean)).concat(s.grant ? [[s.grant.due, 'grant', s.grant]] : []).concat(burn(s) ? [[dryAt(s), 'dry', { n: 0 }]] : []).filter(x => x[0] <= now).sort((a, b) => a[0] - b[0] || a[2].n - b[2].n)[0];
+      const next = Object.values(s.jobs).flatMap(j => [j.card && [j.card, 'card', j], j.hit && [j.hit, 'hit', j], [j.due, 'due', j]].filter(Boolean)).concat(s.grant ? [[s.grant.due, 'grant', s.grant]] : []).concat(burn(s) ? [[dryAt(s), 'dry', { n: 0 }]] : [], s.visit ? [[s.visit.at, 'visit', { n: 0 }]] : []).filter(x => x[0] <= now).sort((a, b) => a[0] - b[0] || a[2].n - b[2].n)[0];
       if (!next) break; const [t, what, j] = next, n = j.n, at = Math.max(t, s.clock); pass(s, t);
       if (what === 'grant') { delete s.grant; add(s, 'Innovation grant', j.cash); out.push(feed(s, at, 'grant', 'grant', { cash: j.cash, stage: n })); }
       else if (what === 'dry') out.push(...leave(s, at));
+      else if (what === 'visit') { const v = s.visit; delete s.visit; if (v.kind === 'poach' && s.crew[v.who]) { s.bid = v.who; out.push(feed(s, at, 'poach', v.who, { face: member(v.who).face })); } else if (v.kind === 'call') out.push(feed(s, at, 'call', v.who, { face: C.investors.find(i => i.id === v.who).face })); }
       else if (what === 'card') { j.card = 0; const e = !(n === 1 && j.i === 0) && !j.redo && daily(s, n); if (e) out.push(feed(s, at, 'memo', e.id, { stage: n })); }
       else if (what === 'hit') {
         // The trouble happens to somebody who works on it: an AI agent as often as everybody else together
@@ -591,6 +592,13 @@ const Engine = ((C, B, EV) => {
     delete s.crew[id]; s.gone[id] = 1; repace(s, now); const fx = move(s, n, [-(m.fx ? B.firing.hype : B.firing.others), r], `${m.name} was let go`, r ? { step: 'the team', later: `${m.name} knew how to do this. ${m.name} no longer works here.` } : null);
     return [feed(s, now, 'fired', id, { face: m.face, ...fx })];
   }
+  // While the player was away another company made somebody an offer. The server puts it into s.visit and writes a mail about it (server/push.js).
+  // Nobody leaves before the player has answered.
+  const bid = s => s.bid && s.crew[s.bid] ? s.bid : null, match = s => Math.min(B.wages.max, Math.ceil(s.crew[bid(s)].wage * B.wages.match / B.wages.roundTo) * B.wages.roundTo);
+  function answer(s, now, yes) {
+    const id = bid(s); need(id, 'They have stopped waiting for an answer.'); if (yes) { s.crew[id].wage = match(s); delete s.bid; return { who: id, wage: s.crew[id].wage, out: [] }; }
+    delete s.bid; delete s.crew[id]; s.gone[id] = 1; repace(s, now); return { who: id, out: [feed(s, now, 'left', id, { face: member(id).face })] };
+  }
   // The money is gone: everybody leaves at once, and the equipment that costs money every hour is sold. Nobody was let go, so they can be asked again when there is money.
   function leave(s, at) { const ids = staff(s), gear = Object.keys(s.tools || {}).filter(id => s.tools[id] !== 1), cash = sum(gear.map(id => toolValue(tool(id)))); s.crew = { you: {} }; s.frac = 0; for (const id of gear) delete s.tools[id]; if (cash) add(s, 'Equipment sold in a hurry', cash); repace(s, at); return [feed(s, at, 'dry', 'dry', { also: ids, ...(cash && { cash }) })]; }
   // Networking and marketing are there at any time. Every time in the same stage costs twice as much as the time before.
@@ -633,7 +641,7 @@ const Engine = ((C, B, EV) => {
     fix: (s, t, a) => fix(s, t, int(a.n)), pitch: (s, t, a) => pitch(s, t, int(a.n), int(a.seat), a.answer, a.hits), buy: (s, t, a) => buyReport(s, int(a.n), int(a.i)), file: (s, t, a) => report(s, t, int(a.n), int(a.i), a.ok),
     equip: (s, t, a) => equip(s, t, a.id), scrap: (s, t, a) => scrap(s, t, a.id), ipo: (s, t) => ({ out: goPublic(s, t) }), gift: (s, t) => ({ out: wedding(s, t) }),
     hire: (s, t, a) => hire(s, t, a.ids), fire: (s, t, a) => ({ out: fire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), side: (s, t, a) => side(s, t, int(a.n), a.k, a.stars), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
-    seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
+    answer: (s, t, a) => answer(s, t, a.yes === true), seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
     christen: (s, t, a) => christen(s, t, a.roll), keep(s, t, a) { s.keep = a.on ? 1 : 0; },
     apply: (s, t) => apply(s, t), signup: (s, t) => ({ out: signup(s, t) }), sell: (s, t) => ({ out: sell(s, t) }), fold: (s, t) => ({ out: fold(s, t) }), next: (s, t, a) => restart(s, t, a.k), open: (s, t, a, roll) => open(s, t, int(a.n), roll),
     tool(s, t, a, roll, on) { // playtest only, and the company leaves the rankings
@@ -648,6 +656,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { GIVER, places, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, joke, study, least, toolAt, tool, toolPrice, toolValue, upkeep, lacks, tight, crewFor, missing, crewCost, inUse, aim, share, calms, hurry, equip, shy, cover, calmed, gearCost, funded, reserve, coming, free, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { bid, match, GIVER, places, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, joke, study, least, toolAt, tool, toolPrice, toolValue, upkeep, lacks, tight, crewFor, missing, crewCost, inUse, aim, share, calms, hurry, equip, shy, cover, calmed, gearCost, funded, reserve, coming, free, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

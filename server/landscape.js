@@ -41,6 +41,9 @@ async function list(pid) {
   const won = all.filter(r => r.status === 'approved').sort((a, b) => a.ended - b.ended), top = [...won.slice(0, MOST), ...won.slice(MOST).filter(r => r.mine)], gone = all.filter(r => r.status === 'dead').sort((a, b) => b.mine - a.mine || b.ended - a.ended).slice(0, 2);
   return { ...mine, disease: own.indication, title: C.diseases[IDS[own.indication]][0], total: s.total, rank: s.rank, rows: [...top, ...(won.length > top.length ? [{ more: won.length - top.length }] : []), ...s.rows, ...gone].map(show) };
 }
+// Whether another player has started on the same disease since this one was last here and is on the list already
+const arrived = async (id, since) => (await q(`select 1 from program p join asset a on a.id = p.asset_id join company c on c.id = a.company_id join player l on l.id = c.player_id
+  where p.indication = (select m.indication from program m join asset b on b.id = m.asset_id join company o on o.id = b.company_id where o.id = $1 and b.no = o.drug and m.no = 1) and c.id <> $1 and c.created_at > $2 and not c.tool and not l.staff and l.landscape and l.told_at < now() - interval '1 hour' and c.stage > 1 and ${OPEN} limit 1`, [id, since])).rowCount > 0;
 // told: the player saw that others can see them. in: the switch. founder: whether a typed founder name may be shown.
 async function set(pid, b) {
   const yes = v => typeof v === 'boolean' ? v : null; await q('update player set told_at = case when $2 then coalesce(told_at, now()) else told_at end, landscape = coalesce($3, landscape), show_founder = coalesce($4, show_founder) where id = $1', [pid, b.told === true, yes(b.in), yes(b.founder)]);
@@ -53,4 +56,4 @@ async function typed() {
   return { names: out.map(r => ({ ...r, ok: r.ok !== false })).sort((a, b) => b.at - a.at).slice(0, 200) };
 }
 const judge = async b => { if (!/^[0-9a-f-]{36}$/.test(b.id || '') || !['company', 'founder'].includes(b.what) || typeof b.ok !== 'boolean' || typeof b.name !== 'string') return false; const own = b.what === 'company'; return (await q(`update company set ${own ? 'name_ok' : 'founder_ok'} = $2 where id = $1 and ${own ? 'name' : "state::jsonb->>'me'"} = $3`, [b.id, b.ok, b.name])).rowCount > 0; };
-module.exports = { fill, seat, list, set, typed, judge };
+module.exports = { fill, seat, list, arrived, set, typed, judge };
