@@ -50,7 +50,7 @@ const up = t => t ? t[0].toUpperCase() + t.slice(1) : t, nameUp = o => o && Obje
 const btn = (act, label, cls = '', more = '') => `<button class="btn ${cls}" data-act="${act}" ${more}>${label}</button>`;
 const line = d => `<svg class="mono" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TABS = [['hq', 'HQ', line('<path d="M3 11 12 4l9 7M5 10v10h14V10M9 20v-6h6v6"/>')], ['roadmap', 'Roadmap', line('<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>')], ['resources', 'Resources', line('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.700 3.500 2.700 3.500 5.500"/>')], ['action', 'Action', line('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>')]];
-const BELL = line('<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/>'), GEAR = line('<circle cx="12" cy="12" r="3.200"/><path d="M10.300 2.500h3.400l.5 2.700 1.800.75 2.300-1.550 2.400 2.400-1.550 2.300.75 1.800 2.700.5v3.400l-2.700.5-.75 1.800 1.550 2.300-2.400 2.400-2.300-1.550-1.800.75-.5 2.700h-3.400l-.5-2.700-1.800-.75-2.300 1.550-2.400-2.400 1.550-2.300-.75-1.800-2.700-.5v-3.400l2.700-.5.75-1.800L3.300 6.800l2.400-2.400L8 5.950l1.800-.75z"/>');
+const BELL = line('<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/>'), GEAR = Start.GEAR;
 const GEARB = (act, label) => `<button class="gear" data-act="${act}" aria-label="${label}">${GEAR}</button>`;
 /* ---------- light and dark: the same game in another light. Nothing here touches rules, texts, saved companies or the records of play ---------- */
 // The two 3D styles were retired on 25 December 2026 and live in the branch keep-3d-styles. The records keep the word “pixel”, so old and new days compare.
@@ -63,8 +63,9 @@ function setDark(dark) { if (dark === !!opts.dark) return; opts.dark = dark; opt
 let demo = [];
 function openLooks(show) { const g = $('#root .gear'); if (!g || S) return; const r = g.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); looks.style.top = r.bottom - a.top + 8 + 'px'; looks.className = 'lookpick' + (show ? ' demo' : ''); looks.innerHTML = lookPicker(); looks.hidden = false; g.classList.add('on'); }
 function closeLooks() { demo.forEach(clearTimeout); demo = []; looks.hidden = true; $('#root .gear')?.classList.remove('on'); }
-// On the first two screens the menu opens once by itself and closes again, so the player knows it is there. Any tap ends the show.
-function showLooks() { const n = page === 'found' ? 2 : 1; if (S || (F.demo || 0) >= n || !pg.hidden) return; F.demo = n; demo = [setTimeout(() => openLooks(true), n === 1 ? 1100 : 600), setTimeout(closeLooks, n === 1 ? 3900 : 2800)]; }
+// On the first founding screen the menu opens once by itself and closes again, so the player knows it is there. Any tap ends the show.
+// It never does so on the start page: there it covered the picture in the seconds in which people decide.
+function showLooks() { if (S || page !== 'found' || F.demo >= 2 || !pg.hidden) return; F.demo = 2; demo = [setTimeout(() => openLooks(true), 600), setTimeout(closeLooks, 2800)]; }
 addEventListener('pointerdown', e => { demo.forEach(clearTimeout); demo = []; looks.classList.remove('demo'); if (!looks.hidden && !e.target.closest('#looks,.gear')) closeLooks(); }, true);
 /* ---------- the tour: once, after the first card, the four tabs show themselves in about five seconds. No tap is needed and any tap ends it.
    It only shows pages. It changes nothing in the company, and its page views are not recorded as taps on a tab. ---------- */
@@ -93,7 +94,10 @@ const meters = (n = focus()) => `<button class="stat m-risk ${risk(n) > 24 ? 'hi
 const unread = () => S.feed.filter(f => !f.seen).length;
 function render() {
   document.body.classList.toggle('calm', opts.calm);
-  if (!S) { const y = $('.pane')?.scrollTop || 0, same = root.dataset.tab === page + F.step; root.innerHTML = page === 'found' ? founding() : landing(); root.dataset.tab = page + F.step; if (same && $('.pane')) $('.pane').scrollTop = y; Stage.flush(); return; }
+  // The start page is drawn once. Drawing the same page again would only make it flicker.
+  if (!S && page === 'land') { const h = landing(); if (h !== Start.drawn) { root.innerHTML = Start.drawn = h; root.dataset.tab = 'land0'; } Stage.live(); Stage.flush(); return; }
+  Start.drawn = null;
+  if (!S) { const y = $('.pane')?.scrollTop || 0, same = root.dataset.tab === page + F.step; root.innerHTML = founding(); root.dataset.tab = page + F.step; if (same && $('.pane')) $('.pane').scrollTop = y; Stage.flush(); return; }
   const keep = $('.pane')?.scrollTop || 0, same = root.dataset.tab === tab, n = unread(); root.dataset.tab = tab;
   root.innerHTML = `<header><button class="me f${S.face}" data-act="profile" aria-label="Company and profile">${face(-1, 40)}<span><b>${esc(S.name)}</b><small>Year ${Math.floor(S.month / 12) + 1}</small></span></button>${cashB()}${meters()}${GEARB('settings', 'Settings')}</header>
     <div class="pane ${tab}">${{ hq, roadmap, resources, action }[tab]()}</div>
@@ -106,36 +110,10 @@ function fly(n) { const d = document.createElement('b'); d.textContent = '+' + u
 const chip = (n, what) => n ? `<b class="${what}">${ico(what === 'hype' ? 'flame' : 'cloud', 24)}${sign(n)} ${what}</b>` : '';
 function reveal(fx, title = '') { if (!fx || !fx.h && !fx.r && !fx.cash) return; const d = document.createElement('div'); d.className = 'fx'; d.innerHTML = `${title ? `<h2>${title}</h2>` : ''}${fx.cash ? `<b class="got">${ico('coin', 24)}+${usd(fx.cash)}</b>` : ''}${chip(fx.h, 'hype')}${chip(fx.r, 'risk')}`; $('#fxs').append(d); setTimeout(() => d.remove(), 2300); beep(fx.h >= 0 ? 'up' : 'down'); if (fx.r) setTimeout(() => beep(fx.r > 0 ? 'danger' : 'safe'), 420); }
 
-// Somebody who taps an ad finds its joke again: the same picture and words, then the way into the game. The key is the start of utm_content in the link.
-const JOKES = {
-  pvalue: { scene: 'envelope:p = 0.051', head: 'p = 0.051. What do you tell the board?', line: 'First you need a board. You have $300K, a garage and a drug that might work.' },
-  '8percent': { scene: 'grave:PLS-101', head: 'About 8% of drugs that enter trials get approved', line: 'Yours is still in a garage, with $300K. Think it would make it?' },
-  theranope: { scene: 'closet:Everything fine', head: 'This shortcut saves $75,000. Nobody is checking.', line: 'You have $300K and a garage. It will sound reasonable.' },
-  croreply: { scene: 'chat:Our scope~Their drug', head: 'The CRO finally responded', line: 'The proposal is for a different company’s drug. You run the company now.' },
-  lablife: { scene: 'dish:Hi everyone', head: 'The antibody arrived. It binds to everything.', line: 'Now make it a drug. You have $300K and a garage.' }
-};
-// The other messages of the test. The two true stories have their sources in docs/v1/GROWTH.md, entry 10.
-const MESSAGES = {
-  garage: { head: 'You have $300K, a garage and a drug that might work', line: 'It will not be enough.' },
-  viagra: { scene: 'crate:Heart drug~Not that', head: 'Viagra was meant to be a heart drug', line: 'It disappointed. Then volunteers reported a side effect. What will your molecule turn into?' },
-  startup: { scene: 'press:Worth $2.6B~Trial failed', head: 'A startup bought a drug for $5M and grew to $2.6B', line: 'Then the trial failed. You have $300K and a garage. Do it better.' }
-};
-const adOf = () => { const ad = new URLSearchParams(location.search).get('utm_content') || ''; return Object.keys(JOKES).find(k => ad.startsWith(k)); };
-// One start page with one button. A test changes its words or its look. It never adds a question, a choice or a screen before the company (DESIGN-RULES rule 31).
-// A visitor from an ad keeps the words they got. Somebody who was here before the test sees the page they know and is not counted. “try=viagra” in the link shows one page without counting it.
-// The look is no longer part of the test: the player chooses it (see “light and dark” above).
-const PAGES = ['joke', 'garage', 'viagra', 'startup']; let known = false;
-const tried = () => PAGES.find(k => k === (new URLSearchParams(location.search).get('try') || '').split('-')[0]);
-const arm = () => { if (F.arm) F.arm = F.arm.split('-')[0]; if (F.arm && !PAGES.includes(F.arm)) { F.arm = undefined; known = true; } return tried() || (known && !F.arm ? PAGES[0] : F.arm ||= PAGES[Math.floor(Math.random() * PAGES.length)]); };
-const counted = () => adOf() && !tried() && F.arm || undefined;
-function landing() {
-  const ad = adOf(), message = ad ? arm() : 'garage', m = message === 'joke' ? JOKES[ad] : MESSAGES[message];
-  const hero = m.scene ? Stage.scene(m.scene) : [[1, 24, 96, 9], [5, 74, 97, 12], [3, 50, 90, 10]].map(([f, x, y, d]) => `<span class="mover" style="left:${x}%;top:${y}%;--d:${d}s">${Stage.pawn(f, 0, 84)}</span>`).join('');
-  const text = `<h2>${m.head}</h2><p class="mid">${m.line}</p>${btn('start', ad ? 'Start your biotech' : 'Start as a guest', 'go')}${ad ? '<p class="s legal">Free. No download, no account to start.</p>' : ''}`;
-  return `<div class="land"><div class="hero ${m.scene ? 'ad' : ''}"><h1 class="logo">BioVibe</h1>${GEARB('looks', 'Light or dark')}
-  ${hero}</div>
-  <div class="landfoot">${text}<p class="s legal">By starting, you agree to the <a href="/terms">Terms</a>. We record how you play. <a href="/privacy">Privacy Policy</a></p>${Net.local ? '' : `<p class="s legal">${Net.flags.ways?.length ? '<button class="link" data-act="signin" data-k="have">I already have an account</button> ' : ''}<button class="link" data-act="claim">I have a code</button></p>`}</div></div>`;
-}
+// The start page itself is in start.js: it stands before the rest of the game has arrived, and both draw it with the same words.
+const counted = () => Start.ad() && !Start.tried() && F.arm || undefined;
+const landing = () => { if (F.arm && !Start.PAGES.includes(F.arm = F.arm.split('-')[0])) { F.arm = undefined; known = true; } return Start.html(F, known, Net.local ? null : Net.flags.ways); };
+let known = false;
 const left = () => B.openingGrant - B.start.background[F.background][1] - B.start.city[F.city][1] - B.start.asset[F.asset][1];
 const STEPS = ['Who is behind this?', 'Name your company', 'What do you have?', 'Where did you learn this?', 'Where is the garage?'];
 const preview = (t = 0) => ({ who: F.face, city: F.city, tech: F.asset, school: F.background, step: F.step, label: (F.step ? F.name : F.me).trim() || '…', n: t });
@@ -864,15 +842,16 @@ let welcome = () => {};
 async function boot() {
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (d && d.S && d.S.v !== 4) d = null; if (d?.S) G.upgrade(d.S);
   known = !!d; if (d) { S = d.S || null; opts = { ...opts, ...d.opts }; F = { ...F, ...d.F }; page = d.page || 'land'; fb = d.fb || {}; told = d.told || []; }
+  if (Start.arm) F.arm = Start.arm; // the words this visitor is already reading
   // A link can set light or dark. Old links with a style, and players who had a 3D style, get Pixel in the light or dark they had.
   { const th = new URLSearchParams(location.search).get('theme'); delete opts.style; delete opts.room; if (!opts.chose && (th === 'dark' || th === 'light')) opts.dark = th === 'dark'; applyLook(); }
-  const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render();
+  const gone = d?.at ? Date.now() - d.at : 0, was = d?.net?.company; render(); Start.ready();
   const b = await Net.boot(d?.net); const code = /[?&]c=(\w+)/.exec(location.search)?.[1], old = (S || b?.company) && outdated(); if (old) Net.quiet = true;
   log(S || b?.company ? 'returned' : 'landing_opened', { width: innerWidth, height: innerHeight, touch: 'ontouchstart' in window, x: /Twitter/i.test(navigator.userAgent), loadMs: Math.round(performance.now()), seen: !document.hidden, code, look: lookName(), page: S || b?.company ? undefined : counted(), ...office.origin() }); Net.sendEvents();
-  if (b?.me) shows.in = b.me.landscape !== false; if (b?.names) { names = b.names; if (page === 'land' && !F.typed && !S) F.name = fresh_(); }
+  if (b?.me) shows.in = b.me.landscape !== false; if (b?.names) { names = b.names; if ((page === 'land' || page === 'found' && !F.step) && !F.typed && !S) F.name = fresh_(); }
   if (b) { if (b.company) { if (!S || was !== b.company.id || !Net.waiting) S = b.company.state; } else if (S && was) { S = null; page = 'land'; } }
   else if (b === null && was && S && !Net.local) S = null;
-  lastLoop = Date.now() - gone; loop(); if (pg.hidden) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } showLooks(); setInterval(loop, 250); document.body.dataset.ready = 1;
+  lastLoop = Date.now() - gone; loop(); if (pg.hidden && !(!S && page === 'found' && document.activeElement?.matches('#root input'))) render(); welcome = () => { if (S && gone < 12e4) resume(); office.arrivals(); }; if (S && old) renew(); else { Net.quiet = false; welcome(); } showLooks(); setInterval(loop, 250); document.body.dataset.ready = 1;
 }
 // After a reload the cards nobody has read yet are in the bell. Only the ones that block the way open again.
 function resume() { const f = S.feed[0]; if (S.end) { if (!f.seen) push(ending); } else if (S.limbo && !busy()) push(() => { draft = null; nextDrug(); }); }

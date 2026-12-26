@@ -79,6 +79,8 @@ async function store(c, pid, row, s, news) {
 
 /* ---------- what the browser tells about playing ---------- */
 // Alongside, one line per visit is kept up to date. That is all the counting that happens while people play.
+// What start.js tells before the game is there. It makes no visit of its own, so visitors are counted as before: from the moment the game runs.
+const EARLY = ['page_shown', 'early_tap'];
 const DEVICE = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' };
 function visitOf(ok) {
   const v = { ms: 0, screen: null, device: null, source: null, campaign: null, founding: 0 };
@@ -90,9 +92,9 @@ const land = c => { c = String(c || '').toUpperCase(); return /^[A-Z]{2}$/.test(
 async function events(pid, b, country) {
   if (!Array.isArray(b.events) || b.events.length > 100 || !/^\w{4,20}$/.test(b.sid || '')) no(400, 'No.'); const now = Date.now(), ok = b.events.filter(e => e && /^\w{2,40}$/.test(e.name) && Number.isInteger(e.n) && e.n < 1e6).map(e => { const data = e.data && typeof e.data === 'object' && !Array.isArray(e.data) ? e.data : {}; return { n: e.n, name: e.name, at: Math.min(now, Math.max(now - 864e5, +e.t || now)), data: JSON.stringify(data).length < 3000 ? data : { long: true } }; });
   if (!ok.length) return; const company = pid && /^[0-9a-f-]{36}$/.test(b.company || '') ? (await q('select id from company where id = $1 and player_id = $2', [b.company, pid])).rows[0]?.id : null;
-  const v = visitOf(ok);
-  await q(`with x as (insert into visit (sid, player_id, first_at, last_at, active_ms, records, device, source, screen, founding, campaign, country) values ($3, $1, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) on conflict (sid) do update set player_id = coalesce(excluded.player_id, visit.player_id), first_at = least(visit.first_at, excluded.first_at), last_at = greatest(visit.last_at, excluded.last_at), active_ms = visit.active_ms + excluded.active_ms, records = visit.records + excluded.records, device = coalesce(visit.device, excluded.device), source = coalesce(visit.source, excluded.source), campaign = coalesce(visit.campaign, excluded.campaign), country = coalesce(visit.country, excluded.country), screen = coalesce(excluded.screen, visit.screen), founding = greatest(visit.founding, excluded.founding))
-    insert into play_event (at, player_id, company_id, sid, n, name, version, data) select to_timestamp((x->>'at')::float8 / 1000), $1, $2, $3, (x->>'n')::int, x->>'name', $4, x->'data' from jsonb_array_elements($5::jsonb) x on conflict do nothing`, [pid, company || null, b.sid, String(b.version || '').slice(0, 20), JSON.stringify(ok), new Date(Math.min(...ok.map(e => e.at))), new Date(Math.max(...ok.map(e => e.at))), Math.round(v.ms), ok.length, v.device, v.source, v.screen, v.founding, v.campaign, land(country)]);
+  const v = visitOf(ok), early = ok.every(e => EARLY.includes(e.name));
+  await q(`with x as (insert into visit (sid, player_id, first_at, last_at, active_ms, records, device, source, screen, founding, campaign, country) select $3::text, $1::uuid, $6::timestamptz, $7::timestamptz, $8::bigint, $9::int, $10::text, $11::text, $12::text, $13::int, $14::text, $15::text where not $16::boolean on conflict (sid) do update set player_id = coalesce(excluded.player_id, visit.player_id), first_at = least(visit.first_at, excluded.first_at), last_at = greatest(visit.last_at, excluded.last_at), active_ms = visit.active_ms + excluded.active_ms, records = visit.records + excluded.records, device = coalesce(visit.device, excluded.device), source = coalesce(visit.source, excluded.source), campaign = coalesce(visit.campaign, excluded.campaign), country = coalesce(visit.country, excluded.country), screen = coalesce(excluded.screen, visit.screen), founding = greatest(visit.founding, excluded.founding))
+    insert into play_event (at, player_id, company_id, sid, n, name, version, data) select to_timestamp((x->>'at')::float8 / 1000), $1, $2, $3, (x->>'n')::int, x->>'name', $4, x->'data' from jsonb_array_elements($5::jsonb) x on conflict do nothing`, [pid, company || null, b.sid, String(b.version || '').slice(0, 20), JSON.stringify(ok), new Date(Math.min(...ok.map(e => e.at))), new Date(Math.max(...ok.map(e => e.at))), Math.round(v.ms), ok.length, v.device, v.source, v.screen, v.founding, v.campaign, land(country), early]);
 }
 
 /* ---------- share cards ---------- */
