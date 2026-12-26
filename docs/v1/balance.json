@@ -17,7 +17,6 @@
     "offices": [{"id": "garage", "from": 0, "lease": 0}, {"id": "office", "from": 4, "lease": 500}, {"id": "house", "from": 11, "lease": 4000}, {"id": "campus", "from": 31, "lease": 20000}],
     "refuse": {"most": 35, "perHype": 0.3, "least": 5},
     "leaveChancePerStage": 10,
-    "agents": 2,
     "mishap": 6
   },
   "tasks": {

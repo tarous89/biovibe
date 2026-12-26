@@ -501,8 +501,20 @@ The owner's second look, the same day at 13:43 Berlin time:
 | Hiring | The team card has a button to start hiring. "Required" is less prominent so that the button stands out |
 | Order | Save time before cut the risk. This replaces the order above |
 | Button at the bottom | Only for the final decision, inactive until the requirements are met |
+| Options | At most three to save time and three to cut the risk, each with a bigger budget and a bigger effect, about $10K, $100K, $500K |
 | Footer | Icons instead of the words time, risk and money. The cost stands only on the button |
 
-Ours: starting the step buys the missing equipment in the same tap, and the server adds up the price. The ways to get money stand at the top of the page when it is short. Freelancers, firms and big tickets have no hiring process: a tap on the card picks them.
+Ours: starting the step buys the missing equipment in the same tap, and the server adds up the price. The ways to get money stand at the top of the page when it is short. Freelancers, firms and big tickets have no hiring process: a tap on the card picks them. Four firms (Eight Second Opinions, Worst Case Labs, Belt and Braces, Four Hundred Eyes) and three big tickets (All of the Above LLP, The Pocket Patient, One Bed, Six Doctors) are new, so that every step has all three ways to cut the risk.
 
 Ours, from the first look: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 with the founder), the hourly costs, selling for half, equipment is sold when the money runs out, rounds 7% bigger, nine new data sets and services for the risk list, selecting several rows in a running step and paying once, the small game as a row under "While you wait", and equipment to sell on the page "End of the runway".
+
+## Emails while the player is away, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| How many | Owner: one email a day for three days, one on day 7, plus the one that a job is finished. Then nothing until the player is back |
+| Runway | The daily message of the resources branch (up to 14 in a row) is gone. A short runway is one of the four, and every other email has one line with the daily costs and how long the money lasts. This is our answer to the owner's question |
+| Pictures | Owner: animation or graphics. Seven looping pixel scenes made with the game's own kit. Outlook shows only the first frame, so that one tells the joke |
+| Only true things | The rival is a real company of another player. An offer to an employee and an investor's voicemail are written into the company before the email goes out, and wait there as a card |
+| Offer | 10% more an hour, or the person leaves for good. Nobody leaves before the player has answered |
+| Who | Players who signed up after the sign-up page said so, or switched it on. Names typed by other players are never in an email |

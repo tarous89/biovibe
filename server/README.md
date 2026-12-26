@@ -37,7 +37,7 @@ Tables are created or updated at every start, in their own schema `biovibe`. Any
 | `cards.js`, `fonts/` | Draws share pictures with the same code as the browser |
 | `auth.js` | Sign-in by email code, Google and X, two companies that meet, signing out |
 | `mail.js` | Sends one email through Resend |
-| `push.js` | Notifications, and two rounds every minute: who has something waiting, and who has not heard for a day what salaries cost (`rate_at`, at most 14 in a row) |
+| `push.js` | Notifications, and two rounds every minute: who has something waiting, and who has been away for 1, 2, 3 or 7 days (`rate_at` is the time of the next message, `rates` how many went out, `said` which ones). Kinds in this order: `dry`, `runway`, `rival`, `poach`, `call`, `spend`, `idle`; each once per absence. Email only with `player.mail` and `player.news`. The pictures in `server/mail` come from `tools/build-mail.js` |
 | `remind.js` | The mails that a job is finished and what salaries cost, their links and their switch |
 | `store.js` | Orders, Stripe Checkout, webhook, refunds and disputes |
 | `pixel.js` | The X pixel on the pages and the report of a first company to X |

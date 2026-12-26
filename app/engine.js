@@ -281,12 +281,16 @@ const Engine = ((C, B, EV) => {
   const open_ = (s, n = 1, i = s.st[1]?.i ?? 9) => s.peak > 1 || n > 1 || i > 1;
   // Whoever can be signed for one step. Paid already (from before pay by the hour) or bought for good: they help without another fee.
   const own = (s, n, i, id) => !!(s.st[n]?.paid?.includes(id) || s.own?.[id]) && (kindOf(id) !== 'big' || fitsStep(n, i, id));
+  // At most three ways to save time and three to cut the risk: a small, a medium and a big one. A bigger price always does more.
+  const size = id => ({ solo: 0, agent: 0, firm: 1, house: 1, big: 2 })[kindOf(id)], AIMS = ['time', 'risk'];
   function offers(s, n, i = s.st[n].i) {
-    if (!open_(s, n, i)) return []; const here = C.crew.filter(m => m.id !== 'you' && !m.wage && (m.from || 1) <= Math.max(s.peak, n)), fit = here.filter(m => fitsStep(n, i, m.id)), solo = fit.filter(m => kindOf(m.id) === 'solo'), bots = shuffle(s, `bots${n}.${i}`, here.filter(m => m.kind === 'agent')).slice(0, T.agents);
-    const ids = [...solo, ...bots, ...fit.filter(m => m.firm)].map(m => m.id).concat('heavy', C.big.filter(b => fitsStep(n, i, b.id)).map(b => b.id)); return [...ids, ...[...(s.st[n]?.paid || []), ...Object.keys(s.own || {})].filter(id => !ids.includes(id) && own(s, n, i, id))];
+    if (!open_(s, n, i)) return [];
+    const all = ['heavy', ...C.crew.filter(m => m.id !== 'you' && !m.wage && (m.from || 1) <= n && (m.kind === 'agent' || fitsStep(n, i, m.id))).map(m => m.id), ...C.big.filter(b => fitsStep(n, i, b.id)).map(b => b.id)];
+    const ids = AIMS.flatMap(a => [0, 1, 2].flatMap(k => { let L = all.filter(id => aim(id) === a && size(id) === k); if (L.length > 1) L = shuffle(s, `offer${n}.${i}${a}${k}`, L); return L.find(id => own(s, n, i, id)) || L[0] || []; }));
+    return [...new Set([...ids, ...free4(s, n, i)])];
   }
   const price = (s, n, i, id) => own(s, n, i, id) ? 0 : B.tasks[kindOf(id)].price[n - 1], points = (n, i, id) => member(id).pts * (fitsStep(n, i, id) ? T.fits : 1);
-  const free4 = (s, n, i) => offers(s, n, i).filter(id => own(s, n, i, id)), team = (s, n, i, with_) => [...new Set([...free4(s, n, i), ...with_])];
+  const free4 = (s, n, i) => open_(s, n, i) ? [...(s.st[n]?.paid || []), ...Object.keys(s.own || {})].filter(id => own(s, n, i, id)) : [], team = (s, n, i, with_) => [...new Set([...free4(s, n, i), ...with_])];
   // What the team brings to a step. Two steps at the same time share it.
   const power = (s, n, i) => (T.founder + sum(staff(s).map(id => points(n, i, id)))) / (Object.values(s.jobs).filter(j => j.n !== n).length + 1);
   // Whoever joins or leaves changes the speed of everything that runs.

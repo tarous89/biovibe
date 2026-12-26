@@ -69,7 +69,18 @@ The move happens by itself with the hire that needs it, and the hiring screen sh
 
 ## When the money runs out
 
-Salaries and the lease run day and night. At zero everybody leaves, the company is back in the garage and running work goes on at the founder's speed. Nothing else is lost, and the people can be asked again. There is no safety stop, because the owner did not want one. Instead the run rate stands on the money page and at HQ, and [one message a day](../../server/README.md) tells absent players what it costs, for up to two weeks.
+Salaries and the lease run day and night. At zero everybody leaves, the company is back in the garage and running work goes on at the founder's speed. Nothing else is lost, and the people can be asked again. There is no safety stop, because the owner did not want one. Instead the run rate stands on the money page and at HQ, and the [messages to absent players](../../server/README.md) after 1, 2, 3 and 7 days say what a day costs and how long the money lasts. One of them can be that another company made an employee an offer: the player pays 10% more an hour or the person leaves for good. Nobody leaves before the answer.
+
+## Three ways each
+
+The page "Start step" offers at most three contracts to save time and three to cut the risk (`offers` in `app/engine.js`): a small, a medium and a big one. The owner's rule of 26 December 2026: each next one costs more and does more, about $10K, $100K and $500K at the beginning.
+
+| | Small | Medium | Big |
+| --- | --- | --- | --- |
+| Save time | AI agent, 15% | Firm 35%, or the big house of the stage 60% | Big ticket, 95% |
+| Cut the risk | Freelancer or data set, half of what is possible | Firm, 80% of it | Big ticket, all of it |
+
+If several fit, the company's own dice pick one, so that the next company meets somebody else. The three stay the same while a step is open or runs. `app/check.js` checks all steps.
 
 ## Big tickets
 
