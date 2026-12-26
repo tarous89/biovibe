@@ -2,7 +2,7 @@
 // Stages 2 to 10: story1.js, story2.js, story3.js (first, second and third drug) and people.js.
 // {tech} {drug} {target} {ind} are filled in from what the player has chosen so far.
 const CONTENT = {
-  version: 'full-v33',
+  version: 'full-v34',
   play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2, calls: 2, asked: 0.75 }, // asked: 7.1 goes faster when patients were asked in 1.3
 
   blurbs: {
