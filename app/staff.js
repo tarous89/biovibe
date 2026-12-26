@@ -96,9 +96,29 @@
     ['eyes', 'Four Hundred Eyes', 'Trial monitoring firm', 7, 'eye', 'Monitors', ['7.1', '7.2', '7.3', '8.1', '8.2', '8.3', '9.1', '9.2'], 'Reads the data every day and calls when a number looks too nice', 'Nobody has a blood pressure of exactly 120 forty times.', 'The FDA encourages companies to watch trial data centrally, and not only by visiting every hospital.', true]
   ].map(([id, name, type, from, icon, tag, good, does, line, real, firm]) => ({ id, name, type, from, icon, tag, good, does, line, real, ...(firm && { firm }), kind: 'team', aim: 'risk', idle: 'Not here', joined: does + '.', fired: line })));
 
+  // Freelancers: one step, one invoice. Every step offers at least one of them (offers in engine.js).
+  C.crew.push(...[
+    ['russ', 'Russ Hour', 'Freelancer, already late for the next job', 1, 65, 'time', ['1.3', '2.2', '3.1', '6.1', '8.1'], 'I am here. I am almost gone. What is it?', 'He started before you said yes.'],
+    ['paige', 'Paige Turner', 'Freelance reader, finishes your pile', 1, 83, 'time', ['1.4', '3.3', '6.1', '10.1', '10.3'], 'I read it on the stairs. It gets better on page 90.', 'She has read your contract, your mail and the back of your mug.'],
+    ['pete', 'Pete Ridish', 'Freelancer, sleeps in the lab', 1, 63, 'time', ['1.5', '2.1', '2.3', '2.4'], 'Do not open that one. That one is my lunch.', 'He brought his own pillow. It has a lid.'],
+    ['owl', 'Owlbert', 'Freelancer, nights only', 2, 27, 'time', ['2.2', '2.5', '4.3', '6.3', '8.3', '9.2'], 'Who? No, really. Who ordered this?', 'He starts when you leave. The mice have asked for a different arrangement.'],
+    ['justin', 'Justin Time', 'Freelancer, arrives at the last second', 2, 82, 'time', ['2.3', '2.5', '3.1', '5.3', '9.1', '10.2'], 'Never late. Never early. Never relaxing.', 'He came through the door as it closed. He always does.'],
+    ['hedge', 'Hedda Hogg', 'Freelance animal keeper, slightly biased', 3, 73, 'time', ['3.2', '4.1', '4.2'], 'The mice trust me. The gloves do not.', 'She introduced herself to every cage. Three asked for her number.'],
+    ['bill', 'Bill Able', 'Freelancer, charges for blinking', 5, 58, 'time', ['5.1', '6.2', '6.3', '10.2', '10.3'], 'That was a good question. It was also an hour.', 'He has invoiced you for finding the entrance.'],
+    ['cole', 'Cole Storage', 'Freelancer, owns eleven freezers', 5, 59, 'time', ['5.1', '5.2', '5.3', '7.2'], 'I keep my drinks at minus 80. I keep my jokes there too.', 'He shook your hand. Your hand is now stable for two years.'],
+    ['dee', 'Dee Tour', 'Freelance driver, knows a shortcut', 7, 80, 'time', ['7.1', '8.2', '9.1', '9.2'], 'We save nine minutes. Please do not look out of the window.', 'She picked up all the volunteers. One of them was just waiting for a bus.'],
+    ['twice', 'Sam and Sam', 'Two freelancers, one invoice', 7, 69, 'time', ['7.1', '7.3', '8.1', '8.2'], 'We finish each other’s. That is the service.', 'You hired one. Nobody can say which.'],
+    ['ella', 'Ella Phant', 'Freelancer, never forgets a number', 7, 77, 'time', ['7.3', '8.3', '9.3', '10.1'], 'Patient 212, Tuesday, 14:06. He sneezed.', 'She remembered your password. You never told her.'],
+    ['polly', 'Polly Graph', 'Freelance lie detector', 1, 79, 'risk', ['1.5', '2.2', '5.1', '7.2'], 'You said “promising.” I heard you blink.', 'She repeated your best result. In your voice. It sounded worse.'],
+    ['otto', 'Dr Otto Doubt', 'Freelancer, believes nothing', 2, 9, 'risk', ['2.1', '2.3', '2.4', '2.5', '3.1', '4.3', '8.3', '9.2'], 'Very nice. Now show me the ones you left out.', 'He asked if this is really the office. He would like to see proof.'],
+    ['hugh', 'Hugh Midity', 'Freelance inspector, not in a hurry', 5, 66, 'risk', ['5.2', '5.3', '10.2'], 'I will look at every vial. Bring a chair.', 'He is on his way to your desk. He should be there by Thursday.'],
+    ['penny', 'Penny Comma', 'Freelance editor, one pen, all red', 6, 13, 'risk', ['6.1', '6.3', '9.3'], 'You wrote “safe.” Did you mean “safe so far”?', 'She corrected her own contract before she signed it.'],
+    ['sid', 'Dr Sid Effect', 'Freelancer, asks everybody how they feel', 7, 14, 'risk', ['7.2', '7.3', '8.1', '8.2', '9.1'], 'A headache? Tell me everything. Start with breakfast.', 'He asked the whole office about their sleep. He has a table now.']
+  ].map(([id, name, type, from, face, aim, good, line, joined]) => ({ id, name, type, from, face, aim, good, line, joined, kind: 'team', fx: [1, -1], idle: 'Working for somebody else', fired: line })));
+
   // Firms and machines work on one task at a time.
   // A firm is never shown as a person. The face is only for the one who calls when something goes wrong.
   for (const [id, icon] of Object.entries({ sen: 'scope', jan: 'flask', wells: 'dish', whisker: 'mouse', bucket: 'factory', globalish: 'map', value: 'tag' })) Object.assign(m[id], { firm: true, icon });
   for (const id of ['whisker', 'value']) m[id].aim = 'risk';
-  C.crew.splice(C.crew.indexOf(m.agi), 1); on('lin', { type: 'Freelance trial doctor' }); on('marta', { type: 'Freelance patent attorney' }); on('pilar', { type: 'Freelance animal expert' }); on('agnes', { type: 'Freelance head nurse' }); on('violet', { type: 'Freelance, former regulator' });
+  C.crew.splice(C.crew.indexOf(m.agi), 1); on('lin', { name: 'Dr Nina Minutes', type: 'Freelance doctor, free between two patients' }); on('marta', { name: 'Marta Fineprint', type: 'Freelance lawyer, reads footnotes for fun' }); on('pilar', { name: 'Pilar Cheesewright', type: 'Freelance mouse whisperer' }); on('agnes', { name: 'Sister Agnes Nightly', type: 'Freelance nurse, notices everything' }); on('violet', { name: 'Dame Violet Nope', type: 'Freelancer, used to say no for a living' });
 })(typeof module !== 'undefined' ? require('./content.js') : CONTENT);

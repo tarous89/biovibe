@@ -77,8 +77,10 @@ The page "Start step" offers at most three contracts to save time and three to c
 
 | | Small | Medium | Big |
 | --- | --- | --- | --- |
-| Save time | AI agent, 15% | Firm 35%, or the big house of the stage 60% | Big ticket, 95% |
+| Save time | Freelancer or AI agent, 15% | Firm 35%, or the big house of the stage 60% | Big ticket, 95% |
 | Cut the risk | Freelancer or data set, half of what is possible | Firm, 80% of it | Big ticket, all of it |
+
+Every step has at least one freelancer, a person with a funny name and a funny job title such as Russ Hour, "Freelancer, already late for the next job". A freelancer who saves time costs as much as an AI agent. The 21 freelancers are in `app/staff.js`, `app/people.js` and `app/content.js`, each with a face of their own.
 
 If several fit, the company's own dice pick one, so that the next company meets somebody else. The three stay the same while a step is open or runs. `app/check.js` checks all steps.
 
