@@ -518,6 +518,29 @@ The two Pixel ads, 25 December 13:18 UTC to 26 December 01:00 UTC.
 
 **Metric.** Drop rate per game against the other games of the same step, from 30 times shown. Rules: [ANALYTICS](ANALYTICS.md#the-game-trial).
 
+### 26. Four start pages at the same time, 26 December 2026
+
+**Known.** Of 1,041 visits from ads since 25 December, 437 were never on the screen for a second, 340 left within five seconds, 200 stayed longer without starting and 64 tapped Start. Only 16 left on the founding screens. The start page loses the visitors, not the choices after it. It shows one of four messages that have nothing to do with the picture in the ad, and none says that this is a game.
+
+**Changed.** The four messages of entry 10 end. A visitor from an ad gets one of four pages by chance, a quarter each, and keeps it. Everything after the button is the same: every founding screen stays.
+
+| Page | Picture | Words |
+| --- | --- | --- |
+| `today` | The heart drug in its crate, as before | Viagra was meant to be a heart drug |
+| `ad` | The first picture of the ads: 8% of drugs that enter trials get approved ([BIO, 2011 to 2020](https://www.bio.org/clinical-development-success-rates-and-contributing-factors-2011-2020)) | Would yours make it? |
+| `play` | Three short clips of real play: hiring, a decision, a setback | Hire. Decide. Regret it. |
+| `board` | Companies started, furthest stage, drugs approved: the live numbers of all players | Nobody has got a drug approved yet |
+
+**Why these.** `ad` keeps the promise of the ad: one company matched the headline to the ad and forms filled in rose from 12.2% to 17.0% ([Optimizely](https://support.optimizely.com/hc/en-us/articles/27733955310733-Inspiration-for-Personalization)). `play` shows what a visitor gets. `board` makes the difficulty the reason to try. Their words change with the numbers: once a drug is approved, the page says so.
+
+**Decided before the start.**
+
+- Main number: companies founded per visit, machines left out. Visits that never reached the screen stay in: they fall on all four pages alike. Check number: companies that start their first job, so that a page does not win with people who leave right after founding.
+- About 650 visits per page. That is enough to see a doubling, from about 4.4% to 8.8%, in four out of five cases, with three comparisons against `today` (5% in total). Smaller differences stay unproven, and we say so.
+- No winner before that. A page stops early only if it is broken.
+- Ads, pictures and budgets stay as they are during the test. Every page runs in every country at the same time, so a change outside hits all four alike.
+- If the main number is a tie, `today` stays.
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

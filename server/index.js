@@ -10,7 +10,7 @@ const BRAND = path.join(__dirname, '../docs/brand/fusion'), ICONS = '<link rel="
 // The picture of a shared link, made by tools/share/build.js. X and chat apps keep it by address, so a new picture needs a new number.
 const SHARE = 'share.png?v=2';
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.gif': 'image/gif', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' }, files = new Map(), hash = b => crypto.createHash('sha1').update(b).digest('base64url').slice(0, 12);
-const add = (url, body, ext) => { const text = /html|css|js|txt|svg/.test(ext); files.set(url, { type: TYPE[ext], tag: `"${hash(body)}"`, body, br: text && zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }), gz: text && zlib.gzipSync(body), long: !text }); };
+let tell = () => {}; const add = (url, body, ext) => { const text = /html|css|js|txt|svg/.test(ext); files.set(url, { type: TYPE[ext], tag: `"${hash(body)}"`, body, br: text && zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }), gz: text && zlib.gzipSync(body), long: !text }); };
 // Pages have a second version with the X pixel. Its name has no slash in front, so no address reaches it directly.
 const addPage = (url, html) => { add(url, Buffer.from(html), '.html'); add('x:' + url, Buffer.from(pixel.put(html)), '.html'); files.get('x:' + url).csp = pixel.csp(HEAD['content-security-policy']); };
 {
@@ -24,7 +24,8 @@ const addPage = (url, html) => { add(url, Buffer.from(html), '.html'); add('x:' 
   add('/icon.svg', fs.readFileSync(path.join(BRAND, 'mark.svg')), '.svg'); add('/favicon.ico', fs.readFileSync(path.join(BRAND, 'favicon.ico')), '.ico');
   for (const f of fs.readdirSync(path.join(__dirname, 'mail'))) add('/mail/' + f, fs.readFileSync(path.join(__dirname, 'mail', f)), path.extname(f)); // the pictures of the emails
   add('/legal.css', fs.readFileSync(path.join(APP, 'legal.css')), '.css');
-  addPage('/', html.replace(/(src|href)="([\w./-]+\.(?:js|css))"/g, `$1="/$2?v=${v}"`).replace('</head>', () => meta)); add('/robots.txt', Buffer.from('User-agent: *\nDisallow: /v1/\nDisallow: /analytics\n'), '.txt');
+  const front = html.replace(/(src|href)="([\w./-]+\.(?:js|css))"/g, `$1="/$2?v=${v}"`); let told; // the numbers on the start page (Start in app/start.js) come with the page, so nobody waits for them
+  tell = t => { if (t === told) return; told = t; addPage('/', front.replace('</head>', () => (t ? `<meta name="tally" content="${t}">` : '') + meta)); }; tell(''); add('/robots.txt', Buffer.from('User-agent: *\nDisallow: /v1/\nDisallow: /analytics\n'), '.txt');
   for (const [n, f] of [['/analytics', 'index.html'], ['/analytics.js', 'analytics.js'], ['/analytics.css', 'analytics.css']]) add(n, fs.readFileSync(path.join(__dirname, 'analytics', f)), path.extname(f));
 }
 // While a new version goes live, two servers answer. A page from one can ask the other for its files. Such a file is never kept, and the page loads again until everything fits, for half a minute at most.
@@ -97,7 +98,7 @@ async function start() {
   if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is missing. The game needs its database.'); process.exit(1); }
   for (let i = 0; ; i++) try { const d = await db.migrate(); console.log(d.length ? 'migrations applied: ' + d.join(', ') : 'database is up to date'); break; } catch (e) { if (i > 5 || !/connect|timeout|ECONN|starting/i.test(e.message)) throw e; console.log('waiting for the database:', e.message); await new Promise(ok => setTimeout(ok, 3000)); }
   server.listen(PORT, '0.0.0.0', () => console.log(`BioVibe ${C.version} on port ${PORT}`)); cards.load().catch(e => console.error('cards', e)); const every = (ms, what, f) => setInterval(() => f().catch(e => console.error(what, e.message)), ms).unref();
-  every(864e5, 'tidy', P.tidy); every(36e5, 'auth', auth.tidy); every(9e5, 'store', store.tidy); every(push.every, 'push', push.round); every(push.every, 'news', push.news); { const f = () => P.backfill().catch(e => console.error('backfill', e.message)); f(); setTimeout(f, 3e5).unref(); } // again after five minutes: until then the old version may still have founded companies
+  { const f = async () => tell(await P.tally()); f().catch(e => console.error('tally', e.message)); every(6e5, 'tally', f); } every(864e5, 'tidy', P.tidy); every(36e5, 'auth', auth.tidy); every(9e5, 'store', store.tidy); every(push.every, 'push', push.round); every(push.every, 'news', push.news); { const f = () => P.backfill().catch(e => console.error('backfill', e.message)); f(); setTimeout(f, 3e5).unref(); } // again after five minutes: until then the old version may still have founded companies
   console.log(`sign-in: ${auth.ways.join(', ') || 'off'} · store: ${await store.enabled ? store.where : 'off'} · analytics: ${stats.on ? 'on' : 'off, ANALYTICS_PIN is missing or shorter than 8 characters'} · x pixel: ${pixel.state}`);
   if (process.env.MAIL_SAMPLE_TO) remind.sample(process.env.MAIL_SAMPLE_TO).then(ok => console.log(ok ? 'sample mail accepted' : 'sample mail refused'), e => console.error('sample mail', e.message));
   if (LIVE) store.checkup(HOME).then(t => t && console.log(t));

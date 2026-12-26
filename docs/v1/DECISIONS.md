@@ -121,7 +121,7 @@ The general rules that follow from these are in [DESIGN-RULES.md](DESIGN-RULES.m
 | Icon | The Fusion pill from `docs/brand/fusion` everywhere, on yellow for phone home screens. |
 | Campaigns | The campaign and ad in a link are recorded per visit. Our records measure our own campaigns. They never go to ad networks. The privacy policy says so in its third version, and names AI tools for analysis. Older companies are asked to accept once. |
 | X pixel, 25 December 2026 | The owner: “set up x pixel for me first, this would also enable us to track events like company creation”. This replaces “they never go to ad networks” above. The pixel `roe0x` is on every page except the dashboard, and the event “Company created” fires once per player, for the first company, from the browser and the server with the same number. The owner chose “Everyone, without asking”, over leaving Europe out or asking Europeans first. `X_PIXEL_WHERE` can change that without new code. Browsers with Global Privacy Control are left out. X’s automatic collection of button texts, names and email addresses is switched off. The privacy policy, fifth version, describes it, and older companies are asked to accept once. A lawyer has not checked it. |
-| Start page after an ad | Somebody who taps one of the five ads sees its joke again on the start page: same picture, same words, then “Start your biotech”. Everybody else sees the normal page. The words are in `JOKES` in `app/game.js`. |
+| Start page after an ad | Somebody who taps one of the five ads sees its joke again on the start page: same picture, same words, then “Start your biotech”. Everybody else sees the normal page. Ended on 26 December 2026, see the last section. |
 | Start page test | One page, one button. By chance, a visitor from an ad reads the ad’s joke, “You have $300K, a garage and a drug that might work”, or one of two true stories, in the look of the game or of an old lab computer. The plan and the results are in the [growth log](GROWTH.md), entry 10. |
 | No step before the company, 24 December 2026 | The owner ended the start pages that asked a question first: an extra step before the company costs players, and no test may add one. This is [rule 31](DESIGN-RULES.md). |
 | Header and footer, 24 December 2026 | Settings were hard to find. They get their own button on the right of the header. Notifications move to the footer as “Updates”. The coin stands still and has no plus, so cash looks like risk and hype. Achievements in the roadmap get space between them. In settings the switches come before the achievements. |
@@ -534,3 +534,12 @@ Ours, from the first look: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 
 | Places on the map | Owner: better graphics when a place opens. Ours: every place opens a room with people in it, as wide as the phone |
 
 Ours: places show strangers behind the desk, never somebody who works for the player. Investors are the ones who would invest now.
+
+## Four start pages, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Founding | Owner: do not merge or cut the choices before the company, that takes away the realism and the fun |
+| Start page | Owner: test the first page, where visitors leave. All three new pages run against today’s, set up so that the result can be trusted. Plan: [growth log](GROWTH.md), entry 26 |
+| Numbers on the start page | Ours: the server writes three counts into the page every ten minutes (`tally` in `server/play.js`), without names, staff or test companies. If they are missing, the page claims nothing about others |
+| Clips | Ours: filmed from the real game by `node tools/build-clips.js`. The still stands first, the clip follows once the game has loaded, and never for somebody who asked for less motion |

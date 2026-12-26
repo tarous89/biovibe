@@ -58,7 +58,7 @@ const lookName = () => `pixel-${opts.dark ? 'dark' : 'light'}`, looks = $('#look
 const SUN = line('<circle cx="12" cy="12" r="4"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200 19 19M5 19l1.800-1.800M17.200 6.800 19 5"/>'), MOON = line('<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>');
 function applyLook() { document.body.classList.toggle('night', !!opts.dark); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--chrome').trim() || '#dcf4f4'; }
 const lookPicker = () => `<div class="seg" role="group" aria-label="Light or dark"><button data-act="theme" data-k="light" aria-pressed="${!opts.dark}">${SUN}Light</button><button data-act="theme" data-k="dark" aria-pressed="${!!opts.dark}">${MOON}Dark</button></div>`;
-function setDark(dark) { if (dark === !!opts.dark) return; opts.dark = dark; opts.chose = 1; applyLook(); beep('paper'); log('style_changed', { look: lookName(), where: S ? 'settings' : page === 'found' ? 'founding' : 'start' }); document.querySelectorAll('.lookpick').forEach(e => e.innerHTML = lookPicker()); }
+function setDark(dark) { if (dark === !!opts.dark) return; opts.dark = dark; opts.chose = 1; applyLook(); if (!S && page === 'land' && pg.hidden) render(); beep('paper'); log('style_changed', { look: lookName(), where: S ? 'settings' : page === 'found' ? 'founding' : 'start' }); document.querySelectorAll('.lookpick').forEach(e => e.innerHTML = lookPicker()); }
 // Before the company exists the gear opens a small menu over the picture. It never covers the start button, and a tap anywhere else closes it and still counts.
 let demo = [];
 function openLooks(show) { const g = $('#root .gear'); if (!g || S) return; const r = g.getBoundingClientRect(), a = $('#app').getBoundingClientRect(); looks.style.top = r.bottom - a.top + 8 + 'px'; looks.className = 'lookpick' + (show ? ' demo' : ''); looks.innerHTML = lookPicker(); looks.hidden = false; g.classList.add('on'); }
@@ -95,7 +95,7 @@ const unread = () => S.feed.filter(f => !f.seen).length;
 function render() {
   document.body.classList.toggle('calm', opts.calm);
   // The start page is drawn once. Drawing the same page again would only make it flicker.
-  if (!S && page === 'land') { const h = landing(); if (h !== Start.drawn) { root.innerHTML = Start.drawn = h; root.dataset.tab = 'land0'; } Stage.live(); Stage.flush(); return; }
+  if (!S && page === 'land') { const h = landing(); if (h !== Start.drawn) { root.innerHTML = Start.drawn = h; root.dataset.tab = 'land0'; } Stage.live(); Start.roll(); Stage.flush(); return; }
   Start.drawn = null;
   if (!S) { const y = $('.pane')?.scrollTop || 0, same = root.dataset.tab === page + F.step; root.innerHTML = founding(); root.dataset.tab = page + F.step; if (same && $('.pane')) $('.pane').scrollTop = y; Stage.flush(); return; }
   const keep = $('.pane')?.scrollTop || 0, same = root.dataset.tab === tab, n = unread(); root.dataset.tab = tab;
@@ -112,7 +112,7 @@ function reveal(fx, title = '') { if (!fx || !fx.h && !fx.r && !fx.cash) return;
 
 // The start page itself is in start.js: it stands before the rest of the game has arrived, and both draw it with the same words.
 const counted = () => Start.ad() && !Start.tried() && F.arm || undefined;
-const landing = () => { if (F.arm && !Start.PAGES.includes(F.arm = F.arm.split('-')[0])) { F.arm = undefined; known = true; } return Start.html(F, known, Net.local ? null : Net.flags.ways); };
+const landing = () => { if (F.arm && !Start.PAGES.includes(F.arm)) { F.arm = undefined; known = true; } return Start.html(F, known, Net.local ? null : Net.flags.ways); };
 let known = false;
 const left = () => B.openingGrant - B.start.background[F.background][1] - B.start.city[F.city][1] - B.start.asset[F.asset][1];
 const STEPS = ['Who is behind this?', 'Name your company', 'What do you have?', 'Where did you learn this?', 'Where is the garage?'];
