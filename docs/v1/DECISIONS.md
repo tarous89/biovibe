@@ -483,4 +483,16 @@ The owner looked at three sketches and picked the simple list. It replaces the t
 | Steps without equipment | Add some after stage 1. Step 3.3 got the patent safe. Stage 1 stays without |
 | Running step | No "Do your part" any more. Rows with a picture, a name, the time saved and the price |
 
-Ours: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 with the founder), the hourly costs, selling for half, equipment is sold when the money runs out, rounds 7% bigger, nine new data sets and services for the risk list, selecting several rows in a running step and paying once, the small game as a row under "While you wait", and equipment to sell on the page "End of the runway".
+The owner's second look, the same day at 13:43 Berlin time:
+
+| Topic | Decided by the owner |
+| --- | --- |
+| Requirements | No difference between what is used up and equipment. Both are required and picked from the start |
+| Hiring | The team card has a button to start hiring. "Required" is less prominent so that the button stands out |
+| Order | Save time before cut the risk. This replaces the order above |
+| Button at the bottom | Only for the final decision, inactive until the requirements are met |
+| Footer | Icons instead of the words time, risk and money. The cost stands only on the button |
+
+Ours: starting the step buys the missing equipment in the same tap, and the server adds up the price. The ways to get money stand at the top of the page when it is short. Freelancers, firms and big tickets have no hiring process: a tap on the card picks them.
+
+Ours, from the first look: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 with the founder), the hourly costs, selling for half, equipment is sold when the money runs out, rounds 7% bigger, nine new data sets and services for the risk list, selecting several rows in a running step and paying once, the small game as a row under "While you wait", and equipment to sell on the page "End of the runway".

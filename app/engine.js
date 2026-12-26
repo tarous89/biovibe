@@ -178,10 +178,13 @@ const Engine = ((C, B, EV) => {
   // The first hour of the cheapest people who are missing
   const crewCost = (s, n) => { const k = missing(s, n); return k ? burn(s) + sum(pool(s).map(m => wage(s, m.id)).sort((a, b) => a - b).slice(0, k)) : 0; };
   const least = (s, n, i = s.st[n].i) => study(s, n, i) + gearCost(s, n, i) + crewCost(s, n);
+  const deliver = (s, now, t) => { add(s, t.name, -toolPrice(t)); (s.tools ||= {})[t.id] = Math.max(2, now); };
+  // Would this price leave the rest of the stage unpaid? The equipment the step still needs comes on top. The step itself is always allowed.
+  const tight = (s, n, cost, i = s.st[n].i) => { const t = lacks(s, n, i); return cost > study(s, n, i) && purse(s) - cost - (t ? toolPrice(t) : 0) < reserve(t ? { ...s, tools: { ...s.tools, [t.id]: 1 } } : s, n) - coming(s); };
   function equip(s, now, id) {
     const t = tool(id), n = active(s).find(n => !s.st[n].ready && !s.jobs[n] && lacks(s, n) === t); need(t && n, 'Nothing needs that right now.');
     const cost = toolPrice(t); need(cost + study(s, n, s.st[n].i) <= purse(s), 'Not enough cash for it and the step.');
-    add(s, t.name, -cost); (s.tools ||= {})[id] = Math.max(2, now); return { id, cost };
+    deliver(s, now, t); return { id, cost };
   }
   const inUse = (s, id) => Object.values(s.jobs).some(j => toolAt(j.n, j.i)?.id === id);
   function scrap(s, now, id) {
@@ -312,9 +315,9 @@ const Engine = ((C, B, EV) => {
     if (redo) choice = st.choices[i].choice;
     if (n === 1 && i === 0) need(s.tests, 'Look at the tests first.'); if (n === 1 && i === 1) need(s.seen, 'Meet them first.');
     const o = options(s, n, i).find(x => x[0] === choice); need(o, 'Pick one of the options.');
-    const q = quote(s, n, choice, ids), cost = q.study + q.fee; need(cost <= purse(s), 'Not enough cash.');
-    need(cost <= study(s, n, i) || purse(s) - cost >= reserve(s, n) - coming(s), 'That would leave the rest of the stage unpaid.');
-    const t = lacks(s, n, i); need(!t, t && `This step needs ${t.a}.`); { const k = missing(s, n); need(!k, `This step needs ${k} more ${k > 1 ? 'people' : 'person'}.`); }
+    // The equipment it still needs is a part of the price of the step. People have to be hired before.
+    const q = quote(s, n, choice, ids), cost = q.study + q.fee, t = lacks(s, n, i); need(cost + (t ? toolPrice(t) : 0) <= purse(s), 'Not enough cash.'); need(!tight(s, n, cost), 'That would leave the rest of the stage unpaid.');
+    { const k = missing(s, n); need(!k, `This step needs ${k} more ${k > 1 ? 'people' : 'person'}.`); } if (t) deliver(s, now, t);
     if (closes(s, n)) unasked(s, now, n); delete s.early;
     if (n === 1 && i === 0) s.drug.tgt = ABC.indexOf(choice); if (n === 1 && i === 1) { s.drug.ind = ABC.indexOf(choice); }
     if (q.study) add(s, `${id} ${C.items[n - 1][i]}`, -q.study);
@@ -643,6 +646,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { GIVER, places, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, study, least, toolAt, tool, toolPrice, toolValue, upkeep, lacks, crewFor, missing, crewCost, inUse, aim, share, calms, hurry, equip, shy, cover, calmed, gearCost, funded, reserve, coming, free, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { GIVER, places, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, study, least, toolAt, tool, toolPrice, toolValue, upkeep, lacks, tight, crewFor, missing, crewCost, inUse, aim, share, calms, hurry, equip, shy, cover, calmed, gearCost, funded, reserve, coming, free, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;
