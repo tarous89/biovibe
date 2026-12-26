@@ -43,7 +43,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 ## Games
 
 19. **Every small game starts with an instruction card.** It covers the lower half, the real field stays in view above it, and it waits for the player to press Start. It says in direct words what to do (“Find 9 folders”, “Dodge the red bars”), shows the real things to tap and to leave, the gesture, the time limit and what three stars take. No joke on the card. After Start 3, 2, 1 if there is a clock. The same line stays at the top while they play. All cards are in `app/howto.js`. A game without one fails `app/scenes.js`.
-20. **Every activity is its own game** and is about the player's own drug, disease and step. Skill saves time or wins wildcards. It never changes the science.
+20. **Every activity is its own game** and is about the player's own drug, disease and step. Skill saves time or wins wildcards. It never changes the science. **Nobody gets the same small game twice with one drug**: a step whose game was already played takes another one, and every investor has a game of their own.
 
 ## Writing
 
@@ -51,7 +51,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 22. **Every decision and card has an "In real life" line.** One or two plain sentences, accurate.
 23. **Company names must be funny.** Suggest one, let the player edit it, and offer another with "Generate randomly". Never a list.
 24. **Places in the park have real names, people and hired companies have invented ones.** Hospitals, conferences, agencies, the stock exchange and investor offices may be named, in plain letters and without logos. The joke is always on the player, never on the place, and what is said about it under "In real life" is true and has a source. Nobody real sits behind the desk. CROs, suppliers and everybody who can be hired stay invented. Real names of companies never go into ads.
-25. **The investor page has three lists**: Might invest now (the grant on top in light green), the Rich In-Laws, and Out of reach with everybody else and the stock market. Above them stands the score, the average of evidence (10 per finished stage) and hype. Everybody says at which score they unlock. No names of rounds and no empty seats.
+25. **The investor page has three lists**: Might invest now (the grant on top in light green), the Rich In-Laws, and Out of reach with everybody else and the stock market. Above them stands the score, the average of evidence (10 per finished stage) and hype. Everybody says at which score they unlock. No names of rounds and no empty seats. **Every investor is one stereotype** taken from a real story (sources in [REFERENCES.md](REFERENCES.md#the-investors)), and that story is their game, their joke and their "In real life" line. Whoever meets the same investor again goes straight to the question.
 26. **One update at a time.** After a card the player is back at HQ. The next one waits about three seconds, and a small pill says how many are left. A result that waits opens before the next decision, never after it.
 27. **Every card says what it is** in a large label with an icon: Task completed, Achievement!, Setback. Whatever happens together shares one card: the most important news has it, the rest are lines on it. A finished stage goes straight to its party. Nothing is shown twice.
 28. **Colors mean one thing.** Hype is orange, risk is red, money coming in is green, costs are black.

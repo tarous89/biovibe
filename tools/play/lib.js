@@ -45,7 +45,7 @@ const look = async (R, name, ms = 0) => { if (R.o.noshot) { R.checked ||= {}; if
 const step = good => {
   const g = window.__game, q = s => document.querySelector('#game ' + s), qa = s => [...document.querySelectorAll('#game ' + s)], M = window.__m ||= {}; if (M.g !== g) window.__m = { g, i: 0 };
   const m = window.__m, ptr = (e, t, x, y) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 1 })); m.i++;
-  if (q('.howto .btn')) { q('.howto .btn').click(); return; } if (q('.count')) { q('.count').click(); return; } if (q('[data-g=ok]')) { if (!m.end) { m.end = 1; return 'end'; } q('[data-g=ok]').click(); return; } if (Games.bot) { try { Games.bot(); } catch (e) { return 'BOT ' + e.message; } return; }
+  if (q('.howto .btn')) { q('.howto .btn').click(); return; } if (q('.count')) { q('.count').click(); return; } if (q('[data-g=ok]')) { if (!m.end) { m.end = 1; return 'end'; } q('[data-g=ok]').click(); return; } if (q('[data-g=next]')) { q('[data-g=next]').click(); return; } { const o = qa('.qa .opt:not(:disabled)'); if (o.length) { const r = g.o.inv.right; o.find(b => (+b.dataset.k === r) === !!good)?.click(); return; } } if (Games.bot) { try { Games.bot(); } catch (e) { return 'BOT ' + e.message; } return; }
   switch (g.name) {
     case 'torch': { const r = q('.room'); if (!r) return; const b = r.getBoundingClientRect(), t = qa('.hid:not(.got)')[0]; if (!t) return; const tb = t.getBoundingClientRect(); ptr(r, 'pointermove', tb.left + tb.width / 2, tb.top + tb.height / 2); return; }
     case 'dates': { if (m.i < 9) { qa('.tile:not(:disabled)')[(m.i * 5) % 12]?.click(); return; } q('#enough')?.click(); return; }
@@ -55,7 +55,6 @@ const step = good => {
     case 'twins': qa('.crowd [data-ok="1"]').forEach(b => b.click()); return;
     case 'stamp': { if (m.done) return; m.done = 1; const s = {}; for (const b of qa('.paper')) { b.click(); const t = b.lastChild.textContent; if (s[t]) b.click(); s[t] = 1; } setTimeout(() => q('#sub')?.click(), 300); return; }
     case 'mark': { if (m.done) return; m.done = 1; qa('.claim[data-ok="1"]').forEach(b => b.click()); setTimeout(() => q('#sub')?.click(), 300); return; }
-    case 'pitch': { const o = qa('.opt:not(:disabled)'); if (o.length) { const r = g.o.inv.right; o.find(b => (+b.dataset.k === r) === !!good)?.click(); return; } const z = q('#zone'), s = q('#say'); if (!z || !s || s.disabled) return; const x = parseFloat(q('#ptr').style.left), l = parseFloat(z.style.left); if (!good || x > l + 1 && x < l + parseFloat(z.style.width) - 1) s.click(); return; }
     case 'badges': if (q('#nx')) q('#nx').click(); else q('.guest[data-ok="1"]:not(:disabled)')?.click(); return;
     case 'swipe': { const c = qa('.cv.on:not(.hired):not(.fired)').pop(); if (c && m.c !== c) { m.c = c; q(`[data-s="${c.dataset.ok}"]`)?.click(); } return; }
     case 'legal': { if (q('#pub')) { const D = g.o.draft.filter(Array.isArray), w = qa('.word'), i = w.findIndex((b, i) => b.textContent !== D[i][D[i].length - 1]); if (i >= 0 && good !== 0) w[i].click(); else q('#pub').click(); return; } qa('.reply[data-ok="1"]:not(.yes)').forEach(b => b.click()); return; }
@@ -68,7 +67,7 @@ async function game(R, good = 1) {
   while (await p.evaluate(() => Games.busy())) {
     if (Date.now() - t0 > 90000) throw Error('game hangs: ' + name); const m = await p.evaluate(step, good); if (m && m !== 'end') throw Error(name + ' ' + m); k++;
     if (first && k === 3) await p.evaluate(() => __warp.rate(1)); if (first && k === (name === 'legal' ? 22 : 12)) { await shot(R, 'game_' + name); await p.evaluate(r => __warp.rate(r), R.o.rate || 1); } if (m === 'end') { await wait(R, 150); if (!R.seen['end_' + name]) { await look(R, 'end_' + name, 500); } }
-    await wait(R, first && k < 14 ? 70 : ['sort', 'climb', 'words', 'memory', 'door'].includes(name) ? 60 : ['torch', 'pitch', 'pipette'].includes(name) ? 8 : 25);
+    await wait(R, first && k < 14 ? 70 : ['sort', 'climb', 'words', 'memory', 'door'].includes(name) ? 60 : ['torch', 'pipette', 'dips', 'hodl', 'bells', 'sling', 'eats', 'papers', 'bake'].includes(name) ? 8 : 25);
   }
   R.seen['game_' + name] = 1; await p.evaluate(r => __warp.rate(r), R.o.rate || 1); R.games = (R.games || 0) + 1;
 }
