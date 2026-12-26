@@ -15,7 +15,7 @@ const want = pick => async R => { const s = await L.state(R), n = E.active(s).fi
     if (kind === 'win') { let once = 0; s = await L.play(R, 'careful', (s, w) => from && w === 'root' && (from === 4 || from === 5 ? s.st[6] : from < 10 && s.st[from + 1]) && !Object.keys(s.jobs).length, { fix: seeded(r => r.out.every(f => !['bad', 'kill', 'medium', 'bite'].includes(f.kind))) }); }
     if (kind === 'dead') { s = await L.play(R, 'plain', s => s.old.length > 0 && !s.limbo && Object.keys(s.st).length, { fix: seeded((r, c, n) => c.limbo ? true : r.out.every(f => !['bad', 'medium'].includes(f.kind)) && n < 7) }); await L.wait(R, 500); await L.look(R, 'afterdeath', 500); }
     if (kind === 'broke') s = await L.play(R, 'fool', () => false, {});
-    if (kind === 'theranope') s = await L.play(R, 'cheat', () => false, { sell: 1, fix: seeded((r, c) => r.out.some(f => f.kind === 'bite') || !c.closet.length) });
+    if (kind === 'theranope') s = await L.play(R, 'cheat', () => false, { fix: seeded((r, c) => r.out.some(f => f.kind === 'bite') || !c.closet.length) });
   } catch (e) { err = e; await L.shot(R, 'FAIL', true); }
   s = await L.state(R); const last = s && { end: s.end?.kind, drug: s.drug.no, stages: Object.keys(s.st).join(), cash: s.cash, hype: Math.round(s.hype), month: s.month, cards: s.feed.length, bites: s.bites };
   const wanted = { win: 'approved', broke: 'folded', theranope: 'theranope' }[kind]; if (!err && !from && wanted && s.end?.kind !== wanted) err = Error('wanted ' + wanted);

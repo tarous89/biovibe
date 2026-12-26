@@ -87,11 +87,12 @@ Windfalls balance the bad luck: a rival fails, a factory slot opens, a lab that 
 | Ending | When |
 | --- | --- |
 | Approved | Stage 10 cleared. Separate cards for the first drug and for the third or later. |
-| Sold | Out of cash, the drug is sold and the company goes on. |
+| Fired | Below 50% of the company, and hype less than 20 points above risk at the end of two steps. See [who owns the company](ECONOMY.md#who-owns-the-company). |
+| Sold | Switched off since 26 December 2026. Older companies still show it. |
 | Wound down | Out of cash, the player closes the company. |
 | Theranope | Three shortcuts have surfaced. |
 
-A new company keeps the player's collection of cards and badges. It starts with a fresh $300,000. "Worth a billion on paper" and "Still operating" are special cards, not endings.
+A new company keeps the player's collection of cards and badges. It starts with a fresh $300,000, or after being fired with the money the founder left with. "Worth a billion on paper" and "Still operating" are special cards, not endings.
 
 ## Rules for writing more
 

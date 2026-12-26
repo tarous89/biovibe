@@ -388,6 +388,10 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night .cent.c1{background:#e2a06a;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .cent.c100{background:#ffcf47;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .v-place .art{background:none}
+.night .ownline{background:#ffcf47;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--link)}
+.night :is(.eq,.leg) .y{background:#ffd04a;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night :is(.eq,.leg) .e{background:#8fd3ff;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night :is(.eq,.leg) .v{background:#55d695;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 /* ---- written by hand: themes.hand.css ---- */
 /* What the tool cannot know: pictures, and places where the dark theme needs its own answer. */
 body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/22px 22px}

@@ -63,6 +63,10 @@ What the owner decided about how the game must feel. They apply to every stage, 
 34. **Nothing is paid twice.** Employees work on every step without another price. A contract is for one step, and every place that offers one says which.
 35. **Help never leaves the player worse off than alone.** After any hire or contract the game allows, the founder can still do the next step. When the money runs out, only the team is lost. `app/check.js` tries everybody in every step and compares each price with what is charged. `tools/play/lib.js` reads the prices off the screens while it plays.
 
+## Who owns the company
+
+39. **Shares show once an investor has said yes, not before.** From then on the founder's part stands at HQ under the company sign and on the founder page with the cap table. An offer names three numbers before the signature: you get, they get, you keep. Everybody who takes a part says so first, also employees and the stock market. The cap table says only why it matters: below 50% you lose control, and then the board can fire you if hype gets low or risk gets high.
+
 ## The way back
 
 36. **Nobody leaves by accident, and every page has a way back at the bottom.** `show()` draws it: “Back to work” alone, or a small “Back” left of the main button. Pages that need an answer have none. The sign-up page has only Cancel, the code page only Back. ‹, the button and the phone’s back button do the same: they lead to the page the player came from, otherwise to the tab below. At HQ the phone’s back button first says that the next press leaves. A small game that has started waits and asks. The start page never holds anybody.

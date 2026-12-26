@@ -559,3 +559,15 @@ Later the same evening, the owner on the founding steps: $300K is barely enough 
 | Start page | Owner: test the first page, where visitors leave. All three new pages run against today’s, set up so that the result can be trusted. Plan: [growth log](GROWTH.md), entry 26 |
 | Numbers on the start page | Ours: the server writes three counts into the page every ten minutes (`tally` in `server/play.js`), without names, staff or test companies. If they are missing, the page claims nothing about others |
 | Clips | Ours: filmed from the real game by `node tools/build-clips.js`. The still stands first, the clip follows once the game has loaded, and never for somebody who asked for less motion |
+
+## Who owns the company, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Shares | Owner: the founder starts with 100%, the first ten employees get 1% each, every investor takes a fixed part every time they give money. Grants and bought money take nothing. The parts (1 to 3%, stock market 10%) are ours, agreed by the owner |
+| Where it shows | Owner: only once an investor is convinced, then at HQ and on the founder page with a cap table and one short text |
+| Fired | Owner: a rare event below 50% when hype is too close to risk. The limit of 20 points, a warning first and at least $500K to start over from company name and technology were agreed |
+| From stage 6 on | Ours, found while building: checked at every step, the board would fire weak players in stages 3 to 5 after a drug has died, in up to 27 of 100 companies. So it waits until stage 6 |
+| Offers | Ours: a yes becomes an offer that the player signs or turns down. It stays the same until the stage is over |
+| Selling the drug | Owner: out for now, it was a way out without a grant or a pack. Perhaps later for advanced players. A careful player who used it won 57 of 100 companies, without it 44 |
+| Text on the runway page | The page said equipment sells for half the price. It is 10%, and the page now says so |

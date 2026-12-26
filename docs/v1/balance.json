@@ -78,7 +78,9 @@
     "bad": {"hype": 12},
     "kill": {"hype": 20, "restartStage": 3}
   },
-  "sale": {"share": 0.7, "floor": 500000, "restartStage": 2, "hype": 20, "maxPerCompany": 2},
+  "equity": {"employee": 1, "employees": 10, "floor": 10, "control": 50, "gap": 20, "from": 6, "leave": {"perPoint": 20000, "least": 500000},
+    "investors": {"parents": 1, "gwynna": 1, "cathie": 1, "satoshi": 1, "why": 3, "fee": 2, "softbonk": 3, "a15z": 2, "sequel": 2, "tiger": 1, "thrill": 1, "melinda": 1, "enormous": 2, "barren": 1, "dune": 2, "market": 10}},
+  "sale": {"share": 0.7, "floor": 500000, "restartStage": 2, "hype": 20, "maxPerCompany": 0},
   "grant": {"hours": [0.25, 0.5, 1, 2, 2, 3], "hype": 4, "maxPerCompany": 0, "roundTo": 10000, "signup": [500000, 750000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000]},
   "stages": [
     {"id": 1, "name": "Research strategy", "seconds": [15, 30, 45, 60, 90], "months": [1, 1, 1, 1, 2], "studyCost": [0, 10000, 15000, 25000, 40000], "reports": [[35000, 3], [45000, 3], [65000, 3]], "completionHype": 3, "odds": {"medium": 0, "bad": 0, "kill": 0}, "round": {"name": "Friends and family", "min": 50000, "max": 150000}},

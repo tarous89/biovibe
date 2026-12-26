@@ -231,7 +231,9 @@ def check_money():
     assert -.12 < s['careful, free, checks a few times a day']['approved'] - s['careful, free']['approved'] < .03, 'staying away must not decide the game'
     assert 12 <= s['careful, free']['timer_hours'] <= 24
     assert s['careful, free, only the must-haves']['approved'] > .12, 'possible without any contract'
-    assert s['careful, free, may sell and restart twice']['approved'] > s['careful, free']['approved'] - .03
+    # Who owns the company (owner, 26 December 2026)
+    q = bal['equity']; assert (q['employee'], q['employees'], q['floor'], q['control'], q['gap']) == (1, 10, 10, 50, 20) and q['leave'] == {'perPoint': 20000, 'least': 500000} and q['investors']['market'] == 10
+    assert bal['sale']['maxPerCompany'] == 0, 'selling the drug is switched off'
     # Selling the drug pays less than the grants, so it does not replace them.
     free = None
     for start in ((0, 0, 0), (4, 0, 0), (0, 5, 0), (1, 0, 6), (2, 3, 0)):

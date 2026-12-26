@@ -20,7 +20,7 @@ Stage 2 slows to 2 to 6 minutes per job. Stage 3 is an hour. After that, waits r
 | 30 minutes | Stage 2 done, first possible setback, sign-up |
 | Day 1 | A candidate, two tracks running, first job left overnight |
 | Days 2–4 | Clinic, first real disaster, choice between waiting and paying |
-| Week 1–2 | Approval, a sold drug or Theranope |
+| Week 1–2 | Approval, being fired or Theranope |
 
 - The books show the balance, the last four entries and then all four packs. Every pack can be bought from the start. Up to stage 3 a line says that the same pack brings more in later stages. The full list of entries opens on request.
 

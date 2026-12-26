@@ -17,15 +17,19 @@ async function newPlayer() { return (await q('insert into player default values 
 const view = r => ({ id: r.id, state: G.load(r.state) });
 async function current(id) { const r = (await q('select id, state from company where player_id = $1 and closed_at is null order by created_at desc limit 1', [id])).rows[0]; return r && view(r); }
 const cleanName = (t, max) => { t = String(t || '').normalize('NFC').trim().replace(/\s+/g, ' '); if (t.length < 2 || t.length > max || G.badName(t) || /[\p{C}]/u.test(t) || /https?:|www\.|@\w+\.\w/i.test(t)) no(400, 'That name is taken, or should be. Try another.'); return t; };
+// What a founder who was fired by the board starts over with. It counts for the next company only, and the server knows it from the last one.
+async function again(pid) {
+  const r = (await q("select state, end_kind from company where player_id = $1 and not tool order by created_at desc limit 1", [pid])).rows[0]; if (r?.end_kind !== 'fired') return null; const s = G.load(r.state); return { cash: s.end.cash, background: s.pick[0], city: s.pick[1], face: s.face, me: s.me };
+}
 async function found(pid, o) {
   const { BALANCE: B } = require('../app/data.js'), now = Date.now(), start = { name: cleanName(o.name, 28), me: o.me ? cleanName(o.me, 18) : '', face: int(o.face, 6), background: int(o.background, B.start.background.length), city: int(o.city, B.start.city.length), asset: int(o.asset, B.start.asset.length) };
-  const past = (await q("select name, end_kind as kind, years from company where player_id = $1 and end_kind is not null and not tool order by created_at desc limit 20", [pid])).rows.reverse(), s = (() => { try { return G.found(start, now, token(9), past); } catch (e) { return no(400, e.message); } })();
+  const past = (await q("select name, end_kind as kind, years from company where player_id = $1 and end_kind is not null and not tool order by created_at desc limit 20", [pid])).rows.reverse(), back = o.again ? await again(pid) : null, s = (() => { try { return G.found(start, now, token(9), past, back); } catch (e) { return no(400, e.message); } })();
   return tx(async c => {
     for (const o of (await c.query('select id from company where player_id = $1 and closed_at is null', [pid])).rows) await shut(c, pid, o.id);
     // The name is claimed for the new company. If somebody was faster, it gets a twist instead of a refusal.
     const id = crypto.randomUUID(), ok = N.known(s.name); await c.query('insert into company (id, player_id, name, state, secret, content_version, name_ok) values ($1, $2, $3, $4, $5, $6, $7)', [id, pid, s.name, '{}', token(24), String(C.version), ok]);
     s.name = await N.claim(c, id, s.name); await N.code(c, id, s); const r = (await c.query('update company set name = $2, state = $3 where id = $1 returning id, state', [id, s.name, JSON.stringify(s)])).rows[0];
-    await where(c, r.id, s); await pipeline(c, r.id, s); await c.query("insert into play_event (player_id, company_id, name, source, version, data) values ($1, $2, 'founded', 'server', $3, $4)", [pid, r.id, String(C.version), { background: start.background, city: start.city, asset: start.asset, companies: past.length }]); return view(r);
+    await where(c, r.id, s); await pipeline(c, r.id, s); await c.query("insert into play_event (player_id, company_id, name, source, version, data) values ($1, $2, 'founded', 'server', $3, $4)", [pid, r.id, String(C.version), { background: s.pick[0], city: s.pick[1], asset: start.asset, companies: past.length, ...(back && { again: true, cash: back.cash }) }]); return view(r);
   });
 }
 // Closing a company keeps bought cash that was not spent. It waits for the next company, counted in millions (kept_rounds).
@@ -59,7 +63,7 @@ async function commands(pid, b, tools, gate = 0) {
 }
 // Keeps the asset and program tables in step with the company. An asset is a drug, a program is that drug in one indication.
 // The tables hold any number of both at the same time. The rules of the game currently work on one of each.
-const over = { dead: 'dead', sold: 'sold', approved: 'approved', theranope: 'stopped', folded: 'stopped' };
+const over = { dead: 'dead', sold: 'sold', approved: 'approved', theranope: 'stopped', folded: 'stopped', fired: 'stopped' };
 async function pipeline(c, company, s) {
   const tech = C.assets[s.pick[2]], own = Math.max(1, ...Object.keys(s.st).map(Number)), list = [...s.old.map(o => ({ ...o, status: over[o.end] || 'stopped' })), ...(s.old.some(o => o.no === s.drug.no) ? [] : [{ ...s.drug, stage: own, status: s.end ? over[s.end.kind] || 'stopped' : 'active', part: s.st[own] ? Math.min(1, s.st[own].done ? 1 : s.st[own].i / G.steps(s, own).length) : 0 }])];
   const rows = list.map(d => { const t = d.tgt === null ? null : tech.targets[d.tgt], ill = t && d.ind !== null ? t.inds[d.ind][0] : null; return { no: d.no, name: d.name || G.drugName(s, d.no), technology: tech.tech.replace(/^an? /, ''), target: t?.n || null, status: d.status, stage: d.stage || 1, part: d.part ?? null, indication: ill && C.diseases[ill][1], backup: !!d.lite }; });
@@ -139,4 +143,4 @@ const codes = async () => { for (;;) if (!await tx(async c => {
   const r = (await c.query("select id, state from company c where (closed_at is null or end_kind is not null or stage > 1) and not exists (select 1 from name_taken n where n.company_id = c.id and starts_with(n.key, 'code:')) order by created_at limit 1 for update skip locked")).rows[0]; if (!r) return false;
   const s = G.load(r.state); await N.code(c, r.id, s); await N.drug(c, r.id, s); await c.query('update company set state = $2 where id = $1', [r.id, JSON.stringify(s)]); await pipeline(c, r.id, s); return true; })) return; };
 const backfill = async () => { await N.backfill(); await codes(); await Land.fill(); for (const r of (await q("select c.id, c.state from company c where c.closed_at is null and exists (select 1 from asset a join program p on p.asset_id = a.id where a.company_id = c.id and a.no = c.drug and p.part is null) limit 5000")).rows) await pipeline({ query: q }, r.id, G.load(r.state)).catch(e => console.error('backfill', e.message)); for (const r of (await q('select id, state from company where step is null limit 5000')).rows) await where({ query: q }, r.id, G.load(r.state)).catch(e => console.error('backfill', e.message)); };
-module.exports = { Refused, me, setting, shut, dropSession, backfill, player, newPlayer, newSession, current, found, close, commands, events, share, shared, standings, publish, unpublish, handoff, claim, exportAll, forget, tidy, tally };
+module.exports = { again, Refused, me, setting, shut, dropSession, backfill, player, newPlayer, newSession, current, found, close, commands, events, share, shared, standings, publish, unpublish, handoff, claim, exportAll, forget, tidy, tally };

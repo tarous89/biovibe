@@ -91,6 +91,27 @@ Simulated through the real rules with the backstories real players pick, 400 gam
 
 **An expensive backstory pays off late.** What it cost, as a share of $250,000, lowers the inherited risk: by 3% in stage 1, 10% in stage 4, 65% in stage 10 (`risk.backstory`). From stage 4 to stage 10 it also brings up to 50% bigger checks and up to 50% cheaper people (`late`). Early on it is a burden, because the money is missing.
 
+## Who owns the company
+
+Owner, 26 December 2026. Numbers: `equity` in `balance.json`. Only companies founded since then have a cap table (`cap` in the company).
+
+| Who | Part, each time |
+| --- | --- |
+| Founder | starts with 100% |
+| Each of the first ten employees | 1%, kept when they leave |
+| Why Combinator, SoftBonk | 3% |
+| Mr. Wonderfee, a15z, Sequel Capital, Enormous Pharma AG, Dune | 2% |
+| Every other investor | 1% |
+| The stock market | 10%, once |
+| Grants, the wedding gift, bought cash | nothing |
+
+- **Every investment takes its part again.** The first check that arrives by itself does so too. A second meeting after an introduction takes nothing more. Nobody brings the founder below 10%.
+- **An investor makes an offer first** (`hear`): what the player gets, what they take, what the player keeps. The money comes with the signature (`pitch`). An offer that was turned down stays the same until the stage is over, so asking again earns nothing.
+- **The board.** When a step ends from stage 6 on, a founder below 50% needs hype 20 points above risk. The first time is a warning. Still below at the end of a step that started after the warning, and the founder is out. A dead drug clears the warning. Before stage 6 the board waits, because the next drug after a dead one always starts with low hype and high risk.
+- **Fired.** The founder leaves with $20,000 per percent, at least $500,000, and starts over with a company name and a technology. That money takes the place of the savings. School, city and face stay. The server takes the amount from the last company.
+
+Through the real rules, 300 companies each, with backstories that real players picked, nobody reacting to a warning: careful players are below 50% in 72 of 100 companies, mostly from stage 7 on, warned in 2 and fired in 0 to 1. Average players: 32, 6 and 1. A player who guesses, ignores reports and never cuts the risk: 52, 28 and 13, or 8 if they react to the warning. Winners keep 23% in the middle.
+
 ## Hype
 
 Hype runs from 0 to 100. It brings investors, fewer refusals and a small [discount on new people](TEAMS.md#hiring-and-letting-go).
@@ -106,11 +127,12 @@ It fades only while work is running, and faster the higher it is: one point ever
 
 ## Running out
 
-If the next study cost cannot be paid, nobody would invest any more and going public is not possible, the company is out of runway. No timer runs. The screen lists three choices in this order:
+If the next study cost cannot be paid, nobody would invest any more and going public is not possible, the company is out of runway. No timer runs. The screen lists the ways to more money and the end:
 
-1. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of all the money of the stage less its usual risk, at least $500,000 (it was $2,500,000, which would have replaced the grants), and the sale costs 20 hype. Two sales per company. After that this option is gone.
+1. **Find more runway.** Opens the store. Before it stand the grant, an open introduction, marketing and unused equipment, each if there is one.
 2. **Close the company.** Get the ending card and start a new one.
-3. **Find more runway.** Opens the store.
+
+**Selling the drug, switched off.** The owner took it out on 26 December 2026: it was a way out without a grant or a pack. It may come back for more advanced players. `sale.maxPerCompany` in `balance.json` is 0. It used to pay 70% of the money of the stage less its usual risk, at least $500,000, twice per company, and the company went on in stage 2 with a new drug.
 
 **The grants for signing up.** Since full-v32 the Foundation for Hopeless Molecules pays a founder with an account once in every stage of every company: $500,000 in stage 1, $750,000 in stage 2 and $1,000,000 from stage 3 on. Before, it was once per account, $200,000 in stages 1 and 2 and $500,000 later. At once, no hype, checked by the server. It stands first on the investor page, and it is the big button at HQ, in the decision, on the staff screen and at the end of the runway whenever it is enough for the step that is too expensive. `grant.signup` in `balance.json`.
 
@@ -161,8 +183,6 @@ With 100 companies a difference of less than 14 points can be chance. The last p
 | Reckless, free | 11% | 23 h | 3.4 |
 | Careful, checks a few times a day | 38% | 19 h | 7 |
 | Careful, takes every shortcut and confesses in time | 39% | 24 h | 1.6 |
-| Careful, sells and restarts up to twice | 58% | 20 h | 1.4 |
-| Average, sells and restarts up to twice | 49% | 22 h | 3.3 |
 | Average, may buy one $9.99 pack when broke | 44% | 21 h | 3.2 |
 | Average, may buy three $9.99 packs when broke | 53% | 21 h | 3.2 |
 | Careful, only the must-haves | 51% | 20 h | 1.4 |

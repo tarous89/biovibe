@@ -15,17 +15,19 @@ const Engine = ((C, B, EV) => {
 
   /* ---------- the company ---------- */
   const fresh = () => ({ posts: 0, meets: 0, i: 0, tries: 0, rep: false, redo: false, ready: 0, done: 0, choices: [], played: [], notes: {}, reports: {}, met: null, post: null });
-  function found(o, now, seed, past = []) {
+  // again: what a founder who was fired by the board starts with. School and city are paid for already.
+  function found(o, now, seed, past = [], again = null) {
+    if (again) o = { ...o, background: again.background, city: again.city };
     const pick = (k, i) => { need(B.start[k][i], 'Pick one of the options.'); return B.start[k][i]; };
-    const b = pick('background', o.background), c = pick('city', o.city), a = pick('asset', o.asset), cost = b[1] + c[1] + a[1], name = String(o.name || '').trim().replace(/\s+/g, ' ').slice(0, 34);
-    need(cost <= B.openingGrant, 'That backstory costs more than you have.'); need(name.length > 1 && !badName(name), 'That name is taken, or should be.'); need([0, 1, 2, 3, 4, 5].includes(o.face), 'Pick a founder.');
+    const b = pick('background', o.background), c = pick('city', o.city), a = pick('asset', o.asset), purse_ = again ? again.cash : B.openingGrant, cost = again ? a[1] : b[1] + c[1] + a[1], name = String(o.name || '').trim().replace(/\s+/g, ' ').slice(0, 34);
+    need(cost <= purse_, 'That backstory costs more than you have.'); need(name.length > 1 && !badName(name), 'That name is taken, or should be.'); need([0, 1, 2, 3, 4, 5].includes(o.face), 'Pick a founder.');
     const me = String(o.me || '').trim().replace(/\s+/g, ' ').slice(0, 18); need(!me || !badName(me), 'That name is taken, or should be.');
     const s = {
-      v: 4, unit: UNIT, seed, name, ...(me ? { me } : {}), prefix: drugCode(name), face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: B.openingGrant - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
+      v: 4, unit: UNIT, seed, name, ...(me ? { me } : {}), prefix: drugCode(name), face: o.face, pick: [o.background, o.city, o.asset], city: c[3], cash: purse_ - cost, hype: b[2] + c[2] + a[2], born: now, clock: now, fade: 0, month: 0,
       drug: { no: 1, code: `${drugCode(name)}-101`, name: `${drugCode(name)}-101`, tgt: null, ind: null, from: 1, at: now, month: 0, backup: false, lite: false }, old: [], limbo: null, end: null, st: { 1: fresh() }, jobs: {}, rounds: {}, best: 0, peak: 1, frac: 0,
-      causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: {} }, gone: {}, nope: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0, hourly: 1, loose: 1, tools: {}
+      causes: {}, closet: [], bites: 0, sold: 0, wind: 0, hist: {}, tests: null, seen: null, cuts: 0, true: 0, gold: 0, crew: { you: {} }, gone: {}, nope: {}, wilds: [], badges: {}, past, feed: [], n: 0, used: [], books: [], tool: 0, hourly: 1, loose: 1, tools: {}, cap: { inv: {}, team: [] }
     };
-    s.books.push(['Your savings', B.openingGrant]); if (cost) s.books.push(['Your backstory', -cost]);
+    s.books.push([again ? 'From your last company' : 'Your savings', purse_]); if (cost) s.books.push([again ? 'The technology' : 'Your backstory', -cost]);
     feed(s, now, 'open', 'opening');
     return s;
   }
@@ -231,12 +233,27 @@ const Engine = ((C, B, EV) => {
   }
   const canList = s => !!offer(s) && score(s) >= B.ipo.level;
   function goPublic(s, now) {
-    need(canList(s), `The stock market wants a score of ${B.ipo.level}.`); const o = offer(s); s.ipo = { n: o.n, cash: o.cash }; if (!o.last) s.ahead = nextRound(o.n); add(s, 'Going public', o.cash);
-    return [feed(s, now, 'listed', 'listed', { cash: o.cash, stage: o.n, last: o.last || undefined }), badge(s, now, 'ipo')].filter(Boolean);
+    need(canList(s), `The stock market wants a score of ${B.ipo.level}.`); const o = offer(s); s.ipo = { n: o.n, cash: o.cash }; if (!o.last) s.ahead = nextRound(o.n); add(s, 'Going public', o.cash); const eq = dilute(s, MARKET);
+    return [feed(s, now, 'listed', 'listed', { cash: o.cash, stage: o.n, last: o.last || undefined, ...eq }), badge(s, now, 'ipo')].filter(Boolean);
   }
   // The wedding gift: once, while the company is in its first stage.
   const gift = s => !s.gift && !!s.st[1] && !s.st[1].done && active(s).includes(1) && !s.end ? B.investors.gift : 0;
   function wedding(s, now) { const cash = gift(s); need(cash, 'They gave already.'); s.gift = 1; add(s, 'Your in-laws', cash); return [feed(s, now, 'gift', 'gift', { cash })]; }
+
+  /* ---------- who owns the company ---------- */
+  // The founder starts with everything. The first employees and every investment take a fixed part for good, and nobody takes the founder below the floor. Grants and bought cash take nothing.
+  // Below B.equity.control the board can fire the founder. Companies from before 27 December 2026 have no cap table (cap), so nothing of this applies to them.
+  const Q = B.equity, stake = s => s.cap ? 100 - s.cap.team.length * Q.employee - sum(Object.values(s.cap.inv).map(x => x[1])) : null, part = (s, x) => Math.max(0, Math.min(x, stake(s) - Q.floor)), cutOf = (s, i) => s.cap ? part(s, Q.investors[INV[i].id]) : 0;
+  function dilute(s, i) { if (!s.cap) return {}; const eq = cutOf(s, i), x = s.cap.inv[INV[i].id] ||= [0, 0]; x[0]++; x[1] += eq; return { eq, own: stake(s) }; }
+  function share_(s, ids) { if (s.cap) for (const id of ids) if (s.cap.team.length < Q.employees && !s.cap.team.includes(id) && part(s, Q.employee)) s.cap.team.push(id); }
+  // The board looks when a step is done: hype has to be B.equity.gap points above risk. It does so from stage B.equity.from on: before that a drug has not met a person, and nobody expects more of it. A dead drug clears a warning. The first time is a warning. Whoever is still below after a step started later than that is out.
+  const margin = s => Math.round(s.hype) - risk(s), shaky = s => !!s.cap && !s.end && focus(s) >= Q.from && stake(s) < Q.control && margin(s) < Q.gap, payoff = s => Math.max(Q.leave.least, stake(s) * Q.leave.perPoint);
+  function board(s, at, j) {
+    if (!s.cap || s.end || !focus(s)) return []; const now_ = { own: stake(s), hype: Math.round(s.hype), risk: risk(s) };
+    if (!shaky(s)) { if (!s.board) return []; delete s.board; return [feed(s, at, 'board', 'calm', now_)]; }
+    if (!s.board) { s.board = at; return [feed(s, at, 'board', 'warning', now_)]; } if (j.start < s.board) return [];
+    const cash = payoff(s); s.end = { kind: 'fired', at, years: Math.round(s.month / 12), drugs: s.drug.no, cash, own: stake(s) }; s.jobs = {}; return [feed(s, at, 'ending', 'fired', { cash, own: stake(s) })];
+  }
 
   /* ---------- risk ---------- */
   const at2 = n => Math.max(2, n), causes = (s, n) => s.causes[at2(n)] || [], cause = (s, n, label, r, more) => { if (r) (s.causes[at2(n)] ||= []).push([label, r, ...(more ? [more] : [])]); };
@@ -407,6 +424,7 @@ const Engine = ((C, B, EV) => {
         const e = shuffle(s, 'mis' + j.key, EV.filter(x => x.mishap === kind && x.stages[0] <= n && n <= x.stages[1]))[0]; j.hit = 0; j.due += extra; j.total += extra / 1000; gain(s, -B.mishap.hype);
         const f = feed(s, at, 'mishap', e.id, { face: m.face ?? 12, extra, h: -B.mishap.hype, stage: n }); j.fix = f.id; out.push(f);
       } else out.push(...finish(s, at, j));
+      if (s.end) break;
     }
     pass(s, now);
     if (s.hype >= 90 && s.peak <= 4 && !s.end) out.push(badge(s, now, 'paper'));
@@ -418,7 +436,7 @@ const Engine = ((C, B, EV) => {
     repace(s, at);
     if (J.id === '1.1') out.push(badge(s, at, 'first_job')); if (s.month >= 120) out.push(badge(s, at, 'ten_years')); if (s.month >= 60) out.push(badge(s, at, 'five_years'));
     if (!j.last) st.i++; else if (ST(n).odds.medium) { st.ready = at; st.odds = j.odds; } else out.push(...clear(s, at, n));
-    return out;
+    out.push(...board(s, at, j)); return out;
   }
   const openStage = (s, n) => { s.st[n] = fresh(); s.peak = Math.max(s.peak, n); };
   function clear(s, at, n) {
@@ -485,7 +503,7 @@ const Engine = ((C, B, EV) => {
     s.old.push({ no: s.drug.no, name: drugName(s), end: how, stage: n, tgt: s.drug.tgt, ind: s.drug.ind, year: Math.round(s.month / 12), from: Math.round(s.drug.month / 12), key });
     for (const k of Object.keys(s.badges)) if (/^stage_[2-9]$/.test(k)) s.badges[k].lost = true;
     s.limbo = { how, stage: n, restart: how === 'sold' ? B.sale.restartStage : B.setbacks.kill.restartStage, idea: !!event[key]?.idea };
-    s.jobs = {}; s.st = {}; delete s.grant; delete s.early; delete s.ahead; s.closet = []; s.causes = {}; s.rounds = {};
+    s.jobs = {}; s.st = {}; delete s.grant; delete s.early; delete s.ahead; delete s.board; s.closet = []; s.causes = {}; s.rounds = {};
   }
   // After a dead or sold drug: three new ideas for the same technology, and the backup if there is one.
   function ideas(s) {
@@ -535,14 +553,20 @@ const Engine = ((C, B, EV) => {
   }
 
   /* ---------- activities ---------- */
+  // A new investor first says yes or half a yes (hear). The player sees what they take and signs (pitch), or leaves it. What was said stays for the stage, so asking again changes nothing.
+  function hear(s, n, seat, answer, hits = 3) {
+    n = roundAt(n); need(INV[seat] && s.cap && seatOpen(s, n, seat), 'That investor is not open to you now.'); const r = openRound(s, n), was = r.heard?.[seat]; if (!was) { const right = answer === question(s, n, seat).right; (r.heard ||= {})[seat] = { right, good: right && hits > 0 }; } return deal(s, n, seat);
+  }
+  const deal = (s, n, seat) => { n = roundAt(n); const h = round(s, n).heard?.[seat]; if (!h) return null; const full = seatValue(s, n, seat), eq = cutOf(s, seat); return { ...h, cash: !isLead(s, n, seat) && !h.good ? half(n, full) : full, eq, own: stake(s) - eq }; };
+  const half = (n, full) => Math.max(n === 1 ? SEED.least : 0, Math.round(full * B.rounds.missedPitch));
   function pitch(s, now, n, seat, answer, hits = 3) {
-    n = roundAt(n); const inv = INV[seat]; need(inv, 'Nobody sits there.'); const old = round(s, n).seats[seat], q = question(s, n, seat), right = answer === q.right, good_ = right && hits > 0, again = s.wilds.indexOf('intro');
+    n = roundAt(n); const inv = INV[seat]; need(inv, 'Nobody sits there.'); const old = round(s, n).seats[seat], q = question(s, n, seat), h_ = !old && round(s, n).heard?.[seat], right = h_ ? h_.right : answer === q.right, good_ = h_ ? h_.good : right && hits > 0, again = s.wilds.indexOf('intro');
     need(active(s).some(a => roundAt(a) === n), 'That stage is over.'); need(old ? again >= 0 && canRetry(s, n, seat) : seatOpen(s, n, seat), 'That investor is not open to you now.');
-    const lead = !old && isLead(s, n, seat), full = seatValue(s, n, seat), amount = !lead && !good_ ? Math.max(n === 1 ? SEED.least : 0, Math.round(full * B.rounds.missedPitch)) : full, r = openRound(s, n); let got = amount;
+    const lead = !old && isLead(s, n, seat), full = seatValue(s, n, seat), amount = !lead && !good_ ? half(n, full) : full, r = openRound(s, n), eq = old ? {} : dilute(s, seat); let got = amount;
     if (old) { s.wilds.splice(again, 1); got = good_ ? full - old.amount : 0; if (good_) badge(s, now, 'second_meeting'); if (got) add(s, `${inv.name}, second meeting`, got); r.seats[seat] = { ...old, good: good_, amount: good_ ? full : old.amount, again: true }; }
     else { r.seats[seat] = { good: good_, amount, q: taken(s, n), ...(lead ? { lead: 1 } : {}) }; for (let i = 0; i < seat; i++) r.seats[i] ??= null; add(s, inv.name, amount); s.best = Math.max(s.best, n); if (!lead) gain(s, B.hype.investor); }
     const fx = move(s, focusOf(s, n), good_ ? B.moves.pitchYes : B.moves.pitchNo, good_ ? `Honest answer to ${seat ? inv.name : 'your parents'}` : `A question left open: ${inv.name}`), back = (s.met ||= {})[seat] || 0; if (!old) s.met[seat] = back + 1; if (!old && !lead) fx.h = (fx.h || 0) + B.hype.investor;
-    const out = [feed(s, now, 'pitch', `${n}.${seat}`, { by: inv.id, q: r.seats[seat].q, lead: r.seats[seat].lead, back, good: good_, right, face: inv.face, cash: got, again: q.again, ...fx })];
+    const out = [feed(s, now, 'pitch', `${n}.${seat}`, { by: inv.id, q: r.seats[seat].q, lead: r.seats[seat].lead, back, good: good_, right, face: inv.face, cash: got, again: q.again, ...eq, ...fx })];
     if (n === 1 && !seat) { out.push(badge(s, now, 'first_check', { face: inv.face, sum: got })); if (s.hype < 2) out.push(badge(s, now, 'no_hype')); }
     if (!good_) out.push(badge(s, now, 'first_no', { face: inv.face })); if (taken(s, n) >= places(n)) out.push(badge(s, now, 'full_table'));
     return { good: good_, right, amount: got, lead, out: out.filter(Boolean) };
@@ -554,7 +578,7 @@ const Engine = ((C, B, EV) => {
   const question = (s, n, seat) => { n = roundAt(n); const L = C.rounds[n], x = round(s, n).seats[seat]?.q ?? taken(s, n), k = x && 1 + (x - 1 + hash(s.seed + 'ask' + n) % (L.length - 1)) % (L.length - 1); return s.drug.no > 1 && n > 1 && (s.rounds[n]?.k ?? factor(s, n)) < 1 && n <= (s.old.at(-1)?.stage || 0) ? { ...C.again[(n * 5 + k + s.drug.no) % C.again.length], again: (n * 5 + k + s.drug.no) % C.again.length } : L[k % L.length]; };
   function unasked(s, now, n) {
     n = roundAt(n); const i = table(s, n)[0], v = seatValue(s, n, i), r = openRound(s, n); r.seats[i] = { good: true, amount: v, auto: true, lead: 1, q: taken(s, n) }; for (let k = 0; k < i; k++) r.seats[k] ??= null;
-    add(s, INV[i].name, v); s.best = Math.max(s.best, n); feed(s, now, 'sent', `${n}.${i}`, { by: INV[i].id, face: INV[i].face, cash: v }); if (n === 1) badge(s, now, 'first_check', { face: INV[i].face, sum: v });
+    add(s, INV[i].name, v); s.best = Math.max(s.best, n); feed(s, now, 'sent', `${n}.${i}`, { by: INV[i].id, face: INV[i].face, cash: v, ...dilute(s, i) }); if (n === 1) badge(s, now, 'first_check', { face: INV[i].face, sum: v });
   }
   function buyReport(s, n, i) {
     const st = s.st[n], c = ST(n).reports[i]; need(st && !st.done && !st.ready && c, 'Not for sale now.'); if (st.reports[i]) return;
@@ -592,7 +616,7 @@ const Engine = ((C, B, EV) => {
   const refuses = (s, id) => !member(id).loyal && draw(s, `offer.${id}.${when(s)}`) * 100 < Math.max(T.refuse.least, T.refuse.most - T.refuse.perHype * s.hype);
   function hire(s, now, ids) {
     ids = Array.isArray(ids) ? ids : []; const P = pool(s); need(ids.length && new Set(ids).size === ids.length && ids.every(id => P.some(m => m.id === id)), 'They are not available today.'); need(purse(s) >= burn(s) + sum(ids.map(id => wage(s, id))), 'There is not enough money for the first hour.');
-    const n = now_(s), no = ids.filter(id => refuses(s, id)), yes = ids.filter(id => !no.includes(id)), was = office(s), out = []; for (const id of no) s.nope[id] = when(s); for (const id of yes) s.crew[id] = { wage: wage(s, id), at: now };
+    const n = now_(s), no = ids.filter(id => refuses(s, id)), yes = ids.filter(id => !no.includes(id)), was = office(s), out = []; for (const id of no) s.nope[id] = when(s); for (const id of yes) s.crew[id] = { wage: wage(s, id), at: now }; share_(s, yes);
     let h = 0, r = 0; for (const id of yes) if (member(id).fx) { const fx = move(s, n, member(id).fx, `${member(id).name} joined`); h += fx.h; r += fx.r; } repace(s, now);
     if (yes.length) { out.push(feed(s, now, 'hire', yes[0], { face: member(yes[0]).face, h, r, ...(yes.length > 1 ? { also: yes.slice(1) } : {}) }), badge(s, now, 'first_hire', { face: member(yes[0]).face })); if (office(s).lease > was.lease) out.push(feed(s, now, 'moved', office(s).id, { lease: office(s).lease })); if (was.id === 'garage' && office(s) !== was) out.push(badge(s, now, 'full_desks')); }
     return { yes, no, out: out.filter(Boolean) };
@@ -651,7 +675,7 @@ const Engine = ((C, B, EV) => {
   const int = x => { need(Number.isInteger(x), 'That does not look right.'); return x; }, DO = {
     test(s, t, a) { need(s.st[1] && !s.jobs[1] && s.st[1].i < 2, 'Not now.'); const seen = [0, 1, 2].map(k => (Array.isArray(a.seen?.[k]) ? a.seen[k] : []).filter(q => [0, 1, 2, 3].includes(q))); if (s.st[1].i === 0) s.tests = seen; else s.seen = seen; return play(s, t, 1, s.st[1].i, a.stars); },
     game: (s, t, a) => play(s, t, int(a.n), int(a.i), a.stars), note: (s, t, a) => note(s, int(a.n), a.k), book: (s, t, a) => book(s, t, int(a.n), a.choice, Array.isArray(a.with) ? a.with : []), join: (s, t, a) => join(s, t, int(a.n), a.who),
-    fix: (s, t, a) => fix(s, t, int(a.n)), pitch: (s, t, a) => pitch(s, t, int(a.n), int(a.seat), a.answer, a.hits), buy: (s, t, a) => buyReport(s, int(a.n), int(a.i)), file: (s, t, a) => report(s, t, int(a.n), int(a.i), a.ok),
+    fix: (s, t, a) => fix(s, t, int(a.n)), hear: (s, t, a) => hear(s, int(a.n), int(a.seat), a.answer, a.hits), pitch: (s, t, a) => pitch(s, t, int(a.n), int(a.seat), a.answer, a.hits), buy: (s, t, a) => buyReport(s, int(a.n), int(a.i)), file: (s, t, a) => report(s, t, int(a.n), int(a.i), a.ok),
     equip: (s, t, a) => equip(s, t, a.id), scrap: (s, t, a) => scrap(s, t, a.id), ipo: (s, t) => ({ out: goPublic(s, t) }), gift: (s, t) => ({ out: wedding(s, t) }),
     hire: (s, t, a) => hire(s, t, a.ids), fire: (s, t, a) => ({ out: fire(s, t, a.who) }), network: (s, t, a) => network(s, t, int(a.n), a.score, a.last), side: (s, t, a) => side(s, t, int(a.n), a.k, a.stars), post: (s, t, a) => ({ out: post(s, t, int(a.n), a.words, a.wrong) }), wild: (s, t, a) => useWild(s, t, a.k, a.n),
     answer: (s, t, a) => answer(s, t, a.yes === true), seen(s, t, a) { const ids = Array.isArray(a.ids) ? a.ids : []; s.feed.forEach(f => { if (a.all || ids.includes(f.id)) f.seen = 1; }); }, clean: (s, t, a) => ({ out: clean(s, t, a.id) }),
@@ -669,6 +693,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { bid, match, GIVER, places, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, joke, study, least, toolAt, tool, toolPrice, toolValue, upkeep, lacks, tight, crewFor, missing, crewCost, inUse, aim, person, share, calms, hurry, equip, shy, cover, calmed, gearCost, funded, reserve, coming, free, back, kin, inherited, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { BOARD: Q, stake, cutOf, margin, shaky, payoff, deal, bid, match, GIVER, places, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, joke, study, least, toolAt, tool, toolPrice, toolValue, upkeep, lacks, tight, crewFor, missing, crewCost, inUse, aim, person, share, calms, hurry, equip, shy, cover, calmed, gearCost, funded, reserve, coming, free, back, kin, inherited, risk, causes, odds, staff, member, cut, wage, pay, burn, office, officeFor, dryAt, kindOf, offers, price, points, power, own, fitsStep, canHire, refuses, soleExpert, worth, adCost, heavy, bigOne, sideAt, sideOk, quote, isLast, closes, book, joinQuote, join, play, tick, fix, open, ideas, broke, canSell, canApply, grant, foundation, pool, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;

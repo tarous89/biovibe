@@ -410,8 +410,6 @@ SCENARIOS = {
     'careful, free': dict(profile='careful'),
     'average, free': dict(profile='average'),
     'reckless, free': dict(profile='reckless'),
-    'careful, free, may sell and restart twice': dict(profile='careful', sales=2),
-    'average, free, may sell and restart twice': dict(profile='average', sales=2),
     'careful, free, checks a few times a day': dict(profile='careful, relaxed'),
     'careful, free, borrows from shortcuts and confesses': dict(profile='schemer'),
     'careful, up to 1 rescue pack ($9.99)': dict(profile='careful', buyer='office', max_buys=1),
