@@ -18,7 +18,8 @@ Every stage starts with an inherited risk, highest at the start and lower with e
 
 - Contracts that cut the risk take away up to 75% of it when every step of the stage has them, and up to 20% in stage 1. Employees do not change it.
 - Right choices, reports and honest pitches take off a little more, wrong ones add. It never falls below a quarter of the start and never rises above 99%.
-- **Checks.** In stage 1 the risk counts for the whole check: $350,000 less the risk, never under $50,000 or over $150,000. From stage 2 on it takes up to 20%.
+- **Checks.** The risk counts for the whole check in every stage: with 85% risk 15% is left. In stage 1 it is $500,000 less the risk, never under $50,000 or over $150,000.
+- **Backstory.** An expensive one lowers the inherited risk, a little in stage 1 and up to 65% in stage 10 ([numbers](ECONOMY.md#the-bottleneck-in-stages-2-and-3)).
 - **Setbacks.** The chance of a medium setback is 60% of the risk. The last step then runs again for half the price. Dead drugs and stages that start again keep their own odds ([SETBACKS.md](SETBACKS.md)).
 
 ## What a step needs
@@ -47,19 +48,13 @@ Every row has its price and does one thing. The time, the risk and the money in 
 
 - It comes with somebody who runs it. Nobody has to be hired first.
 - It costs money every hour, also while the player is away and while it is not used, until it is sold. It is kept for the next drug.
-- It can be sold for 50% of its price, not while a running step uses it. When the money runs out, it is sold for the same price.
+- It can be sold for 10% of its price (owner, 26 December 2026), not while a running step uses it. When the money runs out, it is sold for the same price.
 - Stage 1 has none on purpose. Every step after it has one, `app/check.js` checks it.
 - The park shows an empty plot with the outline until it is bought. Then it stands next to the garage, or inside the building.
 - Companies from before own the equipment of the stages they have reached, without running costs.
 
 ## Money
 
-Rounds are 25% bigger than in full-v22, to make up for the higher risk and the running costs. Wins without buying anything, played by the bots through the real rules:
-
-| | full-v22 | Now |
-|---|---|---|
-| Careful | 48% | 46% |
-| Average | 46% | 42% |
-| Only what a step must have, no contracts | | 44 to 50%, in twice the time |
+Win rates and what each stage pays are in [ECONOMY.md](ECONOMY.md#the-bottleneck-in-stages-2-and-3).
 
 Running costs of equipment are about $0.4M of the $120M a company spends. Whoever stays away for days pays more.

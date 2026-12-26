@@ -33,11 +33,6 @@ PROFILES = {
 }
 
 
-def medium_round(stage):
-    r = S[stage]['round']
-    return r['max']
-
-
 def round_name_stage(stage):  # stages 4 and 5 share one round
     return 4 if stage == 5 else stage
 
@@ -63,9 +58,9 @@ def points(stage):
     return T['founder'] + heads(stage) * PER_HEAD * 1.2     # somebody always knows the step, which counts half as much again
 
 
-def burn(stage, tools):
+def burn(stage, tools, wages=1):
     """What the people and the equipment cost an hour, office included."""
-    return heads(stage) * WAGE * .75 + max(o['lease'] for o in T['offices'] if heads(stage) >= o['from']) + sum(B['tools'][t]['hour'] for t in tools)
+    return heads(stage) * WAGE * .75 * wages + max(o['lease'] for o in T['offices'] if heads(stage) >= o['from']) + sum(B['tools'][t]['hour'] for t in tools)
 
 
 # The steps that need each piece of equipment, as in app/content.js. app/check.js compares the two lists.
@@ -78,7 +73,7 @@ class Broke(Exception):
 
 
 class Run:
-    def __init__(self, profile, rng, staffing='safe', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0), grant=0):
+    def __init__(self, profile, rng, staffing='safe', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0), grants=range(1, 11)):
         self.p, self.r = PROFILES[profile], rng
         self.staffing, self.buyer, self.max_buys, self.luck = staffing, buyer, max_buys, luck
         picks = [B['start'][k][i] for k, i in zip(('background', 'city', 'asset'), start)]
@@ -95,7 +90,8 @@ class Run:
         self.cover, self.tools = defaultdict(dict), set()   # how much of the risk of each step is taken care of, and the equipment the company owns
         self.seats, self.signed, self.factor = {}, {}, {}
         self.listed, self.ahead = False, 0
-        self.grant = grant                      # the grant for signing up, taken at the start of stage 2
+        self.grants_left = set(grants)          # the stages whose grant the player takes, at the start of each
+        self.back = sum(x[1] for x in picks) / B['openingGrant']    # what the backstory did cost: less risk, and later bigger checks and cheaper people
         self.first_hits = []
         self.reached = 1
         self.best_round = 0
@@ -142,7 +138,7 @@ class Run:
 
     def pay_team(self, hours):
         """Salaries, the lease and the equipment run day and night. At zero everybody leaves and the equipment is sold."""
-        self.cash -= burn(self.now, self.tools) * hours
+        self.cash -= burn(self.now, self.tools, 1 - B['late']['wages'] * self.back * self.late(self.now)) * hours
         if self.cash < 0:
             self.cash = sum(B['tools'][t]['price'] * B['resale'] for t in self.tools)
             self.tools.clear()
@@ -150,21 +146,33 @@ class Run:
 
     def risk_now(self, n):
         """What the stage inherits, less what was paid to cut it, plus the player's own choices."""
-        top, o = S[n]['odds']['medium'], B['risk']
+        top, o = self.inherited(n), B['risk']
         work = sum(self.cover[n].values()) / len(S[n]['studyCost'])
         return max(top * o['floorShare'], min(o['max'], top * (1 - o['help'] * work) + self.risk.get(n, 0)))
 
     def risk_one(self):
-        seed = B['investors']['seed']
+        seed, top = B['investors']['seed'], self.inherited(1)
         work = sum(self.cover[1].values()) / len(S[1]['studyCost'])
-        return max(seed['risk'] * B['risk']['floorShare'], min(B['risk']['max'], seed['risk'] * (1 - seed['help'] * work) + self.risk.get(2, 0)))
+        return max(top * B['risk']['floorShare'], min(B['risk']['max'], top * (1 - seed['help'] * work) + self.risk.get(2, 0)))
 
     def shy(self, n):
         """The share risk takes off every check."""
-        if n < 2:
-            return 0
-        o = B['risk']
-        return o['ticket'] * min(1, max(0, (self.risk_now(n) / S[n]['odds']['medium'] - o['floorShare']) / (1 - o['floorShare'])))
+        return 0 if n < 2 else max(self.risk_now(k) for k in ((4, 5) if n in (4, 5) else (n,))) / 100
+
+    @staticmethod
+    def late(n):
+        x = B['late']
+        return min(1, max(0, (n - x['from']) / (x['to'] - x['from'])))
+
+    def fame(self, n):
+        return 1 + B['late']['checks'] * self.back * self.late(round_name_stage(n))
+
+    def inherited(self, n):
+        return (B['investors']['seed']['risk'] if n == 1 else S[n]['odds']['medium']) * (1 - B['risk']['backstory'][n - 1] * self.back)
+
+    def usual(self, n):
+        """What all investors of a stage bring together when nobody has cut its risk."""
+        return S[n]['round']['max'] * self.fame(n) * (1 - self.inherited(n) / 100)
 
     def score(self, stage):
         return (10 * (stage - 1) + round(self.hype)) / 2
@@ -177,7 +185,7 @@ class Run:
             return False
         k = self.factor.setdefault(key, (B['rounds']['repeatMilestone'] if n <= self.best_round else 1)
                                    * (B['ipo']['coldPays'] if self.listed and self.hype < B['ipo']['cold'] else 1))
-        k *= 1 - self.shy(stage)
+        k *= (1 - self.shy(stage)) * (self.fame(stage) if n > 1 else 1)
         first = key not in self.done_rounds
         seed = B['investors']['seed']
         if n == 1:                                          # in stage 1 risk takes its whole share, and every check is the same
@@ -213,10 +221,10 @@ class Run:
         self.listed, m = True, 6 if n == 4 else n + 1
         share = min(1, x['least'] + (self.score(stage) - x['level']) / (x['full'] - x['level']) * (1 - x['least']))
         if n >= LAST:
-            self.cash += S[LAST]['round']['max'] * x['last']
+            self.cash += self.usual(LAST) * x['last']
         else:
             self.ahead = m
-            self.cash += S[m]['round']['max'] * (B['rounds']['repeatMilestone'] if m <= self.best_round else 1) * share
+            self.cash += self.usual(m) * (B['rounds']['repeatMilestone'] if m <= self.best_round else 1) * share
         return True
 
     def raise_all(self, stage):
@@ -272,8 +280,9 @@ class Run:
     def stage(self, n, repeat=False):
         s = S[n]
         self.reached = max(self.reached, n)
-        if n == 2:
-            self.cash, self.grant = self.cash + self.grant, 0
+        if n in self.grants_left:
+            self.grants_left.remove(n)
+            self.cash += B['grant']['signup'][n - 1]
         if not repeat:
             key = (self.asset, round_name_stage(n))
             to_come = 0 if key in self.done_rounds else S[round_name_stage(n)]['round']['min']
@@ -367,7 +376,7 @@ class Run:
                     self.end = 'broke'
                     return self
                 self.sold += 1                          # free way out: license the asset, keep the company
-                self.cash += max(B['sale']['floor'], B['sale']['share'] * medium_round(round_name_stage(n)))
+                self.cash += max(B['sale']['floor'], B['sale']['share'] * self.usual(round_name_stage(n)))
                 self.gain(-B['sale']['hype'])
                 self.new_asset()
                 n, repeat = B['sale']['restartStage'], False
