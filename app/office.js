@@ -11,7 +11,7 @@ const Office = T => {
   const TEXT = {
     wait: () => ['We tell you when it is done', 'The lab works without you. It does not know who to call.', 'Leave an address and we write if the result has waited 30 minutes for you. Your company is saved too.'],
     dry: () => ['We keep an eye on the money', 'Salaries do not sleep. You do.', 'Leave an address. After a day away we write what your team costs and how long the money lasts. Your company is saved too.'],
-    grant: () => ['Sign up to receive the grant', `<b class="grantsum">+${usd(G.foundation(T.S)?.cash || 0)}</b>from the ${G.GIVER}`, `It arrives as soon as you are signed up. No shares, no repayment. Once per account.`],
+    grant: () => ['Sign up to receive the grant', `<b class="grantsum">+${usd(G.foundation(T.S)?.cash || 0)}</b>from the ${G.GIVER}`, `It arrives as soon as you are signed up. No shares, no repayment. There is one for every stage.`],
     gate: () => ['Who owns this?', `From here on, ${esc(G.drugName(T.S))} gets a patent. The form has a box for the owner. The box is empty.`, 'Sign up and everything you have built is yours on any phone. We also write when a finished job waits for you.'],
     board: () => ['The board wants a name', 'It has been burned before. Sign up, and nobody can take your place.', ''],
     store: () => ['Who is the money for?', 'The in-laws would like to know whose wedding it was. Save your company first.', ''],
@@ -106,14 +106,14 @@ const Office = T => {
   const thrift = () => T.S.paid > 0 ? `<label class="check">Spend only my own money <input type="checkbox" id="o_keep" ${T.S.keep ? 'checked' : ''}></label>` : '';
   // No pop-up asks for an account. There is a button on a running job and the foundation's grant.
   const callable = () => guest() && ways().includes('email'), told = () => !Net.local && !!me()?.mail;
-  // The grant for signing up: once per founder, the server checks it. It stands first on the investor page, and it is the big button wherever the next step costs more than there is.
-  const offer = () => !Net.local && ways().length && !me()?.granted && G.foundation(T.S) || null, shown = new Set();
+  // The grant for signing up: one for every stage of a company, the server checks the account. It stands first on the investor page, and it is the big button wherever the next step costs more than there is.
+  const offer = () => !Net.local && ways().length && G.foundation(T.S) || null, shown = new Set();
   const offered = (from, g) => { const k = Net.company + from; if (!shown.has(k)) { shown.add(k); log('grant_shown', { from, stage: g.n, cash: g.cash, guest: guest(), short: g.short }); } };
-  const foundation = at => { const g = offer(); if (!g) return ''; offered(at, g); return `<button class="item gift" data-act="foundation" data-from="${at}">${ico('papers', 46)}<span><b>${guest() ? 'Sign up to receive the grant' : 'Take the grant'}</b><small>${G.GIVER}. ${!g.short ? 'Once per account' : g.left > 0 ? `Pays this step and leaves ${usd(g.left)}` : 'It goes towards this step'}</small></span><b class="in">+${usd(g.cash)}</b></button>`; };
+  const foundation = at => { const g = offer(); if (!g) return ''; offered(at, g); return `<button class="item gift" data-act="foundation" data-from="${at}">${ico('papers', 46)}<span><b>${guest() ? 'Sign up to receive the grant' : 'Take the grant'}</b><small>${G.GIVER}. ${!g.short ? 'One for every stage' : g.left > 0 ? `Pays this step and leaves ${usd(g.left)}` : 'It goes towards this step'}</small></span><b class="in">+${usd(g.cash)}</b></button>`; };
   // Empty when the grant would not be enough for this price
   const rescue = (from, price) => { const g = offer(); if (!g || G.purse(T.S) + g.cash < price) return ''; offered(from, g); return btn('foundation', guest() ? `Sign up and get ${usd(g.cash)}` : `Take the ${usd(g.cash)} grant`, 'go', `data-from="${from}"`); };
   // Runs after the sign-in too. Without an account by then, the player is back where they were.
-  function claimGrant(then_) { if (guest() || !offer()) return then_(); const o = T.run('signup'); me().granted = true; log('grant_taken', { cash: o.out[0].cash }); T.present(o.out); push(then_); }
+  function claimGrant(then_) { if (guest() || !offer()) return then_(); const o = T.run('signup'); log('grant_taken', { cash: o.out[0].cash }); T.present(o.out); push(then_); }
   // What the address says after X, Google or the payment page
   function arrivals() {
     const u = new URLSearchParams(location.search), keys = ['signed', 'new', 'choose', 'signin', 'order', 'back']; if (!keys.some(k => u.has(k))) return; const v = Object.fromEntries(keys.map(k => [k, u.get(k)])); keys.forEach(k => u.delete(k)); history.replaceState(null, '', location.pathname + (u.size ? '?' + u : ''));

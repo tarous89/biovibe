@@ -6,14 +6,13 @@ const PLAYER = { // chances: right choice, right answer, pitch, buys a report, t
 };
 function play(kind, seed, o = {}) {
   const p = PLAYER[kind]; let x = E.hash('bot' + seed) % 4294967296; const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }, roll = k => E.chance('server' + seed, k);
-  let t = 1e12, log = [], n = 0, dry = 0, slept = 0; const s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || {}) }, t, 'seed' + seed);
+  let t = 1e12, log = [], n = 0, dry = 0, slept = 0; const own = E.hash('a' + seed) % 7, s = E.found({ background: 0, city: 0, asset: 0, name: 'Bot Bio', face: 0, ...(o.start || { asset: B.start.asset[own][1] <= 140000 ? own : 0 }) }, t, 'seed' + seed);
   const go = (name, args) => { t += o.act || 0; const r = E.run(s, t, name, args, roll); log.push([t, name, args]); o.step?.(s, name, args, r); return r; }, may = (name, args) => { try { return go(name, args); } catch (e) { if (!/cash|unpaid|open|desk|closed|Nobody|starving|Not enough|spare|speed|step needs|right now|more people|more person|another job|Late|late/.test(e.message)) throw e; return null; } };
-  if (!o.start) { const a = E.hash('a' + seed) % 7; if (B.start.asset[a][1] <= 140000) s.pick[2] = a; }
   while (!s.end && ++n < 900) {
     if (s.limbo) { const l = E.ideas(s), good = l.filter(i => E.sound(i.style)); go('next', { k: ((rnd() < p.fit && good[0]) || l[Math.floor(rnd() * l.length)]).key }); continue; }
     const ready = E.active(s).find(k => s.st[k].ready); if (ready) { go('open', { n: ready }); continue; }
     let acted = false;
-    if (o.signup !== false && E.foundation(s)?.n >= (o.signup || 1)) go('signup'); // signup: the first stage in which they take the grant
+    if (o.signup !== false && E.foundation(s) && (!Array.isArray(o.signup) || o.signup.includes(E.foundation(s).n))) go('signup'); // signup: false for nobody signed up, or the stages in which they take the grant
     if (E.nameless(s) && rnd() < p.pitch) go('christen', { roll: E.nameIdeas(s)[0].roll });
     for (const k of E.active(s)) {
       const st = s.st[k]; if (s.jobs[k] || st.ready) continue; const i = st.i;

@@ -34,7 +34,7 @@ The record of what the owner decided, and what is left to do. Newest decisions w
 | Real names | Universities and public bodies may be named. Since 26 December 2026 the places in the park are real as well (J.P. Morgan, MD Anderson, Mayo Clinic, Nasdaq, BIO, ASCO): the owner asked for it. Plain letters, no logos, jokes only on the player. Everybody who can be hired stays invented. |
 | Risk, equipment and outsourcing, 26 December 2026 | Hype and evidence unlock investors, only risk changes the size of a check. Risk starts at 90% and falls with every stage, a good team and good results bring it down. Evidence is not at the top. Every step is done in-house, with equipment and a team, or outsourced for a fee that does not depend on the equipment. A piece of equipment works for several steps, is bought once and is much cheaper than contractors. In stage 1 checks are $50,000 to $150,000. The game gives no sums, only what to do. Rules and numbers: [RISK.md](RISK.md). |
 | The park, 26 December 2026 | HQ is up to three screens wide: money on the left, the company in the middle, factory, agencies and hospitals on the right. Only what is active stands there. Everything can be tapped and says what it does. The task cards below stay: both ways lead to the same step. The company keeps growing from the garage to the headquarters, with its instruments inside. |
-| The grant is needed in stage 2, 26 December 2026 | The owner chose the smallest of the amounts offered: the first investor in stage 2 pays $600,000 less risk instead of $1,400,000, everybody together $1,000,000. Stage 3 pays 20% more. Told that expensive backstories then go broke in stage 2 in 30 to 45% of games of average players without the grant, the owner kept the amount. Numbers: [ECONOMY.md](ECONOMY.md#stage-2-is-tight-on-purpose). |
+| The grant is needed in stage 2, 26 December 2026 | The owner chose the smallest of the amounts offered: the first investor in stage 2 pays $600,000 less risk instead of $1,400,000, everybody together $1,000,000. Stage 3 pays 20% more. Told that expensive backstories then go broke in stage 2 in 30 to 45% of games of average players without the grant, the owner kept the amount. Replaced the same day by [risk cuts checks in full](#risk-cuts-checks-in-full-26-december-2026). |
 | Sales region | No sales in the EU. |
 
 ## Decided after the first playtest, 23 December 2026
@@ -534,6 +534,22 @@ Ours, from the first look: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 
 | Places on the map | Owner: better graphics when a place opens. Ours: every place opens a room with people in it, as wide as the phone |
 
 Ours: places show strangers behind the desk, never somebody who works for the player. Investors are the ones who would invest now.
+
+## Risk cuts checks in full, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Harder | Owner: it has to be more challenging. Risk takes its whole share of every check, as in "base $500K, risk 90%, they only give $50K" |
+| Early choices | Owner: they cut the risk very little. It already brings more money in stage 1 and becomes significant after stage 4, a huge advantage in stage 10 |
+| Grants | Owner: also in stage 1. $500K, $750K in stage 2, $1M in stage 3 and in every later stage |
+| Who needs them | Owner: more than 60% in stage 2, more than 90% in stage 3. `app/check.js` measures it |
+| Equipment | Owner: sells for 10% of its price |
+
+Ours: one grant per stage and company, so a second company has them too. The studies of stage 2 cost 86% more, otherwise the first grant would pay for stage 2. Going public and selling the drug pay less in line with the risk, and the least for a sold drug is $500K instead of $2.5M, otherwise a sale would replace the grants. Amounts before risk are set so that five investors bring a bit more than the work from stage 4 on.
+
+Known: without an account nobody gets past stage 2 or 3 any more. The limits in `check_scope.py` and `app/check.js` for win rates were lowered to the new, harder game.
+
+Later the same evening, the owner on the founding steps: $300K is barely enough for a single expensive choice, so the most expensive one costs $200K (gene therapy). The technology is the last choice. School and city explain in one line that a famous one costs more and brings hype and bigger checks. Ours: the other prices went down in line, San Francisco and the Stanford dropout cost $150K. The founding funnel on the dashboard counts the steps in the new order, so days before full-v32 show the drug type under "Chose a background".
 
 ## Four start pages, 26 December 2026
 

@@ -183,7 +183,7 @@ const Stage = (() => {
     /* the company the player is about to open */
     creator(t, o) {
       R(0, 0, W, H, ['#9ad7ff', '#ffd9a8', '#c9d3e6', '#bfe9ff', '#ffc9b0', '#ffb8c9'][o.city]); O(24 + o.city * 14, 26, 10, '#fff3b0'); at(64, 118, 0, () => P['city' + o.city](t, 1)); R(0, 118, W, 42, '#8fd16a'); for (let i = 0; i < 24; i++) R((i * 43) % 128, 121 + (i * 17) % 38, 2, 1, '#6fb84f');
-      const hop = Math.abs(sin(ph((t - (o.t || 0)) % 60, 0, .7) * Math.PI * 2)) * 10; A(o.who, 64, 152 - hop, { f: t % 3 < 1 ? talk(t) : wink(t) }); if (o.step > 1) at(105, 88 + bob(t, 3, 3), sin(t * 2) * .12, () => P['tech' + o.tech](t), 1.15); if (o.step > 2) at(22, 96 + bob(t + 1, 2, 3), -.1, () => P['school' + o.school](t), .95); front(142, '#c98a52'); const n = o.label || '…'; g.font = font(17); const w = g.measureText(n).width, z = Math.min(18, 18 * 104 / Math.max(104, w)); B(8, 141, 112, 17, '#fffdf5'); T(n, 64, 150, INK, z);
+      const hop = Math.abs(sin(ph((t - (o.t || 0)) % 60, 0, .7) * Math.PI * 2)) * 10; A(o.who, 64, 152 - hop, { f: t % 3 < 1 ? talk(t) : wink(t) }); if (o.step > 3) at(105, 88 + bob(t, 3, 3), sin(t * 2) * .12, () => P['tech' + o.tech](t), 1.15); if (o.step > 1) at(22, 96 + bob(t + 1, 2, 3), -.1, () => P['school' + o.school](t), .95); front(142, '#c98a52'); const n = o.label || '…'; g.font = font(17); const w = g.measureText(n).width, z = Math.min(18, 18 * 104 / Math.max(104, w)); B(8, 141, 112, 17, '#fffdf5'); T(n, 64, 150, INK, z);
     }
   };
 

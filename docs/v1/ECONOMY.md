@@ -18,17 +18,17 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 | Stage | Waiting, alone | Study cost | Reports | Comparable round | First investor | Everybody | Everybody pays for |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $50,000 | $150,000 | a check, three at most |
-| 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $600,000 | $1,000,000 | 1.67 × the work |
-| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $2,700,000 | $3,720,000 | 3.10 × the work |
-| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $8,350,000 | $11,450,000 | 2.06 × the work |
+| 2 Discovery | 20 min | $1,115,000 | $160,000 | Pre-seed | $1,200,000 | $1,800,000 | 0.24 × the work |
+| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $1,550,000 | $2,300,000 | 0.38 × the work |
+| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $22,900,000 | $31,200,000 | 1.41 × the work |
 | 5 CMC and supply | 2 h | $2,850,000 | $380,000 | shares Series A | | |  |
-| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $4,750,000 | $6,550,000 | 1.98 × the work |
-| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $11,900,000 | $16,250,000 | 1.91 × the work |
-| 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $24,000,000 | $32,900,000 | 1.83 × the work |
-| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $51,950,000 | $71,350,000 | 1.70 × the work |
-| 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $30,650,000 | $42,050,000 | 1.50 × the work |
+| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $6,000,000 | $8,250,000 | 1.12 × the work |
+| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $12,750,000 | $17,200,000 | 1.11 × the work |
+| 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $23,200,000 | $31,450,000 | 1.14 × the work |
+| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $45,650,000 | $62,900,000 | 1.12 × the work |
+| 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $25,500,000 | $35,200,000 | 1.07 × the work |
 
-The last column is the squeeze. Stage 2 is tight on purpose ([why](#stage-2-is-tight-on-purpose)). From stage 3 on it falls a little with every stage, and `check_scope.py` fails if a step is not downwards or is too big.
+First investor and everybody are the amounts before risk. Risk takes its whole share of every check, so with 85% risk 15% is left. The last column is what all five investors together pay for when nobody has cut the risk: a quarter of stage 2, a third of stage 3 ([the bottleneck](#the-bottleneck-in-stages-2-and-3)), and a bit more than the work from stage 4 on. `check_scope.py` fails if that changes.
 
 ## What people cost
 
@@ -64,42 +64,32 @@ There are no rounds since 26 December 2026. The names in the table above only sh
 1. **The score** is the average of evidence and hype. Evidence is 10 points for every finished stage. A company in Phase I (evidence 60) with 40 hype has 50.
 2. **Every investor unlocks at a score:** parents 0, Gwynna Paltry 3, Cathie Would 5, Satoshi Nakamaybe 9, Why Combinator 13, Mr. Wonderfee 19, SoftBonk 25, a15z 30, Sequel Capital 37, Paper Tiger Capital 45, Peter Thrill 52, Melinda Gives 59, Enormous Pharma AG 66, the stock market 70, Barren Wuffett 73, Sovereign Dune Fund 80. Whoever is too small for the company has left: their level is below half of the evidence.
 3. **Five investments per stage, three in stage 1, each investor once per stage.** The same investor can come back in the next one. Stages 4 and 5 count as one.
-4. **In stage 1 every check is between $50,000 and $150,000**, whoever signs it, and three investors sign at most. Risk starts at 90% there and counts for the whole check: $350,000 less the risk. A company that brings it to 70% gets $105,000 from each. In the simulations a careful player leaves stage 1 with about $360,000 from investors, an average one with $190,000, which is what they had before with one big check. From stage 2 on **one investor always says yes**, whatever the hype, and writes the big check, the minimum in the table. A bad pitch costs pride there, not money. If the player never asks, this check arrives with the last step of the stage.
-5. **Every further investor writes 28% of the gap** between the two amounts in the table, half of it after a missed pitch. A networking introduction lets the player redo one missed pitch.
+4. **In stage 1 every check is between $50,000 and $150,000**, whoever signs it, and three investors sign at most. Risk starts at 90% there and counts for the whole check: $500,000 less the risk. A company that brings it to 75% gets $125,000 from each. From stage 2 on **one investor always says yes**, whatever the hype, and writes the big check, the minimum in the table less the risk. A bad pitch costs pride there, not money. If the player never asks, this check arrives with the last step of the stage.
+5. **Every further investor writes 28% of the gap** between the two amounts in the table less the risk, half of it after a missed pitch. A networking introduction lets the player redo one missed pitch.
 6. **Funding is news.** Every further yes adds 1 hype on top of the pitch. After venture money arrives, media coverage of a startup rises by 26% ([Harvard Business School](https://www.library.hbs.edu/working-knowledge/baik-investor-media-2025)).
-7. **Going public** is possible once, from stage 2 on and from a score of 70. It pays 50% of the next stage's money at 70 and all of it at 80, today. That stage then brings no new money. In the last stage it pays a quarter of the full amount as an extra. Afterwards the stock market is always the first investor. Below 25 hype it pays 20% less, and setbacks cost 1.5 times the hype.
+7. **Going public** is possible once, from stage 2 on and from a score of 70. It pays 50% of the next stage's money, less the usual risk of that stage, at 70 and all of it at 80, today. That stage then brings no new money. In the last stage it pays a quarter of the full amount as an extra. Afterwards the stock market is always the first investor. Below 25 hype it pays 20% less, and setbacks cost 1.5 times the hype.
 8. **A second drug raises less.** A milestone the company already raised on pays 52%. A new milestone pays in full.
 9. **The wedding gift**, $18,750, is there once while stage 1 runs.
 
 There is no other repeatable source of cash. Grants would pay only what is missing, but they are switched off for now. See [Running out](#running-out).
 
-### Stage 2 is tight on purpose
+### The bottleneck in stages 2 and 3
 
-The owner's decision of 26 December 2026: the [grant for signing up](#running-out) has to be needed in stage 2. Before, the first investor paid $1,400,000 less risk, enough for the whole stage, and nobody needed the grant. Now the first check is $600,000 less risk and all five together bring up to $1,000,000. Stage 3 pays 20% more, so that the whole game stays about as hard.
+The owner's decisions of 26 December 2026, built as full-v32: risk cuts every check in full, more than 60% need the grant in stage 2 and more than 90% in stage 3, and there is a grant in every stage: $500,000, $750,000, then $1,000,000. For that the studies of stage 2 cost 86% more, because the $500,000 of stage 1 would otherwise pay for stage 2 too.
 
-1,500 simulated games per case. The player only raises money when the next step can't be paid.
+Simulated through the real rules with the backstories real players pick, 400 games per case:
 
 | | Careful | Average |
 | --- | ---: | ---: |
-| Short of money after the first investor, no grant | 53% | 46% |
-| The same, with the grant | 24% | 19% |
-| Broke in stage 2, no grant | 2% | 8% |
-| Broke in stage 2, with the grant | 0% | 2% |
-| Approved, no grant (before: 42%, 38%) | 42% | 36% |
-| Approved, with the grant (before: 45%, 40%) | 44% | 40% |
+| Broke in stage 2 with only the grant of stage 1 | 64% | 90% |
+| Broke in stage 3 with the grants of stages 1 and 2 | 97% | 94% |
+| Approved with every grant | 44% | 15% |
+| Approved without any grant | 0% | 0% |
+| Approved with every grant, free or $10,000 backstory | 30% | 10% |
+| Approved with every grant, one expensive choice ($110,000 to $200,000) | 53% | 20% |
+| Approved with every grant, two expensive choices ($230,000 to $300,000) | 70% | 30% |
 
-**Expensive backstories need the grant most.** 400 simulated games per case through the real rules. The owner saw these numbers and kept $600,000.
-
-| Broke in stage 2, no grant | Careful | Average |
-| --- | ---: | ---: |
-| Free backstory | 3% | 9% |
-| Stanford dropout, $240,000 | 19% | 34% |
-| San Francisco, $240,000 | 16% | 30% |
-| Gene therapy, $260,000 | 25% | 45% |
-
-With the grant at most 2% of the careful ones go broke there (250 games). The grant works once per account, so a second company has to do without it.
-
-More investors can close the gap too, about $100,000 each.
+**An expensive backstory pays off late.** What it cost, as a share of $250,000, lowers the inherited risk: by 3% in stage 1, 10% in stage 4, 65% in stage 10 (`risk.backstory`). From stage 4 to stage 10 it also brings up to 50% bigger checks and up to 50% cheaper people (`late`). Early on it is a burden, because the money is missing.
 
 ## Hype
 
@@ -118,11 +108,11 @@ It fades only while work is running, and faster the higher it is: one point ever
 
 If the next study cost cannot be paid, nobody would invest any more and going public is not possible, the company is out of runway. No timer runs. The screen lists three choices in this order:
 
-1. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of all the money of the stage, at least $2,500,000, and the sale costs 20 hype. Two sales per company. After that this option is gone.
+1. **Sell the asset.** A larger company buys the drug. The company keeps its name, people and badges and starts a new drug at stage 2. The price is 70% of all the money of the stage less its usual risk, at least $500,000 (it was $2,500,000, which would have replaced the grants), and the sale costs 20 hype. Two sales per company. After that this option is gone.
 2. **Close the company.** Get the ending card and start a new one.
 3. **Find more runway.** Opens the store.
 
-**The grant for signing up.** Since 25 December 2026. The Foundation for Hopeless Molecules pays a founder with an account $200,000 in stages 1 and 2 and $500,000 from stage 3 on, from the first minute on. The bigger amount replaced the required sign-up before stage 3 on 26 December 2026. In 1,000 simulated games each, careful players win 52% with the grant in stage 1, 53% when they wait for stage 3 and 52% without it. At once, no hype, once per founder, checked by the server. It stands first on the investor page, and it is the big button at HQ, in the decision, on the staff screen and at the end of the runway whenever it is enough for the step that is too expensive. In 600 simulated games each, careful players win 50% and average ones 36%, within the noise of the 52% and 36% before. Until 21:30 UTC that day it was 30% of a medium round ($500K in stage 2), from stage 2 on and only when short of money. `grant.signup` in `balance.json`.
+**The grants for signing up.** Since full-v32 the Foundation for Hopeless Molecules pays a founder with an account once in every stage of every company: $500,000 in stage 1, $750,000 in stage 2 and $1,000,000 from stage 3 on. Before, it was once per account, $200,000 in stages 1 and 2 and $500,000 later. At once, no hype, checked by the server. It stands first on the investor page, and it is the big button at HQ, in the decision, on the staff screen and at the end of the runway whenever it is enough for the step that is too expensive. `grant.signup` in `balance.json`.
 
 **Grants, switched off.** Built and live for half an hour on 24 December 2026, then kept for later by the owner. A grant pays the study costs left in this stage, rounded up to $10,000, and nothing more. The wait is 15 minutes in stage 1, 30 minutes in stage 2, 1 hour in stage 3, 2 hours in stages 4 and 5 and 3 hours in stage 6. It costs 4 hype. Two per company and none from Phase I on. `grant.maxPerCompany` in `balance.json` switches them on (2) or off (0). A grant already applied for is still paid.
 
@@ -198,7 +188,7 @@ Contracts buy time and calm, not wins: whoever takes only what a step must have 
 
 ## Opening choices
 
-Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. With the grant, a careful player ends within ten points of the free opening with every one that `check_scope.py` tries. Without it, expensive openings go broke in stage 2 much more often ([numbers](#stage-2-is-tight-on-purpose)). The values are in `start` in [balance.json](balance.json).
+Background, city and first asset cost cash and give starting hype. The most expensive single choice costs $200,000 (owner, 26 December 2026, before $260,000), so two good ones fit into the $300,000. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. Since full-v32 an expensive opening is a burden early and wins about twice as often with every grant ([numbers](#the-bottleneck-in-stages-2-and-3)). The values are in `start` in [balance.json](balance.json).
 
 ## Limits of the model
 
