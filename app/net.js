@@ -1,7 +1,7 @@
 // The line to the server. A tap is answered at once by the shared rules. The same command then goes to the server, which decides.
 // Commands wait in a queue on the phone until the server has them, so a lost connection loses nothing.
 const Net = (() => {
-  const sid = Start.sid; let mode = 'boot', company = null, queue = [], skew = 0, busy = false, fails = 0, seq = 1, events = [], since = 0, timer = 0, on = {}, flags = {}, tail = null, lost = false, fixed = 0, me = null;
+  const sid = Start.sid; let mode = 'boot', company = null, queue = [], skew = 0, busy = false, fails = 0, seq = Start.seq, events = [], since = 0, timer = 0, on = {}, flags = {}, tail = null, lost = false, fixed = 0, me = null;
   const local = () => mode === 'local', now = () => Date.now() + skew;
   async function api(method, path, body, ms = 12000) {
     const c = new AbortController(), k = setTimeout(() => c.abort(), ms), t0 = Date.now();
