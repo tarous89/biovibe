@@ -99,12 +99,12 @@ const Engine = ((C, B, EV) => {
   const active = s => s.end || s.limbo ? [] : Object.keys(s.st).map(Number).filter(n => !s.st[n].done), focus = s => active(s)[0] || 0;
   const step = (s, n) => steps(s, n)[s.st[n].i], roundAt = n => n === 5 ? 4 : n, round = (s, n) => s.rounds[roundAt(n)] || { seats: [] };
   const everyone = s => sum(Object.keys(s.st).map(n => s.st[n].done ? steps(s, +n).length : s.st[n].i));
-  // One option: key, name, line, paid, style, scene, ratings, note, what it can cause later
+  // One option: key, name, line, paid, style, scene, ratings, note, what it can cause later, icon
   function options(s, n, i) {
     const o = n === 1 && i === 0 ? asset(s).targets.map((t, k) => [ABC[k], t.n, '', 0, t.style, 'dock', t.r]) : n === 1 && i === 1 ? diseases(s).map((d, k) => [ABC[k], d.s, d.n, 0, d.style, 'date', d.r]) : null;
     if (o) return o;
     const j = steps(s, n)[i], yes = +known(s, j.dep), v = x => { x = Array.isArray(x) ? x[yes] : x; x = variant(s, x); return Array.isArray(x) ? x[yes] : x; };
-    return j.options.map((x, k) => [ABC[k], fill(s, v(x[0])), fill(s, v(x[1])), x[2], v(x[3]), fill(s, v(x[4])), null, x[5] ? fill(s, v(x[5])) : '', x[7] ? fill(s, v(x[7])) : '']);
+    return j.options.map((x, k) => [ABC[k], fill(s, v(x[0])), fill(s, v(x[1])), x[2], v(x[3]), fill(s, v(x[4])), null, x[5] ? fill(s, v(x[5])) : '', x[7] ? fill(s, v(x[7])) : '', v(j.icons[k])]);
   }
   // The order on the screen. It differs from company to company, so no position is the good one.
   const shown = (s, n, i) => shuffle(s, `opt${s.drug.no}.${n}.${i}`, options(s, n, i));
@@ -114,9 +114,11 @@ const Engine = ((C, B, EV) => {
     const j = steps(s, n)[i];
     if (n > 1 || i > 1) { const w = j.why; return fill(s, Array.isArray(w) ? w[+known(s, j.dep)] : w); }
     const o = options(s, n, i).find(x => x[0] === k), r = o[6], low = [...r].sort((a, b) => a[0] - b[0])[0];
-    if (sound(o[4])) return `The evidence is on your side. ${r[0][1]} ${r[1][1]}`;
+    if (sound(o[4])) return 'The evidence is on your side.';
     return i === 1 && r[0][0] === 1 ? `The biology does not fit. ${r[0][1]}` : `Tempting, but there is a problem. ${low[1]}`;
   }
+  // The joke of the same card. A weak choice has its own where the usual one would not fit (sour).
+  function joke(s, n, i, ok) { const j = steps(s, n)[i], x = !ok && j.sour || j.result; return fill(s, Array.isArray(x) ? x[+known(s, j.dep)] : x); }
   // The sentence a failure card uses when this choice was the cause.
   function later(s, n, i, o) {
     if (o[8]) return o[8];
@@ -593,6 +595,6 @@ const Engine = ((C, B, EV) => {
   }
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => [k, sorted(x[k])])) : x, digest = s => hash(JSON.stringify(sorted(s))).toString(36);
 
-  return { GIVER, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
+  return { GIVER, upgrade, load, gated, purse, packs, credit, debit, mediumRound, PART, worthAt, drugCode, drugName, nextName, generic, drugCodes, christened, nameless, nameIdeas, mouthful, christen, found, badName, asset, tech, target, disease, diseases, illness, young, known, fact, fill, story, steps, step, reports, active, focus, focusOf, round, roundAt, terms, finished, evidence, score, table, isLead, canRetry, offer, canList, gift, MARKET, question, seatValue, seatOpen, seatLeft, canRaise, taken, led, options, shown, effect, sound, best, why, joke, study, funded, reserve, coming, free, risk, causes, odds, people, agents, member, busy, cut, fee, due, hasDeal, contract, fire, needed, adCost, heavy, heavyFee, bigOne, bigFee, bigsAt, hasBig, sideAt, sideOk, quote, isLast, closes, agiOk, book, joinQuote, join, play, tick, fix, open, ideas, broke, price, canSell, canApply, grant, foundation, pool, desk, ticket, everyone, run, digest, chance, hash, event, sum, ST, LAST };
 })(...(typeof module !== 'undefined' ? [require('./content.js'), require('./data.js').BALANCE, require('./data.js').EVENTS] : [CONTENT, BALANCE, EVENTS]));
 if (typeof module !== 'undefined') module.exports = Engine;
