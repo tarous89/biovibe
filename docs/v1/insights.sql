@@ -1,6 +1,6 @@
 -- The whole picture in one read-only query. Claude runs it through the Render connector and proposes changes from it.
 -- Our own test games are left out. No names, addresses or X profiles. Player numbers only.
-with p as (select * from biovibe.player where not (staff or (no in (1002, 1011) and created_at < '2026-12-25'))),
+with p as (select * from biovibe.player where not (staff or (no in (1002, 1011) and created_at < '2026-12-25') or (no = 1065 and created_at < '2026-12-26 00:15+00'))),
   v as (select * from biovibe.visit where player_id is null or player_id in (select id from p)),
   c as (select * from biovibe.company where player_id in (select id from p)),
   e as (select * from biovibe.play_event where player_id is null or player_id in (select id from p)),
