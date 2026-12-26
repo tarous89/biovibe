@@ -36,7 +36,7 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 **Back button.** Since full-v16. `back_pressed` is a press of the phone’s or browser’s back button: `s` is the screen it closed, named as in `screen`. With `leaving` it was at HQ and the player was told that the next press leaves. Presses on the start page are not recorded. `leave_asked` has the `game` and `stay`: 1 for Keep playing, 0 for Leave.
 
-**The park.** Since full-v21. `place_opened` has the `place` a player tapped at HQ (a hospital, an office, an instrument). Since full-v22: `equipped` has the `tool` and its `cost`, `tool_hire` the `tool` somebody was looked for.
+**The park.** Since full-v21. `place_opened` has the `place` a player tapped at HQ (a hospital, an office, an instrument). Since full-v22: `equipped` has the `tool` and its `cost`, `tool_hire` the `tool` somebody was looked for, `way` the `step` and the way that was tapped, `in` or `out`.
 
 **Store.** `store_opened` has where from (`hq`, `staff`, or the name of the screen with the button). `pack_picked` has the pack, `store_left` the one that was picked when the player went away. From full-v14 on `store_opened` also has `need`, what the next step still lacks. `pay_tapped` has the pack and what came `next`: `age` or `agree` when a box was not ticked, `sign_in` for a guest, `stripe` when the payment page was asked for. `pay_failed` says why it did not open, `pay_back` whether the player came back with or without paying. Stage and cash are in each of them. The server adds `checkout`, `paid` and `payment_cancelled`, and only the server's word counts for money. The dashboard shows it under Store: the way from a look to a payment, each pack, and every look with player number, stage, cash and time.
 

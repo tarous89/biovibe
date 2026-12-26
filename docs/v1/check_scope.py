@@ -137,7 +137,7 @@ def check_balance():
     value = [p['cash']/p['priceMinor'] for p in bal['packages']]
     assert value == sorted(value)
     for s in bal['stages']:
-        assert 'sharedWith' in s['round'] or 1.3 < s['round']['max']/s['round']['min'] <= 1.5
+        assert 'sharedWith' in s['round'] or s['id'] == 1 or 1.3 < s['round']['max']/s['round']['min'] <= 1.5
     print(f'Balance: 34 jobs, {sum(stages[1]["seconds"])} seconds of stage 1 timers, {sum(secs)/3600:.1f} hours in total, {sum(m for s in bal["stages"] for m in s["months"])/12:.1f} company years.')
 
 

@@ -29,15 +29,17 @@ function journey(kind, seed, start = STARTS[seed % STARTS.length]) {
     if (p.crew === 'expert') for (const m of E.pool(s).sort((a, b) => b.wage - a.wage)) if (rnd() < .3) go('hire', { ids: [m.id] });
     for (let q = Math.floor(rnd() * p.taps); q > 0 && !s.limbo && !s.end; q--) tap();
     if (s.st[1] && !s.st[1].done && s.st[1].i < 2 && !s.jobs[1]) go('test', { seen: [[0], [1], [2]], stars: 1 });
+    let richer = false; // somebody invested for one stage, and that can pay for the other one
     for (const k of E.active(s)) { if (s.jobs[k] || s.st[k].ready) continue;
       const all = E.options(s, k, s.st[k].i), good = all.filter(o => E.sound(o[4])), o = pick(rnd() < p.fit ? good : all)[0], w = with_(k);
       // The step needs an instrument: buy it, hire somebody who can run it first, or let the cheapest contractor bring one
       const gear = () => { const t_ = E.lacks(s, k); if (t_) { if (!E.runner(s, t_)) for (const m of E.pool(s).filter(m => E.crewOf(t_).includes(m.id)).sort((a, b) => a.wage - b.wage)) if (go('hire', { ids: [m.id] }) && E.runner(s, t_)) break; if (E.runner(s, t_)) go('equip', { id: t_.id }); if (p.crew === 'you' && s.crew[E.runner(s, t_)] && !t_.easy) go('fire', { who: E.runner(s, t_) }); } }; gear();
       const alone = () => { const tool = E.lacks(s, k) && E.bringers(s, k, s.st[k].i).sort((a, b) => E.price(s, k, s.st[k].i, a) - E.price(s, k, s.st[k].i, b))[0]; return tool ? [tool] : []; };
-      if (go('book', { n: k, choice: o, with: w }) || go('book', { n: k, choice: o, with: w.slice(0, 1) }) || go('book', { n: k, choice: o, with: alone() })) continue; if (!pick([0, 1, 2]) && !p.shy) for (const q of E.table(s, k)) go('pitch', { n: k, seat: q, answer: Math.floor(rnd() * 3), hits: 2 });
+      if (go('book', { n: k, choice: o, with: w }) || go('book', { n: k, choice: o, with: w.slice(0, 1) }) || go('book', { n: k, choice: o, with: alone() })) continue; if (!pick([0, 1, 2]) && !p.shy) for (const q of E.table(s, k)) richer = go('pitch', { n: k, seat: q, answer: Math.floor(rnd() * 3), hits: 2 }) || richer;
       gear(); for (const c of all.map(a => a[0])) if (go('book', { n: k, choice: c, with: alone() })) break;
     }
     const next = Object.values(s.jobs).sort((a, b) => a.due - b.due)[0]; if (next) { seen.waits.push([next.n, next.total]); t = Math.max(t, next.due) + 1000 * 60 * rnd() * 20; continue; } if (s.limbo || s.end || E.active(s).some(k => s.st[k].ready)) continue;
+    if (richer) continue;
     // Nothing runs and nothing can be booked. Now the game has to offer a way on.
     if (E.active(s).some(k => E.seatLeft(s, k))) { let got = false; for (const k of E.active(s)) for (const q of E.table(s, k)) got = go('pitch', { n: k, seat: q, answer: 1, hits: 3 }) || got; assert(got, 'an open seat that takes no pitch'); continue; }
     if (s.keep) { go('keep', { on: 0 }); continue; }

@@ -17,16 +17,16 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 
 | Stage | Waiting, alone | Study cost | Reports | Comparable round | First investor | Everybody | Everybody pays for |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $150,000 | $225,000 | 2.50 × the work |
-| 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $1,200,000 | $1,750,000 | 2.92 × the work |
-| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $1,950,000 | $2,700,000 | 2.25 × the work |
-| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $7,100,000 | $9,800,000 | 1.77 × the work |
+| 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $50,000 | $150,000 | a check, three at most |
+| 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $1,300,000 | $1,950,000 | 3.25 × the work |
+| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $2,100,000 | $2,900,000 | 2.42 × the work |
+| 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $7,800,000 | $10,700,000 | 1.93 × the work |
 | 5 CMC and supply | 2 h | $2,850,000 | $380,000 | shares Series A | | |  |
-| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $4,050,000 | $5,550,000 | 1.68 × the work |
-| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $10,150,000 | $13,900,000 | 1.64 × the work |
-| 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $20,550,000 | $28,150,000 | 1.56 × the work |
-| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $44,400,000 | $61,000,000 | 1.45 × the work |
-| 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $26,200,000 | $35,950,000 | 1.28 × the work |
+| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $4,450,000 | $6,100,000 | 1.85 × the work |
+| 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $11,100,000 | $15,200,000 | 1.79 × the work |
+| 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $22,450,000 | $30,750,000 | 1.71 × the work |
+| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $48,550,000 | $66,700,000 | 1.59 × the work |
+| 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $28,650,000 | $39,300,000 | 1.40 × the work |
 
 The last column is the squeeze. It falls a little with every stage from 2 on, and `check_scope.py` fails if a step is not downwards or is too big.
 
@@ -63,8 +63,8 @@ There are no rounds since 26 December 2026. The names in the table above only sh
 
 1. **The score** is the average of evidence and hype. Evidence is 10 points for every finished stage. A company in Phase I (evidence 60) with 40 hype has 50.
 2. **Every investor unlocks at a score:** parents 0, Gwynna Paltry 3, Cathie Would 5, Satoshi Nakamaybe 9, Why Combinator 13, Anna Windfall 19, SoftBonk 25, a15z 30, Sequel Capital 37, Impatient Capital 45, Crossover & Out 52, Melinda Gives 59, Enormous Pharma AG 66, the stock market 70, Barren Wuffett 73, Sovereign Dune Fund 80. Whoever is too small for the company has left: their level is below half of the evidence.
-3. **Five investments per stage, each investor once per stage.** The same investor can come back in the next one. Stages 4 and 5 count as one.
-4. **One investor always says yes**, whatever the hype, and writes the big check, the minimum in the table. A bad pitch costs pride there, not money. If the player never asks, this check arrives with the last step of the stage.
+3. **Five investments per stage, three in stage 1, each investor once per stage.** The same investor can come back in the next one. Stages 4 and 5 count as one.
+4. **In stage 1 every check is between $50,000 and $150,000**, whoever signs it, and three investors sign at most. Risk starts at 90% there and counts for the whole check: $350,000 less the risk. A company that brings it to 70% gets $105,000 from each. In the simulations a careful player leaves stage 1 with about $360,000 from investors, an average one with $190,000, which is what they had before with one big check. From stage 2 on **one investor always says yes**, whatever the hype, and writes the big check, the minimum in the table. A bad pitch costs pride there, not money. If the player never asks, this check arrives with the last step of the stage.
 5. **Every further investor writes 28% of the gap** between the two amounts in the table, half of it after a missed pitch. A networking introduction lets the player redo one missed pitch.
 6. **Funding is news.** Every further yes adds 1 hype on top of the pitch. After venture money arrives, media coverage of a startup rises by 26% ([Harvard Business School](https://www.library.hbs.edu/working-knowledge/baik-investor-media-2025)).
 7. **Going public** is possible once, from stage 2 on and from a score of 70. It pays 50% of the next stage's money at 70 and all of it at 80, today. That stage then brings no new money. In the last stage it pays a quarter of the full amount as an extra. Afterwards the stock market is always the first investor. Below 25 hype it pays 20% less, and setbacks cost 1.5 times the hype.
@@ -102,13 +102,13 @@ If the next study cost cannot be paid, nobody would invest any more and going pu
 
 | Pack | In the game | Price | Gives | Careful, one pack when broke | Average, one pack when broke |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Wedding Envelope | Kris Jenerous | $4.99 | $1,000,000 | 54% | 44% |
-| Family Office | The Family Office | $9.99 | $3,000,000 | 57% | 46% |
-| The Favorite Child | Park Zuckerberg | $19.99 | $8,000,000 | 74% | 50% |
-| Early Inheritance | Marie Antoinetworth | $49.99 | $25,000,000 | 83% | 67% |
-| The Whole Estate | Beff Jezos | $99.99 | $80,000,000 | 97% | 80% |
+| Wedding Envelope | Kris Jenerous | $4.99 | $1,000,000 | 59% | 48% |
+| Family Office | The Family Office | $9.99 | $3,000,000 | 66% | 50% |
+| The Favorite Child | Park Zuckerberg | $19.99 | $8,000,000 | 75% | 58% |
+| Early Inheritance | Marie Antoinetworth | $49.99 | $25,000,000 | 86% | 77% |
+| The Whole Estate | Beff Jezos | $99.99 | $80,000,000 | 99% | 83% |
 
-The amounts are the owner's and the same at every stage. The two last columns are the share of companies that reach approval, 100 each through the real rules of full-v22; the same companies without a pack reach 52% and 43%. All five packs are for sale from the start. The funny names stand only in the game, never on the payment page, the receipt or in an ad. What is left from a closed company moves on with the same amount.
+The amounts are the owner's and the same at every stage. The two last columns are the share of companies that reach approval, 100 each through the real rules of full-v22; the same companies without a pack reach 57% and 42%. All five packs are for sale from the start. The funny names stand only in the game, never on the payment page, the receipt or in an ad. What is left from a closed company moves on with the same amount.
 
 ## Simulation results
 
@@ -118,15 +118,15 @@ The amounts are the owner's and the same at every stage. The two last columns ar
 
 | How the company works | Careful, approved | Average, approved | Hours to approval |
 | --- | ---: | ---: | ---: |
-| Hires nobody, signs nobody | 15% | 6% | 288 |
-| Hires a sensible team | 44% | 35% | 18 |
-| Hires a team three times as expensive | 53% | | 19 |
-| Contracts only, nobody on the payroll | 17% | | 218 |
-| Team and a lot of big tickets | 30% | 29% | 17 |
-| Sensible team, looks every 5 hours | 53% | | 179 |
-| Sensible team, away for most of a day after every step | 36% | | 565 |
+| Hires nobody, signs nobody | 13% | 8% | 277 |
+| Hires a sensible team | 46% | 49% | 17 |
+| Hires a team three times as expensive | 57% |  | 18 |
+| Contracts only, nobody on the payroll | 15% |  | 234 |
+| Team and a lot of big tickets | 33% | 38% | 17 |
+| Sensible team, looks every 5 hours | 53% |  | 178 |
+| Sensible team, away for most of a day after every step | 37% |  | 548 |
 
-With 100 companies a difference of less than 14 points can be chance. The last player ran out of money in 56 of 100 companies. Only the team is lost then, but a lost team also means more risk.
+With 100 companies a difference of less than 14 points can be chance. The last player ran out of money in 46 of 100 companies. Only the team is lost then, but a lost team also means more risk.
 
 - **Alone is possible, slow and risky.** Hype fades over so many hours, so fewer investors sign, and nobody takes the risk down.
 - **A team is the normal way.** About 28 people at the peak.
@@ -138,17 +138,17 @@ With 100 companies a difference of less than 14 points can be chance. The last p
 
 | Player | Approved | Waiting | Days |
 | --- | ---: | ---: | ---: |
-| Careful, free | 53% | 16 h | 1.2 |
-| Average, free | 42% | 17 h | 3 |
-| Reckless, free | 11% | 19 h | 3.2 |
-| Careful, checks a few times a day | 47% | 16 h | 6.5 |
-| Careful, takes every shortcut and confesses in time | 42% | 19 h | 1.4 |
-| Careful, sells and restarts up to twice | 56% | 16 h | 1.2 |
-| Average, sells and restarts up to twice | 50% | 17 h | 3.1 |
-| Average, may buy one $9.99 pack when broke | 47% | 17 h | 3 |
-| Average, may buy three $9.99 packs when broke | 54% | 17 h | 3.1 |
-| Careful, hires nobody | 2% | 276 h | 13 |
-| Average, hires nobody | 4% | 292 h | 16 |
+| Careful, free | 62% | 16 h | 1.2 |
+| Average, free | 45% | 16 h | 3 |
+| Reckless, free | 14% | 19 h | 3.2 |
+| Careful, checks a few times a day | 56% | 16 h | 6.6 |
+| Careful, takes every shortcut and confesses in time | 49% | 19 h | 1.4 |
+| Careful, sells and restarts up to twice | 66% | 16 h | 1.3 |
+| Average, sells and restarts up to twice | 53% | 17 h | 3.1 |
+| Average, may buy one $9.99 pack when broke | 49% | 17 h | 3 |
+| Average, may buy three $9.99 packs when broke | 57% | 17 h | 3.1 |
+| Careful, hires nobody | 4% | 278 h | 13 |
+| Average, hires nobody | 3% | 287 h | 16 |
 
 What one bad event does, with the number of setbacks fixed in advance (750 runs each):
 
@@ -156,15 +156,15 @@ What one bad event does, with the number of setbacks fixed in advance (750 runs 
 | --- | ---: | ---: | ---: |
 | Nothing | 100% | 100% | 100% |
 | 1 medium | 100% | 100% | 100% |
-| 2 medium | 100% | 99% | 100% |
-| 3 medium | 100% | 99% | 99% |
-| 1 bad | 55% | 45% | 54% |
-| 1 bad and 1 medium | 52% | 45% | 53% |
-| 2 bad | 11% | 6% | 19% |
-| 1 dead drug | 74% | 69% | 70% |
-| 1 dead drug and 1 bad | 35% | 25% | 27% |
+| 2 medium | 100% | 100% | 100% |
+| 3 medium | 100% | 99% | 100% |
+| 1 bad | 71% | 53% | 60% |
+| 1 bad and 1 medium | 71% | 52% | 62% |
+| 2 bad | 28% | 9% | 24% |
+| 1 dead drug | 83% | 68% | 69% |
+| 1 dead drug and 1 bad | 44% | 27% | 30% |
 
-**It gets harder on purpose, a little at every stage.** A choice the evidence does not support costs 8 points of risk in stages 1 and 2 and 18 in stages 9 and 10. Money covers less of each stage, step by step from 2.50 to 1.28 times the work.
+**It gets harder on purpose, a little at every stage.** A choice the evidence does not support costs 8 points of risk in stages 1 and 2 and 18 in stages 9 and 10. Money covers less of each stage, step by step from 3.25 to 1.40 times the work.
 
 ## Opening choices
 

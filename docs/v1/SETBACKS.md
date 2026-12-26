@@ -11,7 +11,7 @@ The message of the game: you can do everything right and biology can still say n
 | Bad | Repeat the whole stage. | −12 | Clinical hold. |
 | Dead drug | Start a new drug at stage 3. The team keeps what it learned. | −20 | It did nothing, precisely. |
 
-A setback has only these two effects: hype falls and work is repeated. The repeated job charges its study cost again. The badge for a lost stage stays in the collection, crossed out, and can be earned again.
+A setback has only these two effects: hype falls and work is repeated. The repeated job charges half of its study cost, and a repeated stage all of it again. The badge for a lost stage stays in the collection, crossed out, and can be earned again.
 
 The company calendar also moves. Each job adds the months it would take in real life, about 12 years in total. "You lost 26 months" is part of the joke and costs nothing extra.
 
@@ -19,25 +19,25 @@ The company calendar also moves. Each job adds the months it would take in real 
 
 Each stage ends with one readout. The result is drawn when the last job is booked and never changes afterwards. The three causes are added together:
 
-| Stage | Medium | Bad | Dead drug |
+| Stage | Risk at the start | Bad | Dead drug |
 | --- | ---: | ---: | ---: |
 | 1 | 0% | 0% | 0% |
-| 2 | 65% | 0% | 0% |
-| 3 | 55% | 6% | 0% |
-| 4 | 45% | 8% | 6% |
-| 5 | 40% | 8% | 0% |
-| 6 | 35% | 6% | 0% |
-| 7 | 35% | 8% | 6% |
-| 8 | 30% | 10% | 12% |
+| 2 | 85% | 0% | 0% |
+| 3 | 80% | 6% | 0% |
+| 4 | 75% | 8% | 6% |
+| 5 | 65% | 8% | 0% |
+| 6 | 55% | 6% | 0% |
+| 7 | 45% | 8% | 6% |
+| 8 | 35% | 10% | 12% |
 | 9 | 25% | 9% | 8% |
 | 10 | 15% | 12% | 0% |
 
-- **Biology** is the table above, before the team has done any work. Money, staff and hype never change the bad and dead-drug odds.
-- **The player's own choices** move the medium risk of that stage. A choice the evidence did not support adds 8 points in stages 1 and 2, 10 in stage 3, 12 in stages 4 and 5, 14 in stage 6, 16 in stages 7 and 8 and 18 in stages 9 and 10. Early mistakes are forgiven more easily than late ones. Good work, such as a checked report or an honest pitch, takes off 1 or 2, and a full team takes off half ([RISK.md](RISK.md)). A quarter of the number always stays. The total never exceeds 95%. Stage 1 has no setbacks, so everything done there counts in stage 2.
+- **A medium setback** happens with 70% of the risk. The table shows the risk anybody has done any work. Money, staff and hype never change the bad and dead-drug odds.
+- **The player's own choices** move the medium risk of that stage. A choice the evidence did not support adds 8 points in stages 1 and 2, 10 in stage 3, 12 in stages 4 and 5, 14 in stage 6, 16 in stages 7 and 8 and 18 in stages 9 and 10. Early mistakes are forgiven more easily than late ones. Good work, such as a checked report or an honest pitch, takes off 1 or 2, and a full team takes off half ([RISK.md](RISK.md)). A quarter of the number always stays. The total never exceeds 99%. Stage 1 has no setbacks, so everything done there counts in stage 2.
 - **Shortcuts** are checked first. See below.
 - **A repeated stage has half the risk.** The team knows more the second time.
 
-The **risk meter** next to hype shows this number at all times. Tapping it lists biology and every choice that moved it, by name. Before booking the last job, the same list is shown again. An open shortcut shows as "something in the closet". The result card names the real cause, so bad luck never looks like a mistake and a mistake never looks like bad luck.
+The **risk meter** next to hype shows this number at all times. Tapping it lists everything that moved it, by name. Before booking the last job, the same list is shown again. An open shortcut shows as "something in the closet". The result card names the real cause, so bad luck never looks like a mistake and a mistake never looks like bad luck.
 
 **Sleeping is safe.** Everyday trouble delays a job and never stops it. Handling it while the job runs halves the delay. A readout waits for the player. Nothing expires overnight.
 

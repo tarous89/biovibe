@@ -12,7 +12,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 
 4. **Every choice moves hype and risk.** Decisions, marketing, hiring, research, networking and pitches all do.
 5. **The effect is hidden until the choice is made.** Then it pops up on screen. A hint such as "this is risky" before the choice is not allowed. The founding steps are purchases, so a selected one shows the hype it buys.
-6. **Hype applies at once. Risk is stored with the name of its cause.** Risk, hype and evidence sit next to each other at the top, and risk has a warning sign. Tapping risk lists every cause. Hype and evidence unlock investors, risk makes their checks smaller ([RISK.md](RISK.md)).
+6. **Hype applies at once. Risk is stored with the name of its cause.** Risk sits next to hype and has a warning sign. Tapping it lists every cause, without numbers. Hype and evidence unlock investors, risk alone changes their checks, and the game only says "Lower your risk to get bigger checks" ([RISK.md](RISK.md)).
 7. **A later failure names the choice behind it.** "Biology" is a cause too, and nobody's fault.
 8. **Flashy options pay now and cost later.** They must be tempting. Good decisions must still win in the simulation.
 
@@ -34,7 +34,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 16. **Every choice with a picture reacts** when the player points at it and when they select it. The scene above the options changes with the selection.
 17. **Keeping and passing must be fun.** A kept CV cheers. A rejected one goes through the shredder. Both say something.
 18. **Portraits share one quality**, that of the six founders. The founders' faces are never used for anyone else.
-33. **Every graphic meets [the graphics standards](GRAPHICS.md)**: pixel art, readable in light and in dark, checked by the tests. There is no 3D version to make.
+33. **A step is done in-house or outsourced.** In-house needs equipment and a team, outsourced brings both for a fee for that one step. Both ways stand next to each other with price and time. Equipment is bought once, works for several steps and has no running costs. A contractor costs the same with and without it.
 
 ## Sound
 
@@ -59,7 +59,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 
 ## Costs
 
-33. **No surprise costs.** Every price is the full amount of that tap, shown before it: on the option, on the person and again as the total on the button. Never "more than" something the player has not seen, never "or so". The only rate in the game is pay by the hour, for employees and the lease (the owner, 26 December 2026). It always says "an hour", and the run rate per day stands on the same screen before the tap. If it is too expensive, the option says so before it is picked.
+33. **A step is done in-house or outsourced.** In-house needs equipment and a team, outsourced brings both for a fee for that one step. Both ways stand next to each other with price and time. Equipment is bought once, works for several steps and has no running costs. A contractor costs the same with and without it.
 34. **Nothing is paid twice.** Employees work on every step without another price. A contract is for one step, and every place that offers one says which.
 35. **Help never leaves the player worse off than alone.** After any hire or contract the game allows, the founder can still do the next step. When the money runs out, only the team is lost. `app/check.js` tries everybody in every step and compares each price with what is charged. `tools/play/lib.js` reads the prices off the screens while it plays.
 
@@ -71,6 +71,6 @@ What the owner decided about how the game must feel. They apply to every stage, 
 
 31. **Never add a step before the company is founded.** Somebody who opens the game sees one page with one button that starts a company. No question, choice, extra screen or intro in front of it, also not as a test. A test of that page changes its words, its picture or its look. A change that adds a tap before the company is wrong even if it is fun.
 32. **Light or dark changes the look and nothing else.** Rules, texts, saved companies and the records of play are the same in both. Pixel is the only style. The player chooses light or dark in settings. Before the company exists, the same gear opens a small menu that shows itself once on each of the first two screens, never covers the start button and never asks for a tap. A link can set where it starts (`?theme=dark`). Old links with `?style=` open Pixel. The player’s own choice wins over the link.
-33. **An instrument is bought once and must be there before the step starts.** It never has running costs. People and firms make a step faster and safer. An empty plot in the park shows what is missing and its price, and a contractor who knows the step brings their own, so nobody gets stuck.
+33. **A step is done in-house or outsourced.** In-house needs equipment and a team, outsourced brings both for a fee for that one step. Both ways stand next to each other with price and time. Equipment is bought once, works for several steps and has no running costs. A contractor costs the same with and without it.
 
 **Picture files.** Browsers keep everything in `app/assets` for a day under the same address. The two files with the faces carry a number made from their content (`SHEETS` in app/data.js, written by `tools/build-data.js`), so new faces show at once. Whoever changes another picture there gives it a new file name. On 25 December 2026 the new investors were blank for everybody who had played before, for this reason.

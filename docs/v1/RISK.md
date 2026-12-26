@@ -1,57 +1,62 @@
-# Risk, evidence and instruments
+# Risk, and in-house or outsourced
 
-Asked for by the owner on 26 December 2026. Built since full-v22. The numbers are in [balance.json](balance.json) under `risk`, `tools` and `odds`.
+Asked for by the owner on 26 December 2026, built since full-v22. The numbers are in [balance.json](balance.json) under `risk`, `tools`, `investors.seed` and `odds`.
 
-## Three meters
+## What the meters do
 
-- **Hype** is how much people talk about the company. **Evidence** is 10 for every finished stage. Their average unlocks investors, as before.
-- **Risk** makes the checks smaller: up to 10% off every check when nobody has done anything about it, nothing when the stage is as safe as it gets.
+- **Hype and evidence unlock investors.** Hype stands at the top. Evidence is 10 for every finished stage and only stands on the investor page.
+- **Risk alone decides how big the checks are.** A good team and good results bring it down. The game says only "Lower your risk to get bigger checks" and never shows the sum.
+- A wrong answer in a pitch still halves that one check.
 
 ## Risk
 
-Every stage starts with an **inherited risk**. It is the most a stage has before anybody makes a mistake, highest at the start and lower with every stage.
+Every stage starts with an inherited risk, highest at the start and lower with every stage.
 
-| Stage | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
-|---|---|---|---|---|---|---|---|---|---|
-| Before full-v22 | 14 | 12 | 10 | 12 | 12 | 10 | 10 | 8 | 10 |
-| Now | 65 | 55 | 45 | 40 | 35 | 35 | 30 | 25 | 15 |
+| Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Starts at | 90% | 85% | 80% | 75% | 65% | 55% | 45% | 35% | 25% | 15% |
 
-- A full team on every step takes half of it away, less points take less. Contractors count like employees.
-- Right choices, reports and honest pitches take off a little more, wrong ones add. It never falls below a quarter of what the stage started with and never rises above 95%.
-- This is the risk of a **medium setback**. The last step runs again and costs half. Dead drugs and stages that start again keep their own odds ([SETBACKS.md](SETBACKS.md)).
-- In real life about 92 of 100 drugs that enter Phase I never reach patients ([source](REFERENCES.md#the-places-in-the-park)). With those odds for a dead drug 1 to 3% of players would win, so the game does not use them.
+- A full team on every step takes half of it away, less points take less. Contractors count like a team. In stage 1, where the founder works alone, the work takes away a fifth.
+- Right choices, reports and honest pitches take off a little more, wrong ones add. It never falls below a quarter of the start and never rises above 99%.
+- **Checks.** In stage 1 the risk counts for the whole check: $350,000 less the risk, never under $50,000 or over $150,000. From stage 2 on it takes up to 20%.
+- **Setbacks.** The chance of a medium setback is 70% of the risk. The last step then runs again for half the price. Dead drugs and stages that start again keep their own odds ([SETBACKS.md](SETBACKS.md)).
 
-## Instruments
+## In-house or outsourced
 
-A step can need an instrument. Without it the step does not start.
+The page "Who does it?" starts with two ways, next to each other, each with its price and time.
 
-| Step | Instrument | Price, once | Who can run it |
-|---|---|---|---|
-| 2.2 | Cell incubator | $30,000 | Anybody |
-| 3.1 | Chromatograph | $40,000 | Discovery lab |
-| 3.2 | Freezer, minus 80 | $20,000 | Discovery lab |
-| 4.1 | Mouse rooms | $135,000 | Animal studies |
-| 5.3 | Production tank | $140,000 | Manufacturing |
-| 6.1 | The archive | $150,000 | Regulatory and legal |
-| 7.1 | Heart monitor | $400,000 | Clinical trials |
-| 8.1 | Scanner | $900,000 | Clinical trials |
-| 9.2 | The locked data | $2,000,000 | Data and statistics |
-| 10.1 | The printer | $900,000 | Anybody |
+- **In-house:** the company's equipment, the founder, the employees and AI agents.
+- **Outsourced:** freelancers, firms and big tickets. They bring their own equipment, and the fee is for one step. The company's own team does not count, and stays free for the other stage when two run at the same time.
 
-- **Bought once, no running costs, kept for the next drug.** A running cost of 1% of the price an hour was simulated: it changes nothing for people who play, and takes about $4M from somebody who is often away.
-- To buy one, the company needs an employee of that department. Hiring them can be the way to get it.
-- **A contractor who knows the step brings their own**, so nobody gets stuck. It leaves with them. AI agents cannot.
+A fee never depends on whether the company owns the equipment.
+
+| Equipment | Steps | Price, once | Cheapest contractors for the same steps | Who can run it |
+|---|---|---:|---:|---|
+| Cell incubator | 2.1, 2.2, 2.4 | $30,000 | $300,000 | Anybody |
+| Freezer, minus 80 | 5.2, 7.2 | $20,000 | $6,000,000 | Discovery lab |
+| Chromatograph | 2.3, 2.5, 3.1 | $40,000 | $600,000 | Discovery lab |
+| Mouse rooms | 3.2, 4.1, 4.2, 4.3 | $135,000 | $780,000 | Animal studies |
+| Production tank | 5.1, 5.3, 10.2 | $140,000 | $1,300,000 | Manufacturing |
+| The archive | 6.1, 6.2, 6.3 | $150,000 | $4,200,000 | Regulatory and legal |
+| Heart monitor | 7.1, 7.3 | $300,000 | $600,000 | Clinical trials |
+| Scanner | 8.1, 8.2, 9.1 | $900,000 | $26,400,000 | Clinical trials |
+| The locked data | 8.3, 9.2, 9.3 | $1,500,000 | $35,500,000 | Data and statistics |
+| The printer | 10.1, 10.3 | $300,000 | $1,000,000 | Anybody |
+
+- Bought once, no running costs, kept for the next drug. Buying costs at most half of outsourcing, `app/check.js` checks it.
+- To buy it, the company needs an employee of that department.
+- Freelancers cost more since full-v22, up to the owner's limit of $500,000. Steps without equipment: stage 1 and 3.3.
 - The park shows an empty plot with the outline until it is bought. Then it stands next to the garage, or inside the building.
-- Companies from before own the instruments of the stages they have reached.
+- Companies from before own the equipment of the stages they have reached.
 
 ## Money
 
-Rounds are 7% bigger, and a repeated last step costs half, to make up for the higher risk and the instruments. Wins without buying anything, 1,200 companies played by `app/check.js` and the bots in `app/bot.js`:
+Rounds are 17% bigger than in full-v21, to make up for the higher risk. Wins without buying anything, played by the bots through the real rules:
 
-| | Before | Now |
+| | full-v21 | Now |
 |---|---|---|
-| Careful | 48% | 47% |
-| Average | 46% | 40% |
-| Founder without a team | 34% | 15 to 20% |
+| Careful | 48% | 50% |
+| Average | 46% | 42% |
+| Founder without a team | 34% | about 13% |
 
-A founder alone has it harder on purpose: people and firms lower the risk. Setbacks in the first three stages happen about twice as often as before. Many players leave early, so watch this after a release.
+A founder alone has it harder on purpose: people and firms lower the risk.

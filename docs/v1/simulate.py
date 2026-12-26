@@ -63,8 +63,9 @@ def burn(stage, staffing):
     return points * PER_POINT + max((o['lease'] for o in T['offices'] if heads >= o['from']), default=0)
 
 
-# The step that needs each instrument, as in app/content.js. app/check.js compares the two lists.
-TOOL_AT = {(2, 1): 'incubator', (3, 0): 'hplc', (3, 1): 'freezer', (4, 0): 'mice', (5, 2): 'bioreactor', (6, 0): 'archive', (7, 0): 'ecg', (8, 0): 'scanner', (9, 1): 'servers', (10, 0): 'printer'}
+# The steps that need each piece of equipment when they are done in-house, as in app/content.js. app/check.js compares the two lists.
+TOOL_STEPS = {'incubator': '2.1 2.2 2.4', 'hplc': '2.3 2.5 3.1', 'mice': '3.2 4.1 4.2 4.3', 'bioreactor': '5.1 5.3 10.2', 'freezer': '5.2 7.2', 'archive': '6.1 6.2 6.3', 'ecg': '7.1 7.3', 'scanner': '8.1 8.2 9.1', 'servers': '8.3 9.2 9.3', 'printer': '10.1 10.3'}
+TOOL_AT = {(int(x.split('.')[0]), int(x.split('.')[1]) - 1): k for k, v in TOOL_STEPS.items() for x in v.split()}
 
 
 class Broke(Exception):
@@ -148,6 +149,11 @@ class Run:
         work = sum(self.cover[n].values()) / len(S[n]['studyCost'])
         return max(top * o['floorShare'], min(o['max'], top * (1 - o['crew'] * work) + self.risk.get(n, 0)))
 
+    def risk_one(self):
+        seed = B['investors']['seed']
+        work = sum(self.cover[1].values()) / len(S[1]['studyCost'])
+        return max(seed['risk'] * B['risk']['floorShare'], min(B['risk']['max'], seed['risk'] * (1 - seed['crew'] * work) + self.risk.get(2, 0)))
+
     def shy(self, n):
         """The share risk takes off every check."""
         if n < 2:
@@ -168,6 +174,10 @@ class Run:
                                    * (B['ipo']['coldPays'] if self.listed and self.hype < B['ipo']['cold'] else 1))
         k *= 1 - self.shy(stage)
         first = key not in self.done_rounds
+        seed = B['investors']['seed']
+        if n == 1:                                          # in stage 1 risk takes its whole share, and every check is the same
+            c = min(seed['most'], max(seed['least'], seed['full'] * (1 - self.risk_one() / 100)))
+            r = {'min': c, 'max': c + c / B['investors']['share']}
         if first:
             self.done_rounds.add(key)
             self.hype_at.setdefault(stage, self.hype)
@@ -178,7 +188,7 @@ class Run:
         else:
             low = max(v for v in LEVELS if v <= 5 * (n - 1))   # those who are too small for the company have left
             open_ = [v for v in LEVELS if low <= v <= self.score(stage) and v not in self.seats[key]]
-            if not open_ or self.signed[key] >= B['investors']['perStage']:
+            if not open_ or self.signed[key] >= (seed['places'] if n == 1 else B['investors']['perStage']):
                 return False
             self.seats[key].add(open_[-1])
             self.signed[key] += 1
@@ -236,7 +246,7 @@ class Run:
         need = T['need'][stage - 1]
         self.cover[stage][i] = min(1, 1 if team else (T['founder'] + (B['tasks']['big']['points'][stage - 1] if big else 0)) / need)
         tool = TOOL_AT.get((stage, i))
-        if tool and tool not in self.tools:         # an instrument is bought once and kept
+        if tool and not big and tool not in self.tools:         # bought once and kept. An outsourced step does not need it
             base += B['tools'][tool]
             self.tools.add(tool)
         if not rerun and self.r.random() < .35:     # a third of the supported options cost extra
@@ -325,7 +335,7 @@ class Run:
         if x < o['bad'] * k: return 'bad'
         x -= o['bad'] * k
         if o['medium']:                                 # good work can halve the avoidable part, never remove it
-            total = self.risk_now(n)
+            total = self.risk_now(n) * B['risk']['bites']
             self.risk.pop(n, 0)
             if x < total * k: return 'medium'
         return None

@@ -19,23 +19,24 @@ Everybody brings points. A step has work in it, and twice the points take half t
 
 ```text
 time = solo time × work of the stage × 5 / points, never less than 3 seconds
-points = founder 5 + employees, half as much again at what they are good at + contracts
+in-house   = founder 5 + employees, half as much again at what they are good at + AI agents
+outsourced = founder 5 + contracts
 ```
 
-Two steps at the same time share the team. Contracts count only for their own step. "A good team has" on the booking screen is the second column. Nobody has to reach it.
+Every step is done [in-house or outsourced](RISK.md). Two steps in-house at the same time share the team. Contracts count only for their own step. "A good team has" on the booking screen is the second column. Nobody has to reach it.
 
 Points and price of one contract:
 
 | Stage | A good team | Freelancer | AI agent | Firm | Big house | Big ticket |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 5 | 2, $10,000 | 1, $10,000 | 3, $100,000 | 8, $100,000 | 95, $300,000 |
-| 2 | 8 | 3, $20,000 | 2, $10,000 | 5, $100,000 | 12, $150,000 | 150, $500,000 |
-| 3 | 15 | 5, $40,000 | 3, $15,000 | 9, $160,000 | 23, $400,000 | 285, $1,200,000 |
-| 4 | 25 | 9, $70,000 | 5, $25,000 | 15, $400,000 | 38, $1,000,000 | 475, $3,000,000 |
-| 5 | 25 | 9, $70,000 | 5, $25,000 | 15, $400,000 | 38, $1,000,000 | 475, $3,000,000 |
-| 6 | 40 | 14, $100,000 | 7, $40,000 | 24, $800,000 | 60, $2,000,000 | 760, $6,000,000 |
-| 7 | 70 | 25, $200,000 | 12, $80,000 | 42, $2,000,000 | 105, $5,000,000 | 1330, $15,000,000 |
-| 8 | 100 | 35, $300,000 | 17, $120,000 | 60, $6,000,000 | 150, $15,000,000 | 1900, $45,000,000 |
+| 2 | 8 | 3, $40,000 | 2, $10,000 | 5, $100,000 | 12, $150,000 | 150, $500,000 |
+| 3 | 15 | 5, $80,000 | 3, $15,000 | 9, $160,000 | 23, $400,000 | 285, $1,200,000 |
+| 4 | 25 | 9, $150,000 | 5, $25,000 | 15, $400,000 | 38, $1,000,000 | 475, $3,000,000 |
+| 5 | 25 | 9, $150,000 | 5, $25,000 | 15, $400,000 | 38, $1,000,000 | 475, $3,000,000 |
+| 6 | 40 | 14, $200,000 | 7, $40,000 | 24, $800,000 | 60, $2,000,000 | 760, $6,000,000 |
+| 7 | 70 | 25, $300,000 | 12, $80,000 | 42, $2,000,000 | 105, $5,000,000 | 1330, $15,000,000 |
+| 8 | 100 | 35, $400,000 | 17, $120,000 | 60, $6,000,000 | 150, $15,000,000 | 1900, $45,000,000 |
 | 9 | 145 | 50, $500,000 | 25, $200,000 | 87, $20,000,000 | 218, $50,000,000 | 2750, $80,000,000 |
 | 10 | 145 | 50, $500,000 | 25, $200,000 | 87, $20,000,000 | 218, $50,000,000 | 2750, $80,000,000 |
 
