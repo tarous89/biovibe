@@ -469,6 +469,16 @@ The owner pitched to two investors and got the same game twice. They asked for d
 | Repaired in the pressure test | A tap that was still meant for the game could press “One question left” or an answer, which costs money: both pages now wait a moment. A very quick tap could fail in “Hold and never let go” and two others. “Exact change” and “Nine times yes” could fail on a tap right after the last round. After turning the phone, touches in all games drawn on a canvas landed in the wrong place |
 | Which games are best | Drop rate, playing on and stars for each game with a verdict from 30 times shown, see [ANALYTICS](ANALYTICS.md#the-game-trial) |
 
+## Less text, 26 December 2026
+
+| Topic | Decision |
+| --- | --- |
+| Why | The owner felt there is too much text and likes the “In real life” lines. Half of the result cards were open long enough for the title and the joke, one in nine long enough for everything |
+| Decisions | Owner: intro behind an “i”, one short line per option, the price as a tag, a different icon for each option, on the right. No phone icons: asking somebody opens under the option that is picked |
+| Result card | Owner: verdict and joke become one text, so that only “In real life” stays as an additional note |
+| Running task | Owner: the button “Do your part” is outdated, the ways to go faster are right. Built with the new resources, not here |
+| Release | The owner said on 26 December: release, after a test merge showed that nothing is lost when the new resources follow. Live as full-v27: compare decisions and result cards before and after it |
+
 ## Must have, cut the risk, save time, 26 December 2026
 
 The owner looked at three sketches and picked the simple list. It replaces the two ways "in-house" and "outsourced" of the same morning.
