@@ -46,7 +46,7 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 
 | Tab | Shows |
 | --- | --- |
-| Overview | Visitors, companies, sign-ups, time played, who came back, approvals, sales, sources, campaigns and devices, per day |
+| Overview | Visitors, companies, sign-ups, time played, who came back, approvals, sales, sources, countries, campaigns and devices, per day |
 | Drop-out | Every founding screen and all 34 steps: who got there, who finished, who is there now and who left |
 | Choices | Every option with how often it was taken and what it led to, plus the opening choices and endings |
 | Investors | Every button on the investor page, where players came from with which score, and every investor: who saw, tapped, convinced and could not reach them |
@@ -57,6 +57,8 @@ Every event carries company, drug, stage, cash, hype, release and experiment arm
 **It does not slow the game.** The browser collects events and sends them every six seconds in the background. The dashboard reads through its own single connection, keeps each answer for a minute, and a query that takes too long is stopped.
 
 **What it leaves out.** Players are numbers, companies are drug codes. No names, addresses, X profiles, IP addresses or post texts.
+
+**Countries.** Since 26 December 2026 every visit keeps its country, two letters in `visit.country`, taken from the header Cloudflare puts on each request (`cf-ipcountry`). A person is based where most of their visits came from. Without a known country it stays empty. There is no city and no address, and a VPN shows its own country. In insights.sql: `countries`.
 
 ## Campaign links
 

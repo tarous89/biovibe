@@ -76,7 +76,7 @@ async function route(q, r) {
   switch (at) {
     case '/v1/companies': { limit(q, 'found', 40, 3600); let id = pid, head = {}; if (!id) { id = await P.newPlayer(); head = { 'set-cookie': cookie(q, 'bv', await P.newSession(id)) }; } const company = await P.found(id, b); return json(r, 201, { company, x: !pid && tracked(q) ? pixel.founded(q, ip(q), b, HOME || `http://${q.headers.host}`) : undefined }, head); }
     case '/v1/commands': return json(r, 200, await P.commands(who(), b, tools, await gate()));
-    case '/v1/events': await P.events(pid, b); return json(r, 200, {});
+    case '/v1/events': await P.events(pid, b, q.headers['cf-ipcountry']); return json(r, 200, {});
     case '/v1/cards': { limit(q, 'share', 60, 600); const code = await P.share(who(), b); return json(r, 200, { code, url: `${HOME || 'http://' + q.headers.host}/c/${code}`, image: `/cards/${code}.png`, tall: `/cards/${code}-tall.png` }); }
     case '/v1/landscape': limit(q, 'land', 60, 600); await Land.set(who(), b); return json(r, 200, {});
     case '/v1/standings': limit(q, 'rank', 20, 600); await P.publish(who(), b, auth.ways.length > 0); return json(r, 200, {});

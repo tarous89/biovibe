@@ -354,6 +354,10 @@ The owner asked for a list of ten companies for each exact disease, drawn like t
 | Terms | The terms and the privacy page changed in the same release. Players from before read about it first and can stay out with one tap. |
 | Not in it | Moving companies of the game, messages about rivals, buying a drug from another player. |
 
+## Where players are based, 26 December 2026
+
+The owner wants to know where each player is based. Every visit now keeps its country, estimated from the connection: no city, no address, no question to the player. The dashboard shows it in the overview, in the player list and per visit. The privacy page says so. Visits before this have no country.
+
 ## Raising money without rounds, 26 December 2026
 
 Asked by the owner: "in reality you can raise as many times as you want and ipo at any point. this is usually driven by combination of hype and evidence". Drawn four times, agreed on 25 December 2026. Rules: [ECONOMY](ECONOMY.md#fundraising).
