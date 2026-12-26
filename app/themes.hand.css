@@ -21,3 +21,5 @@ body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/2
 .night .lock1,.night .v-fund .done .item:disabled{background:#1a2740;border-color:#3a4c6e;--text:#c3d0e6;--soft:#97a8c4;--green:#5fd39a;--dim: ;color:var(--text)}.night .score u{border-left-color:#eaf2ff}
 /* Google's logo has to stand on white */
 .night .btn.gb{background:#fff;--text:#172e47;color:#1f1f1f}
+/* the park without the garage */
+.night .scene.moved{background-image:radial-gradient(circle at 50% 40%,#ffbe5566,#ffbe5500 30%),linear-gradient(#0a1240b3,#0c1848a6),url(assets/park.webp)}

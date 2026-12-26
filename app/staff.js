@@ -68,6 +68,17 @@
     ['ximena', 'Ximena', 'Data scientist', 8, 2800, 6, ['8.3', '9.2', '9.3'], 'I trained a model on your meetings. It fell asleep.', 'My model recommended somebody else. I trained it on you.', 'The model saw this coming. It did not want to say anything.']
   ].map(([id, name, type, from, wage, pts, good, line, no, fired], k) => ({ id, name, type, from, wage, pts, face: 107 + k, kind: wage >= 2200 ? 'expert' : 'team', good, line, no, fired, idle: C.idles[k % C.idles.length], joined: C.arrivals[k % C.arrivals.length] })));
 
+  // Where everybody sits once the company has a building: id, name, the line on the wall, who. You sit in the front office.
+  C.rooms = [
+    ['front', 'Front office', 'The plan is on the wall. It is last year’s plan.', 'you fern mia tomasz theo caspar'],
+    ['lab', 'Discovery lab', 'Something is growing. It is meant to.', 'enzo hania weiss obi mo bao petra hiro sasha ines kofi bea luca noor'],
+    ['mice', 'Animal studies', 'The mice are on a schedule. So is everybody else.', 'halloran greta yuki ike wanda'],
+    ['plant', 'Manufacturing', 'Please do not lean on the tank.', 'ingrid ravi anton salome linnea boris uma felix'],
+    ['clinic', 'Clinical trials', 'The waiting room has three chairs and one magazine.', 'zofia moreau lotte emil carmen aisha piotr mei oskar rosa anika gideon'],
+    ['data', 'Data and statistics', 'Nobody here may tell you how it is going.', 'priya dev jonas leila hugo harvard vera ximena'],
+    ['legal', 'Regulatory and legal', 'Quiet, please. Somebody is reading.', 'gwen ozan olga nadia simon dario tilda bruno']
+  ].map(([id, name, line, who]) => ({ id, name, line, who: who.split(' ') }));
+
   // Firms and machines work on one task at a time.
   for (const id of ['sen', 'jan', 'wells', 'whisker', 'bucket', 'globalish', 'value']) m[id].firm = true;
   C.crew.splice(C.crew.indexOf(m.agi), 1); on('lin', { type: 'Freelance trial doctor' }); on('marta', { type: 'Freelance patent attorney' }); on('pilar', { type: 'Freelance animal expert' }); on('agnes', { type: 'Freelance head nurse' }); on('violet', { type: 'Freelance, former regulator' });

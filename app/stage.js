@@ -231,19 +231,21 @@ const Stage = (() => {
   }
   let cur = 0; const calm = () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches, PEAK = { desk: 2.5, rope: 5, podcast: 1, beach: 4.6, cross: 4.4, invoice: 3.4, curve: 5.6, boards: 3.6, quadrant: 4.6, sit: 3, nda: 4.8, snail: 7.6, logo: 5, mom: 3.4, scope: 3, band: 1, cite: 3.8, check: 4.5, door: 3.4, chair: 3, appendix: 3.8, tumble: 4.6, kevin: 3, pipette: 4.4, trophy: 3, detective: 5, cards: 4, horn: 4.8, phonecheck: 5, closed: 2.6, date: 1, copier: 3.6, dock: 2.4 };
   function draw(ctx, name, t, o) { g = ctx; g.imageSmoothingEnabled = false; g.save(); g.clearRect(0, 0, W, H); const c = name.indexOf(':'), key = c < 0 ? name : name.slice(0, c), a = c < 0 ? [] : name.slice(c + 1).split('~'); (S[key] || S.think)(t, { who: 0, ...o }, a); g.restore(); }
+  const view1 = (ctx, n, t, w, h, o = {}) => { g = ctx; g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h); V[n](t, o, w, h); };
   const peak = n => PEAK[n.split(':')[0]] || 1;
   // One head on somebody else’s canvas, for the small games
   const head = (c, i, f, x, y, z) => { const im = i < 29 ? sheet : more; if (im.width) c.drawImage(im, f * N, (i < 29 ? i : i - 29) * N, N, N, x, y, z, z); };
   // app/gags.js adds its scenes here
-  function add(make, peaks, pics) { if (pics) Object.assign(P, pics({ font, R, B, O, L, at, T, bob, icon, INK, sin, fl, ctx: () => g })); Object.assign(S, make({ ctx: () => g, font, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
+  const V = {}; // pictures of any size: the buildings in the park and the walls of the rooms
+  function add(make, peaks, pics, views) { if (views) Object.assign(V, views({ font, R, B, O, L, at, T, bob, icon, steam, mug, INK, sin, fl, ctx: () => g })); if (pics) Object.assign(P, pics({ font, R, B, O, L, at, T, bob, icon, INK, sin, fl, ctx: () => g })); Object.assign(S, make({ ctx: () => g, font, R, B, O, L, at, T, tag, say, A, talk, wink, bob, icon, mug, steam, paper, desk, front, rain, conf, poof, bang, ph, soft, drop, bounce, sets, W, H, INK, sin, fl, clamp })); Object.assign(PEAK, peaks); }
   const starts = {}; // a scene that is drawn again keeps its place in the joke
   function tick(ms) { requestAnimationFrame(tick); if (ms - cur < 66 || document.hidden) return; paint(ms); }
   function paint(ms) {
     cur = ms; const t = ms / 1000, still = calm();
-    for (let el of document.querySelectorAll('canvas[data-f],canvas[data-s],canvas[data-p],canvas[data-pic]')) {
+    for (let el of document.querySelectorAll('canvas[data-f],canvas[data-s],canvas[data-p],canvas[data-pic],canvas[data-v]')) {
       if (!el.isConnected || !el.offsetWidth) continue; if (el._bad || still && el.dataset.done === (el.dataset.s || 'x') + (el.dataset.o || '')) continue; const D = el.dataset, shown = el; try {
       if (D.s) { let o = {}; if (el._o !== D.o) { el._o = D.o; el._v = JSON.parse(D.o || '{}'); } o = el._v; if (el._s !== D.s) { const b = starts[D.s]; el._s = D.s; el._t = b && t - b.last < .4 ? b.t : t; } starts[D.s] = { t: el._t, last: t }; draw(el.getContext('2d'), D.s, still ? peak(D.s) : t - el._t, o); }
-      else if (D.f) faceAt(el, still ? .5 : t, !still && !!el.closest(':hover,.sel,[aria-pressed=true],.picked,.live') && !el.closest(':disabled')); else if (D.p) pawnAt(el, still ? 0 : t);
+      else if (D.f) faceAt(el, still ? .5 : t, !still && !!el.closest(':hover,.sel,[aria-pressed=true],.picked,.live') && !el.closest(':disabled')); else if (D.p) pawnAt(el, still ? 0 : t); else if (D.v) view1(el.getContext('2d'), D.v, still ? 0 : t, el.width, el.height, JSON.parse(D.o || '{}'));
       else { g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 40, 40); const live = !still && el.closest(':hover,.sel,[aria-pressed=true],.picked,.live'); at(20, 20, live ? sin(t * 8) * .12 : 0, () => P[D.pic](live ? t : 0), live ? 1.1 : 1); }
       if (still && sheet.complete) D.done = (D.s || 'x') + (D.o || ''); } catch (e) { shown._bad = 1; setTimeout(() => { throw e; }); } // report once, keep the rest moving
     }
@@ -257,6 +259,7 @@ const Stage = (() => {
     room: n => `assets/${n}.webp`, // the room behind a small game
     scene: (n, o = {}) => `<canvas class="scenec" data-s="${esc(n)}" data-o="${attr(o)}" width="128" height="160"></canvas>`,
     pic: (n, z = 64) => `<canvas class="picc" data-pic="${n}" width="40" height="40" style="--z:${z}px"></canvas>`,
+    view: (n, w, h, o = {}, cls = '') => `<canvas class="viewc ${cls}" data-v="${n}" data-o="${attr(o)}" width="${w}" height="${h}"></canvas>`, view1, get views() { return Object.keys(V); },
     set(el, n, o) { if (!el) return; el.dataset.o = JSON.stringify(o); el.dataset.s = n; },
     async still(n, o, t) { await Promise.all([sheet, more, ...Object.values(rooms)].map(i => i.decode?.().catch(() => {}))); const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), n, t ?? peak(n), o); return c; }, add, peak, head,
     get pics() { return Object.keys(P); }, pic1(ctx, n, t) { g = ctx; P[n](t); }, flush: () => paint(performance.now()), get names() { return Object.keys(S); }, tint, draw, PEAK

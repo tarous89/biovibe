@@ -310,16 +310,22 @@ body.night{background:#7cc85a radial-gradient(#6ab84a 2px,transparent 2px) 0 0/2
 .night .pipe span.in{color:var(--ink)}
 .night .chart .gone u:after{background:#c9c3b0;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .grantsum{color:var(--green)}
-.night .bldg{background:#c98a52;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
-.night .b-house{background:#5d86c4;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
-.night .b-campus{background:#7a66b0}
-.night .bldg .roof{background:#8a5a30}
-.night .b-house .roof{background:#3f5f94}
-.night .b-campus .roof{background:#54438a}
-.night .bldg .floor{background:linear-gradient(#ffe9b0 0 74%,#d9b06c 74%);--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
-.night .b-house .floor{background:linear-gradient(#e4f3ff 0 74%,#9db4cc 74%);--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
-.night .b-campus .floor{background:linear-gradient(#efe8ff 0 74%,#b5a5dc 74%);--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .plusn{background:var(--ink);color:#fff}
+.night .tower{background:var(--ink)}
+.night .tower .roof{background:#3f74d1}
+.night .b-house .roof{background:#6f9bdc;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .b-campus .roof{background:#9a86d8;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .dept{background:#e9c48a;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--link)}
+.night .dept p{color:var(--text)}
+.night .dname{background:#172e47;color:#fff}
+.night .dname b{color:#fff}
+.night .dname small{color:#ffe58a}
+.night .r-lab{background:#b9dcf2;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .r-mice{background:#c5e3a8;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .r-plant{background:#b4c1d6;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .r-clinic{background:#a9e0cb;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .r-data{background:#c9bcf0;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
+.night .r-legal{background:#dcb98c;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .effort{background:#2b3d5f;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: ;color:var(--text)}
 .night .effort i{background:#ffb13b;--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial;color:var(--text)}
 .night .effort i.ok{background:#4cc38a}
@@ -347,3 +353,5 @@ body.night{background:#0a1120 radial-gradient(#131d33 2px,transparent 2px) 0 0/2
 .night .lock1,.night .v-fund .done .item:disabled{background:#1a2740;border-color:#3a4c6e;--text:#c3d0e6;--soft:#97a8c4;--green:#5fd39a;--dim: ;color:var(--text)}.night .score u{border-left-color:#eaf2ff}
 /* Google's logo has to stand on white */
 .night .btn.gb{background:#fff;--text:#172e47;color:#1f1f1f}
+/* the park without the garage */
+.night .scene.moved{background-image:radial-gradient(circle at 50% 40%,#ffbe5566,#ffbe5500 30%),linear-gradient(#0a1240b3,#0c1848a6),url(assets/park.webp)}
