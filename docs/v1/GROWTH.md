@@ -413,7 +413,36 @@ Five hours after the start, 18:22 UTC. Measure: cost per company.
 
 | Decision by the owner | Outcome |
 | --- | --- |
-| Swap the light ad? | Asked, open |
+| Leave the ads as they are, 26 December 2026 | Unchanged |
+
+**Messages on the start page**, visitors from the two Pixel ads, one of four at random:
+
+| Message | Visitors | Companies | Finished stage 1 |
+| --- | --- | --- | --- |
+| viagra | 179 | 12 | 6 |
+| joke | 191 | 10 | 4 |
+| startup | 189 | 8 | 1 |
+| garage | 199 | 7 | 4 |
+
+The order may still be chance. People over 45 click two to three times as often as people under 35, but X does not say who founds a company by age or country.
+
+### 21. Which countries found companies? 26 December 2026
+
+**Why.** The ads ran in ten countries and most views went where they are cheapest. Nobody could say where the founders come from.
+
+| Group | Countries |
+| --- | --- |
+| US | United States, half of the budget |
+| UK and others | United Kingdom, Ireland, Switzerland |
+| Central and North Europe | Germany, Netherlands, Belgium, Denmark, Sweden, Norway |
+
+**The same in every group:** people over 18, English, interest in biotech, the light and the dark ad together. Poland and the keyword "bio" are out. Each group has its own link, so companies are counted per group and the game records no country.
+
+**Metric and goal.** Cost per company in each group, compared at about 10 companies a group, or earlier when a group spends three times the average without one. Also watched: stages finished, and whether X still shows the dark ad enough.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Compare three groups of countries, 26 December 2026 | Starts at 08:00 UTC, when the two earlier groups end |
 
 ## Ideas for later
 
