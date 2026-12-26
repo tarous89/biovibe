@@ -271,10 +271,11 @@ class Run:
             # the game blocks optional spending that would eat the stage's own costs
             need = 1.15 * self.city * (sum(s['studyCost']) + (sum(S[5]['studyCost']) if n == 4 else 0))
             for cost, hype in s['reports']:
-                if self.cash < cost and self.cash + to_come - cost > need:
-                    self.raise_money(n)
+                wants = self.r.random() < self.p['reports']
+                if wants and self.cash < cost * 1.5:        # like app/bot.js: whoever wants a report and is short asks everybody at once, while the risk is still high
+                    self.raise_all(n)
                     to_come = 0
-                if self.r.random() < self.p['reports'] and self.cash >= cost and self.cash + to_come - cost > need:
+                if wants and self.cash >= cost and self.cash + to_come - cost > need:
                     self.cash -= cost
                     ok = self.r.random() < self.p['quiz']
                     self.move(n, B['moves']['reportOk' if ok else 'reportRough'])

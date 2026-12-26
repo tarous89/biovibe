@@ -429,3 +429,18 @@ Ours, not the owner's: the limit of 31 employees for the headquarters, two weeks
 4. **Sign-in** with X, Google and email in `server/auth.js`. Built.
 5. **Store** with Stripe in `server/store.js`, and the second board.
 6. **Tools to change texts and numbers without a release**, experiments and alerts.
+
+## Review of the small games, 26 December 2026
+
+The owner felt that some games have bugs, and asked to find out where players drop, to try many games at all stages and to keep only the best. All 42 were played by a robot as different kinds of player, and the records of 60 real players were read.
+
+| Found | Done |
+| --- | --- |
+| Since the helpers of 25 December the jobs 1.3 to 1.5 often end before their game does: 25 of 39 plays. The time won was lost | The time won now shortens the next job, in any stage, once (`ahead` in the engine). “The waiting room” and “Freedom to operate” are shorter |
+| “Six hospitals”: a finger that cut a corner lost the truck | The truck follows |
+| “Disease dating”: “I have seen enough” was partly below the edge on most phones, and nobody learned why they got one star | It fits from 640 pixels on. At the end the game says which question counted |
+| “Legal is typing”: 12 of 23 got one star without seeing what was wrong | The last page crosses out the false words and shows the true ones |
+| “The fine print” gave two stars for doing nothing. “The missing page” could swallow a gap. “The right price” was unclear when far too low. “Turn the dial” needed a very exact stop. “The source” could show a negative total | Repaired |
+| Each step had one game, so most games had no players | The game trial, see [ANALYTICS](ANALYTICS.md#the-game-trial) |
+| No record of Start or of leaving on the card | Recorded. The owner chose on 26 December not to ask players whether a game was fun |
+

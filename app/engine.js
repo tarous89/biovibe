@@ -148,7 +148,8 @@ const Engine = ((C, B, EV) => {
   const loose = s => { if (s && !s.loose) { for (const r of Object.values(s.rounds || {})) { const had = (r.seats || []).map((x, i) => x && { ...x, ...(i ? {} : { lead: 1 }), old: 1 }).filter(Boolean); r.seats = [...Array(INV.length).fill(null), ...had]; r.k ??= 1; delete r.closed; delete r.total; } if (s.paid) s.paidR = s.paid / PART; s.loose = 1; } return s; };
   const renamed = s => { for (const b of s?.books || []) if (b[0] === 'Foundation for Unlikely Medicines') b[0] = GIVER; return s; };
   // A company from before instruments were for sale owns those of the stages it has reached.
-  const equipped = s => { if (s && !s.tools) s.tools = Object.fromEntries(C.instruments.filter(t => t.n <= Math.max(s.peak || 1, ...Object.keys(s.st || {}))).map(t => [t.id, 1])); return s; };
+  // For an hour on that day the bonus of a small game shared its field with the stage the stock market has paid for.
+  const equipped = s => { if (s?.ahead < 1) { s.early = s.ahead; delete s.ahead; } if (s && !s.tools) s.tools = Object.fromEntries(C.instruments.filter(t => t.n <= Math.max(s.peak || 1, ...Object.keys(s.st || {}))).map(t => [t.id, 1])); return s; };
   const UNIT = 100, upgrade = s => {
     if (!s || s.unit === UNIT) return equipped(renamed(loose(named(hourly(s))))); const up = (o, ...keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number') o[k] *= UNIT; };
     up(s, 'cash', 'paid'); s.books.forEach(b => up(b, 1)); s.feed.forEach(f => up(f, 'cash', 'total', 'sum')); (s.closet || []).forEach(c => up(c, 'gift')); Object.values(s.crew || {}).forEach(c => up(c, 'paid'));
@@ -285,7 +286,7 @@ const Engine = ((C, B, EV) => {
     const on = team(s, n, i, with_), st = s.st[n], quick = steps(s, n)[i].fast && known(s, steps(s, n)[i].fast) ? C.play.asked : 1, p = st.played[i], done = p === undefined || st.redo ? 0 : C.play.cut[p], out = outside(with_), pts = power(s, n, i, on, out), agents = on.filter(id => member(id)?.kind === 'agent').length;
     const calm = !out && staff(s).some(id => fitsStep(n, i, id)) || on.some(id => ['solo', 'firm', 'house'].includes(kindOf(id)));
     return {
-      seconds: Math.max(T.minSeconds, Math.round(ST(n).seconds[i] * lite(s, n) * quick * T.work[n - 1] * T.founder / pts * (1 - done))), on, out, points: pts, need: T.need[n - 1],
+      seconds: Math.max(T.minSeconds, Math.round(ST(n).seconds[i] * lite(s, n) * quick * T.work[n - 1] * T.founder / pts * (1 - done) * (1 - (s.early || 0)))), on, out, points: pts, need: T.need[n - 1],
       study: study(s, n, i, !st.redo && funded(s, n, i, choice)), fee: sum(on.map(id => price(s, n, i, id))), risk: Math.round((T.mishap.base + T.mishap.agent * agents) * (calm ? C.play.calm : 1))
     };
   }
@@ -308,7 +309,7 @@ const Engine = ((C, B, EV) => {
     const q = quote(s, n, choice, ids), cost = q.study + q.fee; need(cost <= purse(s), 'Not enough cash.');
     need(cost <= modest(s, n, i) || purse(s) - cost >= reserve(s, n) - coming(s), 'That would leave the rest of the stage unpaid.');
     const t = lacks(s, n, i); need(!t || outside(q.on), t && `This step needs ${t.a}.`); need(!q.out || !ids.some(x => kindOf(x) === 'agent'), 'AI agents work with your own team.');
-    if (closes(s, n)) unasked(s, now, n);
+    if (closes(s, n)) unasked(s, now, n); delete s.early;
     if (n === 1 && i === 0) s.drug.tgt = ABC.indexOf(choice); if (n === 1 && i === 1) { s.drug.ind = ABC.indexOf(choice); }
     if (q.study) add(s, `${id} study cost`, -q.study);
     (st.cov ||= [])[i] = Math.round(100 * Math.min(1, q.points / T.need[n - 1])) / 100;
@@ -346,10 +347,11 @@ const Engine = ((C, B, EV) => {
   }
   // The player's own part of a job. A good hand saves time and can win a wildcard. It never changes the science.
   function play(s, now, n, i, stars) {
-    const st = s.st[n]; need(st && (!st.done && i === st.i || justOver(s, now) && (i === st.i || i === st.i - 1)), 'That step is over.'); if (st.played[i] !== undefined) return { saved: 0, wild: null, out: [] };
-    stars = clamp(Math.round(+stars) || 0, 0, 3); st.played[i] = stars; if (stars === 3) s.gold++; let saved = 0; const j = s.jobs[n];
-    if (j && j.i === i) { saved = Math.round(Math.min(Math.max(0, j.due - now), j.total * 1000 * C.play.cut[stars])); j.due -= saved; j.total -= saved / 1000; }
-    return { saved, wild: stars === 3 ? wild(s) : null, out: stars < 3 ? [] : [n === 1 && i === 4 && badge(s, now, 'steady'), s.gold > 4 && badge(s, now, 'golden_hands')].filter(Boolean) };
+    const st = s.st[n]; need(st && (!st.done && i === st.i || justOver(s, now) && (i === st.i || i === st.i - 1)), 'That step is over.'); if (st.played[i] !== undefined) return { saved: 0, ahead: 0, wild: null, out: [] };
+    stars = clamp(Math.round(+stars) || 0, 0, 3); st.played[i] = stars; if (stars === 3) s.gold++; let saved = 0; const j = s.jobs[n], cut = C.play.cut[stars], over = st.done || i < st.i;
+    if (j && j.i === i) { saved = Math.round(Math.min(Math.max(0, j.due - now), j.total * 1000 * cut)); j.due -= saved; j.total -= saved / 1000; }
+    else if (over) s.early = Math.max(s.early || 0, cut); // the work was done before the game was: the next job in any stage is that much shorter
+    return { saved, ahead: j && j.i === i ? 0 : cut, wild: stars === 3 ? wild(s) : null, out: stars < 3 ? [] : [n === 1 && i === 4 && badge(s, now, 'steady'), s.gold > 4 && badge(s, now, 'golden_hands')].filter(Boolean) };
   }
 
   /* ---------- time ---------- */
@@ -458,7 +460,7 @@ const Engine = ((C, B, EV) => {
     s.old.push({ no: s.drug.no, name: drugName(s), end: how, stage: n, tgt: s.drug.tgt, ind: s.drug.ind, year: Math.round(s.month / 12), from: Math.round(s.drug.month / 12), key });
     for (const k of Object.keys(s.badges)) if (/^stage_[2-9]$/.test(k)) s.badges[k].lost = true;
     s.limbo = { how, stage: n, restart: how === 'sold' ? B.sale.restartStage : B.setbacks.kill.restartStage, idea: !!event[key]?.idea };
-    s.jobs = {}; s.st = {}; delete s.grant; delete s.ahead; s.closet = []; s.causes = {}; s.rounds = {};
+    s.jobs = {}; s.st = {}; delete s.grant; delete s.early; delete s.ahead; s.closet = []; s.causes = {}; s.rounds = {};
   }
   // After a dead or sold drug: three new ideas for the same technology, and the backup if there is one.
   function ideas(s) {

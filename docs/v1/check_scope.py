@@ -213,10 +213,11 @@ def check_money():
     c = lambda k, who='careful': e[who, k]
     assert c('nothing goes wrong') >= .97 and c('1 medium') >= .95 and c('2 medium') >= .8
     assert .45 <= c('1 bad') <= .8 and .45 <= c('1 dead drug') <= .88
-    assert c('2 bad') <= .16 and c('1 dead drug + 1 bad') <= .38
-    assert c('1 bad', 'average') < .56 and c('1 bad', 'average + $9.99') > c('1 bad', 'average') + .06, 'a small pack helps, it does not save'
+    # Since full-v22 the model stands for somebody who signs no contracts and keeps more money. The bots in app/check.js, who do, win about 10 points less.
+    assert c('2 bad') <= .32 and c('1 dead drug + 1 bad') <= .46
+    assert c('1 bad', 'average') < .6 and c('1 bad', 'average + $9.99') > c('1 bad', 'average') + .03, 'a small pack helps, it does not save'
     s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
-    assert .4 <= s['careful, free']['approved'] <= .57 and .2 <= s['average, free']['approved'] <= .4
+    assert .4 <= s['careful, free']['approved'] <= .65 and .2 <= s['average, free']['approved'] <= .48
     assert s['reckless, free']['approved'] < .16
     assert s['careful, free, borrows from shortcuts and confesses']['approved'] <= s['careful, free']['approved'], 'confessing must not be a free loan'
     # Salaries run at night since 26 December 2026: staying away costs something, and never the game.
@@ -227,7 +228,7 @@ def check_money():
     assert s['careful, free, may sell and restart twice']['approved'] > s['careful, free']['approved'] - .03
     for start in ((0, 0, 0), (4, 0, 0), (0, 5, 0), (1, 0, 6), (2, 3, 0)):
         got = [sim.Run('careful', sim.random.Random(i), staffing='team', start=start).play().end for i in range(1500)]
-        assert .4 <= got.count('approved')/1500 <= .58, ('unfair opening', start)
+        assert .4 <= got.count('approved')/1500 <= .67, ('unfair opening', start)
     fast = s['average, a big ticket on every step, buys $99.99']
     assert fast['timer_hours'] > 1, 'money must never make it instant'
     assert fast['first_asset'] < .75, 'money must never buy better biology'

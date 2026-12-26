@@ -492,6 +492,30 @@ The two Pixel ads, 25 December 13:18 UTC to 26 December 01:00 UTC.
 
 **Suggested.** Take the tour out of the first minute: after the first card the player goes straight to the first job, and each tab explains itself in one line when it is first opened. Measure: players who finish the first small game, 34 of 45 since the tour. Goal: 90%, judged after 40 new companies. Waiting for the owner.
 
+### 24. The look of the ad makes no difference, 26 December 2026
+
+09:22 UTC, 60 players. This is the final reading of the light and dark ads, which ended at 07:00 UTC. Measure: cost per company.
+
+| Look of the ad | Page loads | Companies |
+| --- | --- | --- |
+| Pixel, dark | 339 | 23 |
+| Pixel, light | 604 | 25 |
+
+- **A tie.** Both looks had almost the same budget and brought almost the same number of companies. Dark visitors found a company more often, light visitors cost less, and the two cancel out. The early lead of dark in entries 19 and 20 did not hold.
+- **The four messages are close too:** Viagra 15 companies of 230 loads, garage 12 of 248, startup 11 of 236, joke 10 of 229. That can be chance.
+- **The start page repair of entry 22 shows no gain so far.** Before it 38 of 732 loads founded a company, since then 10 of 211. About 430 loads are needed to judge.
+- 28 of the 60 finished stage 1 and 8 finished stage 2. 12.4 hours played. Packs: 12 opened them, 2 tapped one, nobody tapped Pay. Theme: 2 changed it.
+
+**Suggested.** Change nothing in the ads. The country comparison starts at 13:00 UTC with both looks in every group, and is judged at about 10 companies a group.
+
+### 25. Trial of the small games, 26 December 2026
+
+**Known.** Players rarely quit inside a small game: per minute they leave for good about ten times less often than elsewhere. Of 42 games 16 had never been played by a real player.
+
+**Changed.** With full-v21 two or three games share each step from 1.3 to 3.3, by chance per company. Nine faults are repaired, and time won in a game always counts.
+
+**Metric.** Drop rate per game against the other games of the same step, from 30 times shown. Rules: [ANALYTICS](ANALYTICS.md#the-game-trial).
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

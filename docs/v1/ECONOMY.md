@@ -138,17 +138,17 @@ With 100 companies a difference of less than 14 points can be chance. The last p
 
 | Player | Approved | Waiting | Days |
 | --- | ---: | ---: | ---: |
-| Careful, free | 62% | 16 h | 1.2 |
-| Average, free | 45% | 16 h | 3 |
+| Careful, free | 61% | 16 h | 1.2 |
+| Average, free | 43% | 16 h | 3 |
 | Reckless, free | 14% | 19 h | 3.2 |
-| Careful, checks a few times a day | 56% | 16 h | 6.6 |
+| Careful, checks a few times a day | 55% | 16 h | 6.6 |
 | Careful, takes every shortcut and confesses in time | 49% | 19 h | 1.4 |
 | Careful, sells and restarts up to twice | 66% | 16 h | 1.3 |
-| Average, sells and restarts up to twice | 53% | 17 h | 3.1 |
-| Average, may buy one $9.99 pack when broke | 49% | 17 h | 3 |
-| Average, may buy three $9.99 packs when broke | 57% | 17 h | 3.1 |
-| Careful, hires nobody | 4% | 278 h | 13 |
-| Average, hires nobody | 3% | 287 h | 16 |
+| Average, sells and restarts up to twice | 52% | 17 h | 3.1 |
+| Average, may buy one $9.99 pack when broke | 48% | 17 h | 3 |
+| Average, may buy three $9.99 packs when broke | 56% | 17 h | 3.1 |
+| Careful, hires nobody | 4% | 277 h | 13 |
+| Average, hires nobody | 3% | 288 h | 16 |
 
 What one bad event does, with the number of setbacks fixed in advance (750 runs each):
 
@@ -158,11 +158,11 @@ What one bad event does, with the number of setbacks fixed in advance (750 runs 
 | 1 medium | 100% | 100% | 100% |
 | 2 medium | 100% | 100% | 100% |
 | 3 medium | 100% | 99% | 100% |
-| 1 bad | 71% | 53% | 60% |
-| 1 bad and 1 medium | 71% | 52% | 62% |
-| 2 bad | 28% | 9% | 24% |
-| 1 dead drug | 83% | 68% | 69% |
-| 1 dead drug and 1 bad | 44% | 27% | 30% |
+| 1 bad | 71% | 54% | 60% |
+| 1 bad and 1 medium | 70% | 51% | 60% |
+| 2 bad | 26% | 9% | 23% |
+| 1 dead drug | 83% | 68% | 70% |
+| 1 dead drug and 1 bad | 41% | 26% | 28% |
 
 **It gets harder on purpose, a little at every stage.** A choice the evidence does not support costs 8 points of risk in stages 1 and 2 and 18 in stages 9 and 10. Money covers less of each stage, step by step from 3.25 to 1.40 times the work.
 
