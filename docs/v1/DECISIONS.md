@@ -294,7 +294,7 @@ This replaces every earlier line on this page about “Your eyes”, “From abo
 
 ## Who looks at the packs, 25 December 2026
 
-The owner wants to see who checks the packs, when, and which pack they tap before going to Stripe. Opening the store, the pack and the order were recorded already. New: the tap on Pay with what stopped it, a payment page that did not open, and coming back from it. The dashboard has a Store page. The two test players from the first days, 1002 and 1011, are now left out like our own games. Nothing changes for the player.
+The owner wants to see who checks the packs, when, and which pack they tap before going to Stripe. Opening the store, the pack and the order were recorded already. New: the tap on Pay with what stopped it, a payment page that did not open, and coming back from it. The dashboard has a Store page. The two test players from the first days, 1002 and 1011, are now left out like our own games. Nothing changes for the player. Player 1065, the owner trying the sign-up with Google on 26 December 2026, is left out too.
 ## Shorter waits and always something to do, 25 December 2026
 
 Asked by the owner after the analysis of why players stop: 10 of 12 funded players stopped during a wait, with $0.8M to $6.5M in the bank.

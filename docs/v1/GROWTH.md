@@ -394,6 +394,27 @@ Five hours after the start, 18:22 UTC. Measure: cost per company.
 
 **Suggested.** When the changes that are being built now are live, keep the game as it is for about 30 new companies. Without that no version gets enough players to be judged.
 
+### 20. Companies get rarer, 26 December 2026
+
+00:22 UTC. Measure: cost per company, both Pixel ads on the same budget.
+
+| Ad | Visitors | Companies |
+| --- | --- | --- |
+| Pixel, dark | 281 | 22 |
+| Pixel, light | 474 | 15 |
+
+- **The cost per company has clearly risen** since the first five hours. 8 more people founded a company since 21:22 UTC: 5 from the dark ad, 2 from the light one, 1 from Google.
+- **Dark visitors still found more than twice as often**, 8% against 3%.
+- **Playing time looks better again:** 6 minutes in the middle for the last 8, after 2.5 for the 12 before. 8 people are too few to call it a recovery.
+- 16 of the 39 finished stage 1 and 4 finished stage 2.
+- The packs: 12 of 49 founders opened them, 2 tapped one, nobody tapped Pay. One more visitor changed the theme, to dark.
+
+**Suggested.** Stop the light ad and give its budget to a copy of the dark one that X aims at founding a company. This was put aside as long as the cost was low.
+
+| Decision by the owner | Outcome |
+| --- | --- |
+| Swap the light ad? | Asked, open |
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

@@ -15,8 +15,8 @@ function open(pin, addr) {
 /* ---------- the questions ---------- */
 const cache = new Map(); const kept = async (key, f) => { const k = cache.get(key); if (k && Date.now() - k.at < 60000) return k.v; const v = f(); cache.set(key, { at: Date.now(), v }); if (cache.size > 200) cache.delete(cache.keys().next().value); try { return await v; } catch (e) { cache.delete(key); throw e; } };
 // Everybody who first came in the chosen time. p: players, v: visits, c: companies. Our own tests are left out unless asked for.
-// 1002 and 1011 are test players from the first two days who are not marked as ours in the table.
-const OURS = "(staff or (no in (1002, 1011) and created_at < '2026-12-25'))";
+// 1002 and 1011 are test players from the first two days who are not marked as ours in the table. 1065 is the owner trying the sign-up with Google.
+const OURS = "(staff or (no in (1002, 1011) and created_at < '2026-12-25') or (no = 1065 and created_at < '2026-12-26 00:15+00'))";
 const who = (days, all) => `with p as materialized (select * from player where ($1::int = 0 or created_at > now() - make_interval(days => $1)) ${all ? '' : `and not ${OURS}`}), v as materialized (select * from visit where ($1::int = 0 or first_at > now() - make_interval(days => $1)) ${all ? '' : `and (player_id is null or player_id not in (select id from player where ${OURS}))`}), c as materialized (select id, player_id, name, created_at, updated_at, closed_at, ended_at, end_kind, years, stage, drug, step, step_at, wait_until, paid from company where player_id in (select id from p) ${all ? '' : 'and not tool'})`;
 const gone = "p.seen_at < now() - interval '3 days'";
 async function overview(d, all) {
