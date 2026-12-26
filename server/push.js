@@ -44,7 +44,7 @@ function happened(state, now) {
   const next = Object.values(s.jobs).flatMap(j => [j.card, j.hit, j.due]).concat(s.grant ? [s.grant.due] : [], G.burn(s) ? [G.dryAt(s)] : []).filter(t => t > now); return { s, name, got, dry: out.find(f => f.kind === 'dry'), next: next.length ? Math.min(...next) : null, over: !!s.end };
 }
 async function round() {
-  const rows = (await q(`select c.id, c.player_id, c.state, c.nudges, c.due_at, p.mailed_at, p.news, i.subject as address from company c join player p on p.id = c.player_id left join identity i on i.player_id = p.id and i.provider = 'email' and (p.mail or p.mail_once) and not p.staff where c.closed_at is null and c.ended_at is null and c.due_at < now() - make_interval(mins => $1) and c.due_at > now() - interval '3 days'
+  const rows = (await q(`select c.id, c.player_id, c.state, c.nudges, c.due_at, p.mailed_at, i.subject as address from company c join player p on p.id = c.player_id left join identity i on i.player_id = p.id and i.provider = 'email' and (p.mail or p.mail_once) and not p.staff where c.closed_at is null and c.ended_at is null and c.due_at < now() - make_interval(mins => $1) and c.due_at > now() - interval '3 days'
     and (c.nudged_at is null or c.nudged_at < c.due_at) and c.nudges < $2 and p.seen_at < c.due_at + interval '5 minutes' and (i.subject is not null or exists (select 1 from push_sub s where s.player_id = c.player_id)) order by c.due_at limit 40`, [WAIT, MAX])).rows;
   let sent = 0;
   for (const r of rows) try {

@@ -518,3 +518,4 @@ Ours, from the first look: the team per stage (1, 2, 3, 5, 6, 8, 11, 14, 17, 20 
 | Only true things | The rival is a real company of another player. An offer to an employee and an investor's voicemail are written into the company before the email goes out, and wait there as a card |
 | Offer | 10% more an hour, or the person leaves for good. Nobody leaves before the player has answered |
 | Who | Players who signed up after the sign-up page said so, or switched it on. Names typed by other players are never in an email |
+| Footer | Owner, 26 December 2026: no legal footnote, no explanation why it was sent, no company name and address in ANY email, the order confirmation too. One small line stays: do not forward it, and the link to stop them. Name and address are on the terms and privacy pages |
