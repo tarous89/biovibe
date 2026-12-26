@@ -311,7 +311,7 @@ const Engine = ((C, B, EV) => {
     const t = lacks(s, n, i); need(!t || outside(q.on), t && `This step needs ${t.a}.`); need(!q.out || !ids.some(x => kindOf(x) === 'agent'), 'AI agents work with your own team.');
     if (closes(s, n)) unasked(s, now, n); delete s.early;
     if (n === 1 && i === 0) s.drug.tgt = ABC.indexOf(choice); if (n === 1 && i === 1) { s.drug.ind = ABC.indexOf(choice); }
-    if (q.study) add(s, `${id} study cost`, -q.study);
+    if (q.study) add(s, `${id} ${C.items[n - 1][i]}`, -q.study);
     (st.cov ||= [])[i] = Math.round(100 * Math.min(1, q.points / T.need[n - 1])) / 100;
     const fee = sign(s, n, i, q.on);
     let got = {}, ok = true, bill = 0;

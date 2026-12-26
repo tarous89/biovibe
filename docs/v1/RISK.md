@@ -23,7 +23,7 @@ Every stage starts with an inherited risk, highest at the start and lower with e
 
 ## In-house or outsourced
 
-The page "Who does it?" starts with two ways, next to each other, each with its price and time.
+The page "Who does it?" starts with two ways, next to each other, each with what it needs, its price and its time. Below stands one list of costs. Its first line is the step itself, such as animals, patients or fees (`C.items`), and costs the same both ways. Risk is not mentioned on that page.
 
 - **In-house:** the company's equipment, the founder, the employees and AI agents.
 - **Outsourced:** freelancers, firms and big tickets. They bring their own equipment, and the fee is for one step. The company's own team does not count, and stays free for the other stage when two run at the same time.

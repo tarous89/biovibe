@@ -2,7 +2,7 @@
 // Stages 2 to 10: story1.js, story2.js, story3.js (first, second and third drug) and people.js.
 // {tech} {drug} {target} {ind} are filled in from what the player has chosen so far.
 const CONTENT = {
-  version: 'full-v23',
+  version: 'full-v24',
   play: { cut: [0, 0.05, 0.10, 0.15], good: 0.85, calm: 0.5, wild: 3, night: 0.2, calls: 2, asked: 0.75 }, // asked: 7.1 goes faster when patients were asked in 1.3
 
   blurbs: {
@@ -379,6 +379,8 @@ CONTENT.story = function (no, stages) {
     ema: ['The EMA', 'Amsterdam', ['There is a question about page 211. Page 211 is blank on purpose.', 'You have 24 languages to go. The leaflet is fine in two.', 'The answer will come on day 120. It will be 140 questions.'], 'The European Medicines Agency moved from London to Amsterdam in 2019, because the United Kingdom left the European Union.']
   };
   C.factory = ['Your factory', 'At the edge of town', ['Batch two disagrees with batch one. They are in the same room now.', 'Everybody wears a hood. You greeted the wrong person for a week.', 'The tank is at 37 degrees. Do not touch the 37.'], 'A drug for people must be made under strict rules called GMP. Every batch is tested and every step is written down.'];
+  // What a step itself is made of, whoever does it: materials, patients, fees. The amounts are studyCost in balance.json
+  C.items = [['Library card', 'Disease research', 'Patient interviews', 'Patent search', 'Test materials'], ['Cells and chemicals', 'Candidates to test', 'Purity tests', 'A repeat in a second lab', 'Head-to-head tests'], ['Chemistry materials', 'Animals for the test', 'Patent filing'], ['Animals and lab tests', 'Extra safety tests', 'Dose studies'], ['Factory test runs', 'Vials and storage tests', 'The first batches'], ['Application files', 'Ethics review', 'Extra tests for the agency'], ['Volunteers and beds', 'Volunteers and blood tests', 'Medical care'], ['Patients and scans', 'Patients and visits', 'Data analysis'], ['Hospitals and patients', 'Patients and monitoring', 'Final analysis'], ['Filing fee', 'Inspection', 'Label and price talks']];
   // The instruments. step: the one that needs it, room: where it stands and whose people can run it (easy: anybody can), says: how it feels today. Prices are in balance.json
   C.instruments = [
     { id: 'incubator', n: 2, steps: ['2.1', '2.2', '2.4'], a: 'a cell incubator', easy: 1, room: 'lab', name: 'Cell incubator', does: 'Keeps living cells at body temperature, so that a drug can be tried on them.', says: ['37.0 degrees. Do not open it to check.', 'The cells doubled. So did the questions.', 'Somebody opened the door. 36.8. Everybody knows who.'], real: 'Cells die quickly outside the body. An incubator holds 37 degrees, moist air and 5% carbon dioxide.' },

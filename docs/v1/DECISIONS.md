@@ -430,6 +430,15 @@ Ours, not the owner's: the limit of 31 employees for the headquarters, two weeks
 5. **Store** with Stripe in `server/store.js`, and the second board.
 6. **Tools to change texts and numbers without a release**, experiments and alerts.
 
+## Who does it, one question, 26 December 2026
+
+The owner about the first version of the page: focus on the two options, show the team and equipment each needs, say that in-house stays for later steps, and explain the cost called "Study".
+
+- The page asks only in-house or outsource. Risk is gone from it.
+- Each option lists its equipment, its people and how long the company keeps them, with price and time.
+- "Study" was the cost of the step itself. It is now named after what it pays for, such as "Animals and lab tests" (`C.items`), in one list with a total. The company's books use the same names.
+- The in-laws and their packs stay as they are.
+
 ## Review of the small games, 26 December 2026
 
 The owner felt that some games have bugs, and asked to find out where players drop, to try many games at all stages and to keep only the best. All 42 were played by a robot as different kinds of player, and the records of 60 real players were read.
