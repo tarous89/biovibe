@@ -1,6 +1,6 @@
 @font-face { font-family: 'Jersey 15'; src: url(fonts/jersey15.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'DM Sans'; src: url(fonts/dmsans.woff2) format('woff2'); font-weight: 100 1000; font-display: swap; }
-:root{color-scheme:light;--ink:#172e47;--text:#172e47;--soft:#445769;--bg:#fff6de;--chrome:#dcf4f4;--card:#fffdf5;--sun:#ffcf47;--mint:#a8e7d4;--sky:#bce6ff;--peach:#ffccae;--lilac:#dbd1ff;--green:#0f6b36;--red:#f4573f;--fire:#a63f00;--risk:#c2182b;--line:#d9cfae;--px:'Jersey 15','Courier New',monospace}
+:root{color-scheme:light;--ink:#172e47;--text:#172e47;--soft:#445769;--bg:#fff6de;--chrome:#dcf4f4;--card:#fffdf5;--sun:#ffcf47;--mint:#a8e7d4;--sky:#bce6ff;--peach:#ffccae;--lilac:#dbd1ff;--green:#0f6b36;--red:#f4573f;--evid:#1d5f9e;--fire:#a63f00;--risk:#c2182b;--line:#d9cfae;--px:'Jersey 15','Courier New',monospace}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}html{overflow:hidden;overscroll-behavior:none}
@@ -28,7 +28,7 @@ button:disabled{cursor:default}:focus-visible{outline:3px solid #2f67c4;outline-
 @keyframes bob{50%{translate:0 -8px}}@keyframes pulse{50%{background:#ffd9cf}}
 .walker{display:block;height:var(--h);width:calc(var(--h)*.6667);image-rendering:pixelated;background-repeat:no-repeat}.w4{animation:f2 .7s steps(4,jump-none) infinite}.w2{animation:f2 .5s steps(2,jump-none) infinite}
 .face{display:block;flex:none;width:var(--z);height:var(--z);border:2.5px solid var(--ink);border-radius:12px}canvas{image-rendering:pixelated}
-.pawn{display:block;height:auto}.picc{flex:none;width:var(--z);height:var(--z)}.scenec{display:block}.face.shade{filter:brightness(0) opacity(.45);border-color:#0000}.mono{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pawn{display:block;height:auto}.picc{flex:none;width:var(--z);height:var(--z)}.scenec{display:block}.face.shade{filter:grayscale(1) opacity(.7);border-color:#0000}.mono{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .prop{display:grid;place-items:center;background:var(--c,#ffe391)}.k-badge{--c:#ffdf7a}.k-job{--c:#a8e7d4}.k-memo,.k-post{--c:#dbd1ff}.k-mishap{--c:#ffc0b0}.k-round,.k-pitch{--c:#c4efae}.k-report,.k-open{--c:#bce6ff}.k-hire,.k-network{--c:#ffd8ae}
 
 /* landing and founding */
@@ -342,3 +342,7 @@ nav button{position:relative}nav .dot{position:absolute;top:1px;left:calc(50% + 
 .scene .e-back{display:none}.scene[data-at=money] .e-money,.scene[data-at=money] .e-world,.scene[data-at=world] .e-money,.scene[data-at=world] .e-world{display:none}.scene[data-at=money] .e-back-money,.scene[data-at=world] .e-back-world{display:grid}
 .gearrow{display:flex;flex-wrap:wrap;gap:8px 12px;padding:10px 10px 0}.gearrow .tool{display:grid;justify-items:center;min-height:0;padding:0}.gearrow .viewc{width:84px}.viewc.v-big{width:min(78vw,300px);height:auto;margin:0 auto}
 .p-factory .chip1{margin-bottom:-24px}.three .place .viewc{width:min(38vw,170px)}@media(max-height:680px){.scene .sign{max-width:66%}.bldg .viewc{width:min(var(--w),35vw)}.bldg .tag{margin-top:-8px}.p-factory .chip1{margin-bottom:-40px}.scene .bigobj .work{top:14px;right:-16px;left:auto}.place .viewc{width:min(38vw,150px)}.three .place .viewc{width:32vw}.three .p-meeting{left:50%!important}}
+.m-ev b{color:var(--evid)}.needs{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:10px 0;padding:6px 12px 6px 6px;border:2.5px dashed var(--ink);border-radius:12px;background:#fff6de;color:var(--text)}.needs .viewc{width:64px;height:auto;flex:none}.needs span{flex:1;display:grid}.needs small{font-weight:600}.needs.have{border-style:solid}
+.calmline{display:flex;align-items:center;gap:7px;margin:8px 0;padding:0;min-height:0;text-align:left;font-weight:600}.plot{z-index:98}.plot .viewc{filter:grayscale(1) opacity(.7);outline:3px dashed #fff;outline-offset:3px;border-radius:6px}.plot .tag{margin-top:8px;font-size:12px;background:#ffcf47;color:#172e47}.wanted .viewc{outline:3px dashed var(--ink);outline-offset:4px;border-radius:12px}
+@media(max-width:350px){.stat{gap:2px;font-size:14px}.stat .ico{--z:17px!important}header{gap:2px;padding-inline:7px}}.wanted .viewc{outline-color:var(--soft)}
+@media(min-width:351px) and (max-width:430px){.stat{padding:0 2px;gap:3px}.stat .ico{--z:22px!important}header{gap:2px}}

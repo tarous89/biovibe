@@ -12,7 +12,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 
 4. **Every choice moves hype and risk.** Decisions, marketing, hiring, research, networking and pitches all do.
 5. **The effect is hidden until the choice is made.** Then it pops up on screen. A hint such as "this is risky" before the choice is not allowed. The founding steps are purchases, so a selected one shows the hype it buys.
-6. **Hype applies at once. Risk is stored with the name of its cause.** The risk meter sits next to hype. Tapping it lists every cause.
+6. **Hype applies at once. Risk is stored with the name of its cause.** Risk, hype and evidence sit next to each other at the top, and risk has a warning sign. Tapping risk lists every cause. Hype and evidence unlock investors, risk makes their checks smaller ([RISK.md](RISK.md)).
 7. **A later failure names the choice behind it.** "Biology" is a cause too, and nobody's fault.
 8. **Flashy options pay now and cost later.** They must be tempting. Good decisions must still win in the simulation.
 
@@ -71,5 +71,6 @@ What the owner decided about how the game must feel. They apply to every stage, 
 
 31. **Never add a step before the company is founded.** Somebody who opens the game sees one page with one button that starts a company. No question, choice, extra screen or intro in front of it, also not as a test. A test of that page changes its words, its picture or its look. A change that adds a tap before the company is wrong even if it is fun.
 32. **Light or dark changes the look and nothing else.** Rules, texts, saved companies and the records of play are the same in both. Pixel is the only style. The player chooses light or dark in settings. Before the company exists, the same gear opens a small menu that shows itself once on each of the first two screens, never covers the start button and never asks for a tap. A link can set where it starts (`?theme=dark`). Old links with `?style=` open Pixel. The player’s own choice wins over the link.
+33. **An instrument is bought once and must be there before the step starts.** It never has running costs. People and firms make a step faster and safer. An empty plot in the park shows what is missing and its price, and a contractor who knows the step brings their own, so nobody gets stuck.
 
 **Picture files.** Browsers keep everything in `app/assets` for a day under the same address. The two files with the faces carry a number made from their content (`SHEETS` in app/data.js, written by `tools/build-data.js`), so new faces show at once. Whoever changes another picture there gives it a new file name. On 25 December 2026 the new investors were blank for everybody who had played before, for this reason.

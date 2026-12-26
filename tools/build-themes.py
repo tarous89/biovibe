@@ -10,9 +10,9 @@ import re, pathlib, colorsys
 ROOT = pathlib.Path(__file__).resolve().parent.parent / 'app'
 css = (ROOT / 'style.css').read_text()
 
-DARK = "--bg:#121c30;--chrome:#1a2842;--card:#22324f;--line:#3a4d74;--ink:#060c1a;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: "
-ON_LIGHT = "--text:#172e47;--soft:#445769;--green:#0f6b36;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial"
-ON_DARK = "--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: "
+DARK = "--bg:#121c30;--chrome:#1a2842;--card:#22324f;--line:#3a4d74;--ink:#060c1a;--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--evid:#8cc6ff;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: "
+ON_LIGHT = "--text:#172e47;--soft:#445769;--green:#0f6b36;--evid:#1d5f9e;--fire:#a63f00;--risk:#c2182b;--link:#2f4fb0;--dim:initial"
+ON_DARK = "--text:#eaf2ff;--soft:#a9bad2;--green:#5fd39a;--evid:#8cc6ff;--fire:#ffa24d;--risk:#ff8a92;--link:#9dbcff;--dim: "
 PASTEL = {'--sun', '--mint', '--sky', '--peach', '--lilac', '--c'}
 THEMED = {'--card': 'card', '--bg': 'bg', '--chrome': 'chrome'}
 

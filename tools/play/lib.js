@@ -139,10 +139,12 @@ async function tour(R, n) {
   await click(R, 'nav [data-k=action]'); await wait(R, 40); await click(R, '.tile2[data-act=research]'); await look(R, 'research' + n, 80); await click(R, '#page .x'); await wait(R, 60); await click(R, 'nav [data-k=hq]'); await wait(R, 60);
 }
 // A company that has just arrived in stage n, played there by the bot without a screen
+// Owns the instruments of its stages. bare: it still needs the one for the next step
+const geared = s => { for (const t of E.toolAt ? require('../../app/content.js').instruments : []) if (t.n <= s.peak) (s.tools ||= {})[t.id] ||= 1; return s; };
 function savedAt(n, kind = 'careful', o = {}) {
   const bot = require('../../app/bot.js');
   for (let k = 0; k < 4000; k++) { let got = null; try { bot.play(kind, 'shot' + (o.salt || '') + k, { start: { background: 0, city: 0, asset: o.asset ?? (n + 2) % 7, name: o.name || 'Placebo & Sons', face: o.face ?? n % 6 }, stars: 2, step: s => { if (s.st[n] && !s.st[n].i && !Object.keys(s.jobs).length && (!o.pick || o.pick(s))) { got = structuredClone(s); throw Error('enough'); } } }); } catch (e) { if (e.message !== 'enough') throw e; } if (!got) continue;
-    const d = Date.now() - got.clock, move = x => { for (const q in x) if (typeof x[q] === 'number' && x[q] > 9e11) x[q] += d; else if (x[q] && typeof x[q] === 'object') move(x[q]); }; move(got); got.feed.forEach(f => { f.seen = true; }); return got; }
+    const d = Date.now() - got.clock, move = x => { for (const q in x) if (typeof x[q] === 'number' && x[q] > 9e11) x[q] += d; else if (x[q] && typeof x[q] === 'object') move(x[q]); }; move(got); got.feed.forEach(f => { f.seen = true; }); return o.bare ? got : geared(got); }
   throw Error('no such company');
 }
 // Moves every time in a finished or prepared company so that it happened just now
@@ -150,7 +152,7 @@ function fresh(s, ago = 0) { const d = Date.now() - ago - s.clock, move = x => {
 // Plays companies without a screen until one ends, or stands, the way you want
 function wanted(kind, pick, during, more = {}) {
   const bot = require('../../app/bot.js');
-  for (let k = 0; k < 4000; k++) { let got = null; const o = { start: { background: 0, city: 0, asset: k % 7, name: 'Placebo & Sons', face: k % 6 }, stars: 2, ...more }; if (during) o.step = s => { if (pick(s)) { got = structuredClone(s); throw Error('enough'); } }; try { const r = bot.play(kind, 'want' + k, o); if (!during && pick(r.s)) got = r.s; } catch (e) { if (e.message !== 'enough') throw e; } if (got) return fresh(got); }
+  for (let k = 0; k < 4000; k++) { let got = null; const o = { start: { background: 0, city: 0, asset: k % 7, name: 'Placebo & Sons', face: k % 6 }, stars: 2, ...more }; if (during) o.step = s => { if (pick(s)) { got = structuredClone(s); throw Error('enough'); } }; try { const r = bot.play(kind, 'want' + k, o); if (!during && pick(r.s)) got = r.s; } catch (e) { if (e.message !== 'enough') throw e; } if (got) return fresh(more.bare ? got : geared(got)); }
   throw Error('no such company');
 }
 module.exports = { savedAt, wanted, fresh, E, OUT, files, open, state, wait, shot, look, fits, game, where, click, need, found, play, raise, warp, chromium };

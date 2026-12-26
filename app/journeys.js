@@ -31,8 +31,11 @@ function journey(kind, seed, start = STARTS[seed % STARTS.length]) {
     if (s.st[1] && !s.st[1].done && s.st[1].i < 2 && !s.jobs[1]) go('test', { seen: [[0], [1], [2]], stars: 1 });
     for (const k of E.active(s)) { if (s.jobs[k] || s.st[k].ready) continue;
       const all = E.options(s, k, s.st[k].i), good = all.filter(o => E.sound(o[4])), o = pick(rnd() < p.fit ? good : all)[0], w = with_(k);
-      if (go('book', { n: k, choice: o, with: w }) || go('book', { n: k, choice: o, with: w.slice(0, 1) }) || go('book', { n: k, choice: o })) continue; if (!pick([0, 1, 2]) && !p.shy) for (const q of E.table(s, k)) go('pitch', { n: k, seat: q, answer: Math.floor(rnd() * 3), hits: 2 });
-      for (const c of all.map(a => a[0])) if (go('book', { n: k, choice: c })) break;
+      // The step needs an instrument: buy it, hire somebody who can run it first, or let the cheapest contractor bring one
+      const gear = () => { const t_ = E.lacks(s, k); if (t_) { if (!E.runner(s, t_)) for (const m of E.pool(s).filter(m => E.crewOf(t_).includes(m.id)).sort((a, b) => a.wage - b.wage)) if (go('hire', { ids: [m.id] }) && E.runner(s, t_)) break; if (E.runner(s, t_)) go('equip', { id: t_.id }); if (p.crew === 'you' && s.crew[E.runner(s, t_)] && !t_.easy) go('fire', { who: E.runner(s, t_) }); } }; gear();
+      const alone = () => { const tool = E.lacks(s, k) && E.bringers(s, k, s.st[k].i).sort((a, b) => E.price(s, k, s.st[k].i, a) - E.price(s, k, s.st[k].i, b))[0]; return tool ? [tool] : []; };
+      if (go('book', { n: k, choice: o, with: w }) || go('book', { n: k, choice: o, with: w.slice(0, 1) }) || go('book', { n: k, choice: o, with: alone() })) continue; if (!pick([0, 1, 2]) && !p.shy) for (const q of E.table(s, k)) go('pitch', { n: k, seat: q, answer: Math.floor(rnd() * 3), hits: 2 });
+      gear(); for (const c of all.map(a => a[0])) if (go('book', { n: k, choice: c, with: alone() })) break;
     }
     const next = Object.values(s.jobs).sort((a, b) => a.due - b.due)[0]; if (next) { seen.waits.push([next.n, next.total]); t = Math.max(t, next.due) + 1000 * 60 * rnd() * 20; continue; } if (s.limbo || s.end || E.active(s).some(k => s.st[k].ready)) continue;
     // Nothing runs and nothing can be booked. Now the game has to offer a way on.

@@ -63,6 +63,10 @@ def burn(stage, staffing):
     return points * PER_POINT + max((o['lease'] for o in T['offices'] if heads >= o['from']), default=0)
 
 
+# The step that needs each instrument, as in app/content.js. app/check.js compares the two lists.
+TOOL_AT = {(2, 1): 'incubator', (3, 0): 'hplc', (3, 1): 'freezer', (4, 0): 'mice', (5, 2): 'bioreactor', (6, 0): 'archive', (7, 0): 'ecg', (8, 0): 'scanner', (9, 1): 'servers', (10, 0): 'printer'}
+
+
 class Broke(Exception):
     pass
 
@@ -82,6 +86,7 @@ class Run:
         self.closet = []          # shortcut ids waiting to bite
         self.risk = defaultdict(float)   # avoidable medium risk per readout stage
         self.done_rounds, self.asset, self.months = set(), 1, 0
+        self.cover, self.tools = defaultdict(dict), set()   # points on each step, and the instruments the company owns
         self.seats, self.signed, self.factor = {}, {}, {}
         self.listed, self.ahead = False, 0
         self.first_hits = []
@@ -137,6 +142,19 @@ class Run:
             self.cash, self.left = 0, self.now
             self.log['dry'] += 1
 
+    def risk_now(self, n):
+        """What the stage inherits, less the work of the team, plus the player's own choices."""
+        top, o = S[n]['odds']['medium'], B['risk']
+        work = sum(self.cover[n].values()) / len(S[n]['studyCost'])
+        return max(top * o['floorShare'], min(o['max'], top * (1 - o['crew'] * work) + self.risk.get(n, 0)))
+
+    def shy(self, n):
+        """The share risk takes off every check."""
+        if n < 2:
+            return 0
+        o = B['risk']
+        return o['ticket'] * min(1, max(0, (self.risk_now(n) / S[n]['odds']['medium'] - o['floorShare']) / (1 - o['floorShare'])))
+
     def score(self, stage):
         return (10 * (stage - 1) + round(self.hype)) / 2
 
@@ -148,6 +166,7 @@ class Run:
             return False
         k = self.factor.setdefault(key, (B['rounds']['repeatMilestone'] if n <= self.best_round else 1)
                                    * (B['ipo']['coldPays'] if self.listed and self.hype < B['ipo']['cold'] else 1))
+        k *= 1 - self.shy(stage)
         first = key not in self.done_rounds
         if first:
             self.done_rounds.add(key)
@@ -208,12 +227,18 @@ class Run:
             self.buys += 1
         self.cash -= amount
 
-    def job(self, stage, i, misfit=False, rerun=False):
+    def job(self, stage, i, misfit=False, rerun=False, again=False):
         s, self.at = S[stage], i
         self.now, big = stage, self.staffing == 'big' and (stage, i) > (1, 1)
         team = self.staffing == 'team' and self.left != stage and (stage, i) > (1, 1)
         secs = seconds(stage, i, T['need'][stage - 1] if team else T['founder'] + (B['tasks']['big']['points'][stage - 1] if big else 0))
-        extra, base = 0, s['studyCost'][i] * self.city + (B['tasks']['big']['price'][stage - 1] if big else 0)   # a contract covers one step
+        extra, base = 0, s['studyCost'][i] * self.city * (B['setbacks']['medium']['cost'] if again else 1) + (B['tasks']['big']['price'][stage - 1] if big else 0)   # a contract covers one step
+        need = T['need'][stage - 1]
+        self.cover[stage][i] = min(1, 1 if team else (T['founder'] + (B['tasks']['big']['points'][stage - 1] if big else 0)) / need)
+        tool = TOOL_AT.get((stage, i))
+        if tool and tool not in self.tools:         # an instrument is bought once and kept
+            base += B['tools'][tool]
+            self.tools.add(tool)
         if not rerun and self.r.random() < .35:     # a third of the supported options cost extra
             extra = B['decisions']['fundedShare'] * s['studyCost'][i]
             if self.cash < base + extra and (self.asset, round_name_stage(stage)) in self.done_rounds and not self.buyer:
@@ -278,7 +303,7 @@ class Run:
                 return hit
             self.log['medium'] += 1
             self.gain(-B['setbacks']['medium']['hype'])
-            self.job(n, len(s['studyCost']) - 1, rerun=True)
+            self.job(n, len(s['studyCost']) - 1, rerun=True, again=True)
             repeat = True
 
     def readout(self, n, repeat):
@@ -300,7 +325,8 @@ class Run:
         if x < o['bad'] * k: return 'bad'
         x -= o['bad'] * k
         if o['medium']:                                 # good work can halve the avoidable part, never remove it
-            total = max(o['medium'] * B['risk']['floorShare'], min(B['risk']['max'], o['medium'] + self.risk.pop(n, 0)))
+            total = self.risk_now(n)
+            self.risk.pop(n, 0)
             if x < total * k: return 'medium'
         return None
 
@@ -308,6 +334,7 @@ class Run:
         self.asset += 1
         self.closet.clear()
         self.risk.clear()
+        self.cover.clear()
 
     def play(self):
         n, repeat = 1, False

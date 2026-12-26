@@ -22,18 +22,18 @@ Each stage ends with one readout. The result is drawn when the last job is booke
 | Stage | Medium | Bad | Dead drug |
 | --- | ---: | ---: | ---: |
 | 1 | 0% | 0% | 0% |
-| 2 | 14% | 0% | 0% |
-| 3 | 12% | 6% | 0% |
-| 4 | 10% | 8% | 6% |
-| 5 | 12% | 8% | 0% |
-| 6 | 12% | 6% | 0% |
-| 7 | 10% | 8% | 6% |
-| 8 | 10% | 10% | 12% |
-| 9 | 8% | 9% | 8% |
-| 10 | 10% | 12% | 0% |
+| 2 | 65% | 0% | 0% |
+| 3 | 55% | 6% | 0% |
+| 4 | 45% | 8% | 6% |
+| 5 | 40% | 8% | 0% |
+| 6 | 35% | 6% | 0% |
+| 7 | 35% | 8% | 6% |
+| 8 | 30% | 10% | 12% |
+| 9 | 25% | 9% | 8% |
+| 10 | 15% | 12% | 0% |
 
-- **Biology** is the table above. Money, staff and hype never change the bad and dead-drug odds.
-- **The player's own choices** move the medium risk of that stage. A choice the evidence did not support adds 8 points in stages 1 and 2, 10 in stage 3, 12 in stages 4 and 5, 14 in stage 6, 16 in stages 7 and 8 and 18 in stages 9 and 10. Early mistakes are forgiven more easily than late ones. Good work, such as a checked report or an honest pitch, takes off 1 or 2. It can halve the biology number and never remove it. The total never exceeds 60%. Stage 1 has no setbacks, so everything done there counts in stage 2.
+- **Biology** is the table above, before the team has done any work. Money, staff and hype never change the bad and dead-drug odds.
+- **The player's own choices** move the medium risk of that stage. A choice the evidence did not support adds 8 points in stages 1 and 2, 10 in stage 3, 12 in stages 4 and 5, 14 in stage 6, 16 in stages 7 and 8 and 18 in stages 9 and 10. Early mistakes are forgiven more easily than late ones. Good work, such as a checked report or an honest pitch, takes off 1 or 2, and a full team takes off half ([RISK.md](RISK.md)). A quarter of the number always stays. The total never exceeds 95%. Stage 1 has no setbacks, so everything done there counts in stage 2.
 - **Shortcuts** are checked first. See below.
 - **A repeated stage has half the risk.** The team knows more the second time.
 
@@ -62,7 +62,7 @@ Each of the 34 decisions has a supported option, a reason and a later callback, 
 
 The first two decisions follow the player's technology: three real targets for each, then three real diseases for each target, all in [content.js](../../app/content.js). The cheap option is right 11 times, the funded one 11 times, and 12 depend on something the player can find out: the bank balance, an earlier choice, or a fact stated in that stage's report. Twelve decisions have a third ordinary option, right in five of twelve cases. Callbacks are text. They never change a number.
 
-After a medium setback the job runs again without repeating the question. After a bad setback the player walks through the stage again and may change earlier choices, now knowing what happened. Repeated choices give no hype. A new drug has its own story.
+After a medium setback the job runs again for half the price, without repeating the question. After a bad setback the player walks through the stage again and may change earlier choices, now knowing what happened. Repeated choices give no hype. A new drug has its own story.
 
 ## Shortcuts
 

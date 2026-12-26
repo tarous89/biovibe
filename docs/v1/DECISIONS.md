@@ -32,6 +32,7 @@ The record of what the owner decided, and what is left to do. Newest decisions w
 | Backend | Full data collection and full control without code releases. The server recalculates every result. |
 | Loading | Load ahead so players never wait for the network. |
 | Real names | Universities and public bodies may be named. Since 26 December 2026 the places in the park are real as well (J.P. Morgan, MD Anderson, Mayo Clinic, Nasdaq, BIO, ASCO): the owner asked for it. Plain letters, no logos, jokes only on the player. Everybody who can be hired stays invented. |
+| Risk, evidence and instruments, 26 December 2026 | Hype and evidence unlock investors, risk makes their checks smaller. Risk starts high and falls with every stage. A step can need an instrument: bought once, never a running cost. The risk icon is a warning sign, not a cloud. Rules and numbers in [RISK.md](RISK.md). |
 | The park, 26 December 2026 | HQ is up to three screens wide: money on the left, the company in the middle, factory, agencies and hospitals on the right. Only what is active stands there. Everything can be tapped and says what it does. The task cards below stay: both ways lead to the same step. The company keeps growing from the garage to the headquarters, with its instruments inside. |
 | Sales region | No sales in the EU. |
 
