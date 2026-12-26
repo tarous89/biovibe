@@ -131,12 +131,14 @@ def check_balance():
     per_job = [sum(stages[n]['studyCost'])/3 for n in (3, 4, 5, 6, 7, 8, 9)]
     assert per_job == sorted(per_job) and sum(stages[10]['studyCost']) < sum(stages[9]['studyCost']), 'work costs more every stage, and Phase III is the most expensive part'
     cover = [r['max']/sum(sum(stages[k]['studyCost']) for k in ks) for ks in ((2,), (3,), (4, 5), (6,), (7,), (8,), (9,), (10,)) for r in [stages[ks[0]]['round']]]
-    assert cover == sorted(cover, reverse=True) and cover[-1] > 1 and all(a-b < .2 for a, b in zip(cover[2:], cover[3:])), ('money gets scarcer step by step', cover)
+    assert cover[1:] == sorted(cover[1:], reverse=True) and cover[-1] > 1 and all(a-b < .2 for a, b in zip(cover[2:], cover[3:])), ('money gets scarcer step by step', cover)
+    first = stages[2]['round']['min']/sum(stages[2]['studyCost'])
+    assert 1 <= first < 1.2 and cover[0] < cover[1], ('stage 2 is tight on purpose, so that the grant for signing up is needed', first)
     assert [p['priceMinor'] for p in bal['packages']] == [499, 999, 1999, 4999, 9999]
     value = [p['cash']/p['priceMinor'] for p in bal['packages']]
     assert value == sorted(value)
     for s in bal['stages']:
-        assert 'sharedWith' in s['round'] or s['id'] == 1 or 1.3 < s['round']['max']/s['round']['min'] <= 1.5
+        assert 'sharedWith' in s['round'] or s['id'] == 1 or 1.3 < s['round']['max']/s['round']['min'] <= (1.7 if s['id'] == 2 else 1.5)
     print(f'Balance: 34 jobs, {sum(stages[1]["seconds"])} seconds of stage 1 timers, {sum(secs)/3600:.1f} hours in total, {sum(m for s in bal["stages"] for m in s["months"])/12:.1f} company years.')
 
 

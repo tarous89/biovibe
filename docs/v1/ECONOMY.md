@@ -18,8 +18,8 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 | Stage | Waiting, alone | Study cost | Reports | Comparable round | First investor | Everybody | Everybody pays for |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $50,000 | $150,000 | a check, three at most |
-| 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $1,400,000 | $2,100,000 | 3.50 × the work |
-| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $2,250,000 | $3,100,000 | 2.58 × the work |
+| 2 Discovery | 20 min | $600,000 | $160,000 | Pre-seed | $600,000 | $1,000,000 | 1.67 × the work |
+| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $2,700,000 | $3,720,000 | 3.10 × the work |
 | 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $8,350,000 | $11,450,000 | 2.06 × the work |
 | 5 CMC and supply | 2 h | $2,850,000 | $380,000 | shares Series A | | |  |
 | 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $4,750,000 | $6,550,000 | 1.98 × the work |
@@ -28,7 +28,7 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 | 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $51,950,000 | $71,350,000 | 1.70 × the work |
 | 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $30,650,000 | $42,050,000 | 1.50 × the work |
 
-The last column is the squeeze. It falls a little with every stage from 2 on, and `check_scope.py` fails if a step is not downwards or is too big.
+The last column is the squeeze. Stage 2 is tight on purpose ([why](#stage-2-is-tight-on-purpose)). From stage 3 on it falls a little with every stage, and `check_scope.py` fails if a step is not downwards or is too big.
 
 ## What people cost
 
@@ -72,6 +72,23 @@ There are no rounds since 26 December 2026. The names in the table above only sh
 9. **The wedding gift**, $18,750, is there once while stage 1 runs.
 
 There is no other repeatable source of cash. Grants would pay only what is missing, but they are switched off for now. See [Running out](#running-out).
+
+### Stage 2 is tight on purpose
+
+The owner's decision of 26 December 2026: the [grant for signing up](#running-out) has to be needed in stage 2. Before, the first investor paid $1,400,000 less risk, enough for the whole stage, and nobody needed the grant. Now the first check is $600,000 less risk and all five together bring up to $1,000,000. Stage 3 pays 20% more, so that the whole game stays about as hard.
+
+1,500 simulated games per case. The player only raises money when the next step can't be paid.
+
+| | Careful | Average |
+| --- | ---: | ---: |
+| Short of money after the first investor, no grant | 53% | 46% |
+| The same, with the grant | 24% | 19% |
+| Broke in stage 2, no grant | 2% | 8% |
+| Broke in stage 2, with the grant | 0% | 2% |
+| Approved, no grant (before: 42%, 38%) | 42% | 36% |
+| Approved, with the grant (before: 45%, 40%) | 44% | 40% |
+
+More investors can close the gap too, about $100,000 each. The grant is never the only way.
 
 ## Hype
 
@@ -166,7 +183,7 @@ What one bad event does, with the number of setbacks fixed in advance (700 runs 
 
 Contracts buy time and calm, not wins: whoever takes only what a step must have wins at least as often, and waits longer in the real rules.
 
-**It gets harder on purpose, a little at every stage.** A choice the evidence does not support costs 8 points of risk in stages 1 and 2 and 18 in stages 9 and 10. Money covers less of each stage, step by step from 3.25 to 1.40 times the work.
+**It gets harder on purpose, a little at every stage.** A choice the evidence does not support costs 8 points of risk in stages 1 and 2 and 18 in stages 9 and 10. From stage 3 on money covers less of each stage, step by step from 3.10 to 1.50 times the work.
 
 ## Opening choices
 
