@@ -110,7 +110,7 @@ Owner, 26 December 2026. Numbers: `equity` in `balance.json`. Only companies fou
 - **The board.** When a step ends from stage 6 on, a founder below 50% needs hype 20 points above risk. The first time is a warning. Still below at the end of a step that started after the warning, and the founder is out. A dead drug clears the warning. Before stage 6 the board waits, because the next drug after a dead one always starts with low hype and high risk.
 - **Fired.** The founder leaves with $20,000 per percent, at least $500,000, and starts over with a company name and a technology. That money takes the place of the savings. School, city and face stay. The server takes the amount from the last company.
 
-Through the real rules, 300 companies each, with backstories that real players picked, nobody reacting to a warning: careful players are below 50% in 72 of 100 companies, mostly from stage 7 on, warned in 2 and fired in 0 to 1. Average players: 32, 6 and 1. A player who guesses, ignores reports and never cuts the risk: 52, 28 and 13, or 8 if they react to the warning. Winners keep 23% in the middle.
+Through the real rules, 600 companies each, with backstories that real players picked, nobody reacting to a warning: careful players are below 50% in 72 of 100 companies, mostly from stage 7 on, warned in 2 and fired in fewer than 1. Average players: 36, 7 and 2. A player who guesses, ignores reports and never cuts the risk: 50, 28 and 13, or 8 if they react to the warning. Winners keep 23% in the middle.
 
 ## Hype
 
