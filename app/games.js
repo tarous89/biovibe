@@ -5,14 +5,14 @@ const Games = (() => {
   const $ = q => document.querySelector(q), esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const el = (cls, html = '', tag = 'div') => { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; };
-  let box, quit, frame, beep = () => {}, run = 0, begun = false, held = null, won = null, asked = () => {};
+  let box, quit, frame, beep = () => {}, run = 0, begun = false, held = null, won = null, asked = () => {}, told = () => {};
   const starRow = n => `<div class="stars" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span class="${i < n ? 'won' : ''}" style="--i:${i}">${Art.icon('star', 54)}</span>`).join('')}</div>`;
 
   /* shell: field, countdown, play, end */
   function open(o, start) {
-    box = $('#game'); const me = ++run; cancelAnimationFrame(frame); begun = false; held = won = null;
+    box = $('#game'); const me = ++run, t0 = Date.now(); let t1 = 0; cancelAnimationFrame(frame); begun = false; held = won = null; told('game_shown', { game: o.key });
     return new Promise(done => {
-      const finish = r => { if (me !== run) return; run++; games.bot = null; cancelAnimationFrame(frame); box.hidden = true; box.innerHTML = ''; $('#root').inert = false; $('#page').inert = false; done(r); };
+      const finish = r => { if (me !== run) return; run++; told('game_closed', { game: o.key, end: r ? 'done' : begun ? 'left' : 'card', ms: Date.now() - (t1 || t0), stars: r?.stars }); games.bot = null; cancelAnimationFrame(frame); box.hidden = true; box.innerHTML = ''; $('#root').inert = false; $('#page').inert = false; done(r); };
       // Leaving. Before Start nothing is lost, and on the last page the result counts. In between the game waits while the player is asked.
       const stay = () => { held.remove(); held = null; $('#play').inert = false; box.classList.remove('held'); };
       quit = () => {
@@ -29,7 +29,7 @@ const Games = (() => {
         // The instruction card covers the lower half until the player presses Start. The field stays in view above it.
         card(H, limit, go = 'Start') {
           const c = el('howto', `<div class="hcard" role="dialog" aria-modal="true" aria-labelledby="howh"><h2 id="howh">${H.do}</h2><ul>${H.rows.map(([k, pic, text]) => `<li class="${k}"><span class="hp">${{ y: '', n: '', i: '' }[k] ?? `<i class="g-${k}">${Art.icon('hand', 34)}</i>`}${pic ? pic() : ''}</span><span>${text}</span></li>`).join('')}</ul><p class="hmeta">${limit ? `<b>${limit} seconds</b>` : limit === 0 ? '<b>No time limit</b>' : ''}${H.win ? `<span>${Art.icon('star', 20)}${Art.icon('star', 20)}${Art.icon('star', 20)} ${H.win}</span>` : ''}</p>${o.prize && H === HOWTO[o.key] ? `<p class="hprize">${o.prize}</p>` : ''}<button class="btn go" data-g="start">${go}</button></div>`); box.append(c); play.inert = true; $('#gdo').textContent = H.do; c.querySelector('.btn').focus({ preventScroll: true });
-          return new Promise(ok => { c.querySelector('.btn').onclick = () => { c.remove(); play.inert = false; begun = true; ok(); }; });
+          return new Promise(ok => { c.querySelector('.btn').onclick = () => { c.remove(); play.inert = false; begun = true; if (!t1) { t1 = Date.now(); told('game_started', { game: o.key, ms: t1 - t0 }); } ok(); }; });
         },
         // The card, then a quick 3, 2, 1 over the open field when there is a clock. A tap skips the count.
         async ready() {
@@ -53,11 +53,11 @@ const Games = (() => {
         async flash(text) { const f = el('count flash', `<h2>${text}</h2>`); box.append(f); await api.wait(1150); f.remove(); },
         async end(r, line, more = '') {
           cancelAnimationFrame(frame); games.bot = null; won = r; r.stars === 3 ? beep(523, 659, 784, 1046) : beep(440, 554);
-          play.innerHTML = `<div class="gend">${Stage.face(o.me || 0, 108, 'live')}${r.stars === undefined ? '' : starRow(r.stars)}<h2>${line[0]}</h2><p>${line[1]}</p>${more}<button class="btn go" data-g="ok">Continue</button></div>`;
+          play.innerHTML = `<div class="gend">${Stage.face(o.me || 0, 108, 'live')}${r.stars === undefined ? '' : starRow(r.stars)}<h2>${line[0]}</h2><p>${line[1]}</p>${more}<div class="vote"><span>Was that fun?</span><button data-g="fun" data-v="1" aria-pressed="false">Yes</button><button data-g="fun" data-v="0" aria-pressed="false">No</button></div><button class="btn go" data-g="ok">Continue</button></div>`;
           await api.tap('[data-g=ok]'); finish(r);
         }
       };
-      box.onclick = e => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'quit' || g === 'stay') quit(); else if (g === 'leave') { asked(o.key, 0); finish(null); } };
+      box.onclick = e => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'fun') { const b = e.target.closest('[data-g]'); box.querySelectorAll('[data-g=fun]').forEach(x => x.setAttribute('aria-pressed', x === b)); beep(520); told('game_vote', { game: o.key, fun: +b.dataset.v }); } else if (g === 'quit' || g === 'stay') quit(); else if (g === 'leave') { asked(o.key, 0); finish(null); } };
       // a canvas cannot wait for its letters, so the game does (and for its 3D things, 0.6 seconds at most)
       Promise.race([document.fonts.load('20px "Jersey 15"').catch(() => {}), new Promise(ok => setTimeout(ok, 600))]).then(() => { if (me === run) start(api); });
     });
@@ -112,35 +112,35 @@ const Games = (() => {
       if (!seen[k].includes(q)) { if (!left) return; left--; seen[k].push(q); b.innerHTML = pips(r[0]); b.classList.add('flip', 'v' + r[0]); beep(300 + r[0] * 150); a.note(`${left} left`); }
       Stage.set(a.play.querySelector('.scenec'), 'date', { who: o.me, label: d.s }); $('#said').innerHTML = `<b>${esc(d.s)}</b>: ${esc(r[1])}`; if (left <= 4) $('#enough').disabled = false; if (!left) a.play.querySelectorAll('.tile:not(.flip)').forEach(x => x.classList.add('shut'));
     });
-    await a.ready(); await a.tap('#enough'); const bio = seen.filter(s => s.includes(0)).length;
+    await a.ready(); await a.tap('#enough'); const bio = seen.filter(s => s.includes(0)).length; beep(bio === 3 ? 'yes' : 'no'); await a.flash(bio === 3 ? `You asked all three: “${esc(o.criteria[0])}”` : `${3 - bio} never got the key question: “${esc(o.criteria[0])}”`);
     a.finish({ stars: bio === 3 ? 3 : bio === 2 ? 2 : 1, seen });
   });
 
   /* 3. Listen: tap what a drug could fix */
-  const listen = o => open({ ...o, key: 'listen', title: 'The waiting room', limit: 24 }, async a => {
+  const listen = o => open({ ...o, key: 'listen', title: 'The waiting room', limit: 18 }, async a => {
     const field = el('room full'); field.style.backgroundImage = room('conference', '#fff6dea8', '#0d1730b8'); a.play.append(field);
-    const all = mix([...o.needs.map(t => [1, t]), ...mix(o.noise).slice(0, 6).map(t => [0, t])]), W = field.clientWidth, H = field.clientHeight, live = []; let next = 0, at = 0, hit = 0, bad = 0;
+    const needs = [o.needs[0], ...mix(o.needs.slice(1)).slice(0, 3)], all = mix([...needs.map(t => [1, t]), ...mix(o.noise).slice(0, 4).map(t => [0, t])]), W = field.clientWidth, H = field.clientHeight, live = []; let next = 0, at = 0, hit = 0, bad = 0;
     const bub = q => { const b = el('talk', esc(q[1]), 'button'); b.dataset.ok = q[0]; const w = Math.min(230, W - 40); b.style.width = w + 'px'; b.style.left = (at % 2 ? 14 : W - w - 14) + 'px'; field.append(b); const o2 = { b, y: H, q }; live.push(o2);
       b.onclick = () => { if (o2.done) return; o2.done = 1; if (q[0]) { hit++; beep('yes'); b.classList.add('yes'); } else { bad++; beep('no'); b.classList.add('no'); } a.note(`${hit} heard`); setTimeout(() => b.remove(), 420); }; };
     a.note('0 heard'); const speed = H / 5.6; await a.ready();
-    await a.clock(all.length * 1.75 + 5, (dt, t) => { if (t > next && at < all.length) { bub(all[at++]); next += 1.75; } live.forEach(x => { if (!x.done) { x.y -= speed * dt; x.b.style.transform = `translateY(${x.y}px)`; } }); return at === all.length && live.every(x => x.done || x.y < -90); });
-    const n = o.needs.length; a.end({ stars: hit >= n - 1 && bad < 1 ? 3 : hit >= n - 2 && bad < 3 ? 2 : hit ? 1 : 0 }, hit >= n - 1 && !bad ? ['You listened', 'It is rarer than a kinase.'] : ['You heard most of it', `${hit} of ${n} real needs${bad ? `, plus ${bad} about ${pick(['parking', 'celery', 'sandwiches'])}` : ''}.`], `<div class="quote">“${esc(o.need)}”</div>`);
+    await a.clock(all.length * 1.6 + 5, (dt, t) => { if (t > next && at < all.length) { bub(all[at++]); next += 1.6; } live.forEach(x => { if (!x.done) { x.y -= speed * dt; x.b.style.transform = `translateY(${x.y}px)`; } }); return at === all.length && live.every(x => x.done || x.y < -90); });
+    const n = needs.length; a.end({ stars: hit >= n - 1 && bad < 1 ? 3 : hit >= n - 2 && bad < 3 ? 2 : hit ? 1 : 0 }, hit >= n - 1 && !bad ? ['You listened', 'It is rarer than a kinase.'] : [hit >= n - 2 ? 'You heard most of it' : 'It was loud in there', `${hit} of ${n} real needs${bad ? `, plus ${bad} about ${pick(['parking', 'celery', 'sandwiches'])}` : ''}.`], `<div class="quote">“${esc(o.need)}”</div>`);
   });
 
   /* 4. Freedom to operate: steer between patent claims */
-  const claims = o => open({ ...o, key: 'claims', title: 'Freedom to operate', limit: 20 }, async a => {
+  const claims = o => open({ ...o, key: 'claims', title: 'Freedom to operate', limit: 16 }, async a => {
     const { c, g, W, H, box, text, pic, fill, sh } = paint(a); let x = W / 2, tx = x, hits = 0, safe = 0, gone = 0, n = 0, bars = [], made = -1;
     c.onpointermove = c.onpointerdown = e => { tx = pt(e, c)[0]; }; c.onkeydown = e => { if (e.key === 'ArrowLeft') tx = x - 60; if (e.key === 'ArrowRight') tx = x + 60; };
     const py = H - 92; a.note('0 touched'); const net = v => { fill('#e8f6f4'); g.fillStyle = sh('#c5e4e2'); for (let y = v % 28; y < H; y += 28) g.fillRect(0, y, W, 1); for (let q = 14; q < W; q += 28) g.fillRect(q, 0, 1, H); }; net(0); for (const [y, l] of [[60, .3], [190, .52]]) { box(-4, y, W * l, 30, '#f4573f'); box(W * l + 130, y, W, 30, '#f4573f'); } pic('pill', x, py, 52); await a.ready(); c.focus();
-    await a.clock(20, (dt, t, s) => {
-      const v = H * (.30 + s * .16); if (t > made + 1.45 - s * .3 && t < 17) { made = t; const w = clamp(W * .36 - s * 26, 96, 170); bars.push({ y: -34, gx: 10 + Math.random() * (W - w - 20), w, n: ++n * 3 + Math.floor(Math.random() * 3) }); }
+    await a.clock(16, (dt, t, s) => {
+      const v = H * (.30 + s * .16); if (t > made + 1.45 - s * .3 && t < 13) { made = t; const w = clamp(W * .36 - s * 26, 96, 170); bars.push({ y: -34, gx: 10 + Math.random() * (W - w - 20), w, n: ++n * 3 + Math.floor(Math.random() * 3) }); }
       x += clamp(tx - x, -W * 1.7 * dt, W * 1.7 * dt); x = clamp(x, 22, W - 22); safe -= dt;
       net(t * v);
       for (const b of bars) { b.y += v * dt; const part = (l, w) => { if (w < 2) return; const f = b.hit ? '#ffb3a3' : '#cf3a22'; l ? box(l, b.y, w + 20, 30, f) : box(-20, b.y, w + 20, 30, f); if (w > 78) text(`Claim ${b.n}`, l ? l + 12 : w - 12, b.y + 16, 18, '#ffffff', l ? 'left' : 'right'); }; part(0, b.gx); part(b.gx + b.w, W - b.gx - b.w);
         if (!b.hit && b.y + 30 > py - 20 && b.y < py + 18 && (x - 15 < b.gx || x + 15 > b.gx + b.w) && safe <= 0) { b.hit = 1; hits++; safe = .7; beep('no'); a.note(`${hits} touched`); } }
       bars = bars.filter(b => b.y < H + 40);
       g.save(); if (safe > 0 && Math.floor(t * 14) % 2) g.globalAlpha = .35; pic('pill', x, py, 52, (tx - x) / 400); g.restore();
-      if (t > 17.5) { text('Free to operate*', W / 2, 70, 34, '#13783f'); text('*this is not legal advice', W / 2, 98, 16); }
+      if (t > 13.5) { text('Free to operate*', W / 2, 70, 34, '#13783f'); text('*this is not legal advice', W / 2, 98, 16); }
     });
     a.end({ stars: hits === 0 ? 3 : hits < 3 ? 2 : 1 }, hits === 0 ? ['Not a scratch', 'Your lawyer is almost disappointed.'] : [`${hits} ${hits === 1 ? 'claim' : 'claims'} touched`, 'They call it “a basis for discussion.” The discussion has an hourly rate.']);
   });
@@ -187,7 +187,7 @@ const Games = (() => {
     const list = mix(o.claims); a.play.classList.add('col'); a.play.innerHTML = `<p class="blurb"><b>Your plan:</b> ${esc(o.plan)}</p><div class="patent"><h3>What is claimed is:</h3>${list.map((c, i) => `<button class="claim" data-ok="${c[0]}" aria-pressed="false"><b>${i + 1}.</b> <span>${esc(c[1])}</span></button>`).join('')}</div><button class="btn go" id="sub">Send to the lawyer</button>`;
     a.play.addEventListener('click', e => { const b = e.target.closest('.claim'); if (b) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); beep(420); } });
     await a.ready(); await Promise.race([a.tap('#sub'), a.clock(45, () => false)]); let wrong = 0; a.play.querySelectorAll('.claim').forEach(b => { if ((b.getAttribute('aria-pressed') === 'true') !== (b.dataset.ok === '1')) wrong++; });
-    a.end({ stars: wrong ? wrong < 3 ? 2 : 1 : 3, ok: wrong === 0 }, wrong ? ['Close enough to worry', 'Two claims cover you: the one on your target and the one on your disease.'] : ['Two claims, exactly', 'The one on your target and the one on your disease. The horse is safe.']);
+    a.end({ stars: wrong ? wrong < 3 && a.play.querySelector('.claim[aria-pressed="true"][data-ok="1"]') ? 2 : 1 : 3, ok: wrong === 0 }, wrong ? ['Close enough to worry', 'Two claims cover you: the one on your target and the one on your disease.'] : ['Two claims, exactly', 'The one on your target and the one on your disease. The horse is safe.']);
   });
 
   /* 9. Pitch: hold their attention, then answer */
@@ -243,9 +243,9 @@ const Games = (() => {
     const wrong = words.filter(w => typeof w !== 'string' && w.i !== w.v.length - 1).length, good = !wrong, text = words.map(w => typeof w === 'string' ? w : w.v[w.i]).join(' ').replace(/ ([.,])/g, '$1');
     a.play.innerHTML = ''; const room = el('room full replies'); a.play.append(room); let hit = 0, bad = 0, at = 0, next = 0; const all = mix([...mix(o.readers).slice(0, 5).map(t => [1, t]), ...mix(o.bots).slice(0, 6).map(t => [0, t])]), W = room.clientWidth, H = room.clientHeight; a.note('0 answered'); await a.card(HOWTO.legal2, Math.round(all.length * 1.15 + 2));
     await a.clock(all.length * 1.15 + 2, (dt, t) => { if (t > next && at < all.length) { const q = all[at++]; next += 1.15; const b = el('reply', `<b>${q[0] ? pick(['Ana', 'Jo', 'Marek', 'Priya', 'Tom', 'Ewa']) : pick(['CryptoDoc', 'Winner_4471', 'AlphaGrind', 'RealElan'])}</b>${esc(q[1])}`, 'button'); b.dataset.ok = q[0]; b.style.left = Math.random() * (W - 222) + 'px'; b.style.top = 12 + (at % 6) * (H - 90) / 6 + 'px'; room.append(b); const end = setTimeout(() => b.remove(), 2700); b.onclick = () => { b.onclick = null; clearTimeout(end); if (q[0]) { hit++; beep('yes'); b.classList.add('yes'); } else { bad++; beep('no'); b.classList.add('no'); } a.note(`${hit} answered`); setTimeout(() => b.remove(), 380); }; } });
-    const stars = !good ? 1 : hit >= 4 && !bad ? 3 : 2; a.end({ stars, wrong, text, hit, picks: words.filter(w => typeof w !== 'string').map(w => w.i) }, good ? [`${hit} real ${hit === 1 ? 'reader' : 'readers'}`, bad ? `You also answered ${bad} ${bad === 1 ? 'bot' : 'bots'}. One of them owns a yacht now.` : 'And every word survives a lawyer.'] : ['It was popular', `${wrong} ${wrong === 1 ? 'thing in it is' : 'things in it are'} not true. Somebody took a screenshot.`], `<div class="quote">“${esc(text)}”</div>`);
+    const stars = !good ? 1 : hit >= 4 && !bad ? 3 : 2; a.end({ stars, wrong, text, hit, picks: words.filter(w => typeof w !== 'string').map(w => w.i) }, good ? [`${hit} real ${hit === 1 ? 'reader' : 'readers'}`, bad ? `You also answered ${bad} ${bad === 1 ? 'bot' : 'bots'}. One of them owns a yacht now.` : 'And every word survives a lawyer.'] : ['It was popular', `${wrong} ${wrong === 1 ? 'thing in it is' : 'things in it are'} not true. Somebody took a screenshot.`], `<div class="quote">“${words.map(w => typeof w === 'string' ? esc(w) : w.i === w.v.length - 1 ? esc(w.v[w.i]) : `<s>${esc(w.v[w.i])}</s> <b>${esc(w.v.at(-1))}</b>`).join(' ').replace(/ ([.,])/g, '$1')}”</div>`);
   });
 
-  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, pitch, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, paint, INK, ratio, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden, leave: () => quit(), asked: f => { asked = f; } };
+  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, pitch, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, paint, INK, ratio, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden, leave: () => quit(), asked: f => { asked = f; }, told: f => { told = f; } };
   return games;
 })();

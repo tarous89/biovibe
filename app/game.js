@@ -581,11 +581,15 @@ async function dating() {
   if (!r) return left_('dates'); after(run('test', { seen: r.seen, stars: r.stars }), 'dates', r.stars); render(); decide(1);
 }
 const back = () => { const r = ret; ret = null; if (r) push(r); }, left_ = g => { log('game_left', { game: g }); if (view === 'run') running(runN, true); else { render(); back(); } setTimeout(next, 100); };
-function after(r, game, stars) { log('game', { game, stars, saved: Math.round(r.saved / 1000), wild: r.wild }); if (r.saved) toast(`${span(r.saved)} saved`); if (r.wild) toast(`Wildcard: ${C.wilds[r.wild].name}`, 'It is in Action.'); present(r.out); }
+function after(r, game, stars) { log('game', { game, stars, saved: Math.round(r.saved / 1000), wild: r.wild }); if (r.saved) toast(`${span(r.saved)} saved`); else if (r.ahead) toast(`Next step ${Math.round(r.ahead * 100)}% faster`, 'You earned that.'); if (r.wild) toast(`Wildcard: ${C.wilds[r.wild].name}`, 'It is in Action.'); present(r.out); }
+// Several games stand in for one step, so every game meets enough players to be compared (docs/v1/ANALYTICS.md, "The game trial").
+// The company's own seed decides. Nobody gets the same game twice as long as there is another one for the step.
+const TRIAL = { '1.3': ['listen', 'tune'], '1.4': ['claims', 'runner', 'defend'], '1.5': ['pipette', 'noise', 'slides'], '2.1': ['impostor', 'cold'], '2.2': ['plates', 'conveyor'], '2.3': ['lock', 'wires'], '2.4': ['repeat', 'sums'], '2.5': ['balance', 'corridor'], '3.1': ['sliders', 'climb'], '3.2': ['shells', 'monitor'], '3.3': ['runner', 'defend'] };
+function gameOf(n, i) { const had = new Set(); for (const [k, L] of Object.entries(TRIAL)) { const free = L.filter(g => !had.has(g)), A = free.length ? free : L, g = A[G.hash(`${S.seed}|trial|${S.drug.no}|${k}`) % A.length]; if (k === `${n}.${i + 1}`) return g; had.add(g); } return G.steps(S, n)[i].game; }
 async function playJob(n) {
-  const j = S.jobs[n], i = j?.i; if (!j || st(n).played[i] !== undefined || Games.busy()) return; const D = G.disease(S), g = G.steps(S, n)[i].game; log('game_opened', { game: g });
+  const j = S.jobs[n], i = j?.i; if (!j || st(n).played[i] !== undefined || Games.busy()) return; const D = G.disease(S), g = gameOf(n, i); log('game_opened', { game: g, job: `${n}.${i + 1}`, left: Math.round((j.due - now()) / 1000) });
   const r = await Games[g](playing(prize, D));
-  if (!r) return left_(g); const won = quiet('game', { n, i, stars: r.stars }), over = S.jobs[n]?.i !== i; if (won) after(won, g, r.stars); if (over && !won?.wild) toast('The work was done before you were', 'Nothing left to speed up.'); /* the job can end while the game is open */ if (S.jobs[n]) running(n); else close(); loop(); setTimeout(next, 100);
+  if (!r) return left_(g); const won = quiet('game', { n, i, stars: r.stars }), over = S.jobs[n]?.i !== i; if (won) after(won, g, r.stars); if (over && !won?.ahead) toast('The work was done before you were'); /* the job can end while the game is open */ if (S.jobs[n]) running(n); else close(); loop(); setTimeout(next, 100);
 }
 async function pitch(n, i) {
   const V = C.investors[i], q = G.question(S, n, i), worth = G.seatValue(S, n, i) - (G.round(S, n).seats[i]?.amount || 0), lead = G.isLead(S, n, i), d = G.disease(S), T = G.target(S), v = { name: V.name, face: V.face, line: V.line, ask: fill(q.ask), options: q.options.map(x => fill(x)), right: q.right };
@@ -766,6 +770,7 @@ addEventListener('popstate', e => {
   log('back_pressed', { s: place(), leaving: 1 }); waiting.length = 0; $('#toasts').innerHTML = ''; toast('Press back again to leave', 'Your company is saved.'); jumpBy(-at);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && (Games.busy() || !card.hidden || !pg.hidden)) stepBack(); });
+Games.told((name, d) => log(name, d));
 Games.asked((game, stay) => log('leave_asked', { game: Games.now || game, stay }));
 document.addEventListener('input', e => {
   const t = e.target;

@@ -245,9 +245,9 @@ const Engine = ((C, B, EV) => {
   // help is how many agents join, or which ones. With names the fees are complete.
   function quote(s, n, who, help, choice, big) {
     big = bigOn(s, n, big);
-    const names = Array.isArray(help) ? help : [], k = names.length || (Array.isArray(help) ? 0 : help), i = s.st[n].i, m = member(who), l = B.leads[m.kind], fits = good(s, n, i, m), quick = steps(s, n)[i].fast && known(s, steps(s, n)[i].fast) ? C.play.asked : 1, p = s.st[n].played[i], done = p === undefined || s.st[n].redo ? 0 : C.play.cut[p];
+    const names = Array.isArray(help) ? help : [], k = names.length || (Array.isArray(help) ? 0 : help), i = s.st[n].i, m = member(who), l = B.leads[m.kind], fits = good(s, n, i, m), quick = steps(s, n)[i].fast && known(s, steps(s, n)[i].fast) ? C.play.asked : 1, p = s.st[n].played[i], done = p === undefined || s.st[n].redo ? 0 : C.play.cut[p], ahead = 1 - (s.ahead || 0);
     return {
-      seconds: Math.max(B.heavy.minSeconds, Math.round(ST(n).seconds[i] * lite(s, n) * quick * Math.max(B.minTimeFactor, pace(s, n, i, m) * B.agents.timeMultiplier[k] * (1 - done)) * rush(n, big.length))),
+      seconds: Math.max(B.heavy.minSeconds, Math.round(ST(n).seconds[i] * lite(s, n) * quick * Math.max(B.minTimeFactor, pace(s, n, i, m) * B.agents.timeMultiplier[k] * (1 - done)) * rush(n, big.length) * ahead)),
       study: study(s, n, i, !s.st[n].redo && funded(s, n, i, choice)), fee: sum([who, ...names].map(id => due(s, id, n))) + sum(big.map(id => bigFee(s, n, id))),
       risk: Math.round(l.mishap * (fits ? C.play.calm : 1)) + (l.supervises ? 0 : B.agents.mishapEach * k), good: fits
     };
@@ -265,7 +265,7 @@ const Engine = ((C, B, EV) => {
     const o = options(s, n, i).find(x => x[0] === choice); need(o, 'Pick one of the options.');
     need(picked(big).every(id => fitsBig(n, i, id)), 'They can’t help with this step.'); const on = bigOn(s, n, big), q = quote(s, n, who, help, choice, big), cost = q.study + q.fee; need(cost <= purse(s), 'Not enough cash.');
     need(cost <= study(s, n, i) || purse(s) - cost >= reserve(s, n) - coming(s), 'That would leave the rest of the stage unpaid.');
-    if (closes(s, n)) unasked(s, now, n);
+    if (closes(s, n)) unasked(s, now, n); delete s.ahead;
     if (n === 1 && i === 0) s.drug.tgt = ABC.indexOf(choice); if (n === 1 && i === 1) { s.drug.ind = ABC.indexOf(choice); }
     if (q.study) add(s, `${id} study cost`, -q.study);
     const own = sum([who, ...help].map(id => sign(s, id, n))) + sum(on.map(id => signBig(s, n, id)));
@@ -309,10 +309,11 @@ const Engine = ((C, B, EV) => {
   }
   // The player's own part of a job. A good hand saves time and can win a wildcard. It never changes the science.
   function play(s, now, n, i, stars) {
-    const st = s.st[n]; need(st && (!st.done && i === st.i || justOver(s, now) && (i === st.i || i === st.i - 1)), 'That step is over.'); if (st.played[i] !== undefined) return { saved: 0, wild: null, out: [] };
-    stars = clamp(Math.round(+stars) || 0, 0, 3); st.played[i] = stars; if (stars === 3) s.gold++; let saved = 0; const j = s.jobs[n];
-    if (j && j.i === i) { saved = Math.round(Math.min(Math.max(0, j.due - now), j.total * 1000 * C.play.cut[stars])); j.due -= saved; j.total -= saved / 1000; }
-    return { saved, wild: stars === 3 ? wild(s) : null, out: stars < 3 ? [] : [n === 1 && i === 4 && badge(s, now, 'steady'), s.gold > 4 && badge(s, now, 'golden_hands')].filter(Boolean) };
+    const st = s.st[n]; need(st && (!st.done && i === st.i || justOver(s, now) && (i === st.i || i === st.i - 1)), 'That step is over.'); if (st.played[i] !== undefined) return { saved: 0, ahead: 0, wild: null, out: [] };
+    stars = clamp(Math.round(+stars) || 0, 0, 3); st.played[i] = stars; if (stars === 3) s.gold++; let saved = 0; const j = s.jobs[n], cut = C.play.cut[stars], over = st.done || i < st.i;
+    if (j && j.i === i) { saved = Math.round(Math.min(Math.max(0, j.due - now), j.total * 1000 * cut)); j.due -= saved; j.total -= saved / 1000; }
+    else if (over) s.ahead = Math.max(s.ahead || 0, cut); // the work was done before the game was: the next job in any stage is that much shorter
+    return { saved, ahead: j && j.i === i ? 0 : cut, wild: stars === 3 ? wild(s) : null, out: stars < 3 ? [] : [n === 1 && i === 4 && badge(s, now, 'steady'), s.gold > 4 && badge(s, now, 'golden_hands')].filter(Boolean) };
   }
 
   /* ---------- time ---------- */
