@@ -444,7 +444,8 @@ The order may still be chance. People over 45 click two to three times as often 
 | --- | --- |
 | Compare three groups of countries, 26 December 2026 | Starts at 08:00 UTC |
 | Pause the earlier ads right away, 26 December 2026 | Paused at 00:45 UTC |
-| Let the earlier ads finish their day, 26 December 2026 | On again at 01:14 UTC, they end at 08:00 UTC |
+| Let the earlier ads finish their day, 26 December 2026 | On again at 01:14 UTC, paused at 07:00 UTC by the owner |
+| Start the comparison after 14:00 in Warsaw, 26 December 2026 | Starts at 13:00 UTC instead. No ads run from 07:00 to 13:00 UTC |
 
 ### 22. Why so few visitors found a company, 26 December 2026
 
@@ -469,6 +470,27 @@ The two Pixel ads, 25 December 13:18 UTC to 26 December 01:00 UTC.
 | Repair both, 26 December 2026 | With full-v19. The menu no longer opens by itself on the start page, only once on the first founding screen. The picture, the words and the button stand before the game has loaded, and an early tap is kept. No step was added |
 
 **Metric.** Companies per page load (`landing_opened`), before and after full-v19, within the same ads. New: `page_shown` also counts those who leave while the game loads.
+
+### 23. First game review: the first minute loses the most players, 26 December 2026
+
+03:22 UTC, 54 players. Measure: players who finish two stages. Goal: 25%, to be judged at 100 players.
+
+| Reached | Players of 54 |
+| --- | --- |
+| Finished the first small game | 43 |
+| Made the first decision | 38 |
+| Finished stage 1 | 25 |
+| Finished stage 2 | 7 |
+| Finished stage 4 | 2 |
+
+- **Finishing two stages is at 13%.** 11.2 hours played in total, 7.7 minutes by the player in the middle.
+- **16 of the 29 who did not finish stage 1 were gone before their first decision.** 11 of them had not finished the first small game, and 7 of those 11 had not opened one. Before any play a new player gets a card and the tour of the four tabs.
+- **Stage 1 completion fell after the tour.** Entry 14 set the rule: remove the tour if completion falls. Before it 7 of 9 finished stage 1 and none left before the first small game. Since then 18 of 45 finished and 11 left before it. This is a warning, not proof: 9 players are few, and the ads and the game changed too.
+- Packs: 12 opened them, 2 tapped one, nobody tapped Pay. Theme: 2 of the 54 changed it.
+- Start page since the repair of entry 22: 4 companies from 56 page loads, against 37 of 705 before. Too few to judge.
+- Countries are known for the newest visits only: one founder each from Poland, Norway, Switzerland, the Netherlands and the United Kingdom.
+
+**Suggested.** Take the tour out of the first minute: after the first card the player goes straight to the first job, and each tab explains itself in one line when it is first opened. Measure: players who finish the first small game, 34 of 45 since the tour. Goal: 90%, judged after 40 new companies. Waiting for the owner.
 
 ## Ideas for later
 
