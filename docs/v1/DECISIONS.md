@@ -388,6 +388,7 @@ The owner's plan "from the ground up", 25 December 2026, reviewed, simulated and
 - **A contract is for one step,** and the screens say which.
 - **Big tickets** are out of reach for free players on purpose, at most $80M.
 - **Offices:** more than 3 employees rent one, more than 10 a bigger one, more than 30 the headquarters. Everybody is inside once they leave the garage. Lease per hour, all expenses and the run rate per day.
+- **The office as an object** (the owner, 26 December 2026: “make it normal smaller object in the park but if clicked you show people and names inside. Same if bigger you show multiple departments”). The building stands where the garage was, in a park of its own (`park.webp`). A tap opens the page “inside”: one room for everybody up to 10 employees, seven departments from 11 on (`C.rooms` in `app/staff.js`, empty ones are not drawn). Every room shows its people with names and what it costs an hour. The sign still leads to everything that is running. Lit windows show how full the building is.
 - **Letting go costs nothing, and the same person can never be hired again.** The pool is finite: 60 people.
 - **Candidates can refuse,** each with their own funny reason.
 

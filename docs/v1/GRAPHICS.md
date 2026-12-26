@@ -31,6 +31,8 @@ The game has one style, Pixel, in light and dark. There were two 3D styles as we
 | Small people (twins, badges, the door) | drawn in `app/art.js` |
 | 98 scenes, 29 choice pictures and 19 big objects for the yard | `app/stage.js`, `app/gags.js` |
 | Headquarters and the start page | `garage.webp`, at night the same picture under a blue evening (`app/themes.hand.css`) |
+| 3 company buildings (120 × 104) and the walls of 8 rooms (176 × 44) | the views at the end of `app/gags.js`, `Stage.view()` |
+| The park behind a building | `park.webp`: `garage.webp` with trees where the garage was |
 | 4 rooms of small games | `attic`, `pitch`, `conference`, `lab` |
 | Canvas games | `paint()` in `app/games.js` |
 | Everything else on a page | `app/style.css` |
