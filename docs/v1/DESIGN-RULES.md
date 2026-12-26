@@ -43,7 +43,7 @@ What the owner decided about how the game must feel. They apply to every stage, 
 ## Games
 
 19. **Every small game starts with an instruction card.** It covers the lower half, the real field stays in view above it, and it waits for the player to press Start. It says in direct words what to do (“Find 9 folders”, “Dodge the red bars”), shows the real things to tap and to leave, the gesture, the time limit and what three stars take. No joke on the card. After Start 3, 2, 1 if there is a clock. The same line stays at the top while they play. All cards are in `app/howto.js`. A game without one fails `app/scenes.js`.
-20. **Every activity is its own game** and is about the player's own drug, disease and step. Skill saves time or wins wildcards. It never changes the science. **No company gets the same small game twice**: a step whose game was already played takes another one, and every investor has a game of their own.
+20. **Every activity is its own game** and is about the player's own drug, disease and step. Skill saves time or wins wildcards. It never changes the science. **Nobody gets the same small game twice with one drug**: a step whose game was already played takes another one, and every investor has a game of their own.
 
 ## Writing
 

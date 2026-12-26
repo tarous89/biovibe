@@ -790,8 +790,8 @@ document.addEventListener('input', e => {
   else if (t.id === 'o_sound') opts.sound = t.checked; else if (t.id === 'o_calm') { opts.calm = t.checked; document.body.classList.toggle('calm', t.checked); }
   save();
 });
-addEventListener('error', e => log('crash', { why: String(e.message).slice(0, 120) }));
-addEventListener('unhandledrejection', e => log('crash', { why: String(e.reason?.message || e.reason).slice(0, 120) }));
+addEventListener('error', e => log('crash', { why: String(e.message).slice(0, 120), s: place() }));
+addEventListener('unhandledrejection', e => log('crash', { why: String(e.reason?.message || e.reason).slice(0, 120), s: place() }));
 
 /* ---------- time ---------- */
 // What is on the screen right now, for the time records

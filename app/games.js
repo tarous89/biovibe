@@ -10,9 +10,9 @@ const Games = (() => {
 
   /* shell: field, countdown, play, end */
   function open(o, start) {
-    box = $('#game'); const me = ++run, t0 = Date.now(); let t1 = 0; cancelAnimationFrame(frame); begun = false; held = won = null; told('game_shown', { game: o.key });
+    box = $('#game'); const me = ++run, t0 = Date.now(); let t1 = 0, at = 'card'; cancelAnimationFrame(frame); begun = false; held = won = null; told('game_shown', { game: o.key });
     return new Promise(done => {
-      const finish = r => { if (me !== run) return; run++; told('game_closed', { game: o.key, end: r ? 'done' : begun ? 'left' : 'card', ms: Date.now() - (t1 || t0), stars: r?.stars }); games.bot = null; cancelAnimationFrame(frame); box.hidden = true; box.innerHTML = ''; $('#root').inert = false; $('#page').inert = false; done(r); };
+      const finish = r => { if (me !== run) return; run++; told('game_closed', { game: o.key, end: r ? 'done' : begun ? 'left' : 'card', at, ms: Date.now() - (t1 || t0), stars: r?.stars }); games.bot = null; cancelAnimationFrame(frame); box.hidden = true; box.innerHTML = ''; $('#root').inert = false; $('#page').inert = false; done(r); };
       // Leaving. Before Start nothing is lost, and on the last page the result counts. In between the game waits while the player is asked.
       const stay = () => { held.remove(); held = null; $('#play').inert = false; box.classList.remove('held'); };
       quit = () => {
@@ -26,10 +26,12 @@ const Games = (() => {
       const play = $('#play');
       const api = {
         play, bot: f => { games.bot = f; }, note: t => { const n = $('#gnote'); if (n) n.innerHTML = t; }, alive: () => me === run, finish,
+        // The playing is over: how it went and how long it took, without the pages after it. at says where somebody left: card, play, end or question.
+        over: stars => { at = 'end'; told('game_result', { game: o.key, stars, ms: Date.now() - (t1 || t0) }); }, asks: () => { at = 'question'; },
         // The instruction card covers the lower half until the player presses Start. The field stays in view above it.
         card(H, limit, go = 'Start') {
           const c = el('howto', `<div class="hcard" role="dialog" aria-modal="true" aria-labelledby="howh"><h2 id="howh">${H.do}</h2><ul>${H.rows.map(([k, pic, text]) => `<li class="${k}"><span class="hp">${{ y: '', n: '', i: '' }[k] ?? `<i class="g-${k}">${Art.icon('hand', 34)}</i>`}${pic ? pic() : ''}</span><span>${text}</span></li>`).join('')}</ul><p class="hmeta">${limit ? `<b>${limit} seconds</b>` : limit === 0 ? '<b>No time limit</b>' : ''}${H.win ? `<span>${Art.icon('star', 20)}${Art.icon('star', 20)}${Art.icon('star', 20)} ${H.win}</span>` : ''}</p>${o.prize && H === HOWTO[o.key] ? `<p class="hprize">${o.prize}</p>` : ''}<button class="btn go" data-g="start">${go}</button></div>`); box.append(c); play.inert = true; $('#gdo').textContent = H.do; c.querySelector('.btn').focus({ preventScroll: true });
-          return new Promise(ok => { c.querySelector('.btn').onclick = () => { c.remove(); play.inert = false; begun = true; if (!t1) { t1 = Date.now(); told('game_started', { game: o.key, ms: t1 - t0 }); } ok(); }; });
+          return new Promise(ok => { c.querySelector('.btn').onclick = () => { c.remove(); play.inert = false; begun = true; if (at === 'card') at = 'play'; if (!t1) { t1 = Date.now(); told('game_started', { game: o.key, ms: t1 - t0 }); } ok(); }; });
         },
         // The card, then a quick 3, 2, 1 over the open field when there is a clock. A tap skips the count.
         async ready() {
@@ -52,7 +54,7 @@ const Games = (() => {
         tap: sel => new Promise(ok => { const h = e => { const b = e.target.closest(sel); if (b && !b.disabled) { play.removeEventListener('click', h); ok(b); } }; play.addEventListener('click', h); }),
         async flash(text) { const f = el('count flash', `<h2>${text}</h2>`); box.append(f); await api.wait(1150); f.remove(); },
         async end(r, line, more = '') {
-          cancelAnimationFrame(frame); games.bot = null; won = r; r.stars === 3 ? beep(523, 659, 784, 1046) : beep(440, 554);
+          cancelAnimationFrame(frame); games.bot = null; won = r; api.over(r.stars); r.stars === 3 ? beep(523, 659, 784, 1046) : beep(440, 554);
           play.innerHTML = `<div class="gend">${Stage.face(o.me || 0, 108, 'live')}${r.stars === undefined ? '' : starRow(r.stars)}<h2>${line[0]}</h2><p>${line[1]}</p>${more}<button class="btn go" data-g="ok">Continue</button></div>`;
           await api.tap('[data-g=ok]'); finish(r);
         }
@@ -64,14 +66,17 @@ const Games = (() => {
   }
   // The room behind a game. A veil keeps the things in front of it readable: pale by day, dark at night.
   const night = () => document.body.classList.contains('night'), room = (n, day, dark) => { const v = night() ? dark : day; return `${v ? `linear-gradient(${v},${v}),` : ''}url(${Stage.room(n)})`; };
-  const pt = (e, node) => { const r = node.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // Keep a finger that slides off the thing it holds. A very quick tap can be over before this runs, and then the browser throws.
+  const grab = (node, e) => { try { node.setPointerCapture(e.pointerId); } catch (x) { /* it is gone already */ } };
+  // Where a finger is. A canvas keeps the size it was drawn for, so after turning the phone the place is scaled to it.
+  const pt = (e, node) => { const r = node.getBoundingClientRect(), k = node.size || [r.width, r.height]; return [(e.clientX - r.left) * k[0] / (r.width || 1), (e.clientY - r.top) * k[1] / (r.height || 1)]; };
 
   // A canvas that fills the field, with tools that follow the look. Pixel: hard edges, pixel letters. 3D: round, shaded blocks and 3D things.
   // At night sh() darkens the surroundings. Things to tap or to avoid keep their colors. text() takes dark or light letters, whichever reads better where it stands.
   const INK = '#172e47', PALE = '#eaf2ff', RGB = h => { h = h.slice(1); if (h.length < 5) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
   const lum = h => { const [r, g, b] = RGB(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; }, ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const dusk = { '#ffffff': '#3f5480', '#fff': '#3f5480', '#fff6de': '#1b2941' }, sh = h => { if (!night()) return h; if (dusk[h]) return dusk[h]; const [r, g, b] = RGB(h).map(v => v / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 2, d = hi - lo, a = d ? Math.min(.7, d / (1 - Math.abs(2 * l - 1))) * .5 : 0, H = !d ? 215 : 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4), L = clamp(l * .5 - .16, .13, .36), k = n => { const q = (n + H / 30) % 12; return Math.round(255 * (L - a * Math.min(L, 1 - L) * Math.max(-1, Math.min(q - 3, 9 - q, 1)))).toString(16).padStart(2, '0'); }; return dusk[h] = '#' + k(0) + k(8) + k(4); };
-  const paint = a => { const c = el('field', '', 'canvas'); a.play.append(c); const W = c.clientWidth, H = c.clientHeight, d = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); c.width = W * d; c.height = H * d; g.scale(d, d); g.imageSmoothingEnabled = false; c.style.touchAction = 'none'; c.tabIndex = 0;
+  const paint = a => { const c = el('field', '', 'canvas'); a.play.append(c); const W = c.clientWidth, H = c.clientHeight; c.size = [W, H]; const d = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); c.width = W * d; c.height = H * d; g.scale(d, d); g.imageSmoothingEnabled = false; c.style.touchAction = 'none'; c.tabIndex = 0;
     let on = []; const lay = (x, y, w, h, f) => { on.push({ m: g.getTransform().inverse(), x, y, w, h, f: f.slice(0, 7) }); };
     const font = z => `400 ${z}px "Jersey 15",monospace`;
     const box = (x, y, w, h, f) => { lay(x, y, w, h, f); g.fillStyle = INK; g.fillRect(x - 2.5, y - 2.5, w + 5, h + 5); g.fillStyle = f; g.fillRect(x, y, w, h); };
@@ -152,7 +157,7 @@ const Games = (() => {
     a.play.innerHTML = `<div class="bench" style="background-image:${room('lab', '#dcf4f4a8', '#0d1730a8')}"><div class="pip"><div class="bulb"></div><div class="glass"><i id="liq"></i><u id="mark"></u></div><div class="tip"></div></div><div class="graph"><svg id="curve" viewBox="0 0 160 130" aria-label="Dose and effect"></svg></div></div><div class="wells">${doses.map(d => `<div class="well"><i></i><span>${d}</span></div>`).join('')}</div><p class="s" id="pmsg">Well 1. Hold, then let go at the line.</p><button class="btn go hold" id="hold">Hold to draw</button>`;
     const pts = [], sig = d => 1 / (1 + 10 / d) * 86, draw = () => { $('#curve').innerHTML = `<path d="M22 6V108H156" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="88" y="126" text-anchor="middle" font-size="12" fill="currentColor">Dose</text><text x="11" y="58" transform="rotate(-90 11 58)" text-anchor="middle" font-size="12" fill="currentColor">Effect</text>${pts.length > 1 ? `<polyline points="${pts.map(q => q.join()).join(' ')}" fill="none" stroke="#2fae6e" stroke-width="3"/>` : ''}${pts.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="#ffcf47" stroke="#172e47" stroke-width="2"/>`).join('')}`; }; draw();
     const hold = $('#hold'), liq = $('#liq'); let on = false, lvl = 0, off;
-    hold.onpointerdown = e => { hold.setPointerCapture?.(e.pointerId); on = true; }; hold.onpointerup = hold.onpointercancel = () => { if (on) { on = false; off?.(); } }; hold.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); on = true; } }; hold.onkeyup = () => { if (on) { on = false; off?.(); } }; hold.oncontextmenu = e => e.preventDefault();
+    hold.onpointerdown = e => { grab(hold, e); on = true; }; hold.onpointerup = hold.onpointercancel = () => { if (on) { on = false; off?.(); } }; hold.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); on = true; } }; hold.onkeyup = () => { if (on) { on = false; off?.(); } }; hold.oncontextmenu = e => e.preventDefault();
     $('#mark').style.bottom = marks[0] + '%'; await a.ready();
     for (let i = 0; i < 5; i++) {
       lvl = 0; liq.style.height = '0'; $('#mark').style.bottom = marks[i] + '%'; a.note(`Well ${i + 1} of 5`); const speed = 38 + i * 9; let let2 = false; const released = new Promise(r => off = () => { let2 = true; r(); });
@@ -213,7 +218,7 @@ const Games = (() => {
     for (let i = 0; i < cards.length; i++) {
       a.note(`${i + 1} of ${cards.length}`); const d = cards[i], c = o.cvs[i]; d.classList.add('on', 'live'); cards.slice(i).forEach((x, n) => x.style.setProperty('--n', n));
       const keep = await new Promise(ok => {
-        let x0 = null, dx = 0; d.style.touchAction = 'pan-y'; d.onpointerdown = e => { x0 = e.clientX; d.setPointerCapture?.(e.pointerId); d.style.transition = 'none'; }; d.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; d.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; d.style.setProperty('--k', clamp(dx / 90, 0, 1)); d.style.setProperty('--p', clamp(-dx / 90, 0, 1)); };
+        let x0 = null, dx = 0; d.style.touchAction = 'pan-y'; d.onpointerdown = e => { x0 = e.clientX; grab(d, e); d.style.transition = 'none'; }; d.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; d.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; d.style.setProperty('--k', clamp(dx / 90, 0, 1)); d.style.setProperty('--p', clamp(-dx / 90, 0, 1)); };
         d.onpointerup = d.onpointercancel = () => { if (x0 === null) return; x0 = null; d.style.transition = ''; if (Math.abs(dx) > 80) ok(dx > 0); else { d.style.transform = ''; d.style.setProperty('--k', 0); d.style.setProperty('--p', 0); } dx = 0; };
         a.tap('[data-s]').then(b => ok(b.dataset.s === '1'));
       });
@@ -236,6 +241,6 @@ const Games = (() => {
     const stars = !good ? 1 : hit >= 4 && !bad ? 3 : 2; a.end({ stars, wrong, text, hit, picks: words.filter(w => typeof w !== 'string').map(w => w.i) }, good ? [`${hit} real ${hit === 1 ? 'reader' : 'readers'}`, bad ? `You also answered ${bad} ${bad === 1 ? 'bot' : 'bots'}. One of them owns a yacht now.` : 'And every word survives a lawyer.'] : ['It was popular', `${wrong} ${wrong === 1 ? 'thing in it is' : 'things in it are'} not true. Somebody took a screenshot.`], `<div class="quote">“${words.map(w => typeof w === 'string' ? esc(w) : w.i === w.v.length - 1 ? esc(w.v[w.i]) : `<s>${esc(w.v[w.i])}</s> <b>${esc(w.v.at(-1))}</b>`).join(' ').replace(/ ([.,])/g, '$1')}”</div>`);
   });
 
-  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, paint, INK, ratio, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden, leave: () => quit(), asked: f => { asked = f; }, told: f => { told = f; } };
+  const games = { torch, dates, listen, claims, pipette, twins, stamp, mark, badges, swipe, legal, starRow, pips, board, sound: f => { beep = f; }, kit: { $, esc, mix, pick, clamp, el, open, pt, grab, paint, INK, ratio, beep: (...a) => beep(...a) }, bot: null, busy: () => !!$('#game') && !$('#game').hidden, leave: () => quit(), asked: f => { asked = f; }, told: f => { told = f; } };
   return games;
 })();
