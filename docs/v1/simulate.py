@@ -78,7 +78,7 @@ class Broke(Exception):
 
 
 class Run:
-    def __init__(self, profile, rng, staffing='safe', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0)):
+    def __init__(self, profile, rng, staffing='safe', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0), grant=0):
         self.p, self.r = PROFILES[profile], rng
         self.staffing, self.buyer, self.max_buys, self.luck = staffing, buyer, max_buys, luck
         picks = [B['start'][k][i] for k, i in zip(('background', 'city', 'asset'), start)]
@@ -95,6 +95,7 @@ class Run:
         self.cover, self.tools = defaultdict(dict), set()   # how much of the risk of each step is taken care of, and the equipment the company owns
         self.seats, self.signed, self.factor = {}, {}, {}
         self.listed, self.ahead = False, 0
+        self.grant = grant                      # the grant for signing up, taken at the start of stage 2
         self.first_hits = []
         self.reached = 1
         self.best_round = 0
@@ -271,6 +272,8 @@ class Run:
     def stage(self, n, repeat=False):
         s = S[n]
         self.reached = max(self.reached, n)
+        if n == 2:
+            self.cash, self.grant = self.cash + self.grant, 0
         if not repeat:
             key = (self.asset, round_name_stage(n))
             to_come = 0 if key in self.done_rounds else S[round_name_stage(n)]['round']['min']

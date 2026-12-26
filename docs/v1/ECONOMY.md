@@ -88,7 +88,18 @@ The owner's decision of 26 December 2026: the [grant for signing up](#running-ou
 | Approved, no grant (before: 42%, 38%) | 42% | 36% |
 | Approved, with the grant (before: 45%, 40%) | 44% | 40% |
 
-More investors can close the gap too, about $100,000 each. The grant is never the only way.
+**Expensive backstories need the grant most.** 400 simulated games per case through the real rules. The owner saw these numbers and kept $600,000.
+
+| Broke in stage 2, no grant | Careful | Average |
+| --- | ---: | ---: |
+| Free backstory | 3% | 9% |
+| Stanford dropout, $240,000 | 19% | 34% |
+| San Francisco, $240,000 | 16% | 30% |
+| Gene therapy, $260,000 | 25% | 45% |
+
+With the grant at most 2% of the careful ones go broke there (250 games). The grant works once per account, so a second company has to do without it.
+
+More investors can close the gap too, about $100,000 each.
 
 ## Hype
 
@@ -151,35 +162,35 @@ With 100 companies a difference of less than 14 points can be chance. The last p
 
 ### Model
 
-[simulate.py](simulate.py), 1,500 runs each. *Careful* picks the supported option 92% of the time, reads every report and takes no shortcuts. *Average* picks it 72% of the time, reads 60% of reports and takes some shortcuts. *Reckless* guesses and takes most shortcuts. All hire the team a step needs and buy its equipment.
+[simulate.py](simulate.py), 1,500 runs each, nobody takes the grant. *Careful* picks the supported option 92% of the time, reads every report and takes no shortcuts. *Average* picks it 72% of the time, reads 60% of reports and takes some shortcuts. *Reckless* guesses and takes most shortcuts. All hire the team a step needs and buy its equipment.
 
 | Player | Approved | Waiting | Days |
 | --- | ---: | ---: | ---: |
-| Careful, free | 47% | 19 h | 1.4 |
-| Average, free | 36% | 20 h | 3.1 |
-| Reckless, free | 10% | 23 h | 3.4 |
-| Careful, checks a few times a day | 41% | 19 h | 7 |
-| Careful, takes every shortcut and confesses in time | 40% | 24 h | 1.6 |
-| Careful, sells and restarts up to twice | 59% | 20 h | 1.4 |
-| Average, sells and restarts up to twice | 51% | 22 h | 3.3 |
-| Average, may buy one $9.99 pack when broke | 46% | 21 h | 3.2 |
+| Careful, free | 44% | 19 h | 1.4 |
+| Average, free | 30% | 20 h | 3.1 |
+| Reckless, free | 11% | 23 h | 3.4 |
+| Careful, checks a few times a day | 38% | 19 h | 7 |
+| Careful, takes every shortcut and confesses in time | 39% | 24 h | 1.6 |
+| Careful, sells and restarts up to twice | 58% | 20 h | 1.4 |
+| Average, sells and restarts up to twice | 49% | 22 h | 3.3 |
+| Average, may buy one $9.99 pack when broke | 44% | 21 h | 3.2 |
 | Average, may buy three $9.99 packs when broke | 53% | 21 h | 3.2 |
-| Careful, only the must-haves | 55% | 20 h | 1.4 |
-| Average, only the must-haves | 42% | 21 h | 3.3 |
+| Careful, only the must-haves | 51% | 20 h | 1.4 |
+| Average, only the must-haves | 37% | 21 h | 3.3 |
 
 What one bad event does, with the number of setbacks fixed in advance (700 runs each):
 
 | What went wrong | Careful, free | Average, free | Average with one $9.99 pack |
 | --- | ---: | ---: | ---: |
-| Nothing | 100% | 100% | 100% |
-| 1 medium | 100% | 100% | 100% |
-| 2 medium | 100% | 100% | 100% |
-| 3 medium | 100% | 99% | 99% |
-| 1 bad | 56% | 42% | 62% |
-| 1 bad and 1 medium | 52% | 35% | 58% |
-| 2 bad | 10% | 4% | 21% |
-| 1 dead drug | 76% | 61% | 62% |
-| 1 dead drug and 1 bad | 19% | 13% | 20% |
+| Nothing | 100% | 98% | 100% |
+| 1 medium | 100% | 94% | 100% |
+| 2 medium | 100% | 92% | 99% |
+| 3 medium | 99% | 90% | 99% |
+| 1 bad | 51% | 33% | 61% |
+| 1 bad and 1 medium | 42% | 25% | 58% |
+| 2 bad | 5% | 2% | 18% |
+| 1 dead drug | 72% | 58% | 62% |
+| 1 dead drug and 1 bad | 13% | 8% | 22% |
 
 Contracts buy time and calm, not wins: whoever takes only what a step must have wins at least as often, and waits longer in the real rules.
 
@@ -187,7 +198,7 @@ Contracts buy time and calm, not wins: whoever takes only what a step must have 
 
 ## Opening choices
 
-Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. A careful player lands between 38% and 47% with every opening, the three most expensive cities at the lower end. The values are in `start` in [balance.json](balance.json).
+Background, city and first asset cost cash and give starting hype. Expensive cities also raise every study cost by up to 3.5%. The city also changes what employees earn. With the grant, a careful player ends within ten points of the free opening with every one that `check_scope.py` tries. Without it, expensive openings go broke in stage 2 much more often ([numbers](#stage-2-is-tight-on-purpose)). The values are in `start` in [balance.json](balance.json).
 
 ## Limits of the model
 

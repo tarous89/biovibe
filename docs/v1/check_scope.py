@@ -230,9 +230,9 @@ def check_money():
     # The owner on 26 December 2026: a step needs its expenses, equipment and a small team. Everything else is optional, so it must also be possible without.
     assert s['careful, free, only the must-haves']['approved'] > .35 and s['average, free, only the must-haves']['approved'] > .2, 'possible without any contract'
     assert s['careful, free, may sell and restart twice']['approved'] > s['careful, free']['approved'] - .03
-    fair = None  # no opening may be more than ten points better or worse than the first one
+    fair = None  # no opening may be more than ten points better or worse than the first one, with the grant for signing up. Without it expensive ones go broke more often: the owner's decision of 26 December 2026.
     for start in ((0, 0, 0), (4, 0, 0), (0, 5, 0), (1, 0, 6), (2, 3, 0)):
-        got = [sim.Run('careful', sim.random.Random(i), staffing='safe', start=start).play().end for i in range(1500)]
+        got = [sim.Run('careful', sim.random.Random(i), staffing='safe', start=start, grant=bal['grant']['signup'][1]).play().end for i in range(1500)]
         share = got.count('approved')/1500
         fair = fair or share
         assert .35 <= share <= .67 and abs(share - fair) <= .1, ('unfair opening', start, share, fair)
