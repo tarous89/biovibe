@@ -443,7 +443,8 @@ The order may still be chance. People over 45 click two to three times as often 
 | Decision by the owner | Outcome |
 | --- | --- |
 | Compare three groups of countries, 26 December 2026 | Starts at 08:00 UTC |
-| Pause the earlier ads right away, 26 December 2026 | Paused at 00:45 UTC. No ads until 08:00 UTC |
+| Pause the earlier ads right away, 26 December 2026 | Paused at 00:45 UTC |
+| Let the earlier ads finish their day, 26 December 2026 | On again at 01:14 UTC, they end at 08:00 UTC |
 
 ## Ideas for later
 
