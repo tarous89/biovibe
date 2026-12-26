@@ -38,7 +38,7 @@ Every row has its price and does one thing. The time, the risk and the money in 
 | Chromatograph | 2.3, 2.5, 3.1 | $40,000 | $250 |
 | The patent safe | 3.3 | $20,000 | $50 |
 | Freezer, minus 80 | 5.2, 7.2 | $20,000 | $100 |
-| Mouse rooms | 3.2, 4.1, 4.2, 4.3 | $135,000 | $600 |
+| Mouse rooms | 3.2, 4.1, 4.2, 4.3 | $125,000 | $600 |
 | Production tank | 5.1, 5.3, 10.2 | $140,000 | $900 |
 | The archive | 6.1, 6.2, 6.3 | $150,000 | $400 |
 | Heart monitor | 7.1, 7.3 | $300,000 | $800 |

@@ -60,7 +60,7 @@
     "hplc": {"price": 40000, "hour": 250},
     "safe": {"price": 20000, "hour": 50},
     "freezer": {"price": 20000, "hour": 100},
-    "mice": {"price": 135000, "hour": 600},
+    "mice": {"price": 125000, "hour": 600},
     "bioreactor": {"price": 140000, "hour": 900},
     "archive": {"price": 150000, "hour": 400},
     "ecg": {"price": 300000, "hour": 800},
@@ -84,14 +84,14 @@
   "grant": {"hours": [0.25, 0.5, 1, 2, 2, 3], "hype": 4, "maxPerCompany": 0, "roundTo": 10000, "signup": [500000, 750000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000]},
   "stages": [
     {"id": 1, "name": "Research strategy", "seconds": [15, 30, 45, 60, 90], "months": [1, 1, 1, 1, 2], "studyCost": [0, 10000, 15000, 25000, 40000], "reports": [[35000, 3], [45000, 3], [65000, 3]], "completionHype": 3, "odds": {"medium": 0, "bad": 0, "kill": 0}, "round": {"name": "Friends and family", "min": 50000, "max": 150000}},
-    {"id": 2, "name": "Discovery", "seconds": [120, 180, 240, 300, 360], "months": [5, 6, 6, 5, 5], "studyCost": [150000, 185000, 220000, 260000, 300000], "reports": [[50000, 3], [50000, 3], [60000, 3]], "completionHype": 3, "odds": {"medium": 85, "bad": 0, "kill": 0}, "round": {"name": "Pre-seed", "min": 1200000, "max": 1800000}},
-    {"id": 3, "name": "Candidate development", "seconds": [600, 1200, 1800], "months": [7, 8, 8], "studyCost": [350000, 400000, 450000], "reports": [[90000, 3], [90000, 3], [100000, 3]], "completionHype": 4, "odds": {"medium": 80, "bad": 6, "kill": 0}, "round": {"name": "Seed", "min": 1550000, "max": 2300000}},
+    {"id": 2, "name": "Discovery", "seconds": [120, 180, 240, 300, 360], "months": [5, 6, 6, 5, 5], "studyCost": [105000, 130000, 154000, 182000, 210000], "reports": [[50000, 3], [50000, 3], [60000, 3]], "completionHype": 3, "odds": {"medium": 85, "bad": 0, "kill": 0}, "round": {"name": "Pre-seed", "min": 1680000, "max": 2520000}},
+    {"id": 3, "name": "Candidate development", "seconds": [600, 1200, 1800], "months": [7, 8, 8], "studyCost": [245000, 280000, 315000], "reports": [[90000, 3], [90000, 3], [100000, 3]], "completionHype": 4, "odds": {"medium": 80, "bad": 6, "kill": 0}, "round": {"name": "Seed", "min": 3400000, "max": 5050000}},
     {"id": 4, "name": "Preclinical", "seconds": [1800, 2400, 3000], "months": [4, 4, 4], "studyCost": [800000, 900000, 1000000], "reports": [[180000, 3], [180000, 3], [200000, 3]], "completionHype": 4, "odds": {"medium": 75, "bad": 8, "kill": 6}, "round": {"name": "Series A", "min": 22900000, "max": 31200000}},
     {"id": 5, "name": "CMC and supply", "seconds": [1800, 2400, 3000], "months": [0, 0, 3], "studyCost": [850000, 950000, 1050000], "reports": [[180000, 3], [200000, 3]], "completionHype": 4, "odds": {"medium": 65, "bad": 8, "kill": 0}, "round": {"sharedWith": 4}},
-    {"id": 6, "name": "Trial authorization", "seconds": [3000, 3600, 4200], "months": [1, 1, 2], "studyCost": [1050000, 1100000, 1150000], "reports": [[350000, 3], [350000, 3]], "completionHype": 5, "odds": {"medium": 55, "bad": 6, "kill": 0}, "round": {"name": "Series A extension", "min": 6000000, "max": 8250000}},
+    {"id": 6, "name": "Trial authorization", "seconds": [3000, 3600, 4200], "months": [1, 1, 2], "studyCost": [1050000, 1100000, 1150000], "reports": [[350000, 3], [350000, 3]], "completionHype": 5, "odds": {"medium": 55, "bad": 6, "kill": 0}, "round": {"name": "Series A extension", "min": 6900000, "max": 9500000}},
     {"id": 7, "name": "Phase I", "seconds": [4500, 5400, 6300], "months": [4, 4, 4], "studyCost": [2500000, 2800000, 3200000], "reports": [[600000, 3], [650000, 3]], "completionHype": 5, "odds": {"medium": 45, "bad": 8, "kill": 6}, "round": {"name": "Series B", "min": 12750000, "max": 17200000}},
     {"id": 8, "name": "Phase II", "seconds": [6600, 7200, 7800], "months": [7, 7, 8], "studyCost": [5500000, 6000000, 6500000], "reports": [[1100000, 3], [1200000, 3]], "completionHype": 6, "odds": {"medium": 35, "bad": 10, "kill": 12}, "round": {"name": "Series C", "min": 23200000, "max": 31450000}},
-    {"id": 9, "name": "Phase III", "seconds": [9000, 10800, 12600], "months": [9, 10, 10], "studyCost": [13000000, 14000000, 15000000], "reports": [[2000000, 3], [2200000, 3]], "completionHype": 7, "odds": {"medium": 25, "bad": 9, "kill": 8}, "round": {"name": "IPO", "min": 45650000, "max": 62900000}},
+    {"id": 9, "name": "Phase III", "seconds": [9000, 10800, 12600], "months": [9, 10, 10], "studyCost": [13000000, 14000000, 15000000], "reports": [[2000000, 3], [2200000, 3]], "completionHype": 7, "odds": {"medium": 25, "bad": 9, "kill": 8}, "round": {"name": "IPO", "min": 54800000, "max": 75500000}},
     {"id": 10, "name": "Approval", "seconds": [12600, 14400, 16200], "months": [3, 4, 5], "studyCost": [8500000, 9500000, 10000000], "reports": [[2200000, 3], [2400000, 3]], "completionHype": 8, "odds": {"medium": 15, "bad": 12, "kill": 0}, "round": {"name": "Follow-on", "min": 25500000, "max": 35200000}}
   ],
   "packages": [

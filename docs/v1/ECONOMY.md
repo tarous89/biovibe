@@ -18,14 +18,14 @@ All numbers live in [balance.json](balance.json). [simulate.py](simulate.py) pla
 | Stage | Waiting, alone | Study cost | Reports | Comparable round | First investor | Everybody | Everybody pays for |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | 1 Research strategy | 4 min | $90,000 | $145,000 | Friends and family | $50,000 | $150,000 | a check, three at most |
-| 2 Discovery | 20 min | $1,115,000 | $160,000 | Pre-seed | $1,200,000 | $1,800,000 | 0.24 × the work |
-| 3 Candidate development | 1 h | $1,200,000 | $280,000 | Seed | $1,550,000 | $2,300,000 | 0.38 × the work |
+| 2 Discovery | 20 min | $781,000 | $160,000 | Pre-seed | $1,680,000 | $2,520,000 | 0.48 × the work |
+| 3 Candidate development | 1 h | $840,000 | $280,000 | Seed | $3,400,000 | $5,050,000 | 1.20 × the work |
 | 4 Preclinical | 2 h | $2,700,000 | $560,000 | Series A | $22,900,000 | $31,200,000 | 1.41 × the work |
 | 5 CMC and supply | 2 h | $2,850,000 | $380,000 | shares Series A | | |  |
-| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $6,000,000 | $8,250,000 | 1.12 × the work |
+| 6 Trial authorization | 3 h | $3,300,000 | $700,000 | Series A extension | $6,900,000 | $9,500,000 | 1.30 × the work |
 | 7 Phase I | 4.5 h | $8,500,000 | $1,250,000 | Series B | $12,750,000 | $17,200,000 | 1.11 × the work |
 | 8 Phase II | 6 h | $18,000,000 | $2,300,000 | Series C | $23,200,000 | $31,450,000 | 1.14 × the work |
-| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $45,650,000 | $62,900,000 | 1.12 × the work |
+| 9 Phase III | 9 h | $42,000,000 | $4,200,000 | IPO | $54,800,000 | $75,500,000 | 1.35 × the work |
 | 10 Approval | 12 h | $28,000,000 | $4,600,000 | Follow-on | $25,500,000 | $35,200,000 | 1.07 × the work |
 
 First investor and everybody are the amounts before risk. Risk takes its whole share of every check, so with 85% risk 15% is left. The last column is what all five investors together pay for when nobody has cut the risk: a quarter of stage 2, a third of stage 3 ([the bottleneck](#the-bottleneck-in-stages-2-and-3)), and a bit more than the work from stage 4 on. `check_scope.py` fails if that changes.
@@ -75,19 +75,20 @@ There is no other repeatable source of cash. Grants would pay only what is missi
 
 ### The bottleneck in stages 2 and 3
 
-The owner's decisions of 26 December 2026, built as full-v32: risk cuts every check in full, more than 60% need the grant in stage 2 and more than 90% in stage 3, and there is a grant in every stage: $500,000, $750,000, then $1,000,000. For that the studies of stage 2 cost 86% more, because the $500,000 of stage 1 would otherwise pay for stage 2 too.
+The owner's decisions of 26 December 2026: risk cuts every check in full, and more than 60% need the grant in stage 2. In the evening the owner corrected us: there is **one grant per company**, not one per stage. Its amount depends on the stage in which it is taken: $500,000, $750,000, then $1,000,000. With the amounts of full-v32 and a single grant nobody won, 0 of 400. So the steps of stages 2 and 3 cost 30% less, and the checks before risk are 1.4 times as big in stage 2, 2.2 times in stage 3, 1.15 times in stage 6 and 1.2 times in stage 9.
 
-Simulated through the real rules with the backstories real players pick, 400 games per case:
+Simulated through the real rules with the backstories real players pick, 400 games per case. The grant is taken when the next step cannot be paid:
 
 | | Careful | Average |
 | --- | ---: | ---: |
-| Broke in stage 2 with only the grant of stage 1 | 64% | 90% |
-| Broke in stage 3 with the grants of stages 1 and 2 | 97% | 94% |
-| Approved with every grant | 44% | 15% |
-| Approved without any grant | 0% | 0% |
-| Approved with every grant, free or $10,000 backstory | 30% | 10% |
-| Approved with every grant, one expensive choice ($110,000 to $200,000) | 53% | 20% |
-| Approved with every grant, two expensive choices ($230,000 to $300,000) | 70% | 30% |
+| Broke in stage 2 without the grant | 65% | 91% |
+| Broke by the end of stage 3 without the grant | 81% | 96% |
+| Broke in stage 2 with the grant | 4% | 26% |
+| Approved with the grant | 43% | 14% |
+| Approved without the grant | 7% | 2% |
+| Approved with the grant, free or $10,000 backstory | 25% | 6% |
+| Approved with the grant, one expensive choice ($150,000 to $200,000) | 66% | 23% |
+| Approved with the grant, two expensive choices | 83% | 33% |
 
 **An expensive backstory pays off late.** What it cost, as a share of $250,000, lowers the inherited risk: by 3% in stage 1, 10% in stage 4, 65% in stage 10 (`risk.backstory`). From stage 4 to stage 10 it also brings up to 50% bigger checks and up to 50% cheaper people (`late`). Early on it is a burden, because the money is missing.
 
@@ -120,7 +121,7 @@ It fades only while work is running, and faster the higher it is: one point ever
 
 ## Short of money, and lucky
 
-- **The grant, then an investor.** Somebody who has not taken the [grant for signing up](#running-out) sees it as the big button, with the investors below. Otherwise: if the next step cannot be paid and an investor would pick up, "Raise money" is the big button at HQ, in the decision and on the staff screen.
+- **One way to money.** If the next step cannot be paid and there is a [grant](#running-out) or an investor would pick up, "Raise money" is the big button at HQ, in the decision, on the staff screen and at the end of the runway. It opens the investor page, where the grant always stands first, marked "equity free". Nothing else offers the grant directly when money is short (owner, 26 December 2026).
 - **Nobody left?** The investor page says so and shows what can be done for free. Below stand the Rich In-Laws and everybody out of reach with their score.
 - **Free things to do** from stage 2: coffee with somebody, the bench, a paper. Each is a small game, rests for 100 seconds and gives 1 hype, at most 5 in a stage.
 - **Lucky finds.** Two stars or more bring one in 30% of the cases, and the third good game in a row without one always does. At most three in a stage. A find takes 15% off the longest wait or brings a wildcard. A well read report and a conference bring one in 20% of the cases. Numbers: `side` in `balance.json`. Texts: `find` in `events.json`, each with a true story.
@@ -129,12 +130,12 @@ It fades only while work is running, and faster the higher it is: one point ever
 
 If the next study cost cannot be paid, nobody would invest any more and going public is not possible, the company is out of runway. No timer runs. The screen lists the ways to more money and the end:
 
-1. **Find more runway.** Opens the store. Before it stand the grant, an open introduction, marketing and unused equipment, each if there is one.
+1. **Find more runway.** Opens the store. Before it stand an open introduction, marketing and unused equipment, each if there is one.
 2. **Close the company.** Get the ending card and start a new one.
 
 **Selling the drug, switched off.** The owner took it out on 26 December 2026: it was a way out without a grant or a pack. It may come back for more advanced players. `sale.maxPerCompany` in `balance.json` is 0. It used to pay 70% of the money of the stage less its usual risk, at least $500,000, twice per company, and the company went on in stage 2 with a new drug.
 
-**The grants for signing up.** Since full-v32 the Foundation for Hopeless Molecules pays a founder with an account once in every stage of every company: $500,000 in stage 1, $750,000 in stage 2 and $1,000,000 from stage 3 on. Before, it was once per account, $200,000 in stages 1 and 2 and $500,000 later. At once, no hype, checked by the server. It stands first on the investor page, and it is the big button at HQ, in the decision, on the staff screen and at the end of the runway whenever it is enough for the step that is too expensive. `grant.signup` in `balance.json`.
+**The grant for signing up.** The Foundation for Hopeless Molecules pays a founder with an account once per company: $500,000 in stage 1, $750,000 in stage 2 and $1,000,000 from stage 3 on. Taken once, it never comes back, so waiting makes it bigger. At once, equity free, no hype, checked by the server. It stands first on the investor page. In full-v32 to v34 there was one for every stage: companies that took any of those have had theirs. `grant.signup` in `balance.json`, `given` in the company.
 
 **Grants, switched off.** Built and live for half an hour on 24 December 2026, then kept for later by the owner. A grant pays the study costs left in this stage, rounded up to $10,000, and nothing more. The wait is 15 minutes in stage 1, 30 minutes in stage 2, 1 hour in stage 3, 2 hours in stages 4 and 5 and 3 hours in stage 6. It costs 4 hype. Two per company and none from Phase I on. `grant.maxPerCompany` in `balance.json` switches them on (2) or off (0). A grant already applied for is still paid.
 

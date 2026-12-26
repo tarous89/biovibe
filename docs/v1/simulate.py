@@ -73,7 +73,7 @@ class Broke(Exception):
 
 
 class Run:
-    def __init__(self, profile, rng, staffing='safe', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0), grants=range(1, 11)):
+    def __init__(self, profile, rng, staffing='safe', buyer=None, max_buys=0, luck=None, sales=0, start=(0, 0, 0), grant=True):
         self.p, self.r = PROFILES[profile], rng
         self.staffing, self.buyer, self.max_buys, self.luck = staffing, buyer, max_buys, luck
         picks = [B['start'][k][i] for k, i in zip(('background', 'city', 'asset'), start)]
@@ -90,7 +90,7 @@ class Run:
         self.cover, self.tools = defaultdict(dict), set()   # how much of the risk of each step is taken care of, and the equipment the company owns
         self.seats, self.signed, self.factor = {}, {}, {}
         self.listed, self.ahead = False, 0
-        self.grants_left = set(grants)          # the stages whose grant the player takes, at the start of each
+        self.grant_left = grant                 # the one grant of a company, taken when nobody else pays the next step
         self.back = sum(x[1] for x in picks) / B['late']['full']    # what the backstory did cost: less risk, and later bigger checks and cheaper people
         self.first_hits = []
         self.reached = 1
@@ -235,6 +235,10 @@ class Run:
         while self.cash < amount:
             if self.raise_money(stage) or self.go_public(stage):
                 continue
+            if self.grant_left:
+                self.grant_left = False
+                self.cash += B['grant']['signup'][stage - 1]
+                continue
             if self.buyer is None and self.grants < B['grant']['maxPerCompany'] and stage <= len(B['grant']['hours']):
                 self.grants += 1                        # slow way out: hours of waiting for the steps left in this stage
                 left = S[stage]['studyCost'][self.at:] + (S[5]['studyCost'] if stage == 4 else [])
@@ -280,9 +284,6 @@ class Run:
     def stage(self, n, repeat=False):
         s = S[n]
         self.reached = max(self.reached, n)
-        if n in self.grants_left:
-            self.grants_left.remove(n)
-            self.cash += B['grant']['signup'][n - 1]
         if not repeat:
             key = (self.asset, round_name_stage(n))
             to_come = 0 if key in self.done_rounds else S[round_name_stage(n)]['round']['min']

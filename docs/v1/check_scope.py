@@ -130,9 +130,9 @@ def check_balance():
     assert f['hype'] > 0 and up(f['risk']) and f['risk'][0] > 0 and not any(k in f for k in ('pay', 'days')), 'letting go costs hype, never money'
     per_job = [sum(stages[n]['studyCost'])/3 for n in (3, 4, 5, 6, 7, 8, 9)]
     assert per_job == sorted(per_job) and sum(stages[10]['studyCost']) < sum(stages[9]['studyCost']), 'work costs more every stage, and Phase III is the most expensive part'
-    # The owner, 26 December 2026: risk counts in full. What everybody together pays for when nobody has cut the risk: far too little in stages 2 and 3, where the grants are needed, a bit more than the work from stage 4 on.
+    # The owner, 26 December 2026: risk counts in full. What everybody together pays for when nobody has cut the risk: far too little in stage 2, where the one grant is needed, about the work and a bit more from stage 3 on.
     cover = [r['max']*(1 - stages[ks[0]]['odds']['medium']/100)/sum(sum(stages[k]['studyCost']) for k in ks) for ks in ((2,), (3,), (4, 5), (6,), (7,), (8,), (9,), (10,)) for r in [stages[ks[0]]['round']]]
-    assert cover[0] < cover[1] < .5 and all(1 < x < 1.45 for x in cover[2:]) and max(cover) == cover[2] and min(cover[2:]) == cover[-1], ('tight, then possible', cover)
+    assert cover[0] < .55 and all(1 < x < 1.45 for x in cover[1:]) and max(cover) == cover[2] and min(cover[2:]) == cover[-1], ('tight, then possible', cover)
     grants = bal['grant']['signup']
     assert grants == [500000, 750000] + [1000000]*8 and bal['resale'] == .1, 'the owner set these'
     back = bal['risk']['backstory']
@@ -219,14 +219,15 @@ def check_money():
     e = sim.exact(700)
     c = lambda k, who='careful': e[who, k]
     # Risk counts in full since full-v32, the owner's decision of 26 December 2026: harder, and hardest with a free backstory, which these players have.
-    # The model signs fewer contracts than the bots in app/check.js, who win about 8 points more often.
-    assert c('nothing goes wrong') >= .65 and c('1 medium') >= .55 and c('2 medium') >= .45
-    assert .08 <= c('1 bad') <= .4 and .08 <= c('1 dead drug') <= .4 and c('2 bad') <= .1
+    # Since the same evening there is one grant per company instead of one per stage, so a stage that starts again hurts more.
+    # The model signs fewer contracts than the bots in app/check.js, who win about twice as often with this backstory.
+    assert c('nothing goes wrong') >= .45 and c('1 medium') >= .33 and c('2 medium') >= .25
+    assert .03 <= c('1 bad') <= .4 and .08 <= c('1 dead drug') <= .4 and c('2 bad') <= .1
     assert c('nothing goes wrong', 'average + $9.99') > c('nothing goes wrong', 'average') + .02, 'a small pack helps, it does not save'
     s = {k: sim.summary(v) for k, v in sim.simulate(1200, 3).items()}
-    assert .15 <= s['careful, free']['approved'] <= .4 and .02 <= s['average, free']['approved'] <= .2
+    assert .08 <= s['careful, free']['approved'] <= .4 and .01 <= s['average, free']['approved'] <= .2
     assert s['reckless, free']['approved'] < .16
-    assert s['careful, free, borrows from shortcuts and confesses']['approved'] <= s['careful, free']['approved'] + .06, 'confessing must not be a free loan'
+    assert s['careful, free, borrows from shortcuts and confesses']['approved'] <= s['careful, free']['approved'] + .09, 'confessing must not be a free loan'
     # Salaries run at night since 26 December 2026: staying away costs something, and never the game.
     assert -.12 < s['careful, free, checks a few times a day']['approved'] - s['careful, free']['approved'] < .03, 'staying away must not decide the game'
     assert 12 <= s['careful, free']['timer_hours'] <= 24

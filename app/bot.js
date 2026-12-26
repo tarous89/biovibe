@@ -12,7 +12,7 @@ function play(kind, seed, o = {}) {
     if (s.limbo) { const l = E.ideas(s), good = l.filter(i => E.sound(i.style)); go('next', { k: ((rnd() < p.fit && good[0]) || l[Math.floor(rnd() * l.length)]).key }); continue; }
     const ready = E.active(s).find(k => s.st[k].ready); if (ready) { go('open', { n: ready }); continue; }
     let acted = false;
-    if (o.signup !== false && E.foundation(s) && (!Array.isArray(o.signup) || o.signup.includes(E.foundation(s).n))) go('signup'); // signup: false for nobody signed up, or the stages in which they take the grant
+    { const g = o.signup !== false && E.foundation(s); if (g && (Array.isArray(o.signup) ? o.signup.includes(g.n) : g.short)) go('signup'); } // signup: false for nobody signed up, or the stages in which they take the grant. Otherwise when they cannot pay the next step
     if (E.nameless(s) && rnd() < p.pitch) go('christen', { roll: E.nameIdeas(s)[0].roll });
     for (const k of E.active(s)) {
       const st = s.st[k]; if (s.jobs[k] || st.ready) continue; const i = st.i;
