@@ -320,3 +320,15 @@ nav button{position:relative}nav .dot{position:absolute;top:1px;left:calc(50% + 
 .grantsum{display:block;font-size:40px;line-height:1;color:var(--green)}.v-signin .pbar{min-height:62px}
 .v-signin .art{flex-basis:clamp(120px,22dvh,240px)}@media(max-height:680px){.v-signin .art{display:none}}
 .item.naming{margin-bottom:12px}.bigname{font:400 27px/1.1 var(--px)}
+
+/* the company in a building: the team sits inside, whoever has a contract for one step stands on the lawn */
+.bldg{--fh:46px;--pw:36px;position:absolute;left:50%;bottom:104px;width:min(94%,calc(var(--seats)*46px + 14px));transform:translateX(-50%);border:3px solid var(--ink);border-radius:5px 5px 0 0;background:#c98a52;z-index:60}.b-house{background:#5d86c4}.b-campus{background:#7a66b0}
+.bldg .roof{position:absolute;left:-9px;right:-9px;top:-13px;height:13px;background:#8a5a30;border:3px solid var(--ink);border-radius:4px}.b-house .roof{background:#3f5f94}.b-campus .roof{background:#54438a}
+.bldg .floor{height:var(--fh);display:flex;justify-content:space-evenly;align-items:flex-end;margin:4px;background:linear-gradient(#ffe9b0 0 74%,#d9b06c 74%);border:2px solid var(--ink)}.b-house .floor{background:linear-gradient(#e4f3ff 0 74%,#9db4cc 74%)}.b-campus .floor{background:linear-gradient(#efe8ff 0 74%,#b5a5dc 74%)}
+.mover.in{position:relative;transform:none;flex:0 1 44px;padding:0;min-height:0;height:100%;align-content:end}.mover.in:after{display:none}.mover.in .pawn{width:var(--pw)!important}.mover.in.busy{animation-duration:.9s}
+.more{flex:0 1 44px;height:30px;min-height:0;align-self:center;background:var(--ink);color:#fff;border-radius:8px;font-weight:800;font-size:15px;text-align:center}.more.out{position:absolute;right:8px;bottom:14px;width:40px;z-index:100}
+.props{position:absolute;left:0;right:0;bottom:70px;display:flex;justify-content:center;gap:4px;z-index:61}.props span{line-height:0}.props canvas{width:34px;height:34px}
+.scene.moved .shed{left:2%;right:2%;height:72%}.scene.moved .bigobj{z-index:99}
+@media(max-height:680px){.bldg{--fh:33px;--pw:26px;bottom:78px}.bldg .floor{margin:3px}.props{bottom:58px}.props canvas{width:22px;height:22px}}
+.effort{height:22px;border:2.5px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff;position:relative;margin-top:12px}.effort i{display:block;height:100%;background:#ffb13b}.effort i.ok{background:#4cc38a}.effort u{position:absolute;top:0;bottom:0;border-left:3px dashed var(--ink)}
+.only{margin-top:14px}

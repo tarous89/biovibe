@@ -10,6 +10,7 @@ const Office = T => {
   const boxed = () => { const u = navigator.userAgent; return /Twitter|FBA[NV]|Instagram|LinkedInApp|; ?wv\)/i.test(u) || /iP(hone|ad|od)/.test(u) && !/Safari\//.test(u); }, WAY = { x: 'X', google: 'Google', email: 'Email' };
   const TEXT = {
     wait: () => ['We tell you when it is done', 'The lab works without you. It does not know who to call.', 'Leave an address and we write if the result has waited 30 minutes for you. Your company is saved too.'],
+    dry: () => ['We warn you in time', 'Salaries do not sleep. You do.', 'Leave an address and we write once a day what your team costs, until you are back. Your company is saved too.'],
     grant: () => ['Sign up to receive the grant', `<b class="grantsum">+${usd(G.foundation(T.S)?.cash || 0)}</b>from the ${G.GIVER}`, `It arrives as soon as you are signed up. No shares, no repayment. Once per account.`],
     gate: () => ['Who owns this?', `From here on, ${esc(G.drugName(T.S))} gets a patent. The form has a box for the owner. The box is empty.`, 'Sign up and everything you have built is yours on any phone. We also write when a finished job waits for you.'],
     board: () => ['The board wants a name', 'It has been burned before. Sign up, and nobody can take your place.', ''],

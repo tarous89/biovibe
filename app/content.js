@@ -154,6 +154,14 @@ const CONTENT = {
   // What the people from staff.js do all day, and how they arrive
   idles: ['Looking for a clean mug', 'In a meeting that could have been a mug', 'Watering the plant. It is plastic', 'Renaming a file', 'Nodding at a graph', 'On hold with the internet people', 'Adjusting a chair by one click', 'Explaining the job to their mother', 'Reading the fire escape plan', 'Guarding the last biscuit', 'Googling the company', 'Waiting for the kettle'],
   arrivals: ['They brought their own chair. It is better than yours.', 'They asked for the Wi-Fi password. There was a silence.', 'They are already in a meeting. Nobody called one.', 'They found your desk. They are sitting at it.', 'They brought cake. They are now in charge.', 'They shook every hand. Two of them twice.', 'They asked where the lab is. You said “soon.”', 'They have a lanyard from a previous life. They kept it on.'],
+  refs: ['Their old boss. He asked if we could send them back.', 'Two colleagues. Both cried a little.', 'A former team. They still have the mug.', 'Somebody who picked up on the first ring.', 'Their last lab. It has not been the same.'],
+  glad: ['I already told my mother.', 'I start when the kettle is done.', 'Good. I have brought a mug.', 'I will need a chair. And a lamp.'], sad: ['I will tell my mother.', 'I was only practicing anyway.', 'Can I keep the pen?', 'I have a second CV. It is worse.'],
+  // The day the company moves
+  moves: {
+    office: { title: 'You rent an office', copy: 'It has a door, a window and a carpet with a history. Everybody works inside now. The garage keeps the smell.', scene: 'bus:Moving day' },
+    house: { title: 'You rent a building', copy: 'Three floors. Nobody agrees which one is the first. The elevator has opinions.', scene: 'bus:Moving again' },
+    campus: { title: 'You have headquarters', copy: 'There is a lobby. In the lobby there is a sculpture. Nobody ordered the sculpture.', scene: 'bus:Bring a map' }
+  },
   // Free things to do while something runs. games: which small games stand for it. luck: which lucky finds it can bring.
   side: {
     coffee: { name: 'Have coffee with somebody', icon: 'cup', luck: 'people', text: 'Free. You never know who sits next to you', games: ['listen', 'badges', 'memory'] },
