@@ -492,6 +492,14 @@ The two Pixel ads, 25 December 13:18 UTC to 26 December 01:00 UTC.
 
 **Suggested.** Take the tour out of the first minute: after the first card the player goes straight to the first job, and each tab explains itself in one line when it is first opened. Measure: players who finish the first small game, 34 of 45 since the tour. Goal: 90%, judged after 40 new companies. Waiting for the owner.
 
+### 24. Trial of the small games, 26 December 2026
+
+**Known.** Players rarely quit inside a small game: per minute they leave for good about ten times less often than elsewhere. Of 42 games 16 had never been played by a real player.
+
+**Changed.** With full-v21 two or three games share each step from 1.3 to 3.3, by chance per company. Nine faults are repaired, and time won in a game always counts.
+
+**Metric.** Drop rate per game against the other games of the same step, from 30 times shown. Rules: [ANALYTICS](ANALYTICS.md#the-game-trial).
+
 ## Ideas for later
 
 | Idea | Why | When to try it |

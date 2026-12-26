@@ -422,5 +422,5 @@ The owner felt that some games have bugs, and asked to find out where players dr
 | “Legal is typing”: 12 of 23 got one star without seeing what was wrong | The last page crosses out the false words and shows the true ones |
 | “The fine print” gave two stars for doing nothing. “The missing page” could swallow a gap. “The right price” was unclear when far too low. “Turn the dial” needed a very exact stop. “The source” could show a negative total | Repaired |
 | Each step had one game, so most games had no players | The game trial, see [ANALYTICS](ANALYTICS.md#the-game-trial) |
-| No record of Start, of leaving on the card, or of whether a game was fun | Recorded. “Was that fun?” on the last page is optional |
+| No record of Start or of leaving on the card | Recorded. The owner chose on 26 December not to ask players whether a game was fun |
 

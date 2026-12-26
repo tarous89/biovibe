@@ -53,11 +53,11 @@ const Games = (() => {
         async flash(text) { const f = el('count flash', `<h2>${text}</h2>`); box.append(f); await api.wait(1150); f.remove(); },
         async end(r, line, more = '') {
           cancelAnimationFrame(frame); games.bot = null; won = r; r.stars === 3 ? beep(523, 659, 784, 1046) : beep(440, 554);
-          play.innerHTML = `<div class="gend">${Stage.face(o.me || 0, 108, 'live')}${r.stars === undefined ? '' : starRow(r.stars)}<h2>${line[0]}</h2><p>${line[1]}</p>${more}<div class="vote"><span>Was that fun?</span><button data-g="fun" data-v="1" aria-pressed="false">Yes</button><button data-g="fun" data-v="0" aria-pressed="false">No</button></div><button class="btn go" data-g="ok">Continue</button></div>`;
+          play.innerHTML = `<div class="gend">${Stage.face(o.me || 0, 108, 'live')}${r.stars === undefined ? '' : starRow(r.stars)}<h2>${line[0]}</h2><p>${line[1]}</p>${more}<button class="btn go" data-g="ok">Continue</button></div>`;
           await api.tap('[data-g=ok]'); finish(r);
         }
       };
-      box.onclick = e => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'fun') { const b = e.target.closest('[data-g]'); box.querySelectorAll('[data-g=fun]').forEach(x => x.setAttribute('aria-pressed', x === b)); beep(520); told('game_vote', { game: o.key, fun: +b.dataset.v }); } else if (g === 'quit' || g === 'stay') quit(); else if (g === 'leave') { asked(o.key, 0); finish(null); } };
+      box.onclick = e => { const g = e.target.closest('[data-g]')?.dataset.g; if (g === 'quit' || g === 'stay') quit(); else if (g === 'leave') { asked(o.key, 0); finish(null); } };
       // a canvas cannot wait for its letters, so the game does (and for its 3D things, 0.6 seconds at most)
       Promise.race([document.fonts.load('20px "Jersey 15"').catch(() => {}), new Promise(ok => setTimeout(ok, 600))]).then(() => { if (me === run) start(api); });
     });
