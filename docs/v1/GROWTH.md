@@ -555,7 +555,7 @@ The two Pixel ads, 25 December 13:18 UTC to 26 December 01:00 UTC.
 - **X shows the light ad far more than the dark one.** 277 of the 316 clicks and all 12 companies came from light. Dark had only 39 clicks, too few to judge.
 - 75 players in total, 33 finished stage 1 and 9 finished stage 2. 16.5 hours played.
 - Since the grant for every sign-up (18:07 UTC) 2 players signed up, and both took the grant. Packs: nobody tapped one in this test. Theme: one visitor changed it, to dark.
-- Two visitors today got a page that did not load (one in the morning, one in the evening). Both came after a new version went live.
+- Two of 339 page loads since 08:22 UTC broke before the game was up. The first had files of two versions and loaded again by itself. The cause of the second is unknown.
 
 **Suggested.** Change nothing. The groups run on to about 10 companies each, and the start page test of entry 26 needs unchanged ads.
 
