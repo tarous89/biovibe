@@ -444,8 +444,8 @@ The order may still be chance. People over 45 click two to three times as often 
 | --- | --- |
 | Compare three groups of countries, 26 December 2026 | Starts at 08:00 UTC |
 | Pause the earlier ads right away, 26 December 2026 | Paused at 00:45 UTC |
-| Let the earlier ads finish their day, 26 December 2026 | On again at 01:14 UTC, they end at 08:00 UTC |
-| Start the comparison after 14:00 in Warsaw, 26 December 2026 | Starts at 13:00 UTC instead. No ads run from 08:00 to 13:00 UTC |
+| Let the earlier ads finish their day, 26 December 2026 | On again at 01:14 UTC, paused at 07:00 UTC by the owner |
+| Start the comparison after 14:00 in Warsaw, 26 December 2026 | Starts at 13:00 UTC instead. No ads run from 07:00 to 13:00 UTC |
 
 ### 22. Why so few visitors found a company, 26 December 2026
 
